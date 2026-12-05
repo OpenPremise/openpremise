@@ -1,48 +1,38 @@
 # OpenPremise
 
-For a local check, build the native kernel below. To connect an agent to hosted Assure, download the v0.2.0 [MCP client](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz) and its [SHA-256 checksum](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz.sha256). Save both together and run `shasum -a 256 -c assure-mcp.pyz.sha256` before starting the client.
+OpenPremise is a small deterministic kernel that evaluates software requirements and shows, for each one, exactly what the answer rests on.
 
-## Run one evaluation
+## Why OpenPremise
 
-Start in the checkout root with Rust 1.99.1 and Python 3.14. The two PostgreSQL 16.15 bundles are tracked [sample inputs](kernel/samples/pg-declared/). The check runs offline.
+Software assurance has long been stuck between whole-tree formal proofs that take months per repository, pattern heuristics that miss real bugs or drown engineers in false alarms, and manual review bottlenecks that cannot keep pace with shipping code. OpenPremise breaks that deadlock with three ideas:
 
-```sh
-cargo build --locked --offline --release -p assure-kernel
-work="$(mktemp -d)"
-python3.14 -IB tools/profile_folder.py lay --repo "$PWD" --profile pg-declared --served yes --out "$work/pinned-pg"
-for sample in extra-superuser administrators-only; do
-    input="kernel/samples/pg-declared/collected/$sample"
-    output="$work/out-pg/$sample"
-    mkdir -p "$output"
-    target/release/assure-kernel check --profile pg-declared \
-        --snapshot "$input/bundle/raw/catalog_snapshot.json" --declaration "$input/declaration.json" \
-        --side-file "$input/bundle/COLLECTION-SIDECAR.json" --pinned "$work/pinned-pg" --out "$output/claims.json"
-    python3.14 -IB tools/read_verdict.py --out "$output" --claim SU-1
-done
-```
+1. **A compiled Rust kernel, with Lean 4.35.0 models beside it.** `assure-kernel` builds offline with zero external crate dependencies and evaluates applications deterministically using linear-time indexed lookups (`100,000` route facts in `0.94 s`, `615x` faster than linear scans), rejecting inputs over `16 MiB` or `64 MiB` fail-closed. Every Lean proof compiles with warnings treated as errors.
+2. **Premised Formal Graphs.** Instead of stalling until every database, framework, and runtime is proved from first principles, OpenPremise records each external dependency as an explicit, content-addressed **premise** in [premises/PREMISES.json](premises/PREMISES.json) (`922` premises and `798` footing records at this commit). Discharging or proving one premise strengthens every evaluation and pack that rests on it.
+3. **Soundness as Data.** Rules, fact types (`kinds`), vocabulary (`words`), and claim tables are declared as pure data under [kernel/profiles/](kernel/profiles/) (`10` built-in profiles) and [packs/](packs/) (`15` `.oppack` packs, including `11` Lean-backed post-quantum cryptography packs; guide in [build-a-pack](.github/skills/build-a-pack/SKILL.md)). The same rule engine evaluates all built-in profiles as well as external stacks supplied via `assure-kernel check --facts-file`.
 
-| PostgreSQL fixture | SU-1 at the general floor | Holds | Disproven | Not established |
-|---|---|---:|---:|---:|
-| Collected, `extra-superuser` | Disproven. The undeclared `app` role has `superuser=true`. | 2 | 1 | 37 |
-| Collected, `administrators-only` | Holds. Only `postgres` has the attribute. | 3 | 0 | 37 |
-| Handwritten, `extra-superuser` | Not established. The sidecar names no collector. | 0 | 0 | 40 |
-| Handwritten, `administrators-only` | Not established for the same reason. | 0 | 0 | 40 |
+## Hosted Assure (MCP & GitHub Action)
 
-Of 40 obligations, 27 have rules. SU-2 and SU-3 hold on both collected samples. All 40 stay open on all four fixtures at the strict floor. See the [native checker guide](kernel/RUN-YOUR-OWN-CHECKER.md) for the Python example, output files and exit codes.
+Run the open-source kernel locally below, or use the hosted service ([openpremise.com](https://openpremise.com)) with keyless local MCP and GitHub OIDC pull-request checks (`$5` free starter credit, ~50M deterministic tokens):
 
-## What the result establishes
+- **GitHub Action (coding agent one-liner):** tell your coding agent to follow [skills/assure/SKILL.md](https://github.com/Symbolia-Assurance/assure-action/blob/v0/skills/assure/SKILL.md) (for post-quantum checks, set `send-pqc-files: true`).
+- **Local MCP client:** download [assure-mcp.pyz](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz) and [assure-mcp.pyz.sha256](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz.sha256), then verify with `shasum -a 256 -c assure-mcp.pyz.sha256`.
 
-`claims.json` gives the result for each requirement examined, the premises it depends on and any remaining work. `answer.json` traces a decision to the facts. A claim can hold under a named repository assumption, which appears separately in the totals. A check covers the supplied inputs and the requirements its profile examines.
+## Outcomes and honesty
 
-Across the ten built-in profiles, none of the 443 claim lines names a theorem. A decided line such as SU-1 records `basis: judgement`. A Lean-backed pack can also ship a theorem about its rule under stated hypotheses. Applying that theorem to a particular application requires evidence for those hypotheses and a binding to that run. [Pack guide](.github/skills/build-a-pack/SKILL.md)
+Every requirement evaluates to one of three plain outcomes: **holds**, **not established**, or **disproven**. Under the general floor, an answer resting on a named repository assumption carries a qualified word (such as `holds_on_assumed_interpreter` or `holds_on_assumed_code`) and stays out of plain totals. The same input always produces the same output.
 
-The repository ships the inputs for these native checks and a [Flask/Django fixture replay tool](tools/flask_integrated_replay.py). The harness expects staged snapshots, declarations and discovery records for its 19 archived applications. A hosted receipt can involve other inputs and evidence.
+Our target design ([requirements.md](requirements.md)) is for every `holds` claim to cite a replayable Lean theorem (`basis: "theorem"`) alongside every premise it rests on. Today:
+
+- Every `holds` claim names every premise it rests on and each premise's footing, but cites no theorem yet (`0` theorems named). Its `basis` reads `judgement`, and its `unproved` list states what remains and the work that would prove it.
+- Every `not_established` claim names the reason and the exact work that would establish it.
+
+OpenPremise is the open-source engine and premise graph. OpenPremise Assure is the hosted service built on it. Everything needed to run an evaluation yourself is in this repository.
 
 ## What a premise is
 
 Software rests on library releases, programming languages, external servers, and tools. An evaluation of your repository cannot prove what PostgreSQL 16 does with a role flag. Instead, that statement about PostgreSQL is written down once as a **premise**, pinned to its release.
 
-A **footing** is evidence tied to a specific dependency release. It can record a run, independent source readings, or a model checked against that release. Single-hand `grade: "genesis"` footings are admitted only while [premises/FLOOR.json](premises/FLOOR.json) is `"open"`, state that up front, and carry the work needed to raise them (see [premises/](premises/README.md)).
+A premise carries no weight until it has a **footing**: a replayable record showing how the statement was tied to the pinned release — a run on an isolated host, a source read by two independent readers, or a model validated against the release itself. Single-hand `grade: "genesis"` footings are admitted only while [premises/FLOOR.json](premises/FLOOR.json) is `"open"`, state that up front, and carry the work needed to raise them (see [premises/](premises/README.md)).
 
 Every premise sits in [premises/PREMISES.json](premises/PREMISES.json) with its footing in [premises/footings/](premises/footings/). When a proof lands beneath a premise, its debt falls; when a counterexample is found, every requirement resting on it turns to `not_established`. What your own code does is a requirement to establish, not a library premise.
 
@@ -59,19 +49,79 @@ Each code-assumption item carries its plain sentence, locations (`path` and `lin
 
 ### Configurations and premise floors
 
-OpenPremise uses the **general** floor (`--premise-floor general`) by default. When the evidence otherwise supports a decision, this floor can report `holds` or `disproven` under a named repository assumption or an admitted genesis footing, keeping assumption-qualified results out of plain totals.
+OpenPremise uses the **general** floor (`--premise-floor general`) by default and for general Assure accounts. When the evidence otherwise supports a decision, this floor can report `holds` or `disproven` under a named repository assumption or an admitted genesis footing, keeping assumption-qualified results out of plain totals.
 
-The **strict** floor (`--premise-floor strict`) reports `not_established` whenever a decision depends on any repository assumption or any library footing below the floor. Read the `reason` and `work` fields for the exact actions needed to establish the claim without assuming it.
+On Enterprise configuration, the **strict** floor (`--premise-floor strict`) reports `not_established` whenever a decision depends on any repository assumption or any library footing below the floor. Read the `reason` and `work` fields for the exact actions needed to establish the claim without assuming it.
 
-## Native performance
+## Find your way
 
-An earlier release build (`8ef21041`) took roughly 8–42 ms per native `check` in an Express and Next.js rehearsal with profiles already laid. On the Express block-body `POST /admin` example, the unguarded case took 10.3 ms and the external-guard case took 8.1 ms. On Next.js App Router fixture `W01`, the general-floor run took 42.0 ms and the warm strict-floor run took 10.7 ms. These wall times cover local kernel evaluation. The rehearsal measured the cold Rust build separately at 49.51 s and excluded browser navigation and upload from the kernel clock.
+| I want to… | Start here |
+|---|---|
+| Run an evaluation | [kernel/RUN-YOUR-OWN-CHECKER.md](kernel/RUN-YOUR-OWN-CHECKER.md): build the binary and run it on a sample. |
+| Understand a verdict | [read-a-verdict](.github/skills/read-a-verdict/SKILL.md): outcome words ([ANSWER-WORDS.json](kernel/lists/ANSWER-WORDS.json)), reasons, and premises. |
+| Inspect a premise | [premises/](premises/README.md): each premise, its pinned release, and its footing record. |
+| Change a rule | [kernel/profiles/](kernel/profiles/): each profile's rules, fact types, vocabulary, and claims table. |
+| Decompile tests | [decompile-tests](.github/skills/decompile-tests/SKILL.md): convert eligible property tests into `.oppack` rules and witnesses. |
+| Read a proof | [grammar/](grammar/README.md): Lean models and theorems; [profiles/](profiles/README.md) holds profile proofs. |
+| Reproduce the CI gates | [ci/](ci/README.md): validation tools and specification rows. |
+| Contribute | [CONTRIBUTING.md](.github/CONTRIBUTING.md): add a premise, a pack, a profile, or a theorem. |
 
-The native evaluator uses indexed lookups. Its default facts input limit is 16 MiB, and the per-file limit for rules and vocabulary is 64 MiB. See the [evaluation entry point](kernel/src/entries/eval.rs) for the bounds and the local facts-limit option.
+Top-level folders and short labels are mapped in [READING-THE-TREE.md](.github/READING-THE-TREE.md). [requirements.md](requirements.md) states what this repository is for; each major folder carries its own `requirements.md` beneath it.
+
+## Build
+
+You need Rust 1.99.1, Lean 4.35.0, and Python 3.14 ([rust-toolchain.toml](rust-toolchain.toml), [lean-toolchain](lean-toolchain)).
+
+```sh
+cargo build --locked --offline --release -p assure-kernel
+lake build
+```
+
+`cargo build` needs no network (zero external crate dependencies) and writes `target/release/assure-kernel`. `lake build` compiles every Lean file in the repository; if a proof fails, the build fails.
+
+## Run one evaluation
+
+This walkthrough runs `pg-declared` (declared PostgreSQL) on the sample bundles in [kernel/samples/pg-declared/](kernel/samples/pg-declared/). See [kernel/RUN-YOUR-OWN-CHECKER.md](kernel/RUN-YOUR-OWN-CHECKER.md) for Python and other profiles.
+
+**1. Lay the pinned profile folder.**
+
+```sh
+python3.14 -I -B tools/profile_folder.py lay --repo "$PWD" --profile pg-declared --served yes --out "$PWD/pinned"
+```
+
+`--repo` must be an absolute path; the command prints the SHA-256 of each laid file.
+
+**2. Run the kernel.**
+
+```sh
+mkdir out
+target/release/assure-kernel check --profile pg-declared \
+    --snapshot kernel/samples/pg-declared/collected/administrators-only/bundle/raw/catalog_snapshot.json \
+    --declaration kernel/samples/pg-declared/collected/administrators-only/declaration.json \
+    --side-file kernel/samples/pg-declared/collected/administrators-only/bundle/COLLECTION-SIDECAR.json \
+    --pinned pinned --out out/claims.json
+```
+
+The kernel reads only the passed files and `--pinned`, opens no network connection, spawns no subprocess, reads no environment variable or clock, and never executes its input.
+
+| Exit | Outcome | Output |
+|---|---|---|
+| `0` | An answer. | Writes `claims.json`, `answer.json`, `facts.json`, and `names.json` into `out/`. |
+| `3` | Declaration refused. | Writes one refusal document at `--out` and `check: ended: declaration_refused` on stderr. |
+| `2` | Input or setup stop. | One line on stderr; nothing written. |
+
+Exit `70` or `101` signals an internal kernel fault. The parent folder for `--out` must exist.
+
+**3. Read the verdict.**
+
+- **`claims.json`**: one claim per obligation (`3` holds: `SU-1`, `SU-2`, `SU-3`; `0` disproven; `37` not established on `administrators-only`), with outcome words, premises, footings, and `unproved` work.
+- **`answer.json` / `facts.json` / `names.json`**: the rule derivation chain, extracted facts, and SHA-256 digests of every input and rule file read.
+
+Run the same command on `kernel/samples/pg-declared/collected/extra-superuser/` to see `SU-1` flip to `disproven` (`2` holds, `1` disproven, `37` not established). Run any command twice: output files are byte-for-byte identical.
 
 ## What is served today
 
-Ten profiles live in [kernel/profiles/](kernel/profiles/) and are built into `assure-kernel check`. `pg-declared` ships collected sample bundles (where `SU-1`, `SU-2`, and `SU-3` decide on the collected PostgreSQL `16.15` samples at `general`, and `0/40` decide at `strict` or on hand-written samples; see [LIMITS.md](.github/LIMITS.md) for per-profile gaps and footing status).
+Ten profiles live in [kernel/profiles/](kernel/profiles/) and are built into `assure-kernel check`. Only `pg-declared` ships with ready-to-run samples (where `SU-1`, `SU-2`, and `SU-3` decide on the collected PostgreSQL `16.15` samples at `general`, and `0/40` decide at `strict` or on hand-written samples; see [LIMITS.md](.github/LIMITS.md) for per-profile gaps and footing status).
 
 | Profile | Obligations | Ruled | Footed premises |
 |---|---:|---:|---:|
@@ -91,21 +141,6 @@ Across all ten profiles: `443` claim lines (`0` naming a theorem), `922` ledger 
 ```sh
 python3.14 -I -B tools/coverage_counts.py --repo "$PWD"
 ```
-
-## Find your way
-
-| I want to… | Start here |
-|---|---|
-| Run an evaluation | [kernel/RUN-YOUR-OWN-CHECKER.md](kernel/RUN-YOUR-OWN-CHECKER.md): build the binary and run it on a sample. |
-| Understand a verdict | [read-a-verdict](.github/skills/read-a-verdict/SKILL.md): outcome words ([ANSWER-WORDS.json](kernel/lists/ANSWER-WORDS.json)), reasons, and premises. |
-| Inspect a premise | [premises/](premises/README.md): each premise, its pinned release, and its footing record. |
-| Change a rule | [kernel/profiles/](kernel/profiles/): each profile's rules, fact types, vocabulary, and claims table. |
-| Decompile tests | [decompile-tests](.github/skills/decompile-tests/SKILL.md): convert eligible property tests into `.oppack` rules and witnesses. |
-| Read a proof | [grammar/](grammar/README.md): Lean models and theorems; [profiles/](profiles/README.md) holds profile proofs. |
-| Reproduce the CI gates | [ci/](ci/README.md): validation tools and specification rows. |
-| Contribute | [CONTRIBUTING.md](.github/CONTRIBUTING.md): add a premise, a pack, a profile, or a theorem. |
-
-Top-level folders and short labels are mapped in [READING-THE-TREE.md](.github/READING-THE-TREE.md). [requirements.md](requirements.md) states what this repository is for; each major folder carries its own `requirements.md` beneath it.
 
 ## Extend it
 

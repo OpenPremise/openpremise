@@ -121,7 +121,9 @@ env:
         if os.getpid() not in chain:
             raise SystemExit("gate-hold: ps does not list this process: refused")
         me = os.getuid()
-        return [(i, c) for i, (pp, u, c) in sorted(procs.items()) if u == me and i not in chain and i != p.pid]
+        sysd = {i for i, (pp, u, c) in procs.items() if u == me and pp == 1 and c == "systemd"}
+        os_daemons = sysd | {i for i, (pp, u, c) in procs.items() if u == me and c == "(sd-pam)" and (pp in sysd or pp == 1)}
+        return [(i, c) for i, (pp, u, c) in sorted(procs.items()) if u == me and i not in chain and i not in os_daemons and i != p.pid]
     def sweep():
         found = strays()
         for i, c in found:

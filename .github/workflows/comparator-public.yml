@@ -76,7 +76,10 @@ jobs:
               "https://static.rust-lang.org/dist/$package.tar.gz" -o rust.tar.gz
             printf '%s  rust.tar.gz\n' aded4e6c1d580415e7b594a3080d8e23e9cbe06f159f97e300aa6875211f71bf | sha256sum -c -
             tar -xzf rust.tar.gz --exclude="$package/rust-docs*" --exclude="$package/llvm*" --exclude="$package/rust-analyzer*"
+            sudo -- install -d -o root -g root -m 0755 "$R"
             sudo -- bash "$package/install.sh" --prefix="$R" --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig
+            sudo -- chown -R root:root "$R"
+            sudo -- chmod -R go-w "$R"
           )
           [ -x "$R/bin/rustc" ] && [ -x "$R/bin/cargo" ] \
             || { echo "this host holds no Rust $CHANNEL at $R: a host act installs it (RUST-INSTALL-SUITES form): refused"; exit 1; }

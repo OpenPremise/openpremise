@@ -28,7 +28,7 @@ def seconds(start, finish):
     return value
 
 
-def report(job, attempt, groups):
+def report(job, attempt, groups, limit=LIMIT):
     elapsed = seconds(job["started_at"], job["completed_at"])
     if elapsed is None and job["conclusion"] == "success":
         raise ValueError("successful job has no clock")
@@ -36,7 +36,7 @@ def report(job, attempt, groups):
               "seconds": seconds(s.get("started_at"), s.get("completed_at"))} for s in job.get("steps", [])]
     return {"job": job["name"], "id": job["id"], "attempt": attempt,
             "conclusion": job["conclusion"], "wall_seconds": elapsed, "steps": steps,
-            "group_seconds": groups, "over_five_minutes": elapsed is not None and elapsed > LIMIT}
+            "group_seconds": groups, "over_five_minutes": elapsed is not None and elapsed > limit}
 
 
 def write_report(path, data):
@@ -102,6 +102,7 @@ def main():
     ap.add_argument("--run", required=True, type=int)
     ap.add_argument("--attempt", required=True, type=int)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--limit", default=LIMIT, type=int)
     args = ap.parse_args()
     run = f"runs/{args.run}"
     jobs = pages(f"{run}/attempts/{args.attempt}/jobs", "jobs")
@@ -123,7 +124,7 @@ def main():
         groups = group_seconds(item) if item else None
         if item is None and job["name"] in ("spec-rows", "spec-lean-rows") and job["conclusion"] == "success":
             print(f"No group clocks recorded for {job['name']} on this attempt", file=sys.stderr)
-        data = report(job, args.attempt, groups)
+        data = report(job, args.attempt, groups, limit=args.limit)
         write_report(args.out / str(int(job["id"])) / "ci-timing.json", data)
         if data["over_five_minutes"]:
             slow.append(job["name"])
