@@ -1,7 +1,5 @@
 # OpenPremise
 
-Only designated administrators should be PostgreSQL superusers. In the first saved catalog below, the application role `app` is a superuser. In the second, only the declared administrator has that attribute. Run the same requirement on both and inspect the role row that changes the verdict.
-
 For a local check, build the native kernel below. To connect an agent to hosted Assure, download the v0.2.0 [MCP client](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz) and its [SHA-256 checksum](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz.sha256). Save both together and run `shasum -a 256 -c assure-mcp.pyz.sha256` before starting the client.
 
 ## Run one evaluation
