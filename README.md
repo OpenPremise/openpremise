@@ -1,5 +1,7 @@
 # OpenPremise
 
+[![Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE) [![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-green.svg)](https://github.com/OpenPremise/openpremise/releases/tag/v0.2.0) [![Hosted Assure](https://img.shields.io/badge/hosted-openpremise.com-black.svg)](https://openpremise.com)
+
 OpenPremise is a small deterministic kernel that evaluates software requirements and shows, for each one, exactly what the answer rests on.
 
 ## Why OpenPremise
