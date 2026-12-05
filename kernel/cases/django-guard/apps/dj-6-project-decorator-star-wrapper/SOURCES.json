@@ -1,0 +1,62 @@
+{
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  ""
+ ],
+ "webapp/helpers.py": [
+  "from django.http import HttpResponseForbidden",
+  "",
+  "",
+  "def signin_required(view):",
+  "    def w(request, *args, **kwargs):",
+  "        if not request.user.is_authenticated:",
+  "            return HttpResponseForbidden()",
+  "        return view(request, *args, **kwargs)",
+  "    return w",
+  ""
+ ],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-secret-not-used\"",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path",
+  "",
+  "from webapp.views import home, items",
+  "",
+  "urlpatterns = [",
+  "    path(\"home/\", home),",
+  "    path(\"items/\", items),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required",
+  "from django.http import HttpResponseForbidden",
+  "from webapp.helpers import signin_required",
+  "",
+  "",
+  "@login_required",
+  "def home(request):",
+  "    raise RuntimeError(\"guarded\")",
+  "",
+  "",
+  "@signin_required",
+  "def items(request):",
+  "    raise RuntimeError(\"open\")",
+  ""
+ ]
+}

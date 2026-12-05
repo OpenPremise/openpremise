@@ -1,0 +1,1391 @@
+[
+ {
+  "rule_id": "rep1",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 0,
+  "input_kind": [
+   "pd.rep_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.rep_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "snapshot"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "not_seen"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standbys"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "recreation"
+        },
+        "set": [
+         "true_without_actor",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "slots"
+        },
+        "set": [
+         "unread",
+         "row_unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "no_loss"
+        },
+        "value": "true"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "member",
+        "field": {
+         "name": "no_loss"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 13,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "missing_method"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "REP-1"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "rep2",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 1,
+  "input_kind": [
+   "pd.rep_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.rep_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "snapshot"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "not_seen"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standbys"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "recreation"
+        },
+        "set": [
+         "true_without_actor",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "slots"
+        },
+        "set": [
+         "unread",
+         "row_unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "no_loss"
+        },
+        "value": "true"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "member",
+        "field": {
+         "name": "no_loss"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "several"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "several"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "consumer"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "consumer"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "consumer_mode"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "consumer_mode"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 19,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "keep"
+        },
+        "value": "unbounded"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "unbounded"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 20,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "keep"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 21,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "keep"
+        },
+        "value": "unbounded"
+       },
+       {
+        "kind": "member",
+        "field": {
+         "name": "unbounded"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 22,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "missing_method"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "REP-2"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "rep3config",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 2,
+  "input_kind": [
+   "pd.rep_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.rep_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "snapshot"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "not_seen"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standbys"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "recreation"
+        },
+        "set": [
+         "true_without_actor",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "slots"
+        },
+        "set": [
+         "unread",
+         "row_unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "no_loss"
+        },
+        "value": "true"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "member",
+        "field": {
+         "name": "no_loss"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "no_loss"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "no_loss"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "several"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "commit"
+        },
+        "value": "not_durable"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "commit"
+        },
+        "set": [
+         "unread",
+         "not_server"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "commit"
+        },
+        "value": "source_unknown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 19,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "missing_method"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "REP-3-CONFIG"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "rep3",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 3,
+  "input_kind": [
+   "pd.rep_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.rep_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "snapshot"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "sources"
+        },
+        "value": "not_seen"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standbys"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "recreation"
+        },
+        "set": [
+         "true_without_actor",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "slots"
+        },
+        "set": [
+         "unread",
+         "row_unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "no_loss"
+        },
+        "value": "true"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "member",
+        "field": {
+         "name": "no_loss"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "standby_count"
+        },
+        "value": "none"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "physical"
+        },
+        "value": "none"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "no_loss"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "no_loss"
+        },
+        "set": [
+         "absent",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 14,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "REP-3"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

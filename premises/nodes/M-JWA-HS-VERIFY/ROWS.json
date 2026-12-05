@@ -1,0 +1,477 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-JWA-HS-VERIFY",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "2.0.1",
+   "row": {
+    "alias": "P-LIB-JWA-HS-VERIFY-2-0-1",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "c8bc0cf9fbbdc9d2f1b6f3f97ab9c1f70130eec6b153f29fd69baa5a6aa8341d"
+    },
+    "id": "4c5a0b70b2d3fd583836003fc07e2a617179b7037f95c618d3e2b79ee719f2a3",
+    "proof": null,
+    "scope": "library/npm/jwa",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call `verify(thing, signature, key)` of the function that `createHmacVerifier(bits)` returns, where `key` stands for the third parameter, which the source names `secret`, and `bits` is one of the texts `256`, `384` and `512`. Two facts of the environment are fixed when the file is loaded: whether `typeof crypto.createPublicKey` is `'function'`, which is the key-object flag and an input of the statement, and that the `crypto` module has a property named `timingSafeEqual`, which the statement assumes. `thing` is bytes (a value for which `Buffer.isBuffer` is true), a text (a primitive string, read as its UTF-16 code units) or any other value. `signature` is a text. The key is of one of five kinds, told apart in this order: bytes; a text; a value that is neither and whose `typeof` is not `'object'`; null; or another object, of which two facts are read, whether its `type` property is strictly equal to the text `secret`, and whether the `typeof` of its `export` property is `'function'`. Which kind a value is, is what `Buffer.isBuffer` and `typeof` answer for it, and the statement takes it that `Buffer.isBuffer` returns for the key and for `thing` and that each of the two property reads of another object returns. What `JSON.stringify` returns, a text or the value undefined, or throws, what the HMAC chain returns or throws, the bytes `Buffer.from` builds for a text and what `crypto.timingSafeEqual` returns are taken as given, as is that `util.format` returns a template that holds no percent sign unchanged. No cited line holds a `try` statement, so whatever one of these calls throws leaves `verify`. `Buffer.from` gives one text one answer at both of its calls. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. `verify` first builds the HMAC signer for `bits` and calls it with `thing` and the key, and the signer first runs the key check `checkIsSecretKey`, which a key that is bytes or a text passes whatever its content and whatever the flag. C2. For a key of any other kind with the flag false, the key check throws a `TypeError` whose message is the template as first set, `secret must be a string or buffer`, to which nothing is appended while the flag is false, whatever `thing` and `signature` are. C3. With the flag true, a key that is neither bytes nor a text and whose `typeof` is not `'object'` makes the key check throw a `TypeError` whose message is the template `secret must be a string or buffer` with the text `or a KeyObject` appended directly after it, an append made once when the file is loaded and only when the flag is true. C4. With the flag true, a null key passes the `typeof` test, and the read of its `type` property then throws the engine's own `TypeError`, whose message is not in the release file. C5. With the flag true, another object whose `type` property is not strictly equal to the text `secret` makes the key check throw the `TypeError` of clause 3. C6. With the flag true, another object whose `type` is strictly equal to the text `secret` makes the key check throw the `TypeError` of clause 3 when the `typeof` of its `export` property is not `'function'`, and passes the key check otherwise. C7. After the key check has passed, `thing` is kept as it is when it is bytes or a text, and is otherwise replaced by what `JSON.stringify` returns for it. C8. When `JSON.stringify` throws, what it threw leaves `verify` and the HMAC chain is not called. C9. The HMAC chain is then called as `crypto.createHmac('sha' + bits, secret)` with the key exactly as given, then `update` with the value of clause 7, the value undefined included, then `digest('base64')`, in that order, and what the first of the three to throw throws leaves `verify` with the later ones not called. C10. When the chain returns a text, the computed text is that text with every code unit 61 (`=`) removed, then every code unit 43 (`+`) replaced by 45 (`-`), then every code unit 47 (`/`) replaced by 95 (`_`), every other code unit kept and the order unchanged. C11. `verify` then builds `Buffer.from(signature)` and after it `Buffer.from` of the computed text, each with no encoding argument, and returns false without calling `crypto.timingSafeEqual` when the byte counts of the two differ. C12. When the two byte counts are equal, `verify` returns what `crypto.timingSafeEqual` returns for the two byte sequences, the signature's first.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "152-157"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-11"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "138-138"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "1-4"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "154-154"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "127-129"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "63-70"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "72-74"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "76-78"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "76-76"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "80-82"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "84-87"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "117-125"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "123-123"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C9",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "131-132"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "133-133"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "89-94"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "155-155"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "138-141"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "143-143"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "155-155"
+    }
+   ]
+  },
+  {
+   "release": "1.4.2",
+   "row": {
+    "alias": "P-LIB-JWA-HS-VERIFY-1-4-2",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "231abed0583cc9a78a7184a61af4cee86bade0d0a6ac4d70718c815a91ef5c3c"
+    },
+    "id": "e1276cea0dd15e4263fc67e5093b276a944f27fecab2325eced6a6fc9f165a9f",
+    "proof": null,
+    "scope": "library/npm/jwa",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call `verify(thing, signature, key)` of the function that `createHmacVerifier(bits)` returns, where `key` stands for the third parameter, which the source names `secret`, and `bits` is one of the texts `256`, `384` and `512`. Two facts of the environment are fixed when the file is loaded: whether `typeof crypto.createPublicKey` is `'function'`, which is the key-object flag and an input of the statement, and that the `crypto` module has a property named `timingSafeEqual`, which the statement assumes. `thing` is bytes (a value for which `Buffer.isBuffer` is true), a text (a primitive string, read as its UTF-16 code units) or any other value. `signature` is a text. The key is of one of five kinds, told apart in this order: bytes; a text; a value that is neither and whose `typeof` is not `'object'`; null; or another object, of which two facts are read, whether its `type` property is strictly equal to the text `secret`, and whether the `typeof` of its `export` property is `'function'`. Which kind a value is, is what `Buffer.isBuffer` and `typeof` answer for it, and the statement takes it that `Buffer.isBuffer` returns for the key and for `thing` and that each of the two property reads of another object returns. What `JSON.stringify` returns, a text or the value undefined, or throws, what the HMAC chain returns or throws, the bytes `Buffer.from` builds for a text and what `crypto.timingSafeEqual` returns are taken as given, as is that `util.format` returns a template that holds no percent sign unchanged. No cited line holds a `try` statement, so whatever one of these calls throws leaves `verify`. `Buffer.from` gives one text one answer at both of its calls. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. `verify` first builds the HMAC signer for `bits` and calls it with `thing` and the key, and the signer first runs the key check `checkIsSecretKey`, which a key that is bytes or a text passes whatever its content and whatever the flag. C2. For a key of any other kind with the flag false, the key check throws a `TypeError` whose message is the template as first set, `secret must be a string or buffer`, to which nothing is appended while the flag is false, whatever `thing` and `signature` are. C3. With the flag true, a key that is neither bytes nor a text and whose `typeof` is not `'object'` makes the key check throw a `TypeError` whose message is the template `secret must be a string or buffer` with the text `or a KeyObject` appended directly after it, an append made once when the file is loaded and only when the flag is true. C4. With the flag true, a null key passes the `typeof` test, and the read of its `type` property then throws the engine's own `TypeError`, whose message is not in the release file. C5. With the flag true, another object whose `type` property is not strictly equal to the text `secret` makes the key check throw the `TypeError` of clause 3. C6. With the flag true, another object whose `type` is strictly equal to the text `secret` makes the key check throw the `TypeError` of clause 3 when the `typeof` of its `export` property is not `'function'`, and passes the key check otherwise. C7. After the key check has passed, `thing` is kept as it is when it is bytes or a text, and is otherwise replaced by what `JSON.stringify` returns for it. C8. When `JSON.stringify` throws, what it threw leaves `verify` and the HMAC chain is not called. C9. The HMAC chain is then called as `crypto.createHmac('sha' + bits, secret)` with the key exactly as given, then `update` with the value of clause 7, the value undefined included, then `digest('base64')`, in that order, and what the first of the three to throw throws leaves `verify` with the later ones not called. C10. When the chain returns a text, the computed text is that text with every code unit 61 (`=`) removed, then every code unit 43 (`+`) replaced by 45 (`-`), then every code unit 47 (`/`) replaced by 95 (`_`), every other code unit kept and the order unchanged. C11. `verify` then builds `Buffer.from(signature)` and after it `Buffer.from` of the computed text, each with no encoding argument, and returns false without calling `crypto.timingSafeEqual` when the byte counts of the two differ. C12. When the two byte counts are equal, `verify` returns what `crypto.timingSafeEqual` returns for the two byte sequences, the signature's first.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "152-157"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-11"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "138-138"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "1-4"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "154-154"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "127-129"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "63-70"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "72-74"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "76-78"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "76-76"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "80-82"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "84-87"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "117-125"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "123-123"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C9",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "131-132"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "133-133"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "89-94"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "155-155"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "138-141"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "143-143"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "155-155"
+    }
+   ]
+  }
+ ]
+}

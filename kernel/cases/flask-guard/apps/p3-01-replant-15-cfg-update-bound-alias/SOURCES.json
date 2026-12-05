@@ -1,0 +1,48 @@
+{
+ "SHA256SUMS": [
+  "bf654e8555b709c40589988222d5af89e0daa253e54825247a030bb226037532  app.py",
+  "a0ecf070dff8348a52f6d52bc7fdb8973105ca968508d745b9acd4b84500f1ce  declaration.json",
+  "1939e6c655bd71d31702ff1643b7cf766d2ba1203afe7d45522c844e6d4ebec7  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Flask, current_app",
+  "from flask_login import LoginManager, UserMixin, login_required",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "login_manager = LoginManager()",
+  "",
+  "",
+  "class Member(UserMixin):",
+  "    id = \"1\"",
+  "",
+  "",
+  "MEMBERS = {\"1\": Member()}",
+  "",
+  "",
+  "@login_manager.user_loader",
+  "def load_user(user_id):",
+  "    return MEMBERS.get(user_id)",
+  "",
+  "",
+  "@app.route(\"/inside\", methods=[\"GET\", \"OPTIONS\"])",
+  "@login_required",
+  "def inside():",
+  "    return \"in\"",
+  "",
+  "",
+  "@app.route(\"/prep\", methods=[\"POST\", \"OPTIONS\"])",
+  "def prep():",
+  "    upd = current_app.config.update",
+  "    upd({\"LOGIN_\" + \"DISABLED\": True})",
+  "    return \"ok\"",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  "flask-login==0.6.3",
+  ""
+ ]
+}

@@ -1,0 +1,257 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing none-raises-log-unchanged ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+CALL Refused('no key')
+RETURNED ('raised', 'Refused')
+RETURNED []
+== end of listing ==
+== expected none-raises-log-unchanged ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | CALL Refused('no key')
+stood | RETURNED ('raised', 'Refused')
+stood | RETURNED []
+== end of expected ==
+== listing text-goes-on ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected text-goes-on ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing empty-text-goes-on ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected empty-text-goes-on ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing zero-goes-on ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected zero-goes-on ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing false-goes-on ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected false-goes-on ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing value-with-eq-and-bool-writes-no-line ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected value-with-eq-and-bool-writes-no-line ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing kit-truthy-false-value-not-tested ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected kit-truthy-false-value-not-tested ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing test-runs-before-append ==
+READ request.headers
+READ headers.get
+CALL get('x-key', [])
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected test-runs-before-append ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key', [])
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing two-ifs-first-raises ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+CALL Refused('no key')
+RETURNED ('raised', 'Refused')
+RETURNED []
+== end of listing ==
+== expected two-ifs-first-raises ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | CALL Refused('no key')
+stood | RETURNED ('raised', 'Refused')
+stood | RETURNED []
+== end of expected ==
+== listing two-ifs-second-raises ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+READ request.headers
+READ headers.get
+CALL get('x-org')
+CALL Refused('no org')
+RETURNED ('raised', 'Refused')
+RETURNED []
+== end of listing ==
+== expected two-ifs-second-raises ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-org')
+stood | CALL Refused('no org')
+stood | RETURNED ('raised', 'Refused')
+stood | RETURNED []
+== end of expected ==
+== listing two-ifs-both-pass ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+READ request.headers
+READ headers.get
+CALL get('x-org')
+RETURNED ('returned', 'ok')
+RETURNED ['guard']
+== end of listing ==
+== expected two-ifs-both-pass ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-org')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED ['guard']
+== end of expected ==
+== listing if-alone-text-zero-passes ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+== end of listing ==
+== expected if-alone-text-zero-passes ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+== end of expected ==
+== listing if-alone-seven-none-raises ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+CALL Refused('no key')
+RETURNED ('raised', 'Refused')
+== end of listing ==
+== expected if-alone-seven-none-raises ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | CALL Refused('no key')
+stood | RETURNED ('raised', 'Refused')
+== end of expected ==
+== listing if-alone-seven-returned ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 7)
+== end of listing ==
+== expected if-alone-seven-returned ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 7)
+== end of expected ==
+== listing seven-given-to-an-await ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+CALL outer(7, 'int')
+RETURNED ('returned', 'outer done')
+== end of listing ==
+== expected seven-given-to-an-await ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | CALL outer(7, 'int')
+stood | RETURNED ('returned', 'outer done')
+== end of expected ==
+== listing log-same-list-items-in-order-of-drives ==
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+READ request.headers
+READ headers.get
+CALL get('x-key')
+RETURNED ('returned', 'ok')
+RETURNED (True, 3, ['guard', 'guard', 'second'])
+== end of listing ==
+== expected log-same-list-items-in-order-of-drives ==
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | READ request.headers
+stood | READ headers.get
+stood | CALL get('x-key')
+stood | RETURNED ('returned', 'ok')
+stood | RETURNED (True, 3, ['guard', 'guard', 'second'])
+== end of expected ==
+cases 16 expected 95 as_expected 95 lines_more 0

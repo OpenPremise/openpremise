@@ -1,0 +1,82 @@
+{
+  "schema": "assure-core.model-citation/v1",
+  "model": "M-PY-JSON",
+  "lean": {
+    "files": [
+      "grammar/PyJson.lean",
+      "grammar/PyJsonDumps.lean",
+      "grammar/PyJsonLoads.lean",
+      "grammar/PyJsonDecode.lean",
+      "grammar/PyJsonString.lean",
+      "grammar/PyJsonNumber.lean",
+      "grammar/PyJsonValue.lean",
+      "grammar/PyJsonAgree.lean"
+    ],
+    "modules": [
+      "grammar.PyJson",
+      "grammar.PyJsonDumps",
+      "grammar.PyJsonLoads",
+      "grammar.PyJsonDecode",
+      "grammar.PyJsonString",
+      "grammar.PyJsonNumber",
+      "grammar.PyJsonValue",
+      "grammar.PyJsonAgree"
+    ],
+    "namespace": "Assure.PyJson"
+  },
+  "sources": [
+    {
+      "title": "CPython 3.14.8, The Python Standard Library: json — JSON encoder and decoder",
+      "release": "CPython 3.14.8 (python.org release; the host's python3.14 reports 3.14.8)",
+      "url": "https://docs.python.org/3.14/library/json.html",
+      "sections": [
+        "Basic Usage: json.dumps (sort_keys, separators, ensure_ascii), json.loads (bytes input, detected encoding)",
+        "Encoders and Decoders: JSONDecoder (strict, parse_constant for NaN/Infinity/-Infinity), JSONEncoder (sort_keys, item and key separators)",
+        "Standard Compliance and Interoperability: repeated names keep the last value; infinite and NaN number values; top-level non-object values"
+      ]
+    },
+    {
+      "title": "CPython 3.14.8 source, Lib/json",
+      "release": "CPython v3.14.8 tag: Lib/json/__init__.py, Lib/json/decoder.py, Lib/json/scanner.py, Lib/json/encoder.py (read from the host's /usr/lib/python3.14/json, Python 3.14.8)",
+      "url": "https://github.com/python/cpython/tree/v3.14.8/Lib/json",
+      "sections": [
+        "__init__.py: detect_encoding; loads (bytes: s.decode(detect_encoding(s), 'surrogatepass'); str: leading U+FEFF refused)",
+        "decoder.py: WHITESPACE = r'[ \\t\\n\\r]*'; JSONDecoder.decode (Extra data), raw_decode (Expecting value)",
+        "scanner.py: NUMBER_RE = (-?(?:0|[1-9][0-9]*))(\\.[0-9]+)?([eE][-+]?[0-9]+)?",
+        "encoder.py: ESCAPE, ESCAPE_DCT (\\u{0:04x} for the other controls), JSONEncoder.encode, iterencode (c_make_encoder when indent is None)"
+      ]
+    },
+    {
+      "title": "CPython 3.14.8 source, the C accelerator the default decoder and encoder use",
+      "release": "CPython v3.14.8 tag: Modules/_json.c (json.scanner.c_make_scanner, json.encoder.c_make_encoder and c_encode_basestring are the C ones on the host)",
+      "url": "https://github.com/python/cpython/blob/v3.14.8/Modules/_json.c",
+      "sections": [
+        "scanstring_unicode (strict control characters, the short escapes, \\uXXXX, the surrogate pair read ahead and backed off)",
+        "_parse_object_unicode, _parse_array_unicode (whitespace placement, PyDict_SetItem: the last value for a repeated key)",
+        "scan_once_unicode (Py_EnterRecursiveCall on '{' and '['; NaN, Infinity, -Infinity)",
+        "_match_number_unicode (int or float; PyLong_FromString under sys.int_info.default_max_str_digits = 4300)",
+        "encoder_listencode_obj, encoder_listencode_dict (items sorted when sort_keys), encoder_listencode_list, write_escaped_unicode"
+      ]
+    },
+    {
+      "title": "CPython 3.14.8, codecs: the utf-8 codec and the surrogatepass error handler",
+      "release": "CPython v3.14.8 tag: Objects/unicodeobject.c (utf-8 decoder), Python/codecs.c (surrogatepass); Library Reference codecs, Error Handlers",
+      "url": "https://docs.python.org/3.14/library/codecs.html#error-handlers",
+      "sections": [
+        "Error Handlers: surrogatepass (utf-8: a surrogate encoded as three bytes is decoded)",
+        "Standard Encodings: utf_8, utf_8_sig"
+      ]
+    },
+    {
+      "title": "M-K1-JSON (grammar/K1Json.lean, grammar/K1JsonRound.lean) and M-UTF8 (grammar/Utf8.lean)",
+      "release": "Assure.K1Json.Value, canonical, parse, parseUnique, Domain, Readable, KeysSorted, sortRec_id; Assure.Utf8",
+      "url": null,
+      "sections": [
+        "premises/nodes/M-K1-JSON/CITATION.json",
+        "premises/nodes/M-UTF8/CITATION.json"
+      ]
+    }
+  ],
+  "verified_against_text": false,
+  "verification_note": "Lib/json was read from the host's CPython 3.14.8 install in this unit (detect_encoding, loads, WHITESPACE, NUMBER_RE, ESCAPE_DCT). Modules/_json.c, Objects/unicodeobject.c and Python/codecs.c and the documentation pages were cited from the release named and not fetched in this unit (no network); their behaviour was checked by running the host's python3.14 (3.14.8) on the conformance inputs in grammar/PyJsonLoads.lean. No theorem depends on a section name."
+}

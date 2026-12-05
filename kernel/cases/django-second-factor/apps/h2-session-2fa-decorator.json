@@ -1,0 +1,43 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "import os",
+  "SECRET_KEY = os.environ[\"DJANGO_SECRET_KEY\"]",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\", \"django.contrib.sessions.middleware.SessionMiddleware\"]",
+  ""
+ ],
+ "proj/urls.py": [
+  "from django.urls import path",
+  "from proj import views",
+  "urlpatterns = [path(\"verify-2fa/\", views.finish_login)]",
+  ""
+ ],
+ "proj/views.py": [
+  "from functools import wraps",
+  "from django.contrib.auth import login",
+  "from django.http import HttpResponse, HttpResponseForbidden",
+  "",
+  "def require_otp(view_fn):",
+  "    @wraps(view_fn)",
+  "    def wrapped(request, *args, **kwargs):",
+  "        if not request.session.get(\"otp_verified\"):",
+  "            return HttpResponseForbidden(\"2fa required\")",
+  "        return view_fn(request, *args, **kwargs)",
+  "    return wrapped",
+  "",
+  "@require_otp",
+  "def finish_login(request):",
+  "    login(request, request.user)",
+  "    return HttpResponse(\"ok\")",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ]
+}

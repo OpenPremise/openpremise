@@ -1,0 +1,43 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  ""
+ ],
+ "proj/tokens.py": [
+  "from datetime import UTC, datetime, timedelta",
+  "from django.conf import settings",
+  "import jwt",
+  "",
+  "def issue(user_id, purpose):",
+  "    return jwt.encode({\"sub\": user_id, \"purpose\": purpose, \"exp\": datetime.now(UTC) + timedelta(minutes=15)}, settings.SECRET_KEY, algorithm=\"HS256\")",
+  "",
+  "def read_email(tok):",
+  "    data = jwt.decode(tok, settings.SECRET_KEY, algorithms=[\"HS256\"])",
+  "    if data[\"purpose\"] != \"email\":",
+  "        raise ValueError(\"wrong kind\")",
+  "    return data",
+  "",
+  "def read_reset(tok):",
+  "    data = jwt.decode(tok, settings.SECRET_KEY, algorithms=[\"HS256\"])",
+  "    if data[\"purpose\"] != \"reset\":",
+  "        raise ValueError(\"wrong kind\")",
+  "    return data",
+  ""
+ ],
+ "proj/urls.py": [
+  "urlpatterns = []",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  "PyJWT==2.15.1",
+  ""
+ ]
+}

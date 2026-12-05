@@ -1,0 +1,126 @@
+{
+ "schema": "assure-core.vocab.kind-file/v1",
+ "name": "px_kinds_copy",
+ "prefix": "px",
+ "lean": "PxKindsCopy",
+ "max_id_length": 64,
+ "kinds": [
+  {
+   "id": "px.entry",
+   "lean": "pxEntry",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "owner",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "index",
+     "type": "integer",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "grantee",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "grantor",
+     "type": "string",
+     "nullable": true,
+     "words": [
+      "ann",
+      "bob"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "weight",
+     "type": "integer",
+     "nullable": true,
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "px.role",
+   "lean": "pxRole",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "login",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "boss",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "px.ask",
+   "lean": "pxAsk",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "list_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread"
+     ],
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "g",
+     "way": "copy",
+     "in": "px.entry",
+     "key": [
+      {
+       "asker": "name",
+       "in": "owner"
+      }
+     ],
+     "take": "grantor",
+     "whole": "always"
+    }
+   ]
+  }
+ ]
+}

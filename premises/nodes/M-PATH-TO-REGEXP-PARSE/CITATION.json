@@ -1,0 +1,377 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-PATH-TO-REGEXP-PARSE",
+  "lean": {
+    "file": "grammar/PathToRegexpParse.lean",
+    "module": "grammar.PathToRegexpParse",
+    "namespace": "Assure.PathToRegexpParse",
+    "sha256": "c859d3e06796f615fb052853feefb5bfd0c6091bc0ae40710be7c5c1d9b375a8",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "npm",
+    "package": "path-to-regexp"
+  },
+  "surface": "path-to-regexp match(path, options) and pathToRegexp(path, options): their first decision on a route pattern that is a string, made by the exported function parse(str, options) before any regular expression is built: whether parse raises PathError, which of its five refusals and at which index, and otherwise the list of parts it returns (text, a named part after a colon, a named part after an asterisk, and a group in braces, with the backslash escape and the quoted name)",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call parse(str, options) made with a str that is a primitive string value, either as pathToRegexp makes it, with the options that it and match were given, for a pattern that is a string, or as a caller makes it. str is taken as the list of its code points as the string iterator splits it. options is left out or undefined, so that the empty object of parse's default stands for it, or is a plain object, as an object literal makes one, whose members are data members and of which encodePath is no member or holds undefined; in each case the identity function stands in the place of encodePath, and parse reads no other option. The call is of the function the module's own lines define as parse, in a process in which, from the loading of the module to the end of the call, the names the cited lines read from the module and from the language's built-in names are bound as the release's own lines and the language bind them, and the objects so bound, the prototypes of plain objects, of strings, of arrays and of regular expressions among them, are as those lines and the language made them. Whether one code point passes the identifier-start test (ID_START) or the identifier-continue test (ID_CONTINUE) is taken as given. A code point passes the identifier-start test where the call ID_START.test that parse makes with the string of that one code point as its argument returns true, and the identifier-continue test where the call ID_CONTINUE.test that parse makes with that string returns true. Each of the two tests gives one code point one answer at each of its calls in a call of parse. A test the source makes past the pattern's end fails: its argument is then undefined, whose text has nine code points, and the anchors of either expression pass one code point only. PathError is a subclass of TypeError; its message is the given message, then a colon, a space and the pattern (no pattern that raises one is empty), then a fixed sentence, and its originalPath is the pattern. parse begins one reading at index 0, clause 8 begins another for each group, and all readings share one index into the one list. On each code point that a reading takes under clause 1 and does not take as a group's end, clauses 3 to 10 are tested in their order and the first that applies decides. A code point that clause 3 adds to the pending text after a backslash, and every code point that clause 4 or clause 5 reads after a marker (the name, the two quotes and a backslash between them), is not taken by a reading: clause 1 and clauses 3 to 10 are not tested on it. Each clause speaks only of a call that no earlier refusal has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "A reading takes the code point at the index and moves the index past it, and a reading that clause 8 began ends when the code point it takes is the close brace, before any other test of that code point, while the top-level reading, whose end is the empty text, never ends in this way."
+    },
+    {
+      "clause": "C2",
+      "text": "Each reading starts with an empty pending text, which becomes a text part holding the pending text unchanged, and is emptied, only where it is not empty, at each point where a named part or a group is added, where a group's reading ends and where the top-level reading reaches the pattern's end."
+    },
+    {
+      "clause": "C3",
+      "text": "A backslash that a reading takes as the pattern's last code point raises PathError with the message \"Unexpected end after \\ at index N\", N being the pattern's length, and any other backslash that a reading takes is dropped and adds the code point after it to the pending text with no test of that code point."
+    },
+    {
+      "clause": "C4",
+      "text": "A colon or an asterisk that a reading takes is a marker, and when the code point after it passes the identifier-start test, the name is that code point followed by each later code point in turn while it passes the identifier-continue test, the index then pointing past the name."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise, when the code point after the marker is a double quote, the name is read from the code points after it up to the first double quote that is read in its turn: a backslash read in its turn is dropped and the code point after it is added with no test, and the index then points past the closing quote."
+    },
+    {
+      "clause": "C6",
+      "text": "When the pattern ends before such a closing quote, PathError is raised with the message \"Unterminated quote at index N\", N being the index of the opening quote, whatever the name holds by then."
+    },
+    {
+      "clause": "C7",
+      "text": "When the name is empty, because neither clause 4 nor clause 5 began it or because the quotes enclose nothing, PathError is raised with the message \"Missing parameter name at index N\", N being the index the reading has reached, and otherwise the named part is added with its name, a param for a colon and a wildcard for an asterisk."
+    },
+    {
+      "clause": "C8",
+      "text": "An open brace that a reading takes adds a group whose parts are those of a reading of its own, begun at the next code point and ended by clause 1, and the enclosing reading goes on from the index that reading reached."
+    },
+    {
+      "clause": "C9",
+      "text": "Each of the eight code points close brace, open and close parenthesis, open and close square bracket, plus sign, question mark and exclamation mark, when a reading takes it and clause 1 does not end that reading on it, raises PathError with the message \"Unexpected c at index N\", c being that code point and N its own index."
+    },
+    {
+      "clause": "C10",
+      "text": "Every other code point that a reading takes is added to the pending text."
+    },
+    {
+      "clause": "C11",
+      "text": "When the index reaches the pattern's end, a group's reading raises PathError with the message \"Unexpected end at index N, expected }\", N being the pattern's length, and the top-level reading ends, so that the call returns an instance of the class that holds the result, holding the parts and, as originalPath, the pattern."
+    }
+  ],
+  "releases": [
+    {
+      "release": "8.4.2",
+      "artefact": {
+        "kind": "registry tarball",
+        "url": "https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-8.4.2.tgz",
+        "sha256": "e8712a9c53b0a2a27cfecc7b80c54df92afb4643c01351e2b2ebb7784bcabd78",
+        "registry_digest": "sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA=="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "10-12"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "29-34"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "39-48"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "53-58"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "85"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "88"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "140"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "223-225"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "252-263"
+        },
+        {
+          "clause": "C1",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "57"
+        },
+        {
+          "clause": "C1",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "69-74"
+        },
+        {
+          "clause": "C1",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "118"
+        },
+        {
+          "clause": "C1",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "140"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "54"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "59-68"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "72"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "110"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "115"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "137"
+        },
+        {
+          "clause": "C3",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "75-81"
+        },
+        {
+          "clause": "C4",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "82-89"
+        },
+        {
+          "clause": "C5",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "90-102"
+        },
+        {
+          "clause": "C6",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "91-105"
+        },
+        {
+          "clause": "C7",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "83"
+        },
+        {
+          "clause": "C7",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "107-112"
+        },
+        {
+          "clause": "C8",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "114-121"
+        },
+        {
+          "clause": "C9",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "122-131"
+        },
+        {
+          "clause": "C10",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "132"
+        },
+        {
+          "clause": "C11",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "29-34"
+        },
+        {
+          "clause": "C11",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "69"
+        },
+        {
+          "clause": "C11",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "134-138"
+        },
+        {
+          "clause": "C11",
+          "file": "package/dist/index.js",
+          "sha256": "f8e7946ca3a4dcc2ed1ea46e3bcffaef014e4abc359a7469a16817f1f79df62f",
+          "lines": "140"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.PathToRegexpParse.Parses",
+    "function": "Assure.PathToRegexpParse.parse",
+    "join": "Assure.PathToRegexpParse.parse_iff",
+    "domain": "Assure.PathToRegexpParse.inDomain",
+    "asked": "Assure.PathToRegexpParse.parseAsked",
+    "asked_sound": "Assure.PathToRegexpParse.parseAsked_sound",
+    "asked_total": "Assure.PathToRegexpParse.parseAsked_total",
+    "entry": "Assure.PathToRegexpParse.parseRun",
+    "entry_sound": "Assure.PathToRegexpParse.parseRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "the test of line 11, ID_START.test: that it passes exactly the dollar sign, the underscore and the code points with the Unicode property ID_Start in the engine's Unicode version; the model takes it as the parameter idStart (the expression at line 11 of package/dist/index.js, asked at line 85)",
+      "work": "a model of that property's table at a pinned Unicode version, composed with this node by a theorem that puts its function in this parameter's place"
+    },
+    {
+      "what": "the test of line 12, ID_CONTINUE.test: that it passes exactly the dollar sign, the two joiners U+200C and U+200D and the code points with the Unicode property ID_Continue; the model takes it as the parameter idContinue (the expression at line 12, asked at line 88)",
+      "work": "a model of that property's table at a pinned Unicode version, composed as above"
+    },
+    {
+      "what": "a test past the pattern's end: clause 0 holds that it fails, from the anchors of lines 11 and 12 and the text of undefined, and the model asks no question there",
+      "work": "a cited reading of the engine's regular-expression test on an argument that is not a string, or a model of it; the record of a run lists each such call with its answer"
+    },
+    {
+      "what": "a caller's own encodePath, and an options that is null: line 65 hands each non-empty pending text to the caller's function, and its answer and any exception it raises are not stated; on null the reading of line 54 raises the engine's own exception before any code point is read; and the model's input type holds no options",
+      "work": "a parameter for the function, asked of each text, an outcome for the exception of line 54, and cases"
+    },
+    {
+      "what": "a pattern that is not a string: pathToRegexp walks an array (258-262), hands every other value whose type the engine names object on without calling parse, an object of the class at lines 29-34, TokenData, and null among them (263), and hands every value of another type to parse, where line 55 spreads a value that is no string (a number or undefined, say), and the model's input type holds a list of code points",
+      "work": "a node for the process at lines 257-273, with an input kind for each, and for parse an outcome for what line 55 does with a value that is no string"
+    },
+    {
+      "what": "the message text: the model carries each refusal's kind, its index and, for clause 9, the code point, and not the text, its suffix with the pattern or the fixed sentence of line 44",
+      "work": "the message forms as data, and a field on the outcome"
+    },
+    {
+      "what": "the originalPath of the result and of each PathError: the model has no field for it, and clause 11 and clause 0 say it is the pattern",
+      "work": "a field on the outcome and cases"
+    },
+    {
+      "what": "the engine's own rules, which clauses 0 to 11 lean on and no cited line carries: that the string iterator yields the code points, a lone surrogate as one element; that === between two one-code-point strings compares their code points; that += on strings joins them; that a template literal writes an index in decimal",
+      "work": "a cited reading of the engine's source or of the language standard for these steps; for another engine release, the run repeated on it"
+    },
+    {
+      "what": "a process in which a name the cited lines read was rebound, or one of the prototypes clause 0 names was changed, before the call or while it runs (a member named encodePath put on the prototype of plain objects, which the default of line 53 then inherits and line 54 reads; the test method that both expressions inherit, the method of lines 63, 111 and 116 that adds to an array, or the string iterator of line 55 replaced), and a str or an options of any other kind than clause 0 gives (a String object; an instance of a class; an object with an accessor or an inherited member under encodePath): clause 0 leaves it out",
+      "work": "a parameter for each, or a scope clause and cases"
+    },
+    {
+      "what": "nesting that passes the engine's stack: each open brace begins a reading of its own by a call, so a pattern deep enough in groups raises the engine's RangeError, and the model has no outcome for it",
+      "work": "an outcome for it with the depth as a parameter, and cases near the engine's limit"
+    },
+    {
+      "what": "what match and pathToRegexp do after parse returns: the expansion of groups and the limit of 256 combinations (264-272, 284-296), the regular-expression source of each part (300-386), the flags of lines 275-279, and the returned matcher with its decoding (226-247)",
+      "work": "a node for each, composed with this one over its output"
+    },
+    {
+      "what": "compile and stringify, which also read patterns",
+      "work": "a node for each"
+    },
+    {
+      "what": "that the run observes the two tests by putting a recorder in the place of the regular-expression test method that both objects inherit, no argument of the call carrying either, which changes nothing only if the library's two tests go through that method",
+      "work": "recording from the engine's own call events"
+    },
+    {
+      "what": "a pattern above 256 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed; it bounds a pattern at 256 code points, and so the depth of clause 8's readings, one begun inside another, at 256, and no cited line states the engine's own limit on that depth",
+      "work": "a run and a kernel replay with longer patterns"
+    },
+    {
+      "what": "a natural above 1114111: no string holds such a code point, so no call can be made with one, and the type restriction excludes nothing the library takes",
+      "work": "none"
+    },
+    {
+      "what": "a surrogate code point: the string iterator yields a lone surrogate as one element, so a pattern can hold one, but a list in which a lead surrogate stands directly before a trail surrogate is the split of no string (the string built from it splits into one code point fewer, so every later index differs), and a backslash dropped under clause 3 or clause 5 can put a lead surrogate directly before a trail surrogate in one text or one name, which a reading of that part by the same iterator joins into one code point, so that the model's part and the library's are then not the same list of code points",
+      "work": "a reading of the parts by UTF-16 code units where they hold a surrogate, and cases"
+    },
+    {
+      "what": "an identifier test that gives one code point two answers at two of its calls: clause 0 leaves it out, each of the model's two parameters being one function of the code point, which the entry point reads from one table",
+      "work": "a parameter for each call in its order, or a scope clause and cases"
+    },
+    {
+      "what": "agreement beyond the listed cases",
+      "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+    }
+  ]
+}

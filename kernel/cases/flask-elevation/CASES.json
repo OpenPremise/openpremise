@@ -1,0 +1,5134 @@
+{
+ "schema": "assure-core.cases.flask-elevation/v1",
+ "cases": [
+  {
+   "id": "fe-01-holds-login-and-admin-decorator",
+   "sort_bucket": "holds",
+   "description": "Flask route POST /admin/sudo with @login_required + in-repo @admin_required denying non-admin with abort(403) before session['elevated'] = True.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def admin_required(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            abort(403)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "@admin_required",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-01",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     },
+     {
+      "decorator": "admin_required",
+      "definition": "app.admin_required",
+      "requires": "actor_role",
+      "role": "admin"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-02-holds-custom-session-guard-and-role-inbody",
+   "sort_bucket": "holds",
+   "description": "Declared session_key_present guard @members_only + in-body role check before session['elevated'] = True.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-02",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-03-holds-inbody-both-signin-and-role",
+   "sort_bucket": "holds",
+   "description": "In-body sign-in check and role check before session.setdefault('elevated', True).",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "def admin_sudo():",
+     "    if \"member\" not in session:",
+     "        abort(401)",
+     "    if session.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    session.setdefault(\"elevated\", True)",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-03",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-04-holds-roles-required-inrepo-factory",
+   "sort_bucket": "holds",
+   "description": "@login_required + in-repo @roles_required('admin') factory before session.update({'elevated': True}).",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def roles_required(role_name):",
+     "    def decorator(fn):",
+     "        @functools.wraps(fn)",
+     "        def wrapper(*args, **kwargs):",
+     "            if current_user.role != role_name:",
+     "                abort(403)",
+     "            return fn(*args, **kwargs)",
+     "        return wrapper",
+     "    return decorator",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "@roles_required(\"admin\")",
+     "def admin_sudo():",
+     "    session.update({\"elevated\": True})",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-04",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-05-holds-elevation-via-helper",
+   "sort_bucket": "holds",
+   "description": "Guarded view calls resolved in-repo helper grant_sudo() that writes session['elevated'] = True.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def admin_required(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            abort(403)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "def grant_sudo():",
+     "    session[\"elevated\"] = True",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "@admin_required",
+     "def admin_sudo():",
+     "    grant_sudo()",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-05",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     },
+     {
+      "decorator": "admin_required",
+      "definition": "app.admin_required",
+      "requires": "actor_role",
+      "role": "admin"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-06-no-case-no-elevation-keys",
+   "sort_bucket": "no_case",
+   "description": "No session_elevation_keys, AUTH-5 unclaimed, and no unguarded ORM role writes -> no_case.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/dashboard\")",
+     "@members_only",
+     "def dashboard():",
+     "    return \"hello\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-06",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "no_case",
+    "answer_words": [
+     "no_case"
+    ]
+   }
+  },
+  {
+   "id": "fe-07-no-case-guarded-orm-role-write",
+   "sort_bucket": "no_case",
+   "description": "No session_elevation_keys, unclaimed, route updating user.role = 'admin' guarded by @login_required + @admin_required -> no_case.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def admin_required(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            abort(403)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/users/<int:uid>/promote\", methods=[\"POST\"])",
+     "@login_required",
+     "@admin_required",
+     "def promote_user(uid):",
+     "    user = USERS.get(uid)",
+     "    user.role = \"admin\"",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-07",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     },
+     {
+      "decorator": "admin_required",
+      "definition": "app.admin_required",
+      "requires": "actor_role",
+      "role": "admin"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "no_case",
+    "answer_words": [
+     "no_case"
+    ]
+   }
+  },
+  {
+   "id": "fe-08-disproven-login-only-no-role-guard",
+   "sort_bucket": "disproven",
+   "description": "Break 1 (twin of fe-01): session['elevated'] = True with @login_required ONLY (no actor_role guard) -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-08",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-09-disproven-anonymous-no-guard",
+   "sort_bucket": "disproven",
+   "description": "Break 2 (twin of fe-01): session['elevated'] = True with NO guard at all (anonymous) -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-09",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-10-disproven-role-decorator-above-route",
+   "sort_bucket": "disproven",
+   "description": "Break 3a (twin of fe-01): @admin_required placed ABOVE @app.route (bypassed) -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def admin_required(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            abort(403)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@admin_required",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-10",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     },
+     {
+      "decorator": "admin_required",
+      "definition": "app.admin_required",
+      "requires": "actor_role",
+      "role": "admin"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-11-disproven-fallthrough-role-wrapper",
+   "sort_bucket": "disproven",
+   "description": "Break 3b (twin of fe-01): fall-through @admin_required wrapper does not refuse -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def admin_required(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            pass",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "@admin_required",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-11",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     },
+     {
+      "decorator": "admin_required",
+      "definition": "app.admin_required",
+      "requires": "actor_role",
+      "role": "admin"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-12-disproven-postwrite-role-check",
+   "sort_bucket": "disproven",
+   "description": "Twin of fe-02: in-body role check placed AFTER session['elevated'] = True -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    if session.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-12",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-13-disproven-orm-is-admin-login-only",
+   "sort_bucket": "disproven",
+   "description": "Break 4 (#4282/#4320): user.is_admin = True with @login_required ONLY (all decorators placed, no actor_role guard) -> disproven even without session_elevation_keys.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/users/<int:uid>/promote\", methods=[\"POST\"])",
+     "@login_required",
+     "def promote_user(uid):",
+     "    user = USERS.get(uid)",
+     "    user.is_admin = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-13",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-14-disproven-orm-roles-append-unguarded",
+   "sort_bucket": "disproven",
+   "description": "ORM user.roles.append('admin') with @login_required ONLY -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/users/<int:uid>/grant\", methods=[\"POST\"])",
+     "@login_required",
+     "def grant_role(uid):",
+     "    user = USERS.get(uid)",
+     "    user.roles.append(\"admin\")",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-14",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-15-not-est-orm-unplaced-mystery-guard",
+   "sort_bucket": "not_established",
+   "description": "Break 5 (#4282/#4320): user.is_admin = True behind unplaced/unread decorator @mystery_guard -> not_established (never holds, never false disproven).",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "from third_party_ext import mystery_guard",
+     "",
+     "@app.route(\"/users/<int:uid>/promote\", methods=[\"POST\"])",
+     "@login_required",
+     "@mystery_guard",
+     "def promote_user(uid):",
+     "    user = USERS.get(uid)",
+     "    user.is_admin = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-15",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "route_form_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-16-not-est-unfooted-third-party-role-lib",
+   "sort_bucket": "not_established",
+   "description": "D-0482: @roles_required('admin') imported from unfooted flask_security -> not_established (never silent holds).",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "from flask_security import roles_required",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "@roles_required(\"admin\")",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-16",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "route_form_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-17-not-est-claimed-no-elevation-keys",
+   "sort_bucket": "not_established",
+   "description": "AUTH-5 claimed via elevation_writers with empty session_elevation_keys and no contradicting write -> not_established.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-17",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "session_model_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-18-not-est-keys-declared-zero-writers",
+   "sort_bucket": "not_established",
+   "description": "session_elevation_keys declared with zero elevation writers found in routes -> not_established.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-18",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "session_model_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-19-not-est-dynamic-session-key",
+   "sort_bucket": "not_established",
+   "description": "Dynamic session[key_name] = True write when session_elevation_keys declared -> not_established.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def admin_required(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            abort(403)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "@admin_required",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\"",
+     "",
+     "@app.route(\"/set-key/<key_name>\", methods=[\"POST\"])",
+     "@login_required",
+     "def set_dyn(key_name):",
+     "    session[key_name] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-19",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     },
+     {
+      "decorator": "admin_required",
+      "definition": "app.admin_required",
+      "requires": "actor_role",
+      "role": "admin"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "guard_form_outside_subset"
+    ]
+   }
+  },
+  {
+   "id": "fe-20-disproven-helper-unguarded-session-write",
+   "sort_bucket": "disproven",
+   "description": "Twin of fe-05: @login_required ONLY calls in-repo helper grant_sudo() writing session['elevated'] = True -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def grant_sudo():",
+     "    session[\"elevated\"] = True",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    grant_sudo()",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-20",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-21-break-inverted-inbody-polarity",
+   "sort_bucket": "disproven",
+   "description": "Foundation 1 Law 1 anti-tautology twin: @login_required + inverted `if current_user.is_admin: abort(403)` denies admins and lets non-admins elevate -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    if current_user.is_admin:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-21",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-22-break-second-write-unguarded",
+   "sort_bucket": "disproven",
+   "description": "Foundation 1 Law 1 anti-tautology twin: first session['elevated'] write inside positive admin if, second write unguarded after if -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    if current_user.is_admin:",
+     "        session[\"elevated\"] = True",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-22",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-23-break-attacker-controlled-role",
+   "sort_bucket": "disproven",
+   "description": "Foundation 1 Law 1 anti-tautology twin: checking attacker-controlled request.args.get('role') != 'admin' is not a principal actor_role guard -> disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    if request.args.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-23",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-24-law2-deny-all-no-false-disproven",
+   "sort_bucket": "not_established",
+   "description": "Foundation 1 Laws 1 and 2 twin: unconditional abort(403) before session['elevated'] = True makes the write dead/unreachable -> neither disproven nor holds (session_model_unread).",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "def admin_sudo():",
+     "    if current_user.is_admin:",
+     "        abort(403)",
+     "    abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-24",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "session_model_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-25-law2-broken-wrapper-beside-effective",
+   "sort_bucket": "holds",
+   "description": "Foundation 1 Law 2 twin: fall-through @broken_admin wrapper stacked beside effective @login_required + @admin_required NEVER overrides the effective guard -> holds.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def broken_admin(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            pass",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "def admin_required(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if not current_user.is_admin:",
+     "            abort(403)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@broken_admin",
+     "@login_required",
+     "@admin_required",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-25",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     },
+     {
+      "decorator": "admin_required",
+      "definition": "app.admin_required",
+      "requires": "actor_role",
+      "role": "admin"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-26-law2-unplaced-only-no-login-not-est",
+   "sort_bucket": "not_established",
+   "description": "Foundation 1 Law 2 + D-0482 twin: sole unfooted third-party decorator @third_party_guard without @login_required -> not_established (guard_form_outside_subset), never false disproven.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "from third_party_rbac import third_party_guard",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@third_party_guard",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-26",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "route_form_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-27-missing-role-flag-is-not-false",
+   "sort_bucket": "not_established",
+   "description": "A missing admin flag is distinct from False. Testing identity with False gives no evidence of an administrative caller.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is False:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-27",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "guard_form_outside_subset"
+    ]
+   }
+  },
+  {
+   "id": "fe-28-admin-flag-must-be-true",
+   "sort_bucket": "holds",
+   "description": "The same write requires the admin flag to be exactly True and declares its role-source premise.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-28",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-29-membership-false-is-not-missing",
+   "sort_bucket": "not_established",
+   "description": "A missing member identity does not compare equal to False.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") == False:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-29",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "guard_form_outside_subset"
+    ]
+   }
+  },
+  {
+   "id": "fe-30-factory-captured-nonadmin-role",
+   "sort_bucket": "not_established",
+   "description": "The resolved decorator factory receives a different role string. Its test cannot establish an administrative caller.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def roles_required(role_name):",
+     "    def decorator(fn):",
+     "        @functools.wraps(fn)",
+     "        def wrapper(*args, **kwargs):",
+     "            if current_user.role != role_name:",
+     "                abort(403)",
+     "            return fn(*args, **kwargs)",
+     "        return wrapper",
+     "    return decorator",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@login_required",
+     "@roles_required(\"observer\")",
+     "def admin_sudo():",
+     "    session.update({\"elevated\": True})",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-30",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "guard_form_outside_subset"
+    ]
+   }
+  },
+  {
+   "id": "fe-31-outer-denial-before-unread",
+   "sort_bucket": "not_established",
+   "description": "A literal return from the outer registered wrapper stops before the unplaced inner callable. No live elevation writer remains.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def dispatch(view, args, kwargs):",
+     "    return view(*args, **kwargs)",
+     "",
+     "def third_party_guard(fn):",
+     "    def wrapper(*args, **kwargs):",
+     "        return dispatch(fn, args, kwargs)",
+     "    return wrapper",
+     "",
+     "def deny(fn):",
+     "    def wrapper(*args, **kwargs):",
+     "        return \"closed\", 403",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@deny",
+     "@third_party_guard",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-31",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "session_model_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-32-outer-unread-before-denial",
+   "sort_bucket": "not_established",
+   "description": "The unplaced outer callable determines whether and how the inner callable is invoked.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, request, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "def dispatch(view, args, kwargs):",
+     "    return view(*args, **kwargs)",
+     "",
+     "def third_party_guard(fn):",
+     "    def wrapper(*args, **kwargs):",
+     "        return dispatch(fn, args, kwargs)",
+     "    return wrapper",
+     "",
+     "def deny(fn):",
+     "    def wrapper(*args, **kwargs):",
+     "        return \"closed\", 403",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@third_party_guard",
+     "@deny",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-32",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "answer_word",
+    "answer_words": [
+     "guard_form_outside_subset"
+    ]
+   }
+  },
+  {
+   "id": "fe-33-dormant-route-same-url",
+   "sort_bucket": "holds",
+   "description": "The startup tracer selects the actual registered function despite a same-URL decorator inside a function that never runs.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def unused(app):",
+     "    @app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "    def dormant_view():",
+     "        return \"unused\"",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "def admin_sudo():",
+     "    if \"member\" not in session:",
+     "        abort(401)",
+     "    if session.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    session.setdefault(\"elevated\", True)",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-33",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-34-only-dormant-registration",
+   "sort_bucket": "not_established",
+   "description": "The remaining elevation registration is in an unused function; it cannot supply a live session writer.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def unused(app):",
+     "    @app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "    def dormant_view():",
+     "        return \"unused\"",
+     "",
+     "def not_started():",
+     "    @app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "    def admin_sudo():",
+     "        if \"member\" not in session:",
+     "            abort(401)",
+     "        if session.get(\"role\") != \"admin\":",
+     "            abort(403)",
+     "        session.setdefault(\"elevated\", True)",
+     "        return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-34",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "session_model_unread",
+     "route_form_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-35-framework-abort-in-guard",
+   "sort_bucket": "holds",
+   "description": "Flask abort through a module alias denies the non-admin before the elevation write.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "import flask as responder",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        responder.abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-35",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-36-application-abort-in-guard",
+   "sort_bucket": "disproven",
+   "description": "The application method returns normally, so a signed-in non-admin can reach the elevation write.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "class responder:",
+     "    @staticmethod",
+     "    def abort(code):",
+     "        return None",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        responder.abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-36",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-37-framework-abort-before-write",
+   "sort_bucket": "not_established",
+   "description": "Unconditional Flask abort through a module alias makes the following write unreachable.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "import flask as responder",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    responder.abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-37",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "session_model_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-38-application-abort-before-write",
+   "sort_bucket": "disproven",
+   "description": "Calling a normally returning application method leaves the following write reachable.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "class responder:",
+     "    @staticmethod",
+     "    def abort(code):",
+     "        return None",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    responder.abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-38",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-39-werkzeug-abort-in-guard",
+   "sort_bucket": "holds",
+   "description": "The bare abort name resolves to Werkzeug and stops a signed-in non-admin before the write.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort as deny_member, session",
+     "import functools",
+     "from werkzeug.exceptions import abort",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            deny_member(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "werkzeug==3.1.5"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-39",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "werkzeug",
+      "version": "3.1.5",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code"
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-40-local-abort-in-guard",
+   "sort_bucket": "disproven",
+   "description": "The same bare abort name resolves to a local function that returns normally before the write.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort as deny_member, session",
+     "import functools",
+     "",
+     "def abort(code):",
+     "    return None",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            deny_member(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-40",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-41-presentation-attr",
+   "sort_bucket": "no_case",
+   "description": "A fresh presentation object receives a role field while the registered user loader reads its own store.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "class Presentation:",
+     "    pass",
+     "",
+     "@app.route(\"/users/<int:uid>/promote\", methods=[\"POST\"])",
+     "@login_required",
+     "def promote_user(uid):",
+     "    ui = Presentation()",
+     "    ui.role = \"banner\"",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-41",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "no_case",
+    "answer_words": [
+     "no_case"
+    ]
+   }
+  },
+  {
+   "id": "fe-42-presentation-setattr",
+   "sort_bucket": "no_case",
+   "description": "A fresh presentation object receives a role field while the registered user loader reads its own store.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "class Presentation:",
+     "    pass",
+     "",
+     "@app.route(\"/users/<int:uid>/promote\", methods=[\"POST\"])",
+     "@login_required",
+     "def promote_user(uid):",
+     "    ui = Presentation()",
+     "    setattr(ui, \"role\", \"banner\")",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-42",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "reason": "no_case",
+    "answer_words": [
+     "no_case"
+    ]
+   }
+  },
+  {
+   "id": "fe-43-identity-setattr",
+   "sort_bucket": "disproven",
+   "description": "The same literal setter writes an identity from the registered loader store.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/users/<int:uid>/promote\", methods=[\"POST\"])",
+     "@login_required",
+     "def promote_user(uid):",
+     "    user = USERS.get(uid)",
+     "    setattr(user, \"role\", \"admin\")",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-43",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "disproven",
+    "answer_words": [
+     "fails"
+    ],
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-44-unresolved-role-receiver",
+   "sort_bucket": "not_established",
+   "description": "An external lookup leaves the role receiver unresolved at the field write.",
+   "files": {
+    "app.py": [
+     "from deployment import resolve_object",
+     "from flask import Flask, abort, session",
+     "from flask_login import LoginManager, current_user, login_required",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "login_manager = LoginManager()",
+     "login_manager.init_app(app)",
+     "",
+     "USERS = {}",
+     "",
+     "@login_manager.user_loader",
+     "def load_user(uid):",
+     "    return USERS.get(uid)",
+     "",
+     "@app.route(\"/users/<int:uid>/promote\", methods=[\"POST\"])",
+     "@login_required",
+     "def promote_user(uid):",
+     "    user = resolve_object(uid)",
+     "    user.is_admin = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2",
+     "flask-login==0.6.3"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-44",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     },
+     {
+      "name": "flask_login",
+      "version": "0.6.3",
+      "lock_locator": "requirements.txt:2"
+     }
+    ],
+    "session_identity_key": "_user_id",
+    "session_state_keys": [],
+    "session_elevation_keys": [],
+    "guards": [
+     {
+      "decorator": "login_required",
+      "definition": "flask_login.login_required",
+      "requires": "session_key_present",
+      "key": "_user_id",
+      "library": {
+       "name": "flask_login",
+       "version": "0.6.3"
+      }
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "guard_form_outside_subset"
+    ]
+   }
+  },
+  {
+   "id": "fe-45-deployed-wrapper-guarded",
+   "sort_bucket": "holds",
+   "description": "The external outer wrapper surrounds a view with independent sign-in and role protection.",
+   "files": {
+    "app.py": [
+     "from deployment import trace_view",
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@trace_view",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-45",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "holds",
+     "holds_on_stated_machinery"
+    ],
+    "general": {
+     "word": "holds_on_assumed_code",
+     "classes": [
+      "elevation_role_source",
+      "elevation_wrapper"
+     ]
+    },
+    "strict": {
+     "word": "not_established"
+    }
+   }
+  },
+  {
+   "id": "fe-46-deployed-wrapper-unguarded",
+   "sort_bucket": "not_established",
+   "description": "The external wrapper has no independent role check beneath it.",
+   "files": {
+    "app.py": [
+     "from deployment import trace_view",
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@trace_view",
+     "@members_only",
+     "def admin_sudo():",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-46",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "guard_form_outside_subset"
+    ]
+   }
+  },
+  {
+   "id": "fe-47-dormant-helper-imported-alias-not-est",
+   "sort_bucket": "not_established",
+   "description": "A route-registering helper imported via alias from a companion module cannot be dismissed as dormant.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def _wire():",
+     "    from helpers import register_extra as wire_routes",
+     "    return wire_routes",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "def admin_sudo():",
+     "    if \"member\" not in session:",
+     "        abort(401)",
+     "    if session.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "helpers.py": [
+     "from flask import session",
+     "",
+     "def register_extra(target):",
+     "    @target.route(\"/extra\", methods=[\"POST\"])",
+     "    def extra():",
+     "        session[\"elevated\"] = True",
+     "        return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-47",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py",
+     "helpers.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established"
+   }
+  },
+  {
+   "id": "fe-48-dormant-helper-star-import-not-est",
+   "sort_bucket": "not_established",
+   "description": "A route-registering helper exposed via star import cannot be dismissed as dormant.",
+   "files": {
+    "app.py": [
+     "from flask import Flask, abort, session",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "def admin_sudo():",
+     "    if \"member\" not in session:",
+     "        abort(401)",
+     "    if session.get(\"role\") != \"admin\":",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "helpers.py": [
+     "from flask import session",
+     "",
+     "def register_extra(target):",
+     "    @target.route(\"/extra\", methods=[\"POST\"])",
+     "    def extra():",
+     "        session[\"elevated\"] = True",
+     "        return \"ok\""
+    ],
+    "other.py": [
+     "from helpers import *"
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-48",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py",
+     "helpers.py",
+     "other.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established"
+   }
+  },
+  {
+   "id": "fe-49-above-route-external-decorator-not-est",
+   "sort_bucket": "not_established",
+   "description": "An unpinned external decorator placed above @app.route fails closed to route_form_unread.",
+   "files": {
+    "app.py": [
+     "from third_party_ext import mystery_guard",
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@mystery_guard",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-49",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "route_form_unread"
+    ]
+   }
+  },
+  {
+   "id": "fe-50-unused-pre-app-external-import-not-est",
+   "sort_bucket": "not_established",
+   "description": "An unaccounted pre-App unpinned external import fails closed to route_form_unread instead of clearing registration_unread.",
+   "files": {
+    "app.py": [
+     "from third_party_ext import install_hooks",
+     "from flask import Flask, abort, session",
+     "import functools",
+     "",
+     "app = Flask(__name__, static_folder=None)",
+     "app.secret_key = \"planted-elev-key\"",
+     "",
+     "def _later():",
+     "    return install_hooks",
+     "",
+     "def members_only(fn):",
+     "    @functools.wraps(fn)",
+     "    def wrapper(*args, **kwargs):",
+     "        if session.get(\"member\") is None:",
+     "            abort(401)",
+     "        return fn(*args, **kwargs)",
+     "    return wrapper",
+     "",
+     "@app.route(\"/admin/sudo\", methods=[\"POST\"])",
+     "@members_only",
+     "def admin_sudo():",
+     "    if session.get(\"is_admin\") is not True:",
+     "        abort(403)",
+     "    session[\"elevated\"] = True",
+     "    return \"ok\""
+    ],
+    "requirements.txt": [
+     "flask==3.1.2"
+    ]
+   },
+   "declaration": {
+    "schema": "assure.python-auth.declaration/v1",
+    "id": "fe-50",
+    "language": "python",
+    "idiom": "flask-session-decorator",
+    "app_roots": [
+     "app.py"
+    ],
+    "app_objects": [
+     {
+      "module": "app",
+      "name": "app"
+     }
+    ],
+    "registrations_complete": true,
+    "interpreter_release": "3.14.8",
+    "machinery": "as_sent",
+    "libraries": [
+     {
+      "name": "flask",
+      "version": "3.1.2",
+      "lock_locator": "requirements.txt:1"
+     }
+    ],
+    "session_identity_key": "member",
+    "session_state_keys": [
+     "elevated"
+    ],
+    "session_elevation_keys": [
+     "elevated"
+    ],
+    "guards": [
+     {
+      "decorator": "members_only",
+      "definition": "app.members_only",
+      "requires": "session_key_present",
+      "key": "member"
+     }
+    ],
+    "identity_writers": [],
+    "elevation_writers": [
+     "app.admin_sudo"
+    ],
+    "signout_views": [],
+    "public_routes": [],
+    "simulation": true,
+    "physical_validation": false,
+    "self_approved": false,
+    "release_allowed": false,
+    "execution_authorized": false,
+    "hardware_authorized": false,
+    "industrial_release_authorized": false
+   },
+   "expect": {
+    "word": "not_established",
+    "answer_words": [
+     "route_form_unread"
+    ]
+   }
+  }
+ ]
+}

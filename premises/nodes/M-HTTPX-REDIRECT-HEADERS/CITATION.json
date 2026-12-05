@@ -1,0 +1,506 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-HTTPX-REDIRECT-HEADERS",
+ "lean": {
+  "file": "grammar/HttpxRedirectHeaders.lean",
+  "module": "grammar.HttpxRedirectHeaders",
+  "namespace": "Assure.HttpxRedirectHeaders",
+  "sha256": "9f90671c11546a2b5d2aa91f76ddf53635cc74f9257244caec9fc1104a7efe7c",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "httpx"
+ },
+ "surface": "httpx.Client.send with follow_redirects true, through the method BaseClient._redirect_headers (httpx/_client.py), which _build_redirect_request calls for each redirect response: the headers it returns for a request, the redirect's URL and the redirect's method; the copy of the request's header entries, the origin test, the test for a redirect from HTTP to HTTPS on the same host, the removal of Authorization, the setting of Host, the removal of Content-Length and Transfer-Encoding when the method turns into GET, and the removal of Cookie, with the module-level helpers _same_origin, _is_https_redirect and _port_or_default, the methods of the Headers class and the properties of the URL class that it reads",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `_redirect_headers(request, url, method)` on a `BaseClient` made with no argument, in the module as imported: the function called is the one `httpx/_client.py` defines at line 546, and the instance's dictionary holds no name `_redirect_headers`. `request` is an instance of class exactly `Request`, as its constructor left it, made with a method that is of class exactly `str`, non-empty and of ASCII capitals, a URL object that is as the next sentence says, as its headers an object of class exactly `list` whose elements are each of class exactly `tuple` and of length two, both members of class exactly `bytes`, and a `ByteStream` as its `stream`, and with no other argument, so that its `method` is that str, its `url` is a new `URL` that holds the same parse as that object and so gives the same `scheme`, `host` and `port`, and its `headers` holds exactly those pairs in their order. The URL object that `request` was made with and `url` are each an instance of class exactly `URL`, as its constructor left it, made with no positional argument and with no keyword but `scheme`, `host` and `port`, from a `scheme` that is of class exactly `str` and is \"http\" or \"https\", a `host` that is of class exactly `str`, non-empty and of at most 63 characters, each a lowercase ASCII letter, a digit, a hyphen or a dot, holds a letter and does not begin \"xn--\", and a `port` that is absent or an int of class exactly `int` from 0 to 65535 that is not the scheme's default, so that the URL's `scheme`, `host` and `port` are those values, its `port` being None where none was given. `urlparse` raises `InvalidURL` for a `host` of more than `MAX_URL_LENGTH` characters, which is 65536, and the bound of 63 stands inside that. `method` is of class exactly `str`, non-empty and of ASCII capitals. `Headers.encoding` gives \"ascii\", \"utf-8\" or \"iso-8859-1\", the first of the three under which every name and value the object holds at its first read decodes, and keeps that choice. Each name the call looks up or sets is ASCII text, which the three encode to the same bytes, and each value `Headers.__getitem__` decodes is the value of an entry of the request, which the object held when the choice was made, so no choice changes an entry and no decode raises. Where no entry has the name asked for, `Headers.__getitem__` raises `KeyError` and `MutableMapping.pop` returns its default, so the call goes on. From the import of the package to the return of the call, `BaseClient._redirect_headers`, `_same_origin`, `_is_https_redirect`, `_port_or_default`, `_normalize_header_key`, `_normalize_header_value`, `urlparse` and the classes `Request`, `Headers` and `URL` with the methods and properties the cited lines call on them are the ones the release's lines define, and `MutableMapping.pop` and the `str`, `bytes`, `list` and `tuple` methods those lines call are the interpreter's, each replaced by nobody. From the making of `request` and of `url` to the return of the call nothing but the call's own lines changes `request`, its `headers`, its `url` or `url`; code that runs in that time and changes one of them, another thread's included, is left out, whatever it changes. Clauses 1 to 11 stand in the order the call runs its lines, and the call raises nothing on such an input. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "The result starts as a copy of the request's header entries, in their order, each name with its letter case as given and each value unchanged, and no entry is added."
+  },
+  {
+   "clause": "C2",
+   "text": "The redirect's URL and the request's URL have the same origin exactly when their schemes are equal, their hosts are equal and their ports-or-default are equal, a URL's port-or-default being its port where it holds one and otherwise 80 for \"http\" and 443 for \"https\"."
+  },
+  {
+   "clause": "C3",
+   "text": "When the origins differ and the redirect is not the HTTPS form of the request's address, that is unless the two hosts are equal, the request's scheme is \"http\" with port-or-default 80 and the redirect's scheme is \"https\" with port-or-default 443, every entry named `authorization` is removed and the other entries keep their order."
+  },
+  {
+   "clause": "C4",
+   "text": "When the origins differ and the redirect is the HTTPS form of the request's address, every entry named `authorization` is kept."
+  },
+  {
+   "clause": "C5",
+   "text": "When the origins differ, the first entry named `host` is replaced in its place by an entry whose name is `Host` and whose value is the redirect URL's netloc, every later entry named `host` is removed, and where there is no such entry the new one is appended last."
+  },
+  {
+   "clause": "C6",
+   "text": "That netloc is the redirect URL's host, followed, where the URL holds a port, by a colon and the port in decimal."
+  },
+  {
+   "clause": "C7",
+   "text": "When the origins are the same, neither the removal of clause 3 nor the set of clause 5 runs, so every entry named `authorization` or `host` stands as clause 1 left it."
+  },
+  {
+   "clause": "C8",
+   "text": "When `method` differs from the request's method and is \"GET\", every entry named `content-length` and every entry named `transfer-encoding` is removed."
+  },
+  {
+   "clause": "C9",
+   "text": "Otherwise, when `method` equals the request's method or is not \"GET\", those entries are kept."
+  },
+  {
+   "clause": "C10",
+   "text": "Every entry named `cookie` is removed, whatever the URLs and the methods."
+  },
+  {
+   "clause": "C11",
+   "text": "The call returns the resulting `Headers` object, whose `raw` is the list of the remaining entries as (name, value) pairs of bytes in their order."
+  }
+ ],
+ "releases": [
+  {
+   "release": "0.28.1",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/b1/df/48c586a5fe32a0f01324ee087459e112ebb7224f646c0b5023f5e79e9956/httpx-0.28.1.tar.gz",
+    "sha256": "75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc",
+    "registry_digest": "sha256:75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "189-221"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "546-546"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "67-82"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "144-164"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "166-200"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "284-302"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "383-439"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urls.py",
+     "sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+     "lines": "77-132"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urls.py",
+     "sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+     "lines": "168-193"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urls.py",
+     "sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+     "lines": "217-231"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "29-29"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "140-149"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "186-188"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "213-345"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "348-392"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "395-419"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "422-444"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "447-457"
+    },
+    {
+     "clause": "C0",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "482-527"
+    },
+    {
+     "clause": "C1",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "550-550"
+    },
+    {
+     "clause": "C1",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "144-164"
+    },
+    {
+     "clause": "C2",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "552-552"
+    },
+    {
+     "clause": "C2",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "77-80"
+    },
+    {
+     "clause": "C2",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "83-91"
+    },
+    {
+     "clause": "C3",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "553-556"
+    },
+    {
+     "clause": "C3",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "62-74"
+    },
+    {
+     "clause": "C3",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "166-189"
+    },
+    {
+     "clause": "C3",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "284-302"
+    },
+    {
+     "clause": "C3",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "328-344"
+    },
+    {
+     "clause": "C4",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "553-553"
+    },
+    {
+     "clause": "C4",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "62-74"
+    },
+    {
+     "clause": "C5",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "559-559"
+    },
+    {
+     "clause": "C5",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "304-326"
+    },
+    {
+     "clause": "C6",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "559-559"
+    },
+    {
+     "clause": "C6",
+     "file": "httpx-0.28.1/httpx/_urls.py",
+     "sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+     "lines": "233-242"
+    },
+    {
+     "clause": "C6",
+     "file": "httpx-0.28.1/httpx/_urlparse.py",
+     "sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+     "lines": "177-184"
+    },
+    {
+     "clause": "C7",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "552-552"
+    },
+    {
+     "clause": "C8",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "561-565"
+    },
+    {
+     "clause": "C8",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "166-189"
+    },
+    {
+     "clause": "C8",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "284-302"
+    },
+    {
+     "clause": "C8",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "328-344"
+    },
+    {
+     "clause": "C9",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "561-561"
+    },
+    {
+     "clause": "C10",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "569-569"
+    },
+    {
+     "clause": "C10",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "166-189"
+    },
+    {
+     "clause": "C10",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "284-302"
+    },
+    {
+     "clause": "C10",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "328-344"
+    },
+    {
+     "clause": "C11",
+     "file": "httpx-0.28.1/httpx/_client.py",
+     "sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+     "lines": "571-571"
+    },
+    {
+     "clause": "C11",
+     "file": "httpx-0.28.1/httpx/_models.py",
+     "sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+     "lines": "195-200"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.HttpxRedirectHeaders.RedirectHeaders",
+  "function": "Assure.HttpxRedirectHeaders.redirectHeaders",
+  "join": "Assure.HttpxRedirectHeaders.redirectHeaders_iff",
+  "domain": "Assure.HttpxRedirectHeaders.inDomain",
+  "entry": "Assure.HttpxRedirectHeaders.redirectHeadersRun",
+  "entry_sound": "Assure.HttpxRedirectHeaders.redirectHeadersRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The interpreter's own rules, which clauses 0 to 11 lean on and no cited line of the release carries: that `MutableMapping.pop` with a default reads the key by the subscript and, where that finds it, deletes it, and returns the default where the subscript raises `KeyError`; that `bytes.lower` changes the ASCII capitals alone; that `str.upper` and `str.lower` leave a str of ASCII capitals, and of lowercase letters, digits, hyphens and dots, unchanged; that `encode` and `decode` with \"ascii\", \"utf-8\" or \"iso-8859-1\" are the identity on ASCII text; that `bytes.decode` answers the same bytes alike each time under one encoding, and raises nothing under \"iso-8859-1\"; that an f-string writes an int in decimal; and the list operations the cited lines use. The library's metadata allows Python 3.8 and later (`requires-python = \">=3.8\"`, `pyproject.toml` line 9).",
+   "work": "A cited reading of that interpreter's source for these types, or a model of them; for another interpreter release, the run repeated on it."
+  },
+  {
+   "what": "The choice `Headers.encoding` makes among its three encodings (`httpx/_models.py` 166-189): clause 0 states why no choice changes an entry and why no decode raises, the model holds no encoding, and no outcome tells the three apart; the cases hold header bytes for each of the three, and a raise that does not happen is shown by no case beyond them.",
+   "work": "The three encodings as a case split in the model with each decode stated, against a model of the interpreter's three codecs."
+  },
+  {
+   "what": "A call on a `Client` or an `AsyncClient`, or on a client made with arguments: both classes take the method from `BaseClient` and neither defines its own (`httpx/_client.py` 594 and 1307 open the two classes), and the method reads nothing of the client, but every case calls it on a `BaseClient` made with no argument.",
+   "work": "Cases on a `Client` and on an `AsyncClient`, each made with and without arguments."
+  },
+  {
+   "what": "A scheme other than \"http\" and \"https\": the model's `Scheme` holds two (a type restriction of the entry point's `reqScheme` and `scheme`); for \"ws\", \"wss\" and \"ftp\" `normalize_port` knows a default port that `_port_or_default` does not, so the origin test reads None for a URL that held its default port.",
+   "work": "An input kind for every scheme `urlparse` accepts, with both tables of default ports stated, and cases."
+  },
+  {
+   "what": "A host given with capitals, in IDNA form, with characters outside ASCII, as an IPv4 or IPv6 address, of more than 63 characters, or holding characters `quote` escapes: `urlparse` and the `host` property change it, `netloc` writes an IPv6 host in brackets, and `urlparse`, which `URL.__init__` calls in the build step that makes the URL, raises `InvalidURL` for a host longer than the release's own threshold `MAX_URL_LENGTH`, 65536 characters (`httpx/_urlparse.py` 29 and 266-269; `httpx/_urls.py` 116-117), before `_redirect_headers` is called, and the model's program has no outcome for that raise: it gives `Outcome.returned` for every input and never `Outcome.raised`.",
+   "work": "A model of `encode_host`, of `quote`, of the `host` property and of the length test with its `InvalidURL`, and cases; for the length, a replay that closes an equation over a literal host of 65536 characters, a case on that threshold and one past it, and an outcome the program gives for the raise."
+  },
+  {
+   "what": "A port equal to its scheme's default, which `normalize_port` turns into None, a negative port and a port above 65535.",
+   "work": "`normalize_port` stated in the model, and cases."
+  },
+  {
+   "what": "A port given as a `bool` or as another subclass of `int`: `URL.__init__` accepts it by its `isinstance` test (`httpx/_urls.py` 94-105) and `urlparse` writes it with `str` (`httpx/_urlparse.py` 235-237), and the entry point's `Option Nat` cannot hold it (a type restriction).",
+   "work": "An input kind for the port keyword's class, with `normalize_port` stated, and cases."
+  },
+  {
+   "what": "A scheme, a host, the request's method or `method` given as an instance of a subclass of `str`: `URL.__init__` accepts a keyword by its `isinstance` test (`httpx/_urls.py` 94-105), and the release then calls the value's own methods (`host.isascii()` and `host.lower()` at `httpx/_urlparse.py` 379 and 386, `method.upper()` at `httpx/_models.py` 398) and compares `method` as it was given (`httpx/_client.py` 561), so such a value is outside the statement, and the entry point's types cannot hold it (a type restriction).",
+   "work": "An input kind for the class of each of those values, and cases."
+  },
+  {
+   "what": "A URL made from a str in place of keyword arguments, or carrying a user, a password, a path, a query or a fragment: the method reads none of them, and their parse is not stated.",
+   "work": "A model of `urlparse` for those parts, and cases."
+  },
+  {
+   "what": "A header list given as str pairs, as a dict or as a `Headers` object (a type restriction of the entry point's `headers`), and a request made with no `stream` argument, whose headers `_prepare` completes with `Host` and `Content-Length` entries (`httpx/_models.py` 441-460).",
+   "work": "A model of the `Headers` constructor's other branches and of `Request.__init__` with `_prepare`, and cases."
+  },
+  {
+   "what": "A method or a request method of other characters: `Request` upper-cases the request's method and the method's own argument may be any str.",
+   "work": "An input kind for a method as any str, with `str.upper` stated, and cases."
+  },
+  {
+   "what": "The headers the redirect request is sent with: `_build_redirect_request` (`httpx/_client.py` 475-492, which calls the method at line 482) makes a `Request` from the result, with the client's cookies, which can add a `Cookie` entry through `Cookies.set_cookie_header` (`httpx/_models.py` 403-404), and, where `_redirect_stream` returns None, through `_prepare` (`httpx/_models.py` 441-460), which can add `Host` and `Content-Length` entries; the method `_redirect_method` chooses (`httpx/_client.py` 494-515), the URL `_redirect_url` builds (517-544) and the body `_redirect_stream` keeps are not stated; nor are the loop of `Client._send_handling_redirects` (964-999, which calls `_build_redirect_request` at line 988 for a response whose `has_redirect_location` is true, whether or not `follow_redirects` is true), its count against `max_redirects`, its event hooks, and the flow of the `Auth` object that `_send_handling_auth` runs on the response after the redirects (`httpx/_client.py` 930-962).",
+   "work": "One further node for each of `_redirect_method`, `_redirect_url` and `_redirect_stream`, then one for `_build_redirect_request` joined to this one, then one for `Client.send` with `follow_redirects` true."
+  },
+  {
+   "what": "The method is private to its module's class: the statement is of this release's text and of a direct call, and a later release may change it without notice.",
+   "work": "The run repeated at each release named."
+  },
+  {
+   "what": "The calls the method makes from its own frame: nothing but a reading of the cited lines shows that the method calls nothing outside them; no run has listed the calls made from its frame.",
+   "work": "A trace, in a run of the release, of the calls made from the method's frame, with the files the interpreter opened and the lines run."
+  },
+  {
+   "what": "The reading of a record that is not a return of a `Headers` whose `raw` is a list of pairs of byte strings, which reads to `Outcome.raised`: no listed case reaches that arm, since no case of the domain raises, so no case shows it right.",
+   "work": "The run's report of which arms of the reading were reached, and a case the library answers with a raise once the domain holds one."
+  },
+  {
+   "what": "A request URL's host outside the domain's form (`hostOk reqHost`): empty, holding a capital or a character other than a lowercase ASCII letter, a digit, a hyphen or a dot, holding no letter, beginning \"xn--\", or longer than 63 characters: the theorems hold for every list, and the form is where agreement is claimed, because only for such a host are the `host` property and the keyword given equal and the netloc free of brackets; the bound of 63 is a size bound, set so that a case on it stays a literal the kernel evaluates, and it stands inside the release's own threshold `MAX_URL_LENGTH`, 65536 characters (`httpx/_urlparse.py` 29 and 266-269), past which `urlparse` raises `InvalidURL` while `URL.__init__` makes the URL, before `_redirect_headers` is called, and the model's program has no outcome for that raise: it gives `Outcome.returned` for every input and never `Outcome.raised`.",
+   "work": "The item on hosts; for the length, a replay that closes an equation over a literal host of 65536 characters, a case on that threshold and one past it, and an outcome the program gives for the raise."
+  },
+  {
+   "what": "A request URL's port above 65535 or equal to its scheme's default (`portOk reqScheme reqPort`): the theorems hold for every natural; a default port is held by the URL as None, which the model's input cannot tell from an absent one, and no TCP port is above 65535.",
+   "work": "The item on ports."
+  },
+  {
+   "what": "The redirect URL's host outside the domain's form (`hostOk host`), for the same reason as the request's.",
+   "work": "The item on hosts."
+  },
+  {
+   "what": "The redirect URL's port above 65535 or equal to its scheme's default (`portOk scheme port`), for the same reason as the request's; a port on the bound 65535 is written by clause 6 in five digits.",
+   "work": "The item on ports."
+  },
+  {
+   "what": "A header byte of 256 or more (the conjunct over `headers`): the model's list of naturals can hold one and a byte string cannot.",
+   "work": "None beyond this conjunct; a case holds the byte 255, on the bound."
+  },
+  {
+   "what": "A request method outside the form (`methodOk reqMethod`): empty or holding a character other than an ASCII capital, where `Request` upper-cases it and the method's test compares the upper-cased text.",
+   "work": "The item on methods."
+  },
+  {
+   "what": "A method outside the form (`methodOk method`): empty or holding a character other than an ASCII capital, which the method compares as given.",
+   "work": "The item on methods."
+  },
+  {
+   "what": "A header list that is an instance of a subclass of `list`, a pair that is not of class exactly `tuple`, and a name or a value that is an instance of a subclass of `bytes`: clause 0 leaves each out; `_normalize_header_key` keeps such a name as given (`httpx/_models.py` 67-71) and the release then calls the name's own `lower` (162), which the clauses do not state.",
+   "work": "A statement over the value's own methods, with cases."
+  },
+  {
+   "what": "Code that changes the request, its headers, its URL or the redirect's URL while the call runs, and a name of the cited lines bound again after import: clause 0 leaves each out, whatever it changes.",
+   "work": "A statement of the call over the state at each of its steps, with cases."
+  },
+  {
+   "what": "A `request` that is an instance of a subclass of `Request`, a URL object or a `url` that is an instance of a subclass of `URL`, an instance of either class changed after its constructor returned, and an instance its constructor did not make, which `Request.__setstate__` can fill for a `Request` (`httpx/_models.py` 508-512): clause 0 leaves each out; the cited lines read `headers`, `url` and `method` on the request and `scheme`, `host`, `port` and `netloc` on a URL (`httpx/_client.py` 550-561 and 62-91), the release reads on the URL object `request` was made with its class and its `_uri_reference`, on which it calls `copy_with` (`httpx/_urls.py` 116-119, `httpx/_urlparse.py` 186-188), and what a subclass, a changed instance or an instance its constructor did not make gives for those reads the clauses do not state.",
+   "work": "An input kind for such an instance, with what each read gives, and cases."
+  },
+  {
+   "what": "A request made with a further argument (`params`, `cookies`, `content`, `data`, `files`, `json` or `extensions`), and a URL made with a positional argument or with a keyword other than `scheme`, `host` and `port`: clause 0 leaves each out; a `params` that is not None has the constructor make the request's `url` by `URL(url, params=params)` in place of `URL(url)` (`httpx/_models.py` 399), whose lines set the `query` keyword the URL is made with from it (`httpx/_urls.py` 107-114), a truthy `cookies` has the constructor evaluate `Cookies(cookies).set_cookie_header(self)` (`httpx/_models.py` 403-404), and a positional text or a `netloc` keyword can give a URL a host or a port that the `host` and `port` keywords did not give (`httpx/_urlparse.py` 240-242, 298-321).",
+   "work": "An input kind for each, with what the constructor makes of it, and cases."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

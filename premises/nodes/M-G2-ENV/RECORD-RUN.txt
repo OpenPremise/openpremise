@@ -1,0 +1,28 @@
+# M-G2-ENV RECORD evidence: grammar/G2EnvRun.lean (Assure.G2EnvRecord.recordCheck) over the pinned bytes
+# lean: Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+# LEAN_PATH=.lake/build/lib/lean (lake build of this tree); run from the repository root
+# sha256 of the inputs:
+14ec272aada7b8467dd8336835d14228ac407b2de394f21a9f69208562ac7146  grammar/G2/MODES.json
+31ebc581aa1b34608dc971528cb1b6c187f647473d6ff950e0ba5a4809524de4  grammar/G2/SCHEDULE.json
+1e9afc8bafbc05685dd9fcacff175dc4482c4c0a9e7c726d302a76207353cfcd  grammar/G2EnvRecord.lean
+56026b9c44cd42ef743250e273d3d22ef61e554a940b4ff55314f0422d19a087  grammar/G2EnvRun.lean
+de22b26de110b80a9ebd0344f540af0163ac20a80677d1ec64b70c30509501c4  grammar/G2.lean
+017b87c00e8f8d6a5307f021b8b948e4626b90c08308988a7742fca07cad86f8  grammar/K1Json.lean
+$ lean --run grammar/G2EnvRun.lean grammar/G2/MODES.json grammar/G2/SCHEDULE.json
+RECORD true
+exit 0
+$ lean --run grammar/G2EnvRun.lean PLANT/modes-drop-step.json grammar/G2/SCHEDULE.json
+RECORD false
+exit 1
+$ lean --run grammar/G2EnvRun.lean PLANT/modes-replay-live.json grammar/G2/SCHEDULE.json
+RECORD false
+exit 1
+$ lean --run grammar/G2EnvRun.lean grammar/G2/MODES.json PLANT/sched-undecided-live.json
+RECORD false
+exit 1
+$ lean --run grammar/G2EnvRun.lean PLANT/modes-dupkey.json grammar/G2/SCHEDULE.json
+RECORD false
+exit 1
+# planted files (not in the tree): modes-drop-step = MODES.json with degrade's last step dropped;
+# modes-replay-live = replay's source set to live_profile; sched-undecided-live = SCHEDULE.json with "profile"
+# added to undecided's reads; modes-dupkey = {"modes":[],"modes":[]} (refused by parse_unique).

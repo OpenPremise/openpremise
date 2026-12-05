@@ -1,0 +1,63 @@
+{
+ "collection": {
+  "server_version_num": 180007,
+  "unreadable_views": []
+ },
+ "roles": [
+  {
+   "rolname": "postgres",
+   "rolsuper": true,
+   "bootstrap": true,
+   "rolcanlogin": true,
+   "rolinherit": true,
+   "rolbypassrls": true
+  },
+  {
+   "rolname": "app_user",
+   "rolsuper": false,
+   "bootstrap": false,
+   "rolcanlogin": true,
+   "rolinherit": true,
+   "rolbypassrls": false
+  },
+  {
+   "rolname": "exempt_login",
+   "rolsuper": false,
+   "bootstrap": false,
+   "rolcanlogin": true,
+   "rolinherit": true,
+   "rolbypassrls": false
+  }
+ ],
+ "memberships": [],
+ "objects": [
+  {
+   "schema": "public",
+   "relname": "orders",
+   "relkind": "r",
+   "owner": "postgres",
+   "relacl": [
+    "postgres=arwdDxtm/postgres",
+    "app_user=arwd/postgres",
+    "exempt_login=arwd/postgres"
+   ],
+   "relrowsecurity": true,
+   "relforcerowsecurity": true
+  }
+ ],
+ "policies": [
+  {
+   "schema": "public",
+   "polrelid": "orders",
+   "polname": "orders_tenant",
+   "polcmd": "*",
+   "polroles": [
+    "app_user"
+   ],
+   "polpermissive": true,
+   "polqual": "(tenant_name = 'North West'::text)",
+   "polwithcheck": "(tenant_name = 'North West'::text)"
+  }
+ ],
+ "inherits": []
+}

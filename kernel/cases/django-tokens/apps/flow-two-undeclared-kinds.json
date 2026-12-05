@@ -1,0 +1,45 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  ""
+ ],
+ "proj/tokens.py": [
+  "from django.core import signing",
+  "",
+  "def read(pk, other):",
+  "    signed = signing.dumps(pk, salt='first')",
+  "    return signing.loads(signed, max_age=3600, salt='first')",
+  "",
+  "def read_other(pk, other):",
+  "    signed = signing.dumps(pk, salt='second')",
+  "    return signing.loads(signed, max_age=3600, salt='second')",
+  ""
+ ],
+ "proj/urls.py": [
+  "from django.urls import path",
+  "from proj import tokens",
+  "",
+  "def consume_first(request):",
+  "    return tokens.read(1, 2)",
+  "",
+  "def consume_other(request):",
+  "    return tokens.read_other(1, 2)",
+  "",
+  "urlpatterns = [",
+  "    path(\"first/\", consume_first),",
+  "    path(\"other/\", consume_other),",
+  "]",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ]
+}

@@ -1,0 +1,33 @@
+Genesis read record for P-RT-SONNET-5-5-READS-REQUIREMENTS-V1
+Premise ID: 0f046653060a8242facdce47ab4ab405bf241c71ea2e109e2ad155857ec2afa1
+Date: 2026-12-01
+Artefact SHA-256: 04a8e52a7971a46941bd8ac83629ad81a4919b1b3400e4b5c003c24ae2306243
+
+Pinned identity (serve/reading-tool/MANIFEST.json):
+- Combined sum (sha256): 04a8e52a7971a46941bd8ac83629ad81a4919b1b3400e4b5c003c24ae2306243
+- Release string: claude-sonnet-5-5+6ec90569d65b
+- Pinned model id: anthropic/claude-sonnet-5.5
+- Instructions (serve/reading-tool/INSTRUCTIONS.md): 6ec90569d65b6635c699d7fc2121e957eb22c3bc323963d773a6b8d637881d42
+- Reading function (serve/reading_tool.py): 60883b8d24f61feae814d094c6baff2acf5c3dc272003a35f213eb828e0322bb
+
+Sum rule:
+  SHA-256(model_id || LF || instructions_sha256_hex || LF || bytes(serve/reading_tool.py))
+
+Clause read:
+1. Scope of reading: reads one customer requirement line against one profile's
+   assure-core.profile.sentences/v3 kinds file (kernel/sentences/<profile>.json)
+   and outputs either a candidate obligation id with typed particulars or a
+   refusal; makes no compliance decision and reads no system-under-test facts.
+2. Identity sensitivity: any change to the model id, INSTRUCTIONS.md, or
+   reading_tool.py produces a new combined sum requiring a new premise row and
+   fresh measurement.
+3. Downstream gating: every reading emitted by the tool passes through the open
+   core's reading-grades and claims stages under the active reading floor before
+   affecting any claim.
+
+Retained limits (genesis footing):
+- L1: Single-hand genesis record; no round-trip measurement run has been sealed
+  for any kind yet (releases remain null until per-kind measurement runs clear).
+- L2: The three pinned files live in the product's private serving repository.
+- L3: The serving route (serve/writer.py) and its request parameters sit outside
+  the three-input sum.

@@ -1,0 +1,52 @@
+{
+ "requirements.txt": [
+  "django==5.2.7\n"
+ ],
+ "webapp/__init__.py": [],
+ "webapp/guards.py": [
+  "from functools import wraps\n",
+  "\n",
+  "def optional_user(view_func):\n",
+  "    @wraps(view_func)\n",
+  "    def _wrapped(request, *args, **kwargs):\n",
+  "        hdr = request.headers.get(\"X-Actor\")\n",
+  "        if hdr:\n",
+  "            request.actor_hint = hdr\n",
+  "        else:\n",
+  "            request.actor_hint = None\n",
+  "        return view_func(request, *args, **kwargs)\n",
+  "    return _wrapped\n"
+ ],
+ "webapp/settings.py": [
+  "import os\n",
+  "SECRET_KEY = os.environ.get(\"DJANGO_SIGNING\", \"placeholder\")\n",
+  "ROOT_URLCONF = \"webapp.urls\"\n",
+  "MIDDLEWARE = [\n",
+  "    \"django.middleware.security.SecurityMiddleware\",\n",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",\n",
+  "    \"django.middleware.common.CommonMiddleware\",\n",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",\n",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",\n",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n",
+  "]\n",
+  "INSTALLED_APPS = [\n",
+  "    \"django.contrib.auth\",\n",
+  "    \"django.contrib.contenttypes\",\n",
+  "    \"django.contrib.sessions\",\n",
+  "]\n"
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path\n",
+  "from . import views\n",
+  "urlpatterns = [path('feed/', views.feed)]\n"
+ ],
+ "webapp/views.py": [
+  "from django.http import HttpResponse\n",
+  "from .guards import optional_user\n",
+  "\n",
+  "@optional_user\n",
+  "def feed(request):\n",
+  "    return HttpResponse('feed')\n"
+ ]
+}

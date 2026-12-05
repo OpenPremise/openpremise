@@ -1,0 +1,617 @@
+[
+ {
+  "rule_id": "django_signout_route",
+  "profile": "python-django",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 5,
+  "input_kind": [
+   "django.signout"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "django.signout",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 0,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_missing"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_uncleared"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_role_guarded"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_listing_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "walk_not_read"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_form_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "outside_form"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_revocation_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_store_not_read"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_backend_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_engine_not_default"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_withheld"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_store_effect_not_read"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "IDENT-4"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "djangoa.q_signout",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "django_signout_obligation",
+  "profile": "python-django",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 2,
+  "source_order": 6,
+  "input_kind": [
+   "djangoa.q_signout"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "djangoa.q_signout",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 0,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "settings_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "settings_not_read"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "settings_not_declared"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "settings_not_declared"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "walk_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "walk_not_read"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "middleware_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "middleware_not_read"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "middleware_unbound"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "middleware_unbound"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "middleware_not_stock"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "middleware_not_stock"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "middleware_not_template"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "middleware_not_template"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "decorator_not_credited"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "decorator_not_credited"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "signin_middleware_absent"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "signin_middleware_absent"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "decorators_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "decorators_not_read"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "session_engine_not_default"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_engine_not_default"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "signin_backends_not_default"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "signin_backends_not_default"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "file_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "file_not_read"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "import_not_modelled"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "import_not_modelled"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_entry"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_entry"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_parameter_default_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_parameter_default_not_read"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_name_use_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_name_use_not_read"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_store_effect_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_store_effect_not_read"
+     },
+     {
+      "rank": 19,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_store_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_store_not_read"
+     },
+     {
+      "rank": 20,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_parts_use_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_parts_use_not_read"
+     },
+     {
+      "rank": 21,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_handed_on"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_handed_on"
+     },
+     {
+      "rank": 22,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "outside_form"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "outside_form"
+     },
+     {
+      "rank": 23,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 24,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "IDENT-4"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "django_signout_route",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "obligation"
+        },
+        "from_field": null,
+        "literal": "IDENT-4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "djangoa.signout_obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

@@ -1,0 +1,159 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing getattr-returns-the-very-object-held ==
+RETURNED (True, False, ['item', 'other'], ['item', 'other'])
+== end of listing ==
+== expected getattr-returns-the-very-object-held ==
+stood | RETURNED (True, False, ['item', 'other'], ['item', 'other'])
+== end of expected ==
+== listing getattr-held-function-over-a-def-of-the-class ==
+RETURNED (True, ['item'])
+== end of listing ==
+== expected getattr-held-function-over-a-def-of-the-class ==
+stood | RETURNED (True, ['item'])
+== end of expected ==
+== listing getattr-name-joined-at-run-time ==
+RETURNED (True, ['item'], 0)
+== end of listing ==
+== expected getattr-name-joined-at-run-time ==
+stood | RETURNED (True, ['item'], 0)
+== end of expected ==
+== listing setattr-stores-the-very-object ==
+RETURNED (True, ['first', 'second'])
+RETURNED (True, ['first'])
+RETURNED (True, ['first', 'second'])
+== end of listing ==
+== expected setattr-stores-the-very-object ==
+stood | RETURNED (True, ['first', 'second'])
+stood | RETURNED (True, ['first'])
+stood | RETURNED (True, ['first', 'second'])
+== end of expected ==
+== listing setattr-over-a-literal-and-a-def-of-the-class ==
+RETURNED (True, ['limit'], 10)
+RETURNED (True, ['reset'], 10)
+== end of listing ==
+== expected setattr-over-a-literal-and-a-def-of-the-class ==
+stood | RETURNED (True, ['limit'], 10)
+stood | RETURNED (True, ['reset'], 10)
+== end of expected ==
+== listing store-hook-called-and-nothing-stored ==
+CALL Guarded.__setattr__('colour')
+CALL Guarded.__setattr__('kept')
+RETURNED (2, True, True, True, True, ['kept'], 1)
+== end of listing ==
+== expected store-hook-called-and-nothing-stored ==
+stood | CALL Guarded.__setattr__('colour')
+stood | CALL Guarded.__setattr__('kept')
+stood | RETURNED (2, True, True, True, True, ['kept'], 1)
+== end of expected ==
+== listing store-hook-of-the-nearest-class-in-the-chain ==
+CALL Mid.__setattr__('size', 3)
+RETURNED []
+CALL Base.__setattr__('size', 4)
+RETURNED []
+== end of listing ==
+== expected store-hook-of-the-nearest-class-in-the-chain ==
+stood | CALL Mid.__setattr__('size', 3)
+stood | RETURNED []
+stood | CALL Base.__setattr__('size', 4)
+stood | RETURNED []
+== end of expected ==
+== listing item-store-on-the-mapping-does-not-reach-the-store-hook ==
+RETURNED (True, ['colour'])
+CALL Guarded.__setattr__('shade', 'dark')
+RETURNED ['colour']
+== end of listing ==
+== expected item-store-on-the-mapping-does-not-reach-the-store-hook ==
+stood | RETURNED (True, ['colour'])
+stood | CALL Guarded.__setattr__('shade', 'dark')
+stood | RETURNED ['colour']
+== end of expected ==
+== listing item-store-on-the-mapping-new-key-and-held-key ==
+RETURNED (True, ['item'])
+RETURNED (True, ['extra', 'item'])
+== end of listing ==
+== expected item-store-on-the-mapping-new-key-and-held-key ==
+stood | RETURNED (True, ['item'])
+stood | RETURNED (True, ['extra', 'item'])
+== end of expected ==
+== listing pop-a-held-key ==
+RETURNED (True, ['beta'])
+RETURNED (True, ['beta'])
+RETURNED (True, [])
+== end of listing ==
+== expected pop-a-held-key ==
+stood | RETURNED (True, ['beta'])
+stood | RETURNED (True, ['beta'])
+stood | RETURNED (True, [])
+== end of expected ==
+== listing pop-a-key-not-held ==
+RETURNED (True, ['alpha', 'beta'])
+RETURNED (True, ['alpha'])
+RETURNED (True, ['alpha'])
+== end of listing ==
+== expected pop-a-key-not-held ==
+stood | RETURNED (True, ['alpha', 'beta'])
+stood | RETURNED (True, ['alpha'])
+stood | RETURNED (True, ['alpha'])
+== end of expected ==
+== listing pop-on-an-empty-dict ==
+RETURNED (True, [])
+RETURNED (True, [])
+RETURNED None
+RETURNED (1, 'fallback', [])
+== end of listing ==
+== expected pop-on-an-empty-dict ==
+stood | RETURNED (True, [])
+stood | RETURNED (True, [])
+stood | RETURNED None
+stood | RETURNED (1, 'fallback', [])
+== end of expected ==
+== listing clear-a-dict-of-two-keys ==
+RETURNED (['alpha', 'beta'], 0, [])
+RETURNED (['first', 'second'], 0, [], [])
+== end of listing ==
+== expected clear-a-dict-of-two-keys ==
+stood | RETURNED (['alpha', 'beta'], 0, [])
+stood | RETURNED (['first', 'second'], 0, [], [])
+== end of expected ==
+== listing membership-in-a-set-display-of-two-texts ==
+RETURNED True
+RETURNED True
+RETURNED False
+RETURNED False
+RETURNED False
+== end of listing ==
+== expected membership-in-a-set-display-of-two-texts ==
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED False
+stood | RETURNED False
+stood | RETURNED False
+== end of expected ==
+== listing membership-in-a-set-built-by-add ==
+RETURNED True
+RETURNED True
+RETURNED False
+RETURNED False
+== end of listing ==
+== expected membership-in-a-set-built-by-add ==
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED False
+stood | RETURNED False
+== end of expected ==
+== listing membership-in-a-dict ==
+RETURNED True
+RETURNED True
+RETURNED False
+RETURNED False
+RETURNED False
+== end of listing ==
+== expected membership-in-a-dict ==
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED False
+stood | RETURNED False
+stood | RETURNED False
+== end of expected ==
+cases 16 expected 46 as_expected 46 lines_more 0

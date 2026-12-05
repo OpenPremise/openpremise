@@ -1,0 +1,85 @@
+{
+ "schema": "assure-core.node-evidence/v1",
+ "node": "P-TOOLCHAIN",
+ "pins": [
+  {
+   "child": "P-TOOLCHAIN-LEAN-RELEASE",
+   "tree_pins": [
+    {
+     "file": "ci/lean/TOOLCHAIN.json",
+     "file_sha256": "33c95349e0af1ca1526a4d35ffbea8bb64f33f00469ab520e6a65998781e0029",
+     "field": "version",
+     "value": "4.35.0"
+    },
+    {
+     "file": "ci/lean/TOOLCHAIN.json",
+     "field": "asset",
+     "value": "lean-4.35.0-linux.tar.zst"
+    },
+    {
+     "file": "ci/lean/TOOLCHAIN.json",
+     "field": "sha256",
+     "value": "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d"
+    },
+    {
+     "file": "ci/lean/TOOLCHAIN.json",
+     "field": "url",
+     "value": "https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst"
+    },
+    {
+     "file": "lean-toolchain",
+     "file_sha256": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+     "field": "(the whole line)",
+     "value": "leanprover/lean4:v4.35.0"
+    },
+    {
+     "file": "ci/tools/lean_check.py",
+     "file_sha256": "2663c133686378bbf93ec91c39bc1589aff89ceca49eb9fb182ed1ef9b396c96",
+     "field": "LEAN_VERSION",
+     "value": "4.35.0"
+    }
+   ],
+   "commit_pinned_in_tree": false,
+   "host_reading": {
+    "command": "lean --version",
+    "path": "/usr/local/bin/lean -> /opt/lean/lean-4.35.0-linux/bin/lean",
+    "output": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)"
+   },
+   "agreement": "version 4.35.0 agrees across lean-toolchain, ci/lean/TOOLCHAIN.json, lean_check's LEAN_VERSION and the host Lean; the host's commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc is the one the refinement plan names",
+   "findings": [
+    "ci/lean/TOOLCHAIN.json carries no commit field: the commit eb6cafb7... is pinned nowhere in the tree, so the tree pins the release by archive digest and version only",
+    "lean_check checks only that --lean reports `version 4.35.0,` (a stand-in printing that line with commit 0000... passes the toolchain check; it then fails every file closed, the axiom check not completing); the archive digest is checked by the workflows (rebuild-lean, spec-lean-rows) before the binary is used, not by lean_check",
+    "the host's archive was not available here (only the extracted /opt/lean/lean-4.35.0-linux), so the archive sha256 was not re-read on this host"
+   ],
+   "outside_the_core": "that the Lean 4.35.0 kernel type-checks soundly: a term it accepts at a Prop type, using only propext, Quot.sound and Classical.choice, is a proof in Lean's type theory; and that Lean.collectAxioms reports every axiom a constant depends on",
+   "evidence_that_would_bound_it": "the release's published digest re-read from the release page against TOOLCHAIN.json's sha256; a re-check of the proved files by an independent kernel (lean4checker or nanoda) over the same .olean files"
+  },
+  {
+   "child": "P-TOOLCHAIN-RUST-RELEASE",
+   "tree_pins": [
+    {
+     "file": "rust-toolchain.toml",
+     "file_sha256": "90a7ccd9ee9bc54a02761825a4e0107af06d817c84c26e32700b1e61c8995939",
+     "field": "toolchain.channel",
+     "value": "1.99.1"
+    },
+    {
+     "file": "rust-toolchain.toml",
+     "field": "toolchain.profile",
+     "value": "minimal"
+    }
+   ],
+   "host_reading": {
+    "command": "command -v cargo rustc",
+    "output": "neither present on this host: no Rust reading here"
+   },
+   "agreement": "rust-toolchain.toml names 1.99.1, as the refinement plan states; the build workflow's cargo job refuses a rustc whose --version is not `rustc 1.99.1 `",
+   "findings": [
+    "no digest of the Rust release is pinned in the tree (the channel string only; the workflow installs it with rustup)"
+   ],
+   "outside_the_core": "that rustc 1.99.1 compiles kernel/src as the Rust reference describes for that release, and that cargo 1.99.1 resolves an empty dependency set without network access",
+   "evidence_that_would_bound_it": "the release's dist manifest digest (channel-rust-1.99.1.toml) pinned in the tree beside the channel; the build workflow's offline build log on the landing commit"
+  }
+ ],
+ "ci_reading_beside_cargo_closure": "rebuild-build, job cargo, step `cargo build --locked --offline (empty CARGO_HOME, so no dependency can resolve)` followed by `git diff --exit-code -- Cargo.lock`"
+}

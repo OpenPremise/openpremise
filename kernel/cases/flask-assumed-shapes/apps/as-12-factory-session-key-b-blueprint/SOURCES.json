@@ -1,0 +1,59 @@
+{
+ "SHA256SUMS": [
+  "683f7cb501c3c9499db0757beb28346938751c9c2457e7836d7654353cc1ae82  app.py",
+  "42acb52bb245c3887acd1834d132a36a8bc95c620f95a87e77e995e1d43b21f2  declaration.json",
+  "20db5fe16109f5849949562563650565fb8b90e7d18f45537c86641f53d7fcec  office.py",
+  "88891c896605c67781ce081bd688a680cc44c1352056ab6840dd89424310585f  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "import os",
+  "",
+  "from flask import Flask",
+  "from office import office",
+  "",
+  "",
+  "SIGNING_KEY = os.environ[\"FLASK_SESSION_SIGNING_KEY\"]",
+  "if len(SIGNING_KEY.encode(\"utf-8\")) < 32:",
+  "    raise RuntimeError(\"The deployment must supply a strong session signing key\")",
+  "",
+  "",
+  "def create_app():",
+  "    app = Flask(__name__, static_folder=None)",
+  "    app.config.update(SECRET_KEY=SIGNING_KEY, SESSION_COOKIE_HTTPONLY=True,",
+  "                      SESSION_COOKIE_SECURE=True, SESSION_COOKIE_SAMESITE=\"Lax\")",
+  "    app.register_blueprint(office, url_prefix=\"/office\")",
+  "    return app",
+  ""
+ ],
+ "office.py": [
+  "from flask import Blueprint, abort, session",
+  "",
+  "ACTIVE_SEATS = frozenset({\"example-member\"})",
+  "",
+  "",
+  "def lookup_seat(seat):",
+  "    return seat in ACTIVE_SEATS",
+  "",
+  "",
+  "office = Blueprint(\"office\", __name__)",
+  "",
+  "",
+  "@office.before_request",
+  "def require_office_seat():",
+  "    seat = session.get(\"seat\")",
+  "    if not isinstance(seat, str) or not seat or lookup_seat(seat) is not True:",
+  "        abort(401)",
+  "",
+  "",
+  "@office.get(\"/summary\")",
+  "def summary():",
+  "    return {\"section\": \"office\"}",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

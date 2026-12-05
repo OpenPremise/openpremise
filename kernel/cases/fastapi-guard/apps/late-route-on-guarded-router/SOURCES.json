@@ -1,0 +1,30 @@
+{
+ "app/main.py": [
+  "from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request",
+  "",
+  "app = FastAPI()",
+  "",
+  "",
+  "async def guard(request: Request):",
+  "    if not request.headers.get(\"x-key\"):",
+  "        raise HTTPException(status_code=401, detail=\"no key\")",
+  "    return 1",
+  "",
+  "",
+  "router = APIRouter(dependencies=[Depends(guard)])",
+  "",
+  "",
+  "@router.get(\"/items\")",
+  "async def items():",
+  "    return {}",
+  "",
+  "",
+  "app.include_router(router)",
+  "",
+  "",
+  "@router.get(\"/late\")",
+  "def late():",
+  "    return {\"ok\": True}",
+  ""
+ ]
+}

@@ -1,0 +1,657 @@
+{
+  "schema": "openpremise.public-wording.rows/v1",
+  "tool": "ci/tools/public_wording.py",
+  "rows": [
+    {
+      "id": "row_01_documents",
+      "description": "Markdown, plain text, and root LICENSE lines listed by path and line.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add sample documents",
+          "files": {
+            "README.md": "# Example Tool\n\nReads public strings.\n",
+            "docs/guide.txt": "First line of guide.\nSecond line of guide.\n",
+            "LICENSE": "Apache License\nVersion 2.0\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_01_documents.txt",
+      "expected_sha256": "f8ce927e33536bd8266c1580faf020756a0febe7bd1640cae7894bc8e64b6def",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_02_program_text",
+      "description": "Python, Rust, and workflow public program strings listed by path and line.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add sample programs",
+          "files": {
+            ".github/workflows/check.yml": "name: check\non: [pull_request]\njobs:\n  verify:\n    runs-on: ubuntu-24.04\n    steps:\n      - name: Announce\n        run: |\n          echo \"Build check started\"\n          printf \"Status: %s\\n\" \"ok\"\n      - name: Post summary\n        with:\n          title: \"Public check summary\"\n          summary: \"All public checks finished.\"\n          body: \"Review the attached output.\"\n          commit-message: \"Update generated tables\"\n",
+            "src/lib.rs": "fn run() -> Result<(), String> {\n    println!(\"Kernel started\");\n    eprintln!(\"Warning emitted\");\n    let _ = Some(1).expect(\"Expected value present\");\n    if false {\n        panic!(\"Unexpected state\");\n    }\n    Err(\"Invalid manifest\".to_string())\n}\n",
+            "tools/cli.py": "import logging\nimport sys\n\ndef main(out):\n    print(\"Ready to start\")\n    logging.warning(\"Low disk space\")\n    out.write(\"Report written\")\n    if False:\n        raise ValueError(\"Missing input file\")\n    sys.exit(\"Stopped cleanly\")\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_02_program_text.txt",
+      "expected_sha256": "8cb3d32703ca96f71ef178e02f959290353d74664a3a10c25043574dc3c6396e",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_03_served_data",
+      "description": "Claims table, kinds, premises, and footing served data by JSON pointer plus READ/SECOND texts.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add sample served data",
+          "files": {
+            "kernel/profiles/sample/CLAIMS-TABLE.json": "{\n  \"schema\": \"assure-core.claims.answer-table/v1\",\n  \"profile_id\": \"sample-profile\",\n  \"no_case\": {\n    \"word\": \"no_case\",\n    \"work\": \"Supply a matching input file.\"\n  },\n  \"answer_items\": {\n    \"items\": {\n      \"missing_setting\": {\n        \"what\": \"Required setting is absent.\",\n        \"work\": \"Add the setting to configuration.\"\n      }\n    }\n  },\n  \"lines\": [\n    {\n      \"obligation_id\": \"OB-1\",\n      \"work\": \"Provide complete inputs.\",\n      \"disproven_rests_on_nothing\": \"No disproven branch exists for this rule.\",\n      \"unproved\": [\n        {\n          \"what\": \"No theorem is attached.\",\n          \"work\": \"Attach a theorem.\"\n        }\n      ],\n      \"limits\": [\n        {\n          \"what\": \"Applies to version 1 only.\",\n          \"work\": \"Extend to version 2.\"\n        }\n      ]\n    }\n  ]\n}\n",
+            "kernel/profiles/sample/group/KINDS.answers.json": "{\n  \"schema\": \"assure-core.vocab.kind-file/v1\",\n  \"name\": \"sample_kinds\",\n  \"kinds\": [\n    {\n      \"id\": \"sample.state\",\n      \"operands\": [\n        {\n          \"name\": \"status\",\n          \"type\": \"string\",\n          \"words\": [\n            \"holds\",\n            \"fails\"\n          ]\n        }\n      ]\n    }\n  ]\n}\n",
+            "premises/PREMISES.json": "{\n  \"schema\": \"assure-core.premise/v1\",\n  \"premises\": [\n    {\n      \"id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"statement\": \"The parser rejects empty configuration files.\",\n      \"limit_items\": [\n        {\n          \"not_established\": \"Behaviour on binary files.\",\n          \"work\": \"Add a binary input case.\"\n        }\n      ]\n    }\n  ]\n}\n",
+            "premises/footings/aaaa.json": "{\n  \"schema\": \"assure-core.premise-footing/v1\",\n  \"kind\": \"read\",\n  \"premise\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"read\": {\n    \"path\": \"premises/footings/aaaa/READ.txt\",\n    \"sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n  },\n  \"second\": {\n    \"path\": \"premises/footings/aaaa/SECOND.txt\",\n    \"sha256\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"\n  },\n  \"not_established\": [\n    {\n      \"what\": \"Behaviour on release 2.\",\n      \"work\": \"Read release 2 sources.\"\n    }\n  ]\n}\n",
+            "premises/footings/aaaa/READ.txt": "Primary reading confirms empty files are rejected.\n",
+            "premises/footings/aaaa/SECOND.txt": "Second reading agrees with primary reading.\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_03_served_data.txt",
+      "expected_sha256": "1125409f9ecabb1e93f2bc77b8c49c2318003d0b0a29927941e412d46127ffe0",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_04_exclusions",
+      "description": "Comments, identifiers, binary assets, and fixture inputs excluded while expected outputs are taken.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add exclusion test cases",
+          "files": {
+            "assets/icon.png": {
+              "hex": "89504e470d0a1a0a0000000d49484452"
+            },
+            "kernel/cases/sample/EXPECTED.txt": "Expected case output line\n",
+            "kernel/cases/sample/apps/case1/SOURCES.json": "{\"note\": \"Fixture input ignored\"}\n",
+            "oracle/public/k1/inputs/demo/app.py": "print(\"Fixture input python ignored\")\n",
+            "src/app.rs": "// Rust line comment ignored\n/* Block comment /* nested */ ignored */\nfn helper() {\n    let unused_id = \"not printed\";\n    println!(\"Visible rust message\");\n}\n#[cfg(test)]\nmod tests {\n    fn t() { println!(\"Unit test message ignored\"); }\n}\n",
+            "tools/app.py": "# This comment must not appear\n\"\"\"Module docstring must not appear.\"\"\"\ninternal_identifier = \"unprinted internal value\"\nprint(\"Visible output only\")\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_04_exclusions.txt",
+      "expected_sha256": "00b40d014cdbbae2a1d720bb5c7b26ba963529c60e98c77fd7dc14764f2f7d5a",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_05_diff_change_move_add_remove",
+      "description": "Diff reports added, removed, changed-in-place, and moved (removed+added+MOVED) strings.",
+      "command": "diff",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Base revision",
+          "files": {
+            "README.md": "Unchanged line.\nOriginal sentence.\nSentence that moves.\nSentence to remove.\n"
+          }
+        },
+        {
+          "message": "Head revision with add, remove, change, and move",
+          "files": {
+            "README.md": "Unchanged line.\nUpdated sentence.\n",
+            "docs/moved.md": "Sentence that moves.\n",
+            "docs/added.md": "Brand new sentence.\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_05_diff_change_move_add_remove.txt",
+      "expected_sha256": "6ef8f6b68f24fc06ded927c79af487e77cb7be1a0405214db133e285be98836b",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_06_never_read_path",
+      "description": "Never-read paths are listed and counted without opening their blobs.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add restricted paths beside public file",
+          "files": {
+            ".env": "SENTINEL_MUST_NOT_APPEAR=1\n",
+            "README.md": "Public line.\n",
+            "auth/note.txt": "SENTINEL_MUST_NOT_APPEAR_AUTH\n",
+            "credentials/note.txt": "SENTINEL_MUST_NOT_APPEAR_CRED\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_06_never_read_path.txt",
+      "expected_sha256": "7be440cbc7d1a681bcf799591a42d23635f7ff88f565f76a9c2d9667b145fa95",
+      "match_mode": "exact",
+      "forbidden_substrings": [
+        "SENTINEL_MUST_NOT_APPEAR"
+      ]
+    },
+    {
+      "id": "row_07_not_read_unparseable",
+      "description": "Unparseable document, Python, Rust, workflow, and JSON files are printed NOT_READ and counted.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add unparseable files for each class",
+          "files": {
+            ".github/workflows/bad.yml": "\tbad_tab: true\n",
+            "docs/corrupt.md": {
+              "hex": "48656c6c6fff800a"
+            },
+            "premises/PREMISES.json": "{invalid json\n",
+            "src/bad.rs": "fn main() { println!(\"unterminated ); }\n",
+            "tools/bad.py": "def broken(:\n    pass\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_07_not_read_unparseable.txt",
+      "expected_sha256": "81eff2b09a5d1764927bb30d8b864797a6442c3b6e1fca33806c6e94f79f55f7",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_08_escaping_newline_tab_nonascii",
+      "description": "Strings holding line breaks, tabs, and non-ASCII letters are printed whole and safely on one line.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add strings with line breaks, tabs, and non-ASCII letters",
+          "files": {
+            "README.md": "Heading\twith\ttab and na\u00efve \u03a9\n",
+            "premises/PREMISES.json": "{\n  \"schema\": \"assure-core.premise/v1\",\n  \"premises\": [\n    {\n      \"id\": \"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\n      \"statement\": \"Clause \u03b1:\\tvalue\\nSecond line \u2014 na\u00efve\",\n      \"limit_items\": []\n    }\n  ]\n}\n",
+            "src/msg.rs": "fn f() { println!(\"caf\u00e9\\trow1\\nrow2\"); }\n",
+            "tools/msg.py": "print(\"first\\nsecond\\tcol\\tna\u00efve \u03a9\")\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_08_escaping_newline_tab_nonascii.txt",
+      "expected_sha256": "abc560489c31f78ab827a03b950401edd57b76a359c75512468b41f724602181",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_09_pinned_tree_e683a504",
+      "description": "Repository tree at commit e683a504154bfff97e19e3bf6c8c46dc750aa63a matches its pinned list count line.",
+      "command": "list",
+      "store_kind": "repo_commit",
+      "commit": "e683a504154bfff97e19e3bf6c8c46dc750aa63a",
+      "expected_file": "expected/row_09_pinned_tree_e683a504.txt",
+      "expected_sha256": "9ed595eb790e13da2e8ba5d7299cacb686a2b59fbc8cc3500f160de06762f151",
+      "match_mode": "count_line"
+    },
+    {
+      "id": "row_10_output_buffers_and_rust_consts",
+      "description": "Python output-buffer lists and Rust multi-word constants/format! captured; #[cfg(test)] submodules skipped.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add output buffer and Rust constant cases",
+          "files": {
+            "src/helper_tests.rs": "fn check_hidden() {\n    println!(\"Test-only submodule text must be skipped\");\n}\n",
+            "src/mod.rs": "const NOTICE_TEXT: &str = \"Checked by default rules only.\";\nconst SCHEMA_ID: &str = \"example.schema/v1\";\n#[cfg(test)]\nmod helper_tests;\npub fn fmt_status(name: &str) -> String {\n    format!(\"Status for {name}: complete\")\n}\n",
+            "tools/report.py": "def render():\n    lines = []\n    lines.append(\"Summary: all checks passed\")\n    lines.append(\"Detail: %s\" % \"ok\")\n    return lines\n\ndef main():\n    out = render()\n    print(\"\\n\".join(out))\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_10_output_buffers_and_rust_consts.txt",
+      "expected_sha256": "8cde567c54dd02bb888f73e4cc6e7765b5963b594e3bfe7ec8f506a704291148",
+      "match_mode": "exact"
+    },
+    {
+      "id": "row_11_rust_cfg_not_test_and_unclosed",
+      "description": "Rust cfg(not(test)) production code is read, cfg(test) is skipped, and unclosed strings or brackets print NOT_READ.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add Rust cfg(not(test)) and unclosed syntax fixtures",
+          "files": {
+            "src/a.rs": "#[cfg(not(test))]\nfn shown() { println!(\"a word a user reads here\"); }\nfn other() { println!(\"second word shown here\"); }\nconst TAG: &str = \"release-tag\";\n#[cfg(test)]\nmod t { fn x() { println!(\"a test only word here\"); } }\n",
+            "src/b.rs": "fn broken( { println!(\"hi there you\"\n",
+            "src/c.rs": "fn unclosed_only( { println!(\"never closed\"); }\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_11_rust_cfg_not_test_and_unclosed.txt",
+      "match_mode": "exact",
+      "expected_sha256": "093ea1c4b6081cd98c8275a4a7b6b55a2eae0b27a94e89c1b3d5af52891fc896"
+    },
+    {
+      "id": "row_12_python_all_literals_and_subparser",
+      "description": "Every non-empty Python string literal outside docstrings is listed with SHOWN or LITERAL mark, including subparser helps, local variables, helper returns, format args, and f-string parts.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add Python all-literals and subparser fixture",
+          "files": {
+            "tools/tool.py": "\"\"\"Module docstring omitted.\"\"\"\nimport argparse, sys\ndef render():\n    return \"a returned message text\\n\"\ndef main():\n    ap = argparse.ArgumentParser(description=\"A described tool here.\")\n    sub = ap.add_subparsers(dest=\"c\")\n    p = sub.add_parser(\"list\", help=\"List every public thing now.\")\n    p.add_argument(\"--x\", help=\"An argument help here.\")\n    msg = \"a local message text\"\n    print(msg)\n    sys.stdout.write(render())\n    print(\"%s: %s\" % (\"p\", \"a reason on the right\"))\n    print(f\"count={1} done\")\nmain()\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_12_python_all_literals_and_subparser.txt",
+      "match_mode": "exact",
+      "expected_sha256": "ad21fe1ff774f712ac2d490f94d9041cab5ad51a7404084ef5b354dc8b638c81"
+    },
+    {
+      "id": "row_13_workflow_names_run_heredoc_and_bad_yaml",
+      "description": "Workflow names, every run line including printf args, redirected echo, heredoc body, and sibling keys after run blocks are listed; malformed YAML prints NOT_READ.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add workflow names, run block, heredoc, and bad YAML fixtures",
+          "files": {
+            ".github/workflows/w.yml": "name: the workflow title\non: push\njobs:\n  check:\n    name: the job title here\n    runs-on: ubuntu-latest\n    steps:\n      - name: the step title here\n        run: |\n          SET_VAR=1\n          echo \"an echoed line here\"\n          printf \"%s\\n\" \"a printf argument here\"\n          >&2 echo \"a redirected echo here\"\n          cat <<EOF >> \"$GITHUB_STEP_SUMMARY\"\n          Summary body inside heredoc\n          EOF\n        with:\n          title: \"Sibling title after run block\"\n",
+            ".github/workflows/bad_quote.yml": "name: \"unclosed quote\non: push\n",
+            ".github/workflows/bad_line.yml": "name: valid title\nstray line without colon\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_13_workflow_names_run_heredoc_and_bad_yaml.txt",
+      "match_mode": "exact",
+      "expected_sha256": "9e46e1aecab76199049128d0e24b9df049293f6b505b784eac618157f53edc1a"
+    },
+    {
+      "id": "row_14_served_wrong_root_and_extra_keys",
+      "description": "Served data files with wrong root, unknown schema, or wrong field type print NOT_READ; valid files emit every text field whatever its key.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add served data shape errors and extra-key fixture",
+          "files": {
+            "premises/REASONS.json": "[]\n",
+            "kernel/vocab/STATUS.json": "{\"schema\": \"example.unknown/v99\", \"statuses\": []}\n",
+            "premises/PREMISES.json": "{\"schema\": \"assure-core.premise/v1\", \"premises\": \"not-a-list\"}\n",
+            "kernel/vocab/REASONS.json": "{\"schema\": \"assure-core.vocab.reasons/v1\", \"reasons\": [{\"id\": \"answer_word\", \"extra_note\": \"Added field is still listed.\"}]}\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_14_served_wrong_root_and_extra_keys.txt",
+      "match_mode": "exact",
+      "expected_sha256": "9f4bb05be2365193fe05af68d756be2ebd47bc1ebbaff95e451d2fdc60003861"
+    },
+    {
+      "id": "row_15_symlink_and_restricted_basename",
+      "description": "Tracked symbolic links are listed as SYMLINK without opening; files named auth.* or credentials.* are NEVER_READ while substring product filenames stay readable.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add symlink and restricted basename fixtures",
+          "files": {
+            "real.md": "a document line\n",
+            "link.md": {
+              "symlink": "real.md"
+            },
+            "auth.json": "SENTINEL_MUST_NOT_APPEAR_AUTH_FILE\n",
+            "credentials.txt": "SENTINEL_MUST_NOT_APPEAR_CRED_FILE\n",
+            "tools/credentials_note.py": "print(\"Readable product file\")\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_15_symlink_and_restricted_basename.txt",
+      "match_mode": "exact",
+      "forbidden_substrings": [
+        "SENTINEL_MUST_NOT_APPEAR",
+        "DOCUMENT\tlink.md"
+      ],
+      "expected_sha256": "146766163097702f0c045fd92bd56c0208b49e161871a8c2ff9212933714a565"
+    },
+    {
+      "id": "row_16_tool_own_files_self_list",
+      "description": "Every non-empty string literal outside docstrings in public_wording.py and run_rows.py appears in the tool's own list output.",
+      "command": "list",
+      "store_kind": "self_list",
+      "targets": [
+        "ci/tools/public_wording.py",
+        "ci/tools/public_wording/run_rows.py"
+      ],
+      "expected_file": "expected/row_16_tool_own_files_self_list.txt",
+      "match_mode": "self_list",
+      "expected_sha256": "3f31b8853e2884e2929a48dbe692dea8a51270b771632a2b62b42b66c1585467"
+    },
+    {
+      "id": "row_17_rust_inner_cfg_test_and_escaped_quote",
+      "description": "Rust inner #![cfg(test)] inside a nested mod skips only that mod while preserving surrounding production strings; file-level #![cfg(test)] skips the file; escaped single-quote char literals once and twice on a line lex cleanly.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add Rust inner cfg(test) and escaped char quote fixtures",
+          "files": {
+            "src/inner.rs": "pub fn prod() { println!(\"production message before the test module\"); }\nmod tests {\n    #![cfg(test)]\n    fn t() { println!(\"a test only message\"); }\n}\npub fn later() { println!(\"production message after the test module\"); }\n",
+            "src/whole_test.rs": "#![cfg(test)]\nfn only_test() { println!(\"whole test file ignored\"); }\n",
+            "src/quote_once.rs": "fn g() { let qs = ['\\'','\"']; println!(\"message after one escaped quote\"); }\n",
+            "src/quote_twice.rs": "fn f() { let a = ['\\'','\"']; println!(\"a message between two quote arrays\"); let b = ['\\'','\"']; }\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_17_rust_inner_cfg_test_and_escaped_quote.txt",
+      "match_mode": "exact",
+      "expected_sha256": "21c3d7ca70d1b1f327d3100ece63d4e728136596f6d7f010b370c9a973a2fec0"
+    },
+    {
+      "id": "row_18_workflow_all_scalars_and_flow_mappings",
+      "description": "Every workflow YAML scalar value is listed across block and flow forms (including run-name, env, flow steps, and flow with mappings), marked SHOWN for forge-shown keys and run lines, LITERAL otherwise.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add workflow all-scalars and flow-mapping fixture",
+          "files": {
+            ".github/workflows/flow.yml": "name: plain title\nrun-name: \"the run title a reader sees\"\non: [push, pull_request]\nenv:\n  NOTICE: \"Deprecated check\"\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - { name: \"a flow step title\", run: 'echo \"a flow step echo\"' }\n      - name: Post\n        with: { title: \"a flow with title\", body: \"a flow with body\", tag: \"v1\" }\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_18_workflow_all_scalars_and_flow_mappings.txt",
+      "match_mode": "exact",
+      "expected_sha256": "69ad28700063565f24555bb236bc318b78c824e928c415de53fc913f1eb31212"
+    },
+    {
+      "id": "row_19_workflow_malformed_flow_and_scalar_tail",
+      "description": "Malformed workflow YAML with trailing text or unclosed quotes after a closed flow collection, unquoted continuation after a closed quoted scalar, or misaligned dedent prints NOT_READ.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add malformed workflow flow, quoted-scalar tail, and dedent fixtures",
+          "files": {
+            ".github/workflows/bad_flow_tail.yml": "name: ok\non: [push] trailing garbage\n",
+            ".github/workflows/bad_flow_quote.yml": "name: ok\non: [push] \"unclosed\n",
+            ".github/workflows/bad_after_quote.yml": "name: \"ok\"\n  stray unquoted text\n",
+            ".github/workflows/bad_dedent.yml": "jobs:\n    build:\n      runs-on: ubuntu-latest\n  misaligned: true\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_19_workflow_malformed_flow_and_scalar_tail.txt",
+      "match_mode": "exact",
+      "expected_sha256": "e88c2bf207b35644a0e914aa9617b477b2ff6d5c30529adef9b3a6c08159e6f4"
+    },
+    {
+      "id": "row_20_served_null_required_and_expected_json",
+      "description": "Served JSON required fields set to null print NOT_READ; valid expected-output JSON files list every text field by JSON pointer while malformed expected-output JSON prints NOT_READ.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add null required served JSON and expected JSON fixtures",
+          "files": {
+            "premises/PREMISES.json": "{\"schema\": \"assure-core.premise/v1\", \"premises\": null}\n",
+            "kernel/profiles/sample/CLAIMS-TABLE.json": "{\"schema\": \"assure-core.claims.answer-table/v1\", \"lines\": null}\n",
+            "premises/footings/aaaa.json": "{\"schema\": \"assure-core.premise-footing/v1\", \"kind\": null, \"premise\": null}\n",
+            "kernel/vocab/REASONS.json": "{\"schema\": \"assure-core.vocab.reasons/v1\", \"reasons\": null}\n",
+            "cases/x/EXPECTED.json": "{\"note\": \"an expected json text a reader sees\"}\n",
+            "cases/x/EXPECTED.txt": "an expected text line\n",
+            "cases/x/EXPECTED-BAD.json": "{not valid json\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_20_served_null_required_and_expected_json.txt",
+      "match_mode": "exact",
+      "expected_sha256": "599f6d4c6b2c4eacd8e7afd2123c1010871854c03f70f0374960c6c16c7ec217"
+    },
+    {
+      "id": "row_21_tripwire_pinned_tree",
+      "description": "Independent six-class tripwire over pinned commit e683a504154bfff97e19e3bf6c8c46dc750aa63a compares per-file string counts across documents, expected outputs, served data, Python, Rust, and workflows using independent readers and exclusion rules, printing every allowance-used file.",
+      "command": "list",
+      "store_kind": "tripwire_commit",
+      "commit": "e683a504154bfff97e19e3bf6c8c46dc750aa63a",
+      "expected_file": "expected/row_21_tripwire_pinned_tree.txt",
+      "match_mode": "tripwire",
+      "expected_sha256": "d52b1639351397776ee43205eb2744c7b4b601833fc4828b205fe7606bba923a"
+    },
+    {
+      "id": "row_22_spec_suite_readme_and_replaced_why",
+      "description": "Direct suite READMEs and direct suite REPLACED.json top-level why sentences under ci/spec and ci/spec-* are listed as DOCUMENT; a blank or whitespace-only why in a direct suite table prints NOT_READ with its pointer; planted nested REPLACED.json fixtures, outside REPLACED.json files, deeper why fields, and nested fixture READMEs stay excluded.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add suite READMEs, REPLACED.json, and fixture inputs",
+          "files": {
+            "ci/spec/demo_suite/README.md": "# Demo suite\n\nChecks the demo rule.\n",
+            "ci/spec-house/other_suite/README.md": "# House suite\n",
+            "ci/spec/demo_suite/REPLACED.json": "[\n  {\n    \"row\": {\n      \"id\": \"demo/old-1\",\n      \"expect\": {\n        \"why\": \"fixture-only-word\"\n      }\n    },\n    \"by\": \"demo/new-1\",\n    \"why\": \"First replacement reason sentence.\"\n  },\n  {\n    \"row\": {\n      \"id\": \"demo/old-2\"\n    },\n    \"by\": \"demo/new-2\",\n    \"why\": \"Second replacement reason sentence.\"\n  }\n]\n",
+            "ci/spec/demo_suite/ROWS.json": "[{\"id\": \"demo/new-1\", \"note\": \"fixture input ignored\"}]\n",
+            "ci/spec/demo_suite/BASES/b/README.md": "# Fixture base readme ignored\n",
+            "ci/spec/demo_suite/case_a/inputs/README.md": "# Nested input readme ignored\n",
+            "ci/spec/meta/demo_case/spec/g/REPLACED.json": "[\n  {\"row\": {\"id\": \"meta/1\"}, \"by\": \"meta/2\", \"why\": \"nested planted table ignored\"},\n  {\"row\": {\"id\": \"meta/3\"}, \"by\": \"meta/4\", \"why\": \"   \"}\n]\n",
+            "other/REPLACED.json": "[{\"row\": {\"id\": \"other/1\"}, \"by\": \"other/2\", \"why\": \"outside spec table ignored\"}]\n",
+            "ci/spec/blank_suite/REPLACED.json": "[{\"row\": {\"id\": \"blank/1\"}, \"by\": \"blank/2\", \"why\": \"   \"}]\n",
+            "ci/spec-house/empty_suite/REPLACED.json": "[{\"row\": {\"id\": \"empty/1\"}, \"by\": \"empty/2\", \"why\": \"\"}]\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_22_spec_suite_readme_and_replaced_why.txt",
+      "match_mode": "exact",
+      "forbidden_substrings": [
+        "fixture-only-word",
+        "Fixture base readme ignored",
+        "Nested input readme ignored",
+        "nested planted table ignored",
+        "outside spec table ignored"
+      ],
+      "expected_sha256": "715ccd85d733174f228e7b4231de1be3609a8c560a3d58f9122388fd3d022799"
+    },
+    {
+      "id": "row_23_expected_before_served",
+      "description": "Expected output JSON files named REASONS.json or EXPECTED-KINDS.json are read as expected outputs string by string and never printed NOT_READ; expected JSON with no strings emits zero lines.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add expected JSON files overlapping served names",
+          "files": {
+            "cases/a/expected/REASONS.json": "{\"reason\": \"Expected refusal explanation\", \"code\": \"E1\"}\n",
+            "cases/a/EXPECTED-KINDS.json": "{\"kind\": \"expected.fact\", \"empty\": \"\"}\n",
+            "cases/a/EXPECTED-EMPTY.json": "{\"count\": 0, \"passed\": true}\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_23_expected_before_served.txt",
+      "match_mode": "exact",
+      "expected_sha256": "d4859bde4352b8f554f6f08a49951b8b3e3751eefd440ed74fef46c09d87481c"
+    },
+    {
+      "id": "row_24_strict_json_and_served_member_types",
+      "description": "Strict JSON rejects NaN, Infinity, and -Infinity across expected, replaced, and served JSON; served JSON rejects wrong types and disallowed nulls on optional top-level members and inside lines[] and premises[] while allowing nullable schema fields.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add strict JSON and served member validation fixtures",
+          "files": {
+            "cases/x/EXPECTED-NAN.json": "{\"score\": NaN}\n",
+            "cases/x/EXPECTED-INF.json": "{\"score\": Infinity}\n",
+            "cases/x/EXPECTED-NEGINF.json": "{\"score\": -Infinity}\n",
+            "ci/spec/bad/REPLACED.json": "[{\"row\": {}, \"by\": \"x\", \"why\": NaN}]\n",
+            "kernel/vocab/REASONS.json": "{\"schema\": \"assure-core.vocab.reasons/v1\", \"reasons\": [{\"id\": \"r1\", \"score\": Infinity}]}\n",
+            "kernel/profiles/p1/CLAIMS-TABLE.json": "{\"schema\": \"assure-core.claims.answer-table/v1\", \"answer_items\": null, \"lines\": []}\n",
+            "kernel/profiles/p2/CLAIMS-TABLE.json": "{\"schema\": \"assure-core.claims.answer-table/v1\", \"lines\": [{\"obligation_id\": null, \"work\": \"ok\"}]}\n",
+            "kernel/profiles/p3/CLAIMS-TABLE.json": "{\"schema\": \"assure-core.claims.answer-table/v1\", \"lines\": [{\"obligation_id\": \"OB-1\", \"work\": 42}]}\n",
+            "premises/PREMISES.json": "{\"schema\": \"assure-core.premise/v1\", \"premises\": [{\"id\": \"aaa\", \"statement\": null}]}\n",
+            "premises/footings/aaaa.json": "{\"schema\": \"assure-core.premise-footing/v1\", \"kind\": \"read\", \"premise\": \"aaa\", \"not_established\": null}\n",
+            "kernel/profiles/ok/CLAIMS-TABLE.json": "{\"schema\": \"assure-core.claims.answer-table/v1\", \"no_case\": null, \"release\": null, \"lines\": [{\"obligation_id\": \"OB-OK\", \"work\": \"Provide valid input.\", \"answer_kind\": null, \"theorem\": null}]}\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_24_strict_json_and_served_member_types.txt",
+      "match_mode": "exact",
+      "expected_sha256": "1d74f07b4cc536daff367f397f8253da526d8c1f562512cf7305315aaac9a5aa"
+    },
+    {
+      "id": "row_25_workflow_refused_colon_space",
+      "description": "An unquoted workflow mapping value holding a colon and a space prints NOT_READ.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add workflow with unquoted colon-space mapping value",
+          "files": {
+            ".github/workflows/bad_colon_space.yml": "name: foo: bar\non: push\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_25_workflow_refused_colon_space.txt",
+      "match_mode": "exact",
+      "expected_sha256": "1cf5633fde0912d7a4b6fd8be110c7f4e3e0f9a125b939faa8bfc7afff02c241"
+    },
+    {
+      "id": "row_26_workflow_valid_shapes_block_and_seq",
+      "description": "Workflow reader accepts block scalars aligned under their key after a sequence dash, sequence-item block scalars (- | and - >), and zero-indent sequences followed by a sibling key.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add valid workflow block-scalar and zero-indent sequence fixtures",
+          "files": {
+            ".github/workflows/block_under_dash.yml": "name: aligned block scalar\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n        echo \"aligned under run\"\n        echo \"second aligned line\"\n      - name: next step\n        run: echo \"after aligned block\"\n",
+            ".github/workflows/seq_item_literal.yml": "name: seq item literal\non: push\nitems:\n  - |\n    first literal line\n    second literal line\n",
+            ".github/workflows/seq_item_folded.yml": "name: seq item folded\non: push\nnotes:\n  - >\n    folded item line\n",
+            ".github/workflows/zero_indent_seq_sibling.yml": "name: zero indent seq\non: push\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n    - name: first step\n      run: echo \"hello\"\n    env:\n      NOTICE: \"after zero-indent seq\"\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_26_workflow_valid_shapes_block_and_seq.txt",
+      "match_mode": "exact",
+      "expected_sha256": "91d3b53a2b374711c72690c7eabc5d4cbca3e790d215a97cea4c147ff6ba6806"
+    },
+    {
+      "id": "row_27_workflow_flow_apostrophe_and_plain_quote_cont",
+      "description": "Workflow reader accepts apostrophes inside unquoted flow scalars and keeps a multiline plain scalar continuation line beginning with a quotation mark as plain text.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add workflow flow-apostrophe and plain-continuation fixtures",
+          "files": {
+            ".github/workflows/flow_apostrophe.yml": "name: flow apostrophe\non: [push]\nnotes: [don't stop, { message: it's ready }]\n",
+            ".github/workflows/plain_quote_cont.yml": "name: starts plain\n  \"continues with leading quote\" and trailing text\non: push\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_27_workflow_flow_apostrophe_and_plain_quote_cont.txt",
+      "match_mode": "exact",
+      "expected_sha256": "2c466a099dc5ffc94d08b1746141a9136b40301b5e01d48b925d8a3a6748423f"
+    },
+    {
+      "id": "row_28_workflow_block_content_tab",
+      "description": "Workflow block scalar content holding tab characters after its indentation spaces (Makefile recipes, first content line, and explicit indentation indicator) is read and listed cleanly.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add workflow block-scalar content tab fixture",
+          "files": {
+            ".github/workflows/block_content_tab.yml": "name: block content tab\non: push\njobs:\n  make:\n    runs-on: ubuntu-latest\n    steps:\n      - name: recipe\n        run: |\n          cat <<'EOF' > Makefile\n          all:\n          \techo \"tab after content indent\"\n          EOF\n      - run: |\n          \techo \"tab on first content line\"\n          echo \"second line\"\n      - run: |2\n        \techo \"tab after explicit indent\"\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_28_workflow_block_content_tab.txt",
+      "match_mode": "exact",
+      "expected_sha256": "b5562f0957f756531e87e3dbbd1fa0c9c4ac88dd7bba8f4078b584bacad4e6fa"
+    },
+    {
+      "id": "row_29_workflow_tab_in_indentation",
+      "description": "Workflow files with tab characters inside indentation (before a block scalar content indent, at or before a block parent indent, or in mapping indentation) print NOT_READ.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Add workflow tab-in-indentation fixtures",
+          "files": {
+            ".github/workflows/tab_in_block_indent.yml": "name: tab in block indent\non: push\njobs:\n  make:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"first line at ten\"\n        \techo \"tab at col eight before content indent\"\n",
+            ".github/workflows/tab_at_block_parent.yml": "name: tab at block parent\non: push\njobs:\n  make:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n      \techo \"tab at col six\"\n",
+            ".github/workflows/tab_in_map_indent.yml": "name: tab in map indent\non: push\njobs:\n\tbuild:\n\t  runs-on: ubuntu-latest\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_29_workflow_tab_in_indentation.txt",
+      "match_mode": "exact",
+      "expected_sha256": "a493fa0555f8b790776ccf41f7e89616654fa448bd30af5c47c559b794c73949"
+    },
+    {
+      "id": "row_30_served_shared_limits_and_lists_list",
+      "description": "Shared limits and all seven rendered list files under kernel/lists/ are classified as SERVED and emit every non-empty text field by JSON pointer.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Plant valid shared limits and all seven rendered list files",
+          "files": {
+            "premises/SHARED-LIMITS.json": "{\n \"schema\": \"assure-core.premise-shared-limits/v1\",\n \"items\": [\n  {\n   \"id\": \"12eee16e1b35e5fc5563d2fcaf1c7e8a7545f2876c42c54145790873465b82ce\",\n   \"not_established\": \"that the process runs with no outside hook on the release path\",\n   \"work\": \"a read of the whole process showing no outside hook is set\"\n  }\n ]\n}\n",
+            "kernel/lists/ANSWER-WORDS.json": "{\"schema\": \"assure-core.claims.answer-words/v1\", \"readings\": [{\"word\": \"holds\", \"written_as_reading\": true}], \"reasons\": [{\"reason\": \"gap\", \"reading\": \"not_established\", \"beside\": [\"word\"], \"beside_at_some\": [\"reading\"]}], \"judged\": {\"reason\": null, \"readings\": [\"holds\"], \"beside_at_some\": [\"reading\"]}, \"gap_cause_reasons\": [\"gap\"], \"assumed_words\": [{\"word\": \"holds_on_assumed_interpreter\", \"written_over\": \"holds\", \"beside\": [\"assumed\"], \"beside_at_some\": [\"reading\"]}]}\n",
+            "kernel/lists/CHECK-LISTS.json": "{\"schema\": \"assure-core.check.closed-lists/v11\", \"endings\": {\"stop\": {\"exit\": 2, \"stderr\": null}}, \"only\": [\"declaration\"], \"bundle_flags\": [\"--side-file\"], \"lines\": {\"python/flask\": {\"flags\": [\"--record\"], \"members\": [\"tables\"]}}, \"unread_input_members\": [\"pinned_interpreter_release\"], \"refusal_document_bound\": 1048576, \"place_name_bound\": 64, \"claims_sentence_bound\": 1024, \"claims_copied_text_bound\": 4096, \"claims_counterexample_cap\": 16, \"claims_walk_bound\": 65536, \"claims_counterexample_absent\": [\"no_deciders_written\"], \"beside\": [\"facts.json\"], \"refusal_members\": [\"code\"], \"text_keywords\": [\"text.not_utf8\"], \"manifest_keys\": [\"schema\"], \"joined_cases\": {\"false\": \"own_bytes_of_one_group\", \"true\": \"made_from_two_or_more_groups\"}, \"stops\": [{\"code\": \"pinned_absent\", \"tail\": null}, {\"code\": \"pinned_file_differs\", \"tail\": \"name_of_ours\"}], \"tail_words\": [\"name_of_ours\"], \"stopped_list\": {\"line\": \"check: a list stopped on a fault of ours: list N, step NAME, WAY\", \"ways\": [\"step_stopped\"]}}\n",
+            "kernel/lists/PROFILE-WORDS.json": "{\"schema\": \"assure-core.facts.profile-words/v1\", \"words\": [{\"word\": \"python/flask\", \"state\": \"built\"}]}\n",
+            "kernel/lists/QUANTITY-CLASSES.json": "{\"schema\": \"assure-core.quantity-classes/v1\", \"classes\": [{\"class\": \"eq\", \"words\": [\"exactly\", \"only\"]}]}\n",
+            "kernel/lists/READING-EQUIVALENTS.json": "{\"schema\": \"assure-core.reading-equivalents/v1\", \"profiles\": {\"pg-declared\": {\"SU-1\": [\"superusers\"]}}}\n",
+            "kernel/lists/READING-GRADES.json": "{\"schema\": \"assure-core.reading-grades.list/v1\", \"grades\": [\"parsed\", \"held\", \"read\"]}\n",
+            "kernel/lists/READING-WORDS.json": "{\"schema\": \"assure-core.reading-words/v1\", \"turning\": [[\"only\", \"solely\"]], \"function\": [\"the\"], \"joining\": [\"and\", \"or\"]}\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_30_served_shared_limits_and_lists_list.txt",
+      "match_mode": "exact",
+      "expected_sha256": "61778f885ca365159f28632a86a55701c7bd1f1380310037012613f6bf0b3277"
+    },
+    {
+      "id": "row_31_served_shared_limits_and_lists_diff",
+      "description": "Diffing commits that edit premises/SHARED-LIMITS.json and kernel/lists/ files reports CHANGED and ADDED SERVED entries for both families.",
+      "command": "diff",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Base shared limits and rendered lists",
+          "files": {
+            "premises/SHARED-LIMITS.json": "{\"schema\": \"assure-core.premise-shared-limits/v1\", \"items\": [{\"id\": \"aaaa\", \"not_established\": \"old shared limit sentence\", \"work\": \"old shared work\"}]}\n",
+            "kernel/lists/ANSWER-WORDS.json": "{\"schema\": \"assure-core.claims.answer-words/v1\", \"readings\": [{\"word\": \"holds\", \"written_as_reading\": true}], \"reasons\": [{\"reason\": \"gap\", \"reading\": \"not_established\", \"beside\": [\"word\"], \"beside_at_some\": []}]}\n",
+            "kernel/lists/PROFILE-WORDS.json": "{\"schema\": \"assure-core.facts.profile-words/v1\", \"words\": [{\"word\": \"python/flask\", \"state\": \"built\"}]}\n"
+          }
+        },
+        {
+          "message": "Edit shared limit sentence and add rendered list entries",
+          "files": {
+            "premises/SHARED-LIMITS.json": "{\"schema\": \"assure-core.premise-shared-limits/v1\", \"items\": [{\"id\": \"aaaa\", \"not_established\": \"edited shared limit sentence\", \"work\": \"old shared work\"}, {\"id\": \"bbbb\", \"not_established\": \"second shared limit sentence\", \"work\": \"second shared work\"}]}\n",
+            "kernel/lists/ANSWER-WORDS.json": "{\"schema\": \"assure-core.claims.answer-words/v1\", \"readings\": [{\"word\": \"holds\", \"written_as_reading\": true}], \"reasons\": [{\"reason\": \"gap\", \"reading\": \"not_established\", \"beside\": [\"word\"], \"beside_at_some\": []}], \"assumed_words\": [{\"word\": \"holds_on_assumed_interpreter\", \"written_over\": \"holds\", \"beside\": [\"assumed\"], \"beside_at_some\": []}]}\n",
+            "kernel/lists/PROFILE-WORDS.json": "{\"schema\": \"assure-core.facts.profile-words/v1\", \"words\": [{\"word\": \"python/flask\", \"state\": \"built\"}, {\"word\": \"python/django\", \"state\": \"built\"}]}\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_31_served_shared_limits_and_lists_diff.txt",
+      "match_mode": "exact",
+      "expected_sha256": "1ce439c73f4d17c9b5c1477d6714a8a7c11c23526c4b8741dbc4944b6acda009"
+    },
+    {
+      "id": "row_32_served_shared_limits_and_lists_not_read",
+      "description": "Malformed shared limits and rendered list files (wrong item member type, null required field, disallowed null item field, wrong root, unknown schema) print NOT_READ.",
+      "command": "list",
+      "store_kind": "planted",
+      "commits": [
+        {
+          "message": "Plant malformed shared limits and rendered list files",
+          "files": {
+            "premises/SHARED-LIMITS.json": "{\"schema\": \"assure-core.premise-shared-limits/v1\", \"items\": [{\"id\": \"a\", \"not_established\": 42, \"work\": \"w\"}]}\n",
+            "kernel/lists/ANSWER-WORDS.json": "{\"schema\": \"assure-core.claims.answer-words/v1\", \"readings\": null, \"reasons\": []}\n",
+            "kernel/lists/CHECK-LISTS.json": "{\"schema\": \"assure-core.check.closed-lists/v11\", \"endings\": {}, \"lines\": {}, \"stops\": [{\"code\": null, \"tail\": null}]}\n",
+            "kernel/lists/READING-GRADES.json": "[]\n",
+            "kernel/lists/UNKNOWN-LIST.json": "{\"schema\": \"example.unknown/v1\", \"items\": []}\n"
+          }
+        }
+      ],
+      "expected_file": "expected/row_32_served_shared_limits_and_lists_not_read.txt",
+      "match_mode": "exact",
+      "expected_sha256": "2befc52e281be4e25e6e582588a9d4f263728756ab37cf6359017973619b2bed"
+    }
+  ]
+}

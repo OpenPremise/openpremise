@@ -1,0 +1,465 @@
+[
+ {
+  "id": "kernel_requirements_parse/r1-item-parses-v2",
+  "plant": "requirements_parse.rs#r1-item-parses",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r1, a list-item line that parses: its one reading\n"
+   },
+   "bytes": {
+    "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c20616e64206e6f6e65206f6620617070206861732069742e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "21f29ff151f935597d1c2215f0d30b404bc8eb2bdcbdff657baf2b68b67a37d1",
+     "length": 278,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"f312959bebc1f577b21eb6ca25d5d5912e54a60ba8afe1689c7c0689deda639d\",\"item\":true,\"readings\":[{\"profile\":\"pg-declared\",\"obligation\":\"SU-1\",\"values\":{\"administrators\":[\"postgres\"],\"applications\":[\"app\"]}}]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "730d021eaa4291f500262bd5bae4ad09983e9e7d49b5f3c8cb74e5fa45503534"
+ },
+ {
+  "id": "kernel_requirements_parse/r2-not-item-parses-v2",
+  "plant": "requirements_parse.rs#r2-not-item-parses",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r2, a line that is not a list item and parses: the word offers it\n"
+   },
+   "bytes": {
+    "requirements.md": "4e6f206f626a65637420796f75206c69737465642061732073656e736974697665206361727269657320612070726976696c656765206772616e74656420746f20657665727920726f6c652e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "4f3743e811aa356703486b650f784bfb81fdf6101623a8b71a880ca4260c7d5b",
+     "length": 229,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"56374750c16cb7bd89682a967ad270f9d277acca5f06659b79ad90d25d752a84\",\"item\":false,\"readings\":[{\"profile\":\"pg-declared\",\"obligation\":\"PRIV-4\",\"values\":{}}]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "d5eba0debd99bc181a3a0c71c4deebfe24cf7abddd46ee019c76b02634fed8d6"
+ },
+ {
+  "id": "kernel_requirements_parse/r3-two-lines-one-requirement-v2",
+  "plant": "requirements_parse.rs#r3-two-lines-one-requirement",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r3, one requirement over two lines: each line read alone, neither parses\n"
+   },
+   "bytes": {
+    "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c0a2020616e64206e6f6e65206f6620617070206861732069742e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "748149854e5a5bfe07706e20d8961feb3e23be2720dde97c0969bdeb9a68004a",
+     "length": 283,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"d49dfaca7dcc75a38f35a72c1e69a093d47a0fed924a744e88c041794e2dc367\",\"item\":true,\"readings\":[]},{\"line\":2,\"sha256\":\"e78f11ae4f9cc6df2f068ff75842b31e57ddcfe4bd90f5551c7a82b74885d8dd\",\"item\":false,\"readings\":[]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "3bea20427a48fa45cbc0c2bdd3d04f32de399af131efc9ef1579a691b51a4f84"
+ },
+ {
+  "id": "kernel_requirements_parse/r4-two-obligations-both-kept-v2",
+  "plant": "requirements_parse.rs#r4-two-obligations-both-kept",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r4-v2, a line two obligations of one id parse, one in each of two profiles: both readings, in the files' order, told apart by profile\n",
+    "pg-second.json": "{\"schema\":\"assure-core.profile.sentences/v2\",\"profile_id\":\"pg-second\",\"obligations\":[{\"obligation_id\":\"SU-1\",\"sentences\":[{\"text\":\"The roles with the stored superuser attribute are exactly {administrators}, and none of {applications} has it.\",\"sha256\":\"99b03031261cee966d3172adec9887630b15c65700aeb7f2d96c383295cde237\"}],\"parameters\":[{\"name\":\"administrators\",\"type\":\"string\",\"many\":false,\"held_to\":[\"line\"]},{\"name\":\"applications\",\"type\":\"string\",\"many\":false,\"held_to\":[\"line\"]}],\"scope_kinds\":[],\"stacks\":[]}],\"parameter_documents\":[{\"obligation\":\"SU-1\",\"parameter\":\"administrators\",\"document\":\"administrators\"},{\"obligation\":\"SU-1\",\"parameter\":\"applications\",\"document\":\"applications\"}]}"
+   },
+   "bytes": {
+    "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c20616e64206e6f6e65206f6620617070206861732069742e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--sentences",
+   "{{tree}}/pg-second.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "dc0884f137cea9adf0a1667ae8c803da8b823f5941e6be88cc94c37f4931cc07",
+     "length": 382,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"f312959bebc1f577b21eb6ca25d5d5912e54a60ba8afe1689c7c0689deda639d\",\"item\":true,\"readings\":[{\"profile\":\"pg-declared\",\"obligation\":\"SU-1\",\"values\":{\"administrators\":[\"postgres\"],\"applications\":[\"app\"]}},{\"profile\":\"pg-second\",\"obligation\":\"SU-1\",\"values\":{\"administrators\":\"postgres\",\"applications\":\"app\"}}]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "cdd2de953a68092b8f64208bb43858abc55dc1223cee496cb85c99a7e930ed48"
+ },
+ {
+  "id": "kernel_requirements_parse/r5-empty-file-v2",
+  "plant": "requirements_parse.rs#r5-empty-file",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r5, an empty file: no lines\n"
+   },
+   "bytes": {
+    "requirements.md": ""
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "810f8bc06b590cb050711b3b10e17f8e09d73c379cfd04299ad285422d126777",
+     "length": 57,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "142a517b7dbdda3f565aba128dbcdd6a32febb37b4254055f8b3b7943780cf16"
+ },
+ {
+  "id": "kernel_requirements_parse/r6-no-obligation-parses-v2",
+  "plant": "requirements_parse.rs#r6-no-obligation-parses",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r6, a line no obligation parses: the empty readings\n"
+   },
+   "bytes": {
+    "requirements.md": "2d204576657279207461626c6520697320656e637279707465642e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "35b3b5fe616335c4008023f56812551529831329fb4ac9724b652dfce7be3dd0",
+     "length": 169,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"6b5345101b668b820af4f876f79a9469b0079051d472b49dfce2e0b3ad5f2359\",\"item\":true,\"readings\":[]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "2875b7c0164cb89557ba3718bb7e11f81e5330827582e4ff4dccfa9ee61aaae2"
+ },
+ {
+  "id": "kernel_requirements_parse/r7-label-set-aside",
+  "plant": "requirements_parse.rs#r7-label-set-aside",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r7, a list item whose first piece is the label Name: the word, handed no declared value, sets the label aside and the line parses as SU-1; the grade word keeps a label that holds a declared value of the kind whole, so there the two texts can part\n"
+   },
+   "bytes": {
+    "requirements.md": "2d204e616d653a2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c20616e64206e6f6e65206f6620617070206861732069742e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "261792180da9e5a43868a8bceb970e0180b19eac073510a640e27a17aed38fee",
+     "length": 278,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"56624d5b53ebd7855ba96e4ca7d47cbb47947801fb18c1d35d1f3a55b31b055e\",\"item\":true,\"readings\":[{\"profile\":\"pg-declared\",\"obligation\":\"SU-1\",\"values\":{\"administrators\":[\"postgres\"],\"applications\":[\"app\"]}}]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "fe644b5b3f2291af65b45b0eeb6d3347e4b2b2e23f175e7dbf0e438ab6419f74"
+ },
+ {
+  "id": "kernel_requirements_parse/r8-tag-set-aside",
+  "plant": "requirements_parse.rs#r8-tag-set-aside",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r8, a line with a leading tag [x]: the word, handed no declared value, sets the tag aside and the line parses as PRIV-4; the grade word keeps a tag that holds a declared value of the kind whole, so there the two texts can part\n"
+   },
+   "bytes": {
+    "requirements.md": "2d205b785d204e6f206f626a65637420796f75206c69737465642061732073656e736974697665206361727269657320612070726976696c656765206772616e74656420746f20657665727920726f6c652e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "002ddc76071fee7475ac42b453311446c159ebd457f4f4a3031d486465f0f927",
+     "length": 228,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"ce749c8de7c25c76ed3a7c9905c9c13de534719a30ea8e7533b0d3d3a6a25ae1\",\"item\":true,\"readings\":[{\"profile\":\"pg-declared\",\"obligation\":\"PRIV-4\",\"values\":{}}]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "743261aa73a8f4bae2dae05b1860592754e8b4e835305213ca612830b3ae4b6f"
+ },
+ {
+  "id": "kernel_requirements_parse/r9-carriage-return",
+  "plant": "requirements_parse.rs#r9-carriage-return",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r9, a line ending in a carriage return: the text sets the carriage return aside and the line parses as SU-1, while the line's sha256 is of its bytes with the carriage return kept\n"
+   },
+   "bytes": {
+    "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c20616e64206e6f6e65206f6620617070206861732069742e0d0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "e82568d31b6c7cbd483fdce9b1a3b1d25f7405fd15b9ca04815aa4a209f0e760",
+     "length": 278,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"d1c915be86e06114995ce7f44836bfa90b30a9a1b98c273099dd562786bc1df8\",\"item\":true,\"readings\":[{\"profile\":\"pg-declared\",\"obligation\":\"SU-1\",\"values\":{\"administrators\":[\"postgres\"],\"applications\":[\"app\"]}}]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "2fe3dd85552ef4fbe210140f7a1e572f478595d87dc75530ef1e1fd346a1f085"
+ },
+ {
+  "id": "kernel_requirements_parse/r10-not-utf8",
+  "plant": "requirements_parse.rs#r10-not-utf8",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "the requirements parse word: case r10, a line that is not UTF-8: the word offers its bytes as they are, no obligation parses them, and it gives the empty readings; the grade word holds such a line against, as not UTF-8 text\n"
+   },
+   "bytes": {
+    "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f73746772e9732c20616e64206e6f6e65206f6620617070206861732069742e0a"
+   }
+  },
+  "args": [
+   "requirements-parse",
+   "--requirements",
+   "{{tree}}/requirements.md",
+   "--sentences",
+   "{{head}}/kernel/sentences/pg-declared.json",
+   "--out",
+   "{{state}}/parse.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 1,
+   "state_files": {
+    "parse.json": {
+     "sha256": "98bbc1a0552644c0fd83001e435bbca7839a8944e6a0c54c861b39c0599074e0",
+     "length": 169,
+     "text": "{\"schema\":\"assure-core.requirements-parse/v2\",\"lines\":[{\"line\":1,\"sha256\":\"665e1e8cc0f15bf8d12b6d87429f83a33682e65365dda1dbf99831fb23dcd314\",\"item\":true,\"readings\":[]}]}"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "c6d55af248cd0eab0cca3f0635778dc6ad054966780617f41929ff00c03ea5e5"
+ }
+]

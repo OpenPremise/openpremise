@@ -1,0 +1,424 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-GIN-CLIENTIP",
+  "lean": {
+    "file": "grammar/GinClientIP.lean",
+    "module": "grammar.GinClientIP",
+    "namespace": "Assure.GinClientIP",
+    "sha256": "663a83bba28c570f1a80a3894be1c35fcdfcbdd7763603cad5414aa66bae6fbd",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "go",
+    "package": "github.com/gin-gonic/gin"
+  },
+  "surface": "(*gin.Context).ClientIP at release v1.10.0: which text it returns as the client's address, from the trusted platform's header, the AppEngine header, the headers named in the engine's RemoteIPHeaders as the networks stored by the engine's SetTrustedProxies and its ForwardedByClientIP let them through, read by validateHeader from the last item to the first, or the remote address taken from Request.RemoteAddr; IPv4 only",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call c.ClientIP() of the method (*Context).ClientIP, made on the *Context c that CreateTestContextOnly(w, engine) returns, where w is the nil value of the interface type http.ResponseWriter and engine is the *Engine that New() returns with no option; from the start of the call to its return each field of engine holds what the cited lines of New put there, but for TrustedPlatform, AppEngine, ForwardedByClientIP and RemoteIPHeaders, which hold the given values, and for trustedProxies and trustedCIDRs, which hold what New put there where clause 5 speaks of no call of SetTrustedProxies and, where it speaks of that call, a given slice that is not nil and the networks SetTrustedProxies stores for it; and, over the same stretch, each field of c holds what the cited lines of CreateTestContextOnly, allocateContext, reset and the reset of its responseWriter put there, its engine being engine, but for Request, which holds an *http.Request whose RemoteAddr and Header hold the given values and each of whose other fields holds its type's zero value. The standard-library functions the cited lines call are taken as the model's definitions of them say, and those are exact only on the statement's domain: the trusted platform's name and each name in RemoteIPHeaders are ASCII letters, digits and '-'; each entry given to SetTrustedProxies and every header value is ASCII and holds no ':'; RemoteAddr is ASCII and holds no '[' and no ']'; no key of the header map stands twice; so every address the call parses is IPv4. The domain reads neither AppEngine nor ForwardedByClientIP and excludes no value of either. The outcome is the returned string's bytes. log.Println is called once in every call that clause 1 has not ended and in which AppEngine is true, whether or not the header of clause 2 holds a value; the line it writes is outside the outcome and does not bear on the return. The value the request's header holds under a name, in clauses 1, 2 and 7, is what c.requestHeader returns for that name, which is what the method Get of http.Header returns on c.Request.Header for it, the canonical form of clause 1 being what textproto.CanonicalMIMEHeaderKey gives for the name. A network contains an address, in clause 5, when the method Contains of that *net.IPNet returns true for it; isTrustedProxy calls that method on the networks in trustedCIDRs in their order, up to and with the first for which it returns true. An entry holds a '/', in clause 6, when strings.Contains of the entry and '/' returns true, and it is an IPv4 address there when the net.IP that parseIP returns for it has the length net.IPv4len, parseIP returning what net.IP.To4 gives of what net.ParseIP returns where what To4 gives is not nil, and what net.ParseIP returns otherwise. The remote address of clauses 7 and 11 is one value, remoteIP, which net.ParseIP returns for the remote host of clause 3 and which is not nil past clause 4. From the start of the process to the return of the call, the names the cited lines read from the package's own files are bound as the release's own lines bind them, and the values so bound, defaultTrustedCIDRs among them, are as those lines made them; the standard-library functions those lines call are taken as said above. Clauses 1 to 4, 7 and 11 stand in the order the call runs, each speaking only of a call that no earlier one of them has ended; clauses 5 and 6 say when an address is trusted, and clauses 8 to 10 what validateHeader gives for one header's value. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When TrustedPlatform is not empty and c.requestHeader(c.engine.TrustedPlatform), the first value the request's header holds under the canonical form of that name or the empty text where it holds none, is not empty, that value is returned unchanged."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise, when AppEngine is true and c.requestHeader of the name X-Appengine-Remote-Addr is not empty, that value is returned unchanged."
+    },
+    {
+      "clause": "C3",
+      "text": "Otherwise the remote host is c.RemoteIP(), which is the host part that net.SplitHostPort gives for RemoteAddr with white space trimmed from both ends by strings.TrimSpace, or the empty text where the split fails."
+    },
+    {
+      "clause": "C4",
+      "text": "When net.ParseIP returns nil for the remote host, the empty text is returned."
+    },
+    {
+      "clause": "C5",
+      "text": "An address is trusted by isTrustedProxy exactly when one of the networks the engine holds contains it: with no call of SetTrustedProxies those are New's two networks 0.0.0.0/0 and ::/0, the first of which contains every IPv4 address, and after the call they are the networks clause 6 gives."
+    },
+    {
+      "clause": "C6",
+      "text": "SetTrustedProxies stores, in the order of its argument, one network for each entry up to the first entry that fails to parse, an entry holding a '/' being read by net.ParseCIDR and one holding none being read first by parseIP and, as an IPv4 address, given the suffix /32 before net.ParseCIDR reads it, and where an entry fails the networks before it stay stored and the call returns the error."
+    },
+    {
+      "clause": "C7",
+      "text": "When the remote address is trusted, ForwardedByClientIP is true and RemoteIPHeaders is not nil, the names in RemoteIPHeaders are tried in their order, up to and with the first valid one where there is one, validateHeader reading c.requestHeader(headerName) for each name tried, and the address the first valid one gives is returned."
+    },
+    {
+      "clause": "C8",
+      "text": "validateHeader is not valid for the empty text."
+    },
+    {
+      "clause": "C9",
+      "text": "Otherwise validateHeader splits the value at every ',' with strings.Split and reads items from the last towards the first, each item read having white space trimmed by strings.TrimSpace, and the first item read that net.ParseIP refuses ends the reading as not valid."
+    },
+    {
+      "clause": "C10",
+      "text": "An item that net.ParseIP accepts is returned as valid, as its trimmed text, when it is the first item of the value or its address is not trusted under clause 5, and otherwise the reading moves on to the item before it."
+    },
+    {
+      "clause": "C11",
+      "text": "Otherwise, the remote address not being trusted, ForwardedByClientIP being false, RemoteIPHeaders being nil, or no listed header being valid, remoteIP.String() is returned, which is the remote address in dotted decimal."
+    }
+  ],
+  "releases": [
+    {
+      "release": "v1.10.0",
+      "artefact": {
+        "kind": "module zip",
+        "url": "https://proxy.golang.org/github.com/gin-gonic/gin/@v/v1.10.0.zip",
+        "sha256": "c983efe780ee7c250a287eb26f228e0f7b77667c5ff9f4448cd54f05d28f5e70",
+        "registry_digest": "h1:nTuyha1TYqgedzytsKYqna+DfLos46nTv2ygFy86HFU="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "802-802"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/test_helpers.go",
+          "sha256": "4716b2020687119f74e31d10bd470777b941d987621e202b20e5cda83a64a031",
+          "lines": "19-24"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "188-218"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "320-326"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "97-112"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "812-813"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "822-822"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "863-865"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "237-241"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "410-410"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "416-418"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "458-468"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "494-504"
+        },
+        {
+          "clause": "C0",
+          "file": "github.com/gin-gonic/gin@v1.10.0/response_writer.go",
+          "sha256": "4054a578f5bf414cb64703bf409ae101610b04fd1db2cb99272b08814b85da9c",
+          "lines": "58-62"
+        },
+        {
+          "clause": "C1",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "804-809"
+        },
+        {
+          "clause": "C1",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "863-865"
+        },
+        {
+          "clause": "C2",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "812-817"
+        },
+        {
+          "clause": "C2",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "863-865"
+        },
+        {
+          "clause": "C3",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "822-822"
+        },
+        {
+          "clause": "C3",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "840-846"
+        },
+        {
+          "clause": "C4",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "822-825"
+        },
+        {
+          "clause": "C5",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "826-826"
+        },
+        {
+          "clause": "C5",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "33-42"
+        },
+        {
+          "clause": "C5",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "211-211"
+        },
+        {
+          "clause": "C5",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "458-468"
+        },
+        {
+          "clause": "C6",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "403-430"
+        },
+        {
+          "clause": "C6",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "440-443"
+        },
+        {
+          "clause": "C6",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "451-455"
+        },
+        {
+          "clause": "C6",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "494-504"
+        },
+        {
+          "clause": "C7",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "828-835"
+        },
+        {
+          "clause": "C7",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "863-865"
+        },
+        {
+          "clause": "C8",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "471-474"
+        },
+        {
+          "clause": "C9",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "475-481"
+        },
+        {
+          "clause": "C9",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "489-489"
+        },
+        {
+          "clause": "C10",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "476-476"
+        },
+        {
+          "clause": "C10",
+          "file": "github.com/gin-gonic/gin@v1.10.0/gin.go",
+          "sha256": "b396db448f7ac685ae9384a0a6bc9712d1dc7b269928cef0ccec91c8c9e879cb",
+          "lines": "483-488"
+        },
+        {
+          "clause": "C11",
+          "file": "github.com/gin-gonic/gin@v1.10.0/context.go",
+          "sha256": "6b4d7e0478a20e6ab2757ea20026c3c2d0d111fa4febb3ad22e6d3fd9391e882",
+          "lines": "826-836"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.GinClientIP.ClientIPs",
+    "function": "Assure.GinClientIP.clientIP",
+    "join": "Assure.GinClientIP.clientIP_iff",
+    "domain": "Assure.GinClientIP.inDomain",
+    "entry": "Assure.GinClientIP.clientIPRun",
+    "entry_sound": "Assure.GinClientIP.clientIPRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The header lookup: that http.Header.Get, through textproto.CanonicalMIMEHeaderKey, returns the first value under the name in which a letter at the start or after '-' is upper case and every other letter lower case, for a name of ASCII letters, digits and '-', as canonicalKey and headerGet state. No line of the Go standard library is cited for these definitions.",
+      "work": "A node for CanonicalMIMEHeaderKey and Header.Get with their source at a pinned Go toolchain cited, or a recorded cross-check of the Lean definitions against the real functions on drawn names."
+    },
+    {
+      "what": "The trim: that strings.TrimSpace on ASCII text drops exactly tab, line feed, vertical tab, form feed, carriage return and space from both ends, as trimSpace (with isSpace) states.",
+      "work": "A node for strings.TrimSpace with its source cited."
+    },
+    {
+      "what": "The split at ',': that strings.Split with a one-byte separator gives the parts between the separators in order, and one empty part for the empty text, as splitOn states.",
+      "work": "A node for strings.Split with its source cited."
+    },
+    {
+      "what": "The split of the remote address: that net.SplitHostPort on text with no '[' and no ']' gives the host before the one ':' and fails where there is no ':' or more than one, as splitHostPort states.",
+      "work": "A node for net.SplitHostPort with its source cited, brackets included."
+    },
+    {
+      "what": "The address parse: that net.ParseIP on text holding no ':' returns an address exactly for four fields split at '.', each one or more digits, with no leading zero unless the field is 0, and a value of at most 255, as parseIPv4 (with octet, isDigit and decValue) states, and that To4 of such an address is not nil.",
+      "work": "A node for net.ParseIP and netip.ParseAddr with their source cited, IPv6 included."
+    },
+    {
+      "what": "The address as text: that net.IP.String of an IPv4 address is its four bytes in decimal joined by '.', as ipString (with decimal) states.",
+      "work": "A node for net.IP.String with its source cited."
+    },
+    {
+      "what": "The network parse: that strings.Contains tells whether an entry holds a '/', and that net.ParseCIDR on text holding no ':' succeeds exactly for an IPv4 address as parseIPv4 reads it, a '/' and one or more digits of value at most 32, a leading zero allowed, as parseCIDR (with cutFirst) states.",
+      "work": "A node for net.ParseCIDR with its source cited."
+    },
+    {
+      "what": "The containment: that (*net.IPNet).Contains, for a network net.ParseCIDR made from an IPv4 address and an IPv4 address that net.ParseIP made, holds exactly when the two agree in the first bits the prefix length counts, and that 0.0.0.0/0 of defaultTrustedCIDRs contains every IPv4 address, as inNet and isTrusted state.",
+      "work": "A node for Contains and networkNumberAndMask with their source cited."
+    },
+    {
+      "what": "A trusted platform's name holding a byte other than an ASCII letter, a digit or '-' (the domain's first conjunct): the canonical form of such a name is not stated.",
+      "work": "canonicalKey over every byte a header name may hold, with the rule that a name holding another byte is left as it is."
+    },
+    {
+      "what": "A name in RemoteIPHeaders holding a byte other than an ASCII letter, a digit or '-' (the domain's second conjunct): the canonical form of such a name is not stated.",
+      "work": "canonicalKey over every byte a header name may hold, with the rule that a name holding another byte is left as it is."
+    },
+    {
+      "what": "An entry given to SetTrustedProxies holding a byte above 127 or a ':' (the domain's third conjunct), so every IPv6 entry, and the IPv4-mapped forms whose networks contain IPv4 addresses: the parse of such text is not stated.",
+      "work": "The IPv6 parse of netip.ParseAddr stated, and cases."
+    },
+    {
+      "what": "A RemoteAddr holding a byte above 127, a '[' or a ']' (the domain's fourth conjunct), so every bracketed IPv6 remote address: the bracket rules of net.SplitHostPort and the Unicode path of strings.TrimSpace are not stated.",
+      "work": "Both stated, and the IPv6 parse."
+    },
+    {
+      "what": "A header map in which a key stands twice, or a key holding a number above 255 (the domain's fifth and sixth conjuncts, one item since no Go map holds either).",
+      "work": "None: no Go map holds either."
+    },
+    {
+      "what": "A header value holding a byte above 127 or a ':' (the domain's last conjunct), so every IPv6 item in a listed header: the Unicode path of strings.TrimSpace and the IPv6 parse are not stated.",
+      "work": "Both stated, and cases."
+    },
+    {
+      "what": "The input's type: a SetTrustedProxies call with a nil slice (prepareTrustedCIDRs and isTrustedProxy give it the trust of an empty slice, but the input holds no nil slice), an engine not made by New, a build under the tag appengine, where context_appengine.go sets defaultPlatform to PlatformGoogleAppEngine, a request with other fields set, a method called on the engine or on the context other than the ones clause 0 names, and an engine, a context or a request that other code writes to between the start of the call and its return: the model's input holds none of them. A second call of SetTrustedProxies, or one made after the context is made, is inside clause 0, which speaks of what the two fields hold through the call; the input's trustedProxies is then the last call's argument.",
+      "work": "An input kind for each, and cases."
+    },
+    {
+      "what": "A context made with a writer w other than the nil value of http.ResponseWriter: clause 0 leaves it out.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "A process in which a name the cited lines read was rebound or the object it names was changed in place, defaultTrustedCIDRs among them: clause 0 leaves it out.",
+      "work": "A parameter for each, or a scope clause and cases."
+    },
+    {
+      "what": "The calls the surface makes: this node has no parameter and its replay can show none missing, but a Go driver cannot record the calls made from ClientIP's frame, so that it calls nothing beyond the Go standard-library functions the model defines and the gin functions the statement cites rests on a reading of the source alone.",
+      "work": "A call recorder for Go, or a node for each listed function joined to this one."
+    },
+    {
+      "what": "The line log.Println writes, with the time the standard logger stamps on it, and the error SetTrustedProxies returns: neither is in the outcome.",
+      "work": "An outcome that carries them, through a logger the case sets and the returned error."
+    },
+    {
+      "what": "Any release of the package but v1.10.0: the statement is written from the lines of v1.10.0 alone.",
+      "work": "That release's own module zip pinned, its lines cited, and its own statement, in its own node."
+    },
+    {
+      "what": "The Go language's own rules that the cited lines lean on: that a string is its bytes, that a nil slice and an empty one range alike, that a map lookup of an absent key gives a nil slice, at the Go toolchain the release is built with, which this node does not pin.",
+      "work": "A cited reading of the language specification, or the run repeated on another toolchain."
+    },
+    {
+      "what": "Which exit returned the text, where a header's item and the remote address are the same text: the statement gives the returned text alone, and the model's outcome does not name the exit.",
+      "work": "An outcome that names the exit, and a way to observe the exit at the library's surface."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

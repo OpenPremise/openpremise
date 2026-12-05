@@ -1,0 +1,44 @@
+{
+ "flaskr/__init__.py": [
+  "from flask import Flask",
+  "from .items import parent_bp",
+  "",
+  "",
+  "def create_app():",
+  "    app = Flask(__name__, static_folder=None)",
+  "    app.register_blueprint(parent_bp, url_prefix=\"/p\")",
+  "    return app",
+  ""
+ ],
+ "flaskr/items.py": [
+  "import functools",
+  "from flask import Blueprint, abort, session",
+  "",
+  "parent_bp = Blueprint(\"parent\", __name__)",
+  "child_bp = Blueprint(\"child\", __name__)",
+  "",
+  "",
+  "def members_only(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(*args, **kwargs):",
+  "        if session.get(\"member\") is None:",
+  "            abort(401)",
+  "        return view(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "",
+  "@child_bp.route(\"/list\")",
+  "@members_only",
+  "def list_items():",
+  "    return \"items\"",
+  "",
+  "",
+  "parent_bp.register_blueprint(child_bp, url_prefix=\"/sub\")",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

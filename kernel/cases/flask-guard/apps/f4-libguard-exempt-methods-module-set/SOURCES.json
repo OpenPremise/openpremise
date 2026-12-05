@@ -1,0 +1,49 @@
+{
+ "SHA256SUMS": [
+  "f392abc6f647dd016690d48812aa9fbab00786398df4b2966c013a5a8985d792  app.py",
+  "d0e6acbec897cf3389dab48c8264ae664c31ede19b5360b257b2581b2d8cf8d3  declaration.json",
+  "a351991491ab57c95516be152a8e812cd25d08120f1f461ebabb78411a18afdb  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Flask",
+  "from flask_login import LoginManager, UserMixin, login_required",
+  "from flask import current_app",
+  "import flask_login.config",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "login_manager = LoginManager()",
+  "flask_login.config.EXEMPT_METHODS.add(\"GET\")",
+  "",
+  "",
+  "class Member(UserMixin):",
+  "    id = \"1\"",
+  "",
+  "",
+  "MEMBERS = {\"1\": Member()}",
+  "",
+  "",
+  "@login_manager.user_loader",
+  "def load_user(user_id):",
+  "    return MEMBERS.get(user_id)",
+  "",
+  "",
+  "@app.route(\"/inside\", methods=[\"GET\", \"OPTIONS\"])",
+  "@login_required",
+  "def inside():",
+  "    return \"in\"",
+  "",
+  "",
+  "@app.route(\"/prep\", methods=[\"POST\", \"OPTIONS\"])",
+  "def prep():",
+  "    return \"ok\"",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  "flask_login==0.6.3",
+  ""
+ ]
+}

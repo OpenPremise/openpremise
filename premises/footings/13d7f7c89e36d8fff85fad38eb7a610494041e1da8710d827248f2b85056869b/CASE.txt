@@ -1,0 +1,99 @@
+CASE OF A RUN, written before the run, for the premise PG-COLLECTOR-ROLE-LIST-RUN: its page's parts on the cluster, the three states, what each line settles and what the case does not show.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19, 16.15, 17.12 and 18.7 (written in the footing record as 140024, 150019, 160015, 170012 and 180007), a fresh cluster for each release in each run, its owner the first superuser, every statement the server receives written to its own log.
+The program: the collector, one file, of sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a, held to that sum before it is started. It is started in each state with the cluster's own client and a collection role that is a plain login and a member of the two roles the page names.
+How its output is held: after each run of the program a small print-only program of the case reads the folder the program wrote, a file of the owner's own read of the roles view in that state, the role list statement on one line, and the part of the server's log written during that run, and prints one labelled line a part, Q0 to Q11. The expected lines are written against those printed lines.
+Two runs of one page: run 1 was made at 14.24, 15.19 and 16.15, run 2 at 17.12 and 18.7; run 2 is held to the lines written below for run 1.
+Lines that begin "page: " are the page's own words as written before the run.
+A line "expect STATE PART: TEXT" is one line expected for that part in that state at each release: for the part `exit`, how the program ends; for a part Q, the text the print-only program prints after the label, whole. The letter N in an expect line stands for the number of rows the roles view gave the cluster's owner in that state at that release, which the result's line of that read gives; the page writes no expectation of the number itself.
+A line "record STATE PART" is a part recorded with no expectation written; it is not counted.
+
+run 1
+page: ## The cluster, at each release built
+page: A fresh cluster whose owner, the first superuser, is NAMED `postgres` (the job names it so when it makes the cluster), with `log_statement = 'all'` set in its settings file before it is started, so that the server's own log holds every statement it receives. The job sets the client's own environment so that a client call with no host or port named reaches this cluster's starting database, without a password.
+
+page: ## STATE A (as `postgres`), then the collector, then the hold
+page: `CREATE ROLE app LOGIN;` `CREATE ROLE assure_reader LOGIN;` `GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;`
+page: A1. As `postgres`, to a file: `SELECT rolname, rolsuper FROM pg_catalog.pg_roles;` unaligned, tuples only, one line a role (`name|t` or `name|f`). (The view as its owner reads it: VIEW.)
+page: A2. THE COLLECTOR, started with the host's python3 and `-B`: `collect_pg.py --out <a new folder OUT-A> --role assure_reader --privileges pg_read_all_settings,pg_read_all_stats --data-dir <the cluster's data directory> --psql <the build's own client> --role-created-for-run yes`. EXPECTED: IT ENDS 0 OR 1 (1 is "collected with recorded gaps"; which of the two is RECORDED, with no expectation), never 2 and never 3. A RUN THAT ENDS 3 KEEPS ITS REFUSAL.json IN THE RETURN AND IS NOT RUN AGAIN IN ANOTHER FORM. RECORDED, NO EXPECTATION: the version line of the python3 that started the collector and of the client it was handed.
+page: A3. `hold_collect.py OUT-A VIEW S.txt <the part of the server's log written during A2>`. THE LOG PART OF A RUN IS CUT BY THE LOG FILE's LENGTH BEFORE AND AFTER THAT RUN, NEVER BY A CLOCK, so that Q11 cannot count another run's statement. EXPECTED, line for line:
+page:  `Q0 REFUSAL.json: absent`
+page:  `Q1 the member roles is a list`
+page:  `Q2 items in the list N; rows the view gave the owner N` with the same number twice (the number itself has no expectation: it is the release's built-in roles and the three)
+page:  `Q3 name and attribute, row for row as a set: equal`
+page:  `Q4 app=false assure_reader=false postgres=true`
+page:  `Q5 names that are the withheld text: 0`
+page:  `Q6 side file entries of id roles: 1; status observed; rows N` with Q2's number
+page:  `Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a`
+page:  `Q10 the statement S stands in QUERIES.json 1 time(s)`
+page:  `Q11 the server's log of this run holds the statement S 1 time(s)`
+page:  RECORDED, NO EXPECTATION WRITTEN: Q8 (the sum the collector states of its queries file) and Q9 (which of its other reads it recorded as gaps on a bare cluster).
+page: A4. `list_members.py OUT-A`, its whole print kept. NO EXPECTATION: it is for a reader who must see, before a folder travels, whether a member's name suggests a host, a path, a user or a time. Where an object is keyed by data (a role's name, a setting's name) the key is printed, since a key is a member's name; in a cluster the job made of made-up roles that is nothing of anyone's. (The collection role is one role more than `app` in this cluster, and must be: the collector refuses a superuser as its collection role, so it cannot be run as `postgres`.)
+expect A exit: ends 0 or 1
+expect A Q0: REFUSAL.json: absent
+expect A Q1: the member roles is a list
+expect A Q2: items in the list N; rows the view gave the owner N
+expect A Q3: name and attribute, row for row as a set: equal
+expect A Q4: app=false assure_reader=false postgres=true
+expect A Q5: names that are the withheld text: 0
+expect A Q6: side file entries of id roles: 1; status observed; rows N
+expect A Q7: collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect A Q10: the statement S stands in QUERIES.json 1 time(s)
+expect A Q11: the server's log of this run holds the statement S 1 time(s)
+record A Q8
+record A Q9
+record A the print of the folder's members
+
+page: ## STATE B (as `postgres`): `ALTER ROLE app SUPERUSER;` then B1, B2, B3, B4 as A1, A2, A3, A4 with a new VIEW and a new folder OUT-B
+page: EXPECTED: as state A, but `Q4 app=true assure_reader=false postgres=true`.
+expect B exit: ends 0 or 1
+expect B Q0: REFUSAL.json: absent
+expect B Q1: the member roles is a list
+expect B Q2: items in the list N; rows the view gave the owner N
+expect B Q3: name and attribute, row for row as a set: equal
+expect B Q4: app=true assure_reader=false postgres=true
+expect B Q5: names that are the withheld text: 0
+expect B Q6: side file entries of id roles: 1; status observed; rows N
+expect B Q7: collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect B Q10: the statement S stands in QUERIES.json 1 time(s)
+expect B Q11: the server's log of this run holds the statement S 1 time(s)
+record B Q8
+record B Q9
+record B the print of the folder's members
+
+page: ## STATE C (as `postgres`): nine roles more, then C1, C2, C3, C4 as A1, A2, A3, A4 with a new VIEW and a new folder OUT-C
+page: `CREATE ROLE s1 SUPERUSER LOGIN;` `CREATE ROLE n1 LOGIN;` `CREATE ROLE g1 NOLOGIN;` `CREATE ROLE c0 LOGIN CONNECTION LIMIT 0;` `CREATE ROLE v1 LOGIN VALID UNTIL '2000-01-01';` `CREATE ROLE r1 REPLICATION LOGIN;` `CREATE ROLE b1 BYPASSRLS;` `CREATE ROLE u1 LOGIN;` `CREATE ROLE "Zed" LOGIN;`
+page: EXPECTED: as state A, but `Q4 Zed=false app=true assure_reader=false b1=false c0=false g1=false n1=false postgres=true r1=false s1=true u1=false v1=false`.
+expect C exit: ends 0 or 1
+expect C Q0: REFUSAL.json: absent
+expect C Q1: the member roles is a list
+expect C Q2: items in the list N; rows the view gave the owner N
+expect C Q3: name and attribute, row for row as a set: equal
+expect C Q4: Zed=false app=true assure_reader=false b1=false c0=false g1=false n1=false postgres=true r1=false s1=true u1=false v1=false
+expect C Q5: names that are the withheld text: 0
+expect C Q6: side file entries of id roles: 1; status observed; rows N
+expect C Q7: collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect C Q10: the statement S stands in QUERIES.json 1 time(s)
+expect C Q11: the server's log of this run holds the statement S 1 time(s)
+record C Q8
+record C Q9
+record C the print of the folder's members
+
+page: ## What each line settles, where every line is as expected at a release
+page: Q3 with Q2 and Q5: the role list the collector wrote is the rows the view gave, none dropped, added, altered or withheld, in three states of the cluster. Q6: the side file's own word of that read agrees. Q10 with Q11: the statement the collector publishes for its role list is S, and the server received S exactly once in the run. Q7: the bundle's own statement of its collector is the sum of the file that ran. Q0 with the exit: the collector did not refuse.
+page: WHAT WOULD SHOW THE HOLDS' UNPROVED ITEM FALSE: Q3 reading DIFFER; Q11 reading 0, or 2 or more; Q10 reading 0; Q6's rows other than Q2's number; Q5 above 0 for these names.
+
+page: ## What this case does not show
+page: A cluster in another state than these three: a role list of many thousand rows; a role whose name holds a character outside ASCII, or a name the collector's redaction withholds; a roles view replaced by a later superuser. A collection role with other grants, or one the collector refuses. A runner other than this host with this python3. A server that is not the vendor's own build. Any release not built. What the collector's other reads do: only the role list is held here.
+
+run 3
+Run 3 follows: the case of run 1, every section unchanged, made once for each of the files below in turn in place of the file of sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a, each file on a new cluster at each release through the three states, the file's own runs only. The files are earlier published forms of the same program.
+Its one changed line: for each file, the expected Q7 reads that file's own sha256 in place of 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a. Every other expected line is run 1's, word for word.
+A file any of whose lines reads otherwise stays out of the footing, and is not listed here.
+run 3 file 5fb5ca431643 (tags v0.1.0-beta.1..9): the program's file of sha256 5fb5ca4316433d38b42c0e834f7b3617bd00644e113bf45dfaf3320c1b5b4bd2, held to that sum before its first run
+run 3 file 64e2b7006865 (tags v0.1.0-beta.10..12): the program's file of sha256 64e2b70068653eaf33ac36b858c3362efb536d0678db5c2ba993e5d7c8b55c39, held to that sum before its first run
+run 3 file 0d181c324fc4 (tags v0.1.0-beta.13..46): the program's file of sha256 0d181c324fc4638558a1c44f91dde82683d804559642650113eb9d556e310e75, held to that sum before its first run
+run 3 file 1676817a3e0d (tags v0.1.0-beta.47..51): the program's file of sha256 1676817a3e0d01118ed15f196c6fd764dd9e5b6c252fccac5f98fe56c3141c49, held to that sum before its first run
+run 3 file 725a308bc750 (tags v0.1.0-beta.52..v0.1.3): the program's file of sha256 725a308bc75047a4c6a340bcab84dd5e0b8c432cf0ddf4f083084d3ad4a50a57, held to that sum before its first run
+run 3 file 5889f75a6ffe (tags v0.1.4): the program's file of sha256 5889f75a6ffe68adbd4e2cecece7b29462af87b4cedcb086c13e006c80410dd8, held to that sum before its first run
+run 3 file 2a0744b77023 (tags v0.1.5): the program's file of sha256 2a0744b77023a41838d7f8684bfd5f022f9693b13029415d67e06ab086d62807, held to that sum before its first run
+run 3 file 50e4eb2ecb9f (tags v0.1.6): the program's file of sha256 50e4eb2ecb9f9a6d0e722ad75ab4a911397344a62846f117c93305795dd7900c, held to that sum before its first run

@@ -1,0 +1,169 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing s1-three-slashes-no-trailing-slash ==
+RETURNED ('', '', '/a/b', '', '')
+RETURNED ('', '', '/usr/local/bin', '', '')
+RETURNED ('', '', '/A-b_9/x1', '', '')
+== end of listing ==
+== expected s1-three-slashes-no-trailing-slash ==
+stood | RETURNED ('', '', '/a/b', '', '')
+stood | RETURNED ('', '', '/usr/local/bin', '', '')
+stood | RETURNED ('', '', '/A-b_9/x1', '', '')
+== end of expected ==
+== listing s1-three-slashes-trailing-slash ==
+RETURNED ('', '', '/a/b/', '', '')
+RETURNED ('', '', '/docs/', '', '')
+RETURNED ('', '', '/a/', '', '')
+== end of listing ==
+== expected s1-three-slashes-trailing-slash ==
+stood | RETURNED ('', '', '/a/b/', '', '')
+stood | RETURNED ('', '', '/docs/', '', '')
+stood | RETURNED ('', '', '/a/', '', '')
+== end of expected ==
+== listing s1-three-slashes-alone ==
+RETURNED ('', '', '/', '', '')
+== end of listing ==
+== expected s1-three-slashes-alone ==
+stood | RETURNED ('', '', '/', '', '')
+== end of expected ==
+== listing s1-three-slashes-inner-double-slash ==
+RETURNED ('', '', '/a//b', '', '')
+RETURNED ('', '', '/a/b//', '', '')
+== end of listing ==
+== expected s1-three-slashes-inner-double-slash ==
+stood | RETURNED ('', '', '/a//b', '', '')
+stood | RETURNED ('', '', '/a/b//', '', '')
+== end of expected ==
+== listing contrast-two-slashes-then-a-letter ==
+RETURNED ('', 'a', '/b', '', '')
+RETURNED ('', 'a', '/b/', '', '')
+RETURNED ('', 'host', '', '', '')
+== end of listing ==
+== expected contrast-two-slashes-then-a-letter ==
+stood | RETURNED ('', 'a', '/b', '', '')
+stood | RETURNED ('', 'a', '/b/', '', '')
+stood | RETURNED ('', 'host', '', '', '')
+== end of expected ==
+== listing s2-rooted-paths ==
+RETURNED ('', '', '/a/b', '', '')
+RETURNED ('', '', '/a/b/', '', '')
+RETURNED ('', '', '/', '', '')
+RETURNED ('', '', '/A-b_9/x1', '', '')
+== end of listing ==
+== expected s2-rooted-paths ==
+stood | RETURNED ('', '', '/a/b', '', '')
+stood | RETURNED ('', '', '/a/b/', '', '')
+stood | RETURNED ('', '', '/', '', '')
+stood | RETURNED ('', '', '/A-b_9/x1', '', '')
+== end of expected ==
+== listing s2-relative-paths-and-the-empty-text ==
+RETURNED ('', '', 'a/b', '', '')
+RETURNED ('', '', 'a/b/', '', '')
+RETURNED ('', '', 'x-1_y', '', '')
+RETURNED ('', '', 'a//b', '', '')
+RETURNED ('', '', '42', '', '')
+RETURNED ('', '', '', '', '')
+== end of listing ==
+== expected s2-relative-paths-and-the-empty-text ==
+stood | RETURNED ('', '', 'a/b', '', '')
+stood | RETURNED ('', '', 'a/b/', '', '')
+stood | RETURNED ('', '', 'x-1_y', '', '')
+stood | RETURNED ('', '', 'a//b', '', '')
+stood | RETURNED ('', '', '42', '', '')
+stood | RETURNED ('', '', '', '', '')
+== end of expected ==
+== listing s3-http-host-and-path ==
+RETURNED ('http', 'example.com', '/a/b', '', '')
+RETURNED ('http', 'example.com', '/a/b/', '', '')
+RETURNED ('http', 'example.com', '/', '', '')
+== end of listing ==
+== expected s3-http-host-and-path ==
+stood | RETURNED ('http', 'example.com', '/a/b', '', '')
+stood | RETURNED ('http', 'example.com', '/a/b/', '', '')
+stood | RETURNED ('http', 'example.com', '/', '', '')
+== end of expected ==
+== listing s3-http-other-hosts ==
+RETURNED ('http', 'a', '/A/b_c-d', '', '')
+RETURNED ('http', '192.0.2.1', '/v1/items/42/', '', '')
+RETURNED ('http', 'my-host.example', '/', '', '')
+RETURNED ('http', 'x1.y2', '/a//b', '', '')
+== end of listing ==
+== expected s3-http-other-hosts ==
+stood | RETURNED ('http', 'a', '/A/b_c-d', '', '')
+stood | RETURNED ('http', '192.0.2.1', '/v1/items/42/', '', '')
+stood | RETURNED ('http', 'my-host.example', '/', '', '')
+stood | RETURNED ('http', 'x1.y2', '/a//b', '', '')
+== end of expected ==
+== listing s4-rejoin-the-object-urlsplit-returned ==
+RETURNED '/a/b'
+RETURNED '/a/b/'
+RETURNED '/'
+RETURNED 'a/b'
+RETURNED ''
+RETURNED 'http://example.com/a/b'
+RETURNED 'http://example.com/a/b/'
+RETURNED 'http://example.com/'
+== end of listing ==
+== expected s4-rejoin-the-object-urlsplit-returned ==
+stood | RETURNED '/a/b'
+stood | RETURNED '/a/b/'
+stood | RETURNED '/'
+stood | RETURNED 'a/b'
+stood | RETURNED ''
+stood | RETURNED 'http://example.com/a/b'
+stood | RETURNED 'http://example.com/a/b/'
+stood | RETURNED 'http://example.com/'
+== end of expected ==
+== listing s4-rejoin-a-tuple-of-the-five-parts ==
+RETURNED '/A-b_9/x1'
+RETURNED '/docs/'
+RETURNED '/'
+RETURNED 'a//b'
+RETURNED 'http://192.0.2.1/v1/items/42'
+RETURNED 'http://my-host.example/v1/items/42/'
+RETURNED 'http://a/'
+== end of listing ==
+== expected s4-rejoin-a-tuple-of-the-five-parts ==
+stood | RETURNED '/A-b_9/x1'
+stood | RETURNED '/docs/'
+stood | RETURNED '/'
+stood | RETURNED 'a//b'
+stood | RETURNED 'http://192.0.2.1/v1/items/42'
+stood | RETURNED 'http://my-host.example/v1/items/42/'
+stood | RETURNED 'http://a/'
+== end of expected ==
+== listing contrast-rejoin-of-three-slashes ==
+RETURNED '/a/b'
+RETURNED '/a/b/'
+RETURNED '/'
+== end of listing ==
+== expected contrast-rejoin-of-three-slashes ==
+stood | RETURNED '/a/b'
+stood | RETURNED '/a/b/'
+stood | RETURNED '/'
+== end of expected ==
+== listing s5-quote-plain-paths ==
+RETURNED '/a/b'
+RETURNED '/a/b/'
+RETURNED '/'
+RETURNED '/A-b_9/x1'
+RETURNED '/a//b'
+== end of listing ==
+== expected s5-quote-plain-paths ==
+stood | RETURNED '/a/b'
+stood | RETURNED '/a/b/'
+stood | RETURNED '/'
+stood | RETURNED '/A-b_9/x1'
+stood | RETURNED '/a//b'
+== end of expected ==
+== listing s5-quote-result-equals-its-argument ==
+RETURNED (True, 14)
+RETURNED (True, 13)
+RETURNED (True, 8)
+== end of listing ==
+== expected s5-quote-result-equals-its-argument ==
+stood | RETURNED (True, 14)
+stood | RETURNED (True, 13)
+stood | RETURNED (True, 8)
+== end of expected ==
+cases 14 expected 55 as_expected 55 lines_more 0

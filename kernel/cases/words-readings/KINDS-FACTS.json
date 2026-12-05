@@ -1,0 +1,77 @@
+{
+ "schema": "assure-core.vocab.kind-file/v1",
+ "name": "zq_case_kinds",
+ "prefix": "zq",
+ "lean": "ZqCaseKinds",
+ "max_id_length": 32,
+ "kinds": [
+  {
+   "id": "zq.item",
+   "lean": "zqItem",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "flag",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "yes",
+      "no"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "listed_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent"
+     ],
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "in_list",
+     "way": "member",
+     "in": "zq.entry",
+     "key": [
+      {
+       "asker": "name",
+       "in": "name"
+      }
+     ],
+     "some": "listed",
+     "none": "unlisted",
+     "whole": {
+      "operand": "listed_state",
+      "at": "declared"
+     }
+    }
+   ]
+  },
+  {
+   "id": "zq.entry",
+   "lean": "zqEntry",
+   "writer": "fact_maker",
+   "listing": "declared",
+   "omit": "may",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    }
+   ]
+  }
+ ]
+}

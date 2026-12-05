@@ -1,0 +1,427 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-PYJWT-CLAIMS-TIME",
+  "lean": {
+    "file": "grammar/PyJwtClaimsTime.lean",
+    "module": "grammar.PyJwtClaimsTime",
+    "namespace": "Assure.PyJwtClaimsTime",
+    "sha256": "f456d8ea44963326f9eb772b0a3a0ed2018a21863e4d47fa4b97474a88c9ceb0",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "PyJWT"
+  },
+  "surface": "The time checks that jwt.decode and jwt.decode_complete make on a decoded payload through the private method PyJWT._validate_claims, the issued-at, not-before and expiry checks",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of one part of a call _validate_claims(payload, options, audience, issuer, subject, leeway) on a PyJWT instance: the clock's reading and the three time checks that follow it. That part begins when the call that checks the required claims has returned, and it ends either with an exception raised in one of the three helpers, which nothing in _validate_claims catches, or by reaching the issuer check, the step that follows the expiry check. In the function's order of steps this part stands fourth: after the leeway conversion, the audience type test and the required claims, and before the issuer, audience, subject and id checks. The payload is a dict as the standard library's JSON parser returns one for an object, so its keys are str and each value is of one of seven kinds: a dict, a list, a str, an int, a float, a bool or None. Only its members \"iat\", \"nbf\" and \"exp\" are read, and each is taken by its kind: absent; an int that is not a bool; or a present value of another kind. options is a dict holding the keys \"verify_iat\", \"verify_nbf\" and \"verify_exp\"; each of the three flags is a value of one of the same seven kinds and is read by its truth value. leeway is an int that is not a bool, and is 0 when the caller leaves it out. The clock's one reading is a finite float; it is taken as given, as the exact rational that float stands for, p/d with d at least 1. What int answers for a present value that is not an int is taken as given too, and the statement speaks only of calls in which each such answer is an int returned or an instance of ValueError, TypeError or OverflowError raised, a subclass included. The statement also speaks only of calls in which int gives one value one answer at each of its calls. The statement also speaks only of calls in which the two float sums the helpers compute, the reading plus the leeway and the reading minus the leeway, are exact: each, as the interpreter computes it in floats, has the value of the exact sum or difference of the reading and the leeway. The interpreter compares an int with a float by their exact values, so each comparison below is one of an integer n with a rational, and n against p/d plus or minus the leeway is n times d against p plus or minus the leeway times d. InvalidIssuedAtError, ImmatureSignatureError, DecodeError and ExpiredSignatureError are the library's classes of those names, each a direct subclass of the library's base class for a failed decode, InvalidTokenError, which is a subclass of PyJWTError and through it of Exception, and none of the other three is a subclass of DecodeError. Clauses 1 to 3 speak of every call inside this part; clauses 4 to 10 stand in the order the call runs its tests, and each of them speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "The clock is read once, by datetime.now(tz=timezone.utc).timestamp(), in which now is passed the one argument tz, the constant timezone.utc, the UTC time zone, and timestamp is passed none, before the first of the three gates tests for its key and whether or not any check will run, and that one reading is handed unchanged to every check that runs."
+    },
+    {
+      "clause": "C2",
+      "text": "The three checks stand in the order issued-at, not-before, expiry, with nothing between them, and each is reached only where no earlier one has raised and then runs exactly when its key (\"iat\", \"nbf\", \"exp\") is in the payload and its flag (options[\"verify_iat\"], options[\"verify_nbf\"], options[\"verify_exp\"]) is true, so that a claim whose check does not run is neither converted nor compared and refuses nothing."
+    },
+    {
+      "clause": "C3",
+      "text": "A check that runs first converts its claim by int, and the conversion of an int that is not a bool is that int itself."
+    },
+    {
+      "clause": "C4",
+      "text": "When the issued-at check runs and the conversion raises an instance of ValueError, TypeError or OverflowError, InvalidIssuedAtError is raised with the message \"Issued At claim (iat) must be an integer.\""
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise, when the issued-at check runs and the converted integer is greater than the reading plus the leeway, ImmatureSignatureError is raised with the message \"The token is not yet valid (iat)\", and an integer equal to that sum passes."
+    },
+    {
+      "clause": "C6",
+      "text": "Otherwise, when the not-before check runs and the conversion raises an instance of ValueError, TypeError or OverflowError, DecodeError is raised with the message \"Not Before claim (nbf) must be an integer.\""
+    },
+    {
+      "clause": "C7",
+      "text": "Otherwise, when the not-before check runs and the converted integer is greater than the reading plus the leeway, ImmatureSignatureError is raised with the message \"The token is not yet valid (nbf)\", and an integer equal to that sum passes."
+    },
+    {
+      "clause": "C8",
+      "text": "Otherwise, when the expiry check runs and the conversion raises an instance of ValueError, TypeError or OverflowError, DecodeError is raised with the message \"Expiration Time claim (exp) must be an integer.\""
+    },
+    {
+      "clause": "C9",
+      "text": "Otherwise, when the expiry check runs and the converted integer is less than or equal to the reading minus the leeway, ExpiredSignatureError is raised with the message \"Signature has expired\", so that an integer equal to that difference is refused."
+    },
+    {
+      "clause": "C10",
+      "text": "Otherwise no exception is raised and control reaches the issuer check, the step that follows the expiry check."
+    }
+  ],
+  "releases": [
+    {
+      "release": "2.15.1",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz",
+        "sha256": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8",
+        "registry_digest": "sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "12-22"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "384-424"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "478-478"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "482-482"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "493-493"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "496-496"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "507-507"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "512-512"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "9-12"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-18"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "28-31"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "47-50"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "53-56"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "8-8"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "401-401"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "404-404"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "407-407"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "410-410"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "470-475"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "485-490"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "499-504"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "403-410"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "477-477"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "492-492"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "506-506"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "476-481"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "47-50"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "482-483"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "53-56"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "491-494"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-18"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "496-497"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "53-56"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "505-510"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-18"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "512-513"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "28-31"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "403-412"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.PyJwtClaimsTime.ValidatesTime",
+    "function": "Assure.PyJwtClaimsTime.validateTime",
+    "join": "Assure.PyJwtClaimsTime.validateTime_iff",
+    "domain": "Assure.PyJwtClaimsTime.inDomain",
+    "asked": "Assure.PyJwtClaimsTime.validateTimeAsked",
+    "asked_sound": "Assure.PyJwtClaimsTime.validateTimeAsked_sound",
+    "asked_total": "Assure.PyJwtClaimsTime.validateTimeAsked_total",
+    "entry": "Assure.PyJwtClaimsTime.validateTimeRun",
+    "entry_sound": "Assure.PyJwtClaimsTime.validateTimeRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "the clock: that datetime.now(tz=timezone.utc).timestamp() returns, that what it returns is the system's time, and that it is a finite float; the comparisons are stated by cross-multiplication with the reading's denominator, which is the comparison with the rational only for a denominator of at least 1, as a float's own integer ratio has and as readingInForm holds of each recorded reading",
+      "work": "none in a model; a run can only record it"
+    },
+    {
+      "what": "the conversion: what the interpreter's int answers for a present value that is not an int, which is a bool, a float, a str, None, a list or a dict; the model does not look inside such a value, so it says neither which of them convert nor to which integer (a float's truncation, the integer text a str may hold and the interpreter's limit on its digits), nor which of the three classes a refusal raised, nor that int raises no class outside the three for such a value, an exception no handler of the helpers would catch and for which the model has no outcome",
+      "work": "input kinds for a bool and a float with the conversion stated in a clause, a node for the interpreter's reading of an integer from a str, and cases"
+    },
+    {
+      "what": "float sums that round: a call in which the reading plus the leeway, or the reading minus the leeway, as the interpreter computes it in floats, is not the exact value; the helper then compares the claim with the rounded float, and nothing here says on which side of it a claim between the two values falls; such a call can lie inside inDomain, which reads the input alone and not the reading; readingInForm holds, over the recorded reading and the leeway, a form under which the reading, the leeway and both sums are values a binary64 float holds exactly, the kernel evaluates it on each case, and a case that fails it is outside the environment in which agreement with the library is claimed; that this form makes the interpreter's two sums exact rests on its floats being binary64 values, on its conversion of an int of that size to a float being exact and on its float sum and difference being correctly rounded, which no cited line shows and no kernel equation closes; the run therefore also checks, with the interpreter's arithmetic, that the two sums of each listed case are exact, and records that beside the predicate's answer",
+      "work": "the interpreter's binary64 addition and its conversion of an int to a float stated as functions of the reading and the leeway, or the two thresholds taken as recorded parameters"
+    },
+    {
+      "what": "a leeway that is not an int is outside the model's domain: a timedelta, which lines 393-394 convert by total_seconds(); a bool; or an object of another class, whose sums with a float are that class's own: the standard library's Fraction gives a float sum and the helpers go on with it, a class that has no arithmetic with a float makes the first sum computed raise TypeError, which no line of the helpers catches, and where no check reaches its comparison no sum is computed and that TypeError is not raised; the model's input holds an integer",
+      "work": "an input kind for a leeway that is not an integer, and cases"
+    },
+    {
+      "what": "a payload that is not a dict from the standard JSON parser: a mapping of another class, whose membership test and subscript are its own, or a dict holding a value of a class that parser does not return, whose conversion is that class's and may raise a class the handlers do not name",
+      "work": "a scope clause and cases for such a payload"
+    },
+    {
+      "what": "an options that lacks one of the three keys, for which the subscript options[\"verify_iat\"], options[\"verify_nbf\"] or options[\"verify_exp\"] at line 403, 406 or 409 raises KeyError, and only when that claim's key is in the payload; an options that is not a dict, whose subscript is its own; a flag that is not a value of one of the seven kinds, whose truth test is its own and may raise: the model's input holds three booleans; and how the three flags and the leeway come to be: the defaults, the merge of the caller's options and the arguments of decode",
+      "work": "a scope clause and cases for such an options and such a flag, and a model of the options merge, composed with this one"
+    },
+    {
+      "what": "the other steps of _validate_claims: the leeway conversion, the audience type test and the required claims before line 401, and the issuer, audience, subject and id checks from line 412 on; the statement says nothing of a call in which a step before line 401 raised, and nothing of what happens once line 412 is reached",
+      "work": "a model of each of those steps at this release"
+    },
+    {
+      "what": "when _validate_claims is called: decode_complete calls it at line 277, after its call self._jws.decode_complete at line 267 into the signing layer, which tests the signature unless the caller's options switch that test off, and after the parse of the payload by self._decode_payload at line 275, and this statement says nothing of either; no other line of the package calls it, and the statement is of a direct call",
+      "work": "a model of decode_complete and of the signing layer's call at this release"
+    },
+    {
+      "what": "the payload after the checks: the helpers bind each converted integer to a local name and assign to no member of the payload, but the model carries no payload, so no theorem and no case equation shows that it is left as it was",
+      "work": "the payload's members as a field of the outcome, or a case check that compares it before and after"
+    },
+    {
+      "what": "what a refusal carries beyond its class and its message: each of the three conversion refusals is raised from None (481, 494, 510), so its cause is None and its context is suppressed, yet the conversion's own exception stays on it as __context__, where a caller can read which of the three classes was raised; the outcome records none of this",
+      "work": "a field of the outcome and a case check"
+    },
+    {
+      "what": "a subclass or an instance that replaces _validate_claims or one of the three helpers, and a process in which the module's names datetime or timezone, the name int as the module reads it (a module name int, or the builtin replaced), or the name of a class the helpers raise, were replaced after import, other than by the run's own stand-in and recorder: the functions read each by name at every call",
+      "work": "a scope clause and cases"
+    },
+    {
+      "what": "any release of the package but 2.15.1: the statement is written from the lines of 2.15.1 alone",
+      "work": "that release's own file pinned, its lines cited, and its own statement"
+    },
+    {
+      "what": "that a reading a run sets is the reading the library takes: a run can fix the instant only by putting a stand-in in the place of the module's name datetime, so in every case but those it runs on the real clock the reading is set and not observed, and in every case the reading it records is the float that timestamp() gives, in a call of the run's own, for the instant the stand-in returned, which is the library's reading only if the library reads the clock through that name and timestamp() gives the run the float it gave the library; no message of the time checks writes the reading, so an outcome shows only on which side of a threshold the library's reading fell; the conversion is recorded by a function put in the place of the name int as the module reads it, which hands on what the interpreter's int returned or raised, and the recorded conversions are the library's only if the library reads int there; a reading on a threshold can be had only from a set reading",
+      "work": "recording from the interpreter's own call events, and further classes on the real clock whose outcome is the same at any reading it gives"
+    },
+    {
+      "what": "the interpreter's own rules, which clauses 0, 2 and 3 state or lean on and no cited line carries: that in and the subscript find a str key of a dict, that the truth test of a value of each of the seven kinds is the language's, that int returns an int that is not a bool unchanged and raises nothing, and that > and <= between an int and a float compare their exact values; the cited lines carry the calls and the operators, their meaning is the interpreter's at the release the run names, only the listed cases test it, and the package's own metadata allows Python 3.9 and later (requires-python in pyproject.toml, line 64)",
+      "work": "a cited reading of that interpreter's source for these types, or a model of them; for another interpreter release, the run repeated on it"
+    },
+    {
+      "what": "an issued-at claim outside inDomain, which is an int claim below minus 2 to the 63 or above 2 to the 63, or a claim of another kind numbered above 2: the theorems hold for every integer and every number, and the bounds are where agreement with the library is claimed, and there only in a call whose two float sums are exact; the first takes in every count of seconds a signed 64-bit integer holds, and the second is enough because three claims need no more than the numbers 0 to 2",
+      "work": "a run and a kernel replay with larger integers and numbers"
+    },
+    {
+      "what": "a not-before claim outside inDomain, which is an int claim below minus 2 to the 63 or above 2 to the 63, or a claim of another kind numbered above 2: the theorems hold for every integer and every number, and the bounds are where agreement with the library is claimed, and there only in a call whose two float sums are exact; the first takes in every count of seconds a signed 64-bit integer holds, and the second is enough because three claims need no more than the numbers 0 to 2",
+      "work": "a run and a kernel replay with larger integers and numbers"
+    },
+    {
+      "what": "an expiry claim outside inDomain, which is an int claim below minus 2 to the 63 or above 2 to the 63, or a claim of another kind numbered above 2: the theorems hold for every integer and every number, and the bounds are where agreement with the library is claimed, and there only in a call whose two float sums are exact; the first takes in every count of seconds a signed 64-bit integer holds, and the second is enough because three claims need no more than the numbers 0 to 2",
+      "work": "a run and a kernel replay with larger integers and numbers"
+    },
+    {
+      "what": "a leeway below minus 2 to the 53 or above 2 to the 53: the bound is the range in which every int is a float exactly, which keeps the leeway itself from rounding when the interpreter converts it to a float and does not keep its sums with the reading from rounding; inside the bound a call whose float sums round is still outside the statement, as the item on float sums that round says, and at the bound itself both sums are exact only for a reading that is an even whole number of seconds, of which readingInForm holds the reading 0 alone; beyond the bound the interpreter may round the leeway, and for a leeway too large for a float the first sum computed raises OverflowError, which no line of the helpers catches",
+      "work": "the conversion of an int to a float stated, an outcome for that exception, and cases"
+    },
+    {
+      "what": "a recorded reading and a leeway outside readingInForm: a reading whose denominator is 0, is no power of two or is above 2 to the 53, or a reading and a leeway for which the reading plus the leeway or the reading minus the leeway, written over the reading's denominator, has a numerator below minus 2 to the 53 or above 2 to the 53; the theorems hold for every reading and every leeway, and the form is where agreement with the library is claimed; readingInForm holds it over the recorded reading and the leeway, and no conjunct of inDomain does, since the reading is an observation and no input; it is a form under which the reading, the leeway and both sums are values a binary64 float holds exactly, sufficient for the two float sums to be exact and not necessary, so it leaves out calls the statement speaks of: a float of magnitude below one half can have a denominator above 2 to the 53, and a whole reading whose sum with the leeway lies beyond 2 to the 53 still gives an exact float sum where that sum is a float, as an even whole number of seconds does with a leeway of 2 to the 53",
+      "work": "the exact condition for a value to be a binary64 float, by its significand and exponent, as the form, with a run and a kernel replay on such readings"
+    },
+    {
+      "what": "a conversion that gives one value two answers at two of its calls: clause 0 leaves it out, the model's parameter being one function of the value, which the entry point reads from one table",
+      "work": "a parameter for each call in its order, or a scope clause and cases"
+    },
+    {
+      "what": "agreement beyond the listed cases",
+      "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+ "SHA256SUMS": [
+  "c609408a191bfb9eb94ae814264c668d2dc651566fd14f98a75865a1e15c26b6  declaration.json",
+  "f3d41ee6dd0ce52c8c7ad0a4aaf700e86d77143858581cb96533c006f21c80dd  requirements.txt",
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  webapp/__init__.py",
+  "28fe6c6a6f3499c1c89fad8efb9e85350ffdd8c337acf2431066aa0a572a379b  webapp/hijack.py",
+  "a22b57a9a05d4ad2691b618a56b6b2f32f5e581400ef4cb5028b7cadf9826bbf  webapp/settings.py",
+  "431479bce81d827dcfd5d942ccc83c41fbe06a6708f8ef15c3d861d8660a010d  webapp/urls.py",
+  "63286ed335b8f84732df97d4abfd18256827a354535ceb2ec627a47893b375dc  webapp/views.py"
+ ],
+ "requirements.txt": [
+  "Django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  ""
+ ],
+ "webapp/hijack.py": [
+  "class Box:",
+  "    pass",
+  "def configure(obj, key, val):",
+  "    setattr(obj, key, val)",
+  ""
+ ],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-key-not-used\"",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.middleware.security.SecurityMiddleware\",",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.middleware.common.CommonMiddleware\",",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path",
+  "from webapp import views",
+  "",
+  "urlpatterns = [",
+  "    path(\"inside/\", views.inside),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "import webapp.hijack",
+  "from django.contrib.auth.decorators import login_required",
+  "from django.http import HttpResponse",
+  "",
+  "@login_required",
+  "def inside(request):",
+  "    return HttpResponse(\"ok\")",
+  ""
+ ]
+}

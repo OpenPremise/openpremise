@@ -1,0 +1,212 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-AIOHTTP-POST-URLENCODED",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "3.14.5",
+      "row": {
+        "alias": "P-LIB-AIOHTTP-POST-URLENCODED-3-14-5",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "5558a7f5a05af9ecf744af91e5baefc436f93c9333e656c27ec253f9a6bbe178"
+        },
+        "id": "f84f56a7dcd369b38bec81e96c3a3232b5dc9f9d8cfa45b00a588bf13319b7a0",
+        "proof": null,
+        "scope": "library/pypi/aiohttp",
+        "source": "proposed library row; the statement is written from the cited lines of this release",
+        "statement": "C0. The statement speaks of the first call `await request.post()` on a `Request` as its constructor returns it, with no earlier call of `post`, `read`, `text` or `json`, from a message whose method is of class exactly `str` and which has no `Content-Type` header or one whose first value is of class exactly `str`, with `client_max_size` and `client_max_fields` of class exactly `int`, and with a payload that is an instance of the release's `StreamReader`, so that its `set_read_chunk_size`, which `read` calls once with `client_max_size` where that is not zero, returns, and whose `readany` gives bytes of class exactly `bytes` and never raises. What `parse_content_type` answers for the header's value, the chunks the payload gives, the interpreter's `bytes.decode` and yarl's `query_to_pairs` are taken as given; `query_to_pairs`, where it returns, is taken to return a list of pairs of texts, complete when it returns, from which `MultiDict` is built with no raise; a call in which `parse_content_type` raises is outside the statement, its exception leaving `post` from the read of `content_type` with no clause here, and a call in which `parse_content_type` gives `multipart/form-data` is outside the statement, since its branch is a later node. Clauses 1 to 11 stand in the order the call runs them, and each of clauses 2 to 11 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. When the method is none of the five texts of `POST_METHODS` (`PATCH`, `POST`, `PUT`, `TRACE` and `DELETE`, compared exactly), `post` returns an empty `MultiDictProxy` and reads neither the header nor the body. C2. Otherwise the content type is `application/octet-stream` with no charset when the request has no `Content-Type` header, and is otherwise the first member of what `parse_content_type` returns for the header's first value, the charset then being that answer's member \"charset\" where it has one, and `parse_content_type` is called at most once in the call. C3. When the content type is none of the empty text, `application/x-www-form-urlencoded` and `multipart/form-data`, `post` returns an empty `MultiDictProxy` without reading the body. C4. When the content type is `multipart/form-data`, `post` takes the multipart branch, which this statement does not state. C5. Otherwise `post` reads the body by `read`, which takes the payload's chunks in order and joins them until a chunk is empty, and which, when `client_max_size` is not zero and the joined length after a chunk is greater than `client_max_size`, raises `HTTPRequestEntityTooLarge` whose text is \"Maximum request body size {client_max_size} exceeded.\" (so a negative `client_max_size` refuses at the first chunk, an empty one included, and zero sets no limit). C6. When the body read is empty, `post` returns an empty `MultiDictProxy`. C7. Otherwise the charset used is the parsed charset where it is a text that is not empty and \"utf-8\" where it is absent or empty, and the query is the body with its trailing bytes 9, 10, 11, 12, 13 and 32 removed (the interpreter's `bytes.rstrip()` with no argument), decoded with that charset by `bytes.decode`. C8. When that decode raises, its exception leaves `post` unchanged. C9. Otherwise `query_to_pairs` is called with the query, `max_fields` equal to `client_max_fields` where it is above zero and None otherwise, and `encoding` equal to the charset, and when it raises an instance of `ValueError`, a subclass included, `post` raises `HTTPRequestEntityTooLarge` whose text is \"Maximum number of form fields {client_max_fields} exceeded.\", with no cause and its context suppressed. C10. When `query_to_pairs` raises an exception that is no instance of `ValueError`, that exception leaves `post` unchanged. C11. When `query_to_pairs` returns its list of pairs, `post` returns a `MultiDictProxy` of a `MultiDict` built from those pairs, holding them in their order.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "144-150"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "179-194"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "199-201"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "231-232"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "787-788"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "14-14"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "16-19"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "60-60"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "144-150"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "791-793"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "14-14"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "16-19"
+        },
+        {
+          "clause": "C2",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "795-795"
+        },
+        {
+          "clause": "C2",
+          "file": "aiohttp-3.14.5/aiohttp/helpers.py",
+          "sha256": "587ef64942a5e4de725dc6ab95c91e39093312935bf7c0d619dc4517ba8c0448",
+          "lines": "794-822"
+        },
+        {
+          "clause": "C3",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "795-802"
+        },
+        {
+          "clause": "C4",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "806-894"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "742-763"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "895-895"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "80-120"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "236-237"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "315-320"
+        },
+        {
+          "clause": "C6",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "895-896"
+        },
+        {
+          "clause": "C6",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "912-913"
+        },
+        {
+          "clause": "C7",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "897-899"
+        },
+        {
+          "clause": "C8",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "899-899"
+        },
+        {
+          "clause": "C9",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "137-140"
+        },
+        {
+          "clause": "C9",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "900-910"
+        },
+        {
+          "clause": "C9",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "315-320"
+        },
+        {
+          "clause": "C10",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "901-910"
+        },
+        {
+          "clause": "C11",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "901-908"
+        },
+        {
+          "clause": "C11",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "912-913"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+PREMISE: ba2796bf71f9b2938cce0adf96e6c774b1998d5612d9006fe199f229323d39ec
+ALIAS: P-LIB-FLASK-SRC-ROLE-GUARDS-3-1-2
+ARCHIVE: flask-3.1.2.tar.gz
+ARCHIVE_SHA256: bf656c15c80190ed628ad08cdfd3aaa35beb087855e2f494910aa3774cc4fd87
+RELEASE: 3.1.2
+
+FILE HASHES (in-archive):
+- flask-3.1.2/src/flask/sansio/scaffold.py sha256=c120125d8745456266a9c2f45eaf93ecdf8f0d55128851af8cef643d9839f1b9
+- flask-3.1.2/src/flask/sansio/app.py sha256=e446f1c0739c86072966a4326a503dbf20c1a299273af0e0e815705c5c850f6b
+- flask-3.1.2/src/flask/app.py sha256=5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7
+- flask-3.1.2/src/flask/globals.py sha256=5dd419992b4198f22cf2df77b63c7aa4eec19b78286c068e3569057141da19ab
+
+CLAUSE 1 (Route registration decorator order -- scaffold.py:295-365):
+Scaffold.get/post/put/delete/patch delegate to self._method_route and Scaffold.route.
+In Scaffold.route (lines 360-365):
+  def decorator(f: T_route) -> T_route:
+      endpoint = options.pop("endpoint", None)
+      self.add_url_rule(rule, endpoint, f, **options)
+      return f
+Because decorator(f) registers f immediately and returns f unchanged, any role-guard
+decorator placed BELOW @app.route/@bp.route executes first (Python bottom-up evaluation)
+and passes the wrapped callable into add_url_rule, whereas a role-guard decorator placed
+ABOVE @app.route/@bp.route executes AFTER add_url_rule has already registered the raw
+unwrapped view function.
+
+CLAUSE 2 (Rule table and view_functions binding -- sansio/app.py:595,605-662):
+App.register_blueprint delegates to blueprint.register(self, options) (line 595).
+App.add_url_rule constructs self.url_rule_class(rule, methods=methods, **options), adds it
+to self.url_map (line 653), and stores view_func into self.view_functions[endpoint] (line 661).
+If the same raw view function is registered via a second add_url_rule or route decorator
+without the role wrapper, that second rule dispatches directly to the unwrapped callable.
+
+CLAUSE 3 (Request dispatch to registered view_func -- app.py:879-903):
+Flask.dispatch_request matches req.url_rule and invokes
+  self.ensure_sync(self.view_functions[rule.endpoint])(**view_args) (line 902).
+If a role-guard wrapper returns an early refusal response (401/403/redirect) or raises an
+HTTPException via abort(401/403) before calling the wrapped view, the wrapped view does not run.
+R2 scope correction: dispatch selects the registered callable. A missing or inverted check in
+one component establishes reach only when the missing-role execution continues through every
+remaining wrapper, the request-hook chain and the view to the protected effect.
+
+CLAUSE 4 (Request/app context globals and role-source premise -- globals.py:24-51):
+g (lines 31-33) and session (lines 49-51) are Werkzeug LocalProxy objects bound to the active
+application and request contexts. Role-guard holdings rest explicitly on the role-source
+premise that current_user, session, and g.user attributes reflect the caller's actual role
+and permission set as established by the application's authentication layer.

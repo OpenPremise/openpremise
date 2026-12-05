@@ -1,0 +1,25 @@
+One-hand release source read
+P-LIB-FLASK-REGISTRATION-METHOD-SET-3-1-2
+
+Statement
+C0. During permitted setup with the shipped Flask 3.1.2 registration methods, the route decorator passes its callable and options to add_url_rule and returns that callable on success. The get shortcut calls route with methods=['GET'] and raises TypeError if its options already contain methods.
+C1. When the methods option is absent or None, add_url_rule takes the callable's methods attribute if truthy and otherwise uses GET. A string supplied as this collection raises TypeError. With ordinary collections of method-name strings, it uppercases the entries and takes their set. It takes a second set from the callable's required_methods attribute, defaulting to an empty iterable.
+C2. It can add OPTIONS to the second set during automatic OPTIONS setup, then passes the union of the two sets to url_rule_class. With the shipped Werkzeug 3.1.5 Rule and an ordinary HTTP rule that is successfully constructed, Rule stores the uppercase method set and includes HEAD whenever GET is present. This statement describes rule construction. Which callable answers a matched request also depends on dispatch.
+
+Archive and source member SHA-256
+bf656c15c80190ed628ad08cdfd3aaa35beb087855e2f494910aa3774cc4fd87  flask-3.1.2.tar.gz
+c120125d8745456266a9c2f45eaf93ecdf8f0d55128851af8cef643d9839f1b9  src/flask/sansio/scaffold.py
+e446f1c0739c86072966a4326a503dbf20c1a299273af0e0e815705c5c850f6b  src/flask/sansio/app.py
+c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73  Python-3.14.8.tar.xz
+35e6dfbf2794d367774253655d95b6d5ef91ba63084685624144f2b3945e3e2f  Doc/reference/compound_stmts.rst
+6a548b0e88955dd07ccb25539d7d0cc97417ee9e179677d22c7041c8f078ce67  werkzeug-3.1.5.tar.gz
+5c00df2b6e368c5febe3eabb9c1a36673eba453cdc08f3aa1b958d7d114da68a  src/werkzeug/routing/rules.py
+
+Clause-by-clause read
+C0. Flask src/flask/sansio/scaffold.py 284-301 and 360-365. The methods-key check precedes the one-element list passed to route. The nested decorator calls add_url_rule and returns f.
+C1. Flask src/flask/sansio/app.py 613-631. None enters the callable-attribute branch. A false value there selects the one-element GET tuple. The TypeError check precedes the comprehension. required_methods has its own getattr and set construction.
+C2. Flask src/flask/sansio/app.py 257 and 635-653. Default Rule, optional insertion, set union, constructor and installation are distinct steps. Werkzeug src/werkzeug/routing/rules.py 491-505 normalizes case and inserts HEAD before saving self.methods. A method entry alone does not say which callable runs.
+
+Scope
+This is a release source reading under Python 3.14.8. It supplies no second hand, application run, or proof that the production route reader enforces the conditions.
+Python version identifies the reading context. This row does not assert a separate result about Python decorator order.

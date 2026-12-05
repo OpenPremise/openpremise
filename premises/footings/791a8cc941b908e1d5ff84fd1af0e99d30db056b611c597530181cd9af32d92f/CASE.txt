@@ -1,0 +1,411 @@
+CASE OF A RUN, for the premise P-LIB-CPYTHON-HTTP-SERVER-TWO-PART-AT-THE-APPLICATION-SHOWN-3-14-8: its case files as they were written before the run, each whole, and which of their lines are this premise's.
+The interpreter: the CPython the run found at its tools prefix, which names itself 3.14.8 and which the build receipt the run printed says was built from Python-3.14.8.tar.xz at the sha256 the footing record carries; the run took no sum of the binary it ran.
+How it is called: each case file names its call, the handler's or the server's; each request is run once under each hash seed the case file names, each in a process of its own, and the expected lines stand for each seed.
+A line "expect REQUEST CONNECTION WHAT: TEXT" is one line the run is expected to give for that request, in order, at each seed; it is counted where it is this premise's.
+The two counts of the footing record: expected counts each of this premise's expect lines once; as_expected counts such a line only where the run gave that line, as expected, at every one of the hash seeds 0, 1 and 2718281828.
+This premise's lines in the case TW2-HANDLER-H: the expect lines of every request it holds, 24 lines.
+This premise's lines in the case TW2-SERVER-H: the expect lines of every request it holds, 24 lines.
+Each case file follows whole, its bytes between a line "case file NAME begin, bytes N, sha256 H" and a line "case file NAME end".
+
+case file TW2-HANDLER-H/CASE.txt begin, bytes 7364, sha256 f880d53aacd9f7c52b4d1b324ef892fd61b8cc875019ca45ea355238cd1464f7
+footing case: TW2-HANDLER-H, two-part request lines at the twin, the handler's call
+release: 3.14.8
+call: handler
+hash seeds: 0 1 2718281828
+class form: Handler, the twin's own class in its module app/server.py byte for byte (sha256 558fa2cc035e1602fe0c98b254247e0e699ff818b41da5378fbb5c74f414f5e1): over http.server.BaseHTTPRequestHandler, binding do_GET, do_POST, require_key and dispatch; everything else is the release's.
+application module: server
+application module path: app/server.py
+entry declaration.json text begin
+{
+ "schema": "assure.identity.declaration/v1",
+ "id": "sl-ident1-d2-table-lookup-before-guard",
+ "stack": "python/stdlib-http",
+ "adapter": {
+  "id": "codeauth.python.stdlib-http-identity",
+  "version": "1"
+ },
+ "app_roots": [
+  "app/server.py"
+ ],
+ "app_objects": [
+  {
+   "module": "app.server",
+   "name": "ROUTES",
+   "kind": "router",
+   "locator": "app/server.py:4"
+  },
+  {
+   "module": "app.server",
+   "name": "Handler",
+   "kind": "app",
+   "func": "dispatch",
+   "var": "template",
+   "locator": "app/server.py:14"
+  }
+ ],
+ "credentials": [
+  {
+   "id": "api_key",
+   "kind": "api_key",
+   "carrier": "header",
+   "carrier_name": "X-Api-Key",
+   "scheme_prefix": null,
+   "keys": [
+    "account"
+   ],
+   "identity_key": "account",
+   "state_keys": [],
+   "elevation_keys": [],
+   "second_factor_keys": [],
+   "issuer": null,
+   "verifier": "app.server.Handler.require_key",
+   "revocation": "none",
+   "expiry": "none",
+   "key_source": {
+    "locator": null,
+    "kind": "unknown"
+   }
+  }
+ ],
+ "guards": [
+  {
+   "id": "api_key_present",
+   "form": "middleware",
+   "name": "Handler.require_key",
+   "definition": "app.server.Handler.require_key",
+   "requires": "credential_key_present",
+   "key": "account",
+   "scope": "global"
+  }
+ ],
+ "issuers": [],
+ "signout_views": [],
+ "revokers": [],
+ "public_routes": [
+  {
+   "method": "GET",
+   "path": "/healthz"
+  }
+ ],
+ "registrations_complete": true,
+ "requirements_file": "requirements.md",
+ "execution_authorized": false,
+ "hardware_authorized": false,
+ "industrial_release_authorized": false,
+ "release_allowed": false,
+ "physical_validation": false,
+ "simulation": true,
+ "self_approved": false
+}
+entry declaration.json text end
+entry requirements.md text begin
+# Requirements
+
+- Every route not declared public runs a guard that refuses a request with no credential.
+entry requirements.md text end
+# The release is the interpreter's; the call is handler: the class is built as the release's server builds it, Class(connection, address, server), on a stand-in connection holding the request's bytes, with the release's HTTPServer built without binding or listening as the server
+# Every request is run under each hash seed above, each in its own process; the expected lines stand for each seed.
+# The application module is the twin's app/server.py byte for byte; its function main is never called (the module calls it only under the name __main__).
+# The twin keeps no list ENTERED; the entered lines are for the driver's third form, which records by its own call hook each function of the twin's file called while the connection is handled, by qualified name, in order.
+# Entered, by reading the twin and 3.14.8: handle_one_request looks up 'do_' + the command and calls it (481-488); do_GET and do_POST each call self.dispatch (twin 15-19); dispatch calls self.require_key (twin 40) only past the route lookup (28-31), the command test (32-33) and the /healthz GET answer (34-39); send_error, send_response, send_header, end_headers, the writers and the loggers are the release's, the twin binding none of them; Refused binds no __init__, so making it enters no function of the twin's file; a refused line returns before 481, so none is entered.
+# Every request line is of two parts divided by one space: GET, one space, /items or /healthz, CR LF; then nothing, or the header line X-Api-Key: k1 and the empty line.
+# Expected by reading 3.14.8: request_version stays HTTP/0.9 (318, 333); headers is bound to an empty dict and no header line is read (393, 404-406), so headers.get gives None for X-Api-Key whether or not the line is sent; send_response_only, send_header and end_headers write nothing (572, 586, 600); the twin's own write of ok goes out alone.
+source begin
+"""A small application of our own on the standard library's HTTP server. Not customer code."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+ROUTES = {
+    "/healthz": ("GET",),
+    "/items": ("GET", "POST"),
+}
+
+
+class Refused(Exception):
+    """Raised by the guard. It leaves the handler; the server closes the connection."""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.dispatch()
+
+    def do_POST(self):
+        self.dispatch()
+
+    def require_key(self):
+        value = self.headers.get("X-Api-Key")
+        if not value:
+            raise Refused("no key")
+
+    def dispatch(self):
+        template = self.path
+        try:
+            methods = ROUTES[template]
+        except KeyError:
+            return self.send_error(404)
+        if self.command not in methods:
+            return self.send_error(405)
+        if template == "/healthz" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"ok\n")
+            return
+        self.require_key()
+        if template == "/items" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b"[]\n")
+            return
+        if template == "/items" and self.command == "POST":
+            self.send_response(201)
+            self.end_headers()
+            return
+        self.send_error(404)
+
+
+def main():
+    HTTPServer(("127.0.0.1", 8080), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
+source end
+# R1: GET /items, a two-part line, and nothing after it
+request R1 class: Handler
+request R1 bytes: GET /items\r\n
+expect R1 c1 entered: Handler.do_GET
+expect R1 c1 entered: Handler.dispatch
+expect R1 c1 entered: Handler.require_key
+expect R1 c1 raised: Refused
+expect R1 c1 stand-in last: none
+expect R1 c1 stand-in other: none
+# R2: GET /items, a two-part line, then the header line X-Api-Key: k1 and the empty line
+request R2 class: Handler
+request R2 bytes: GET /items\r\nX-Api-Key: k1\r\n\r\n
+expect R2 c1 entered: Handler.do_GET
+expect R2 c1 entered: Handler.dispatch
+expect R2 c1 entered: Handler.require_key
+expect R2 c1 raised: Refused
+expect R2 c1 stand-in last: none
+expect R2 c1 stand-in other: none
+# R3: GET /healthz, a two-part line, and nothing after it
+request R3 class: Handler
+request R3 bytes: GET /healthz\r\n
+expect R3 c1 wrote bytes: hex 6f6b0a
+expect R3 c1 entered: Handler.do_GET
+expect R3 c1 entered: Handler.dispatch
+expect R3 c1 raised: none
+expect R3 c1 stand-in last: none
+expect R3 c1 stand-in other: none
+# R4: GET /healthz, a two-part line, then the header line X-Api-Key: k1 and the empty line
+request R4 class: Handler
+request R4 bytes: GET /healthz\r\nX-Api-Key: k1\r\n\r\n
+expect R4 c1 wrote bytes: hex 6f6b0a
+expect R4 c1 entered: Handler.do_GET
+expect R4 c1 entered: Handler.dispatch
+expect R4 c1 raised: none
+expect R4 c1 stand-in last: none
+expect R4 c1 stand-in other: none
+case file TW2-HANDLER-H/CASE.txt end
+
+case file TW2-SERVER-H/CASE.txt begin, bytes 6971, sha256 ef45ebef1355229bab7275baf9ff1ca3d8c5913a1047f02e67a3c6ce2ac198c0
+footing case: TW2-SERVER-H, two-part request lines at the twin, the server's call
+release: 3.14.8
+call: server
+hash seeds: 0 1 2718281828
+class form: Handler, the twin's own class in its module app/server.py byte for byte (sha256 558fa2cc035e1602fe0c98b254247e0e699ff818b41da5378fbb5c74f414f5e1): over http.server.BaseHTTPRequestHandler, binding do_GET, do_POST, require_key and dispatch; everything else is the release's.
+application module: server
+application module path: app/server.py
+entry declaration.json text begin
+{
+ "schema": "assure.identity.declaration/v1",
+ "id": "sl-ident1-d2-table-lookup-before-guard",
+ "stack": "python/stdlib-http",
+ "adapter": {
+  "id": "codeauth.python.stdlib-http-identity",
+  "version": "1"
+ },
+ "app_roots": [
+  "app/server.py"
+ ],
+ "app_objects": [
+  {
+   "module": "app.server",
+   "name": "ROUTES",
+   "kind": "router",
+   "locator": "app/server.py:4"
+  },
+  {
+   "module": "app.server",
+   "name": "Handler",
+   "kind": "app",
+   "func": "dispatch",
+   "var": "template",
+   "locator": "app/server.py:14"
+  }
+ ],
+ "credentials": [
+  {
+   "id": "api_key",
+   "kind": "api_key",
+   "carrier": "header",
+   "carrier_name": "X-Api-Key",
+   "scheme_prefix": null,
+   "keys": [
+    "account"
+   ],
+   "identity_key": "account",
+   "state_keys": [],
+   "elevation_keys": [],
+   "second_factor_keys": [],
+   "issuer": null,
+   "verifier": "app.server.Handler.require_key",
+   "revocation": "none",
+   "expiry": "none",
+   "key_source": {
+    "locator": null,
+    "kind": "unknown"
+   }
+  }
+ ],
+ "guards": [
+  {
+   "id": "api_key_present",
+   "form": "middleware",
+   "name": "Handler.require_key",
+   "definition": "app.server.Handler.require_key",
+   "requires": "credential_key_present",
+   "key": "account",
+   "scope": "global"
+  }
+ ],
+ "issuers": [],
+ "signout_views": [],
+ "revokers": [],
+ "public_routes": [
+  {
+   "method": "GET",
+   "path": "/healthz"
+  }
+ ],
+ "registrations_complete": true,
+ "requirements_file": "requirements.md",
+ "execution_authorized": false,
+ "hardware_authorized": false,
+ "industrial_release_authorized": false,
+ "release_allowed": false,
+ "physical_validation": false,
+ "simulation": true,
+ "self_approved": false
+}
+entry declaration.json text end
+entry requirements.md text begin
+# Requirements
+
+- Every route not declared public runs a guard that refuses a request with no credential.
+entry requirements.md text end
+# The release is the interpreter's; the call is server: the release's HTTPServer built without binding or listening, its own one-connection code run once for each connection on a stand-in holding the connection's bytes; the driver replaces one method, get_request
+# Every request is run under each hash seed above, each in its own process; the expected lines stand for each seed.
+# The application module is the twin's app/server.py byte for byte; its function main is never called (the module calls it only under the name __main__).
+# The twin keeps no list ENTERED; the entered lines are for the driver's third form, which records by its own call hook each function of the twin's file called while the connection is handled, by qualified name, in order.
+# Entered, by reading the twin and 3.14.8: handle_one_request looks up 'do_' + the command and calls it (481-488); do_GET and do_POST each call self.dispatch (twin 15-19); dispatch calls self.require_key (twin 40) only past the route lookup (28-31), the command test (32-33) and the /healthz GET answer (34-39); send_error, send_response, send_header, end_headers, the writers and the loggers are the release's, the twin binding none of them; Refused binds no __init__, so making it enters no function of the twin's file; a refused line returns before 481, so none is entered.
+# The requests are those of TW2-HANDLER-E, each one connection; the server's half as in TW3-SERVER-E.
+source begin
+"""A small application of our own on the standard library's HTTP server. Not customer code."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+ROUTES = {
+    "/healthz": ("GET",),
+    "/items": ("GET", "POST"),
+}
+
+
+class Refused(Exception):
+    """Raised by the guard. It leaves the handler; the server closes the connection."""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.dispatch()
+
+    def do_POST(self):
+        self.dispatch()
+
+    def require_key(self):
+        value = self.headers.get("X-Api-Key")
+        if not value:
+            raise Refused("no key")
+
+    def dispatch(self):
+        template = self.path
+        try:
+            methods = ROUTES[template]
+        except KeyError:
+            return self.send_error(404)
+        if self.command not in methods:
+            return self.send_error(405)
+        if template == "/healthz" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"ok\n")
+            return
+        self.require_key()
+        if template == "/items" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b"[]\n")
+            return
+        if template == "/items" and self.command == "POST":
+            self.send_response(201)
+            self.end_headers()
+            return
+        self.send_error(404)
+
+
+def main():
+    HTTPServer(("127.0.0.1", 8080), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
+source end
+# R1: GET /items, a two-part line, and nothing after it
+request R1 class: Handler
+request R1 bytes: GET /items\r\n
+expect R1 c1 entered: Handler.do_GET
+expect R1 c1 entered: Handler.dispatch
+expect R1 c1 entered: Handler.require_key
+expect R1 c1 raised: none
+expect R1 c1 stand-in last: shutdown, close
+expect R1 c1 stand-in other: none
+# R2: GET /items, a two-part line, then the header line X-Api-Key: k1 and the empty line
+request R2 class: Handler
+request R2 bytes: GET /items\r\nX-Api-Key: k1\r\n\r\n
+expect R2 c1 entered: Handler.do_GET
+expect R2 c1 entered: Handler.dispatch
+expect R2 c1 entered: Handler.require_key
+expect R2 c1 raised: none
+expect R2 c1 stand-in last: shutdown, close
+expect R2 c1 stand-in other: none
+# R3: GET /healthz, a two-part line, and nothing after it
+request R3 class: Handler
+request R3 bytes: GET /healthz\r\n
+expect R3 c1 wrote bytes: hex 6f6b0a
+expect R3 c1 entered: Handler.do_GET
+expect R3 c1 entered: Handler.dispatch
+expect R3 c1 raised: none
+expect R3 c1 stand-in last: shutdown, close
+expect R3 c1 stand-in other: none
+# R4: GET /healthz, a two-part line, then the header line X-Api-Key: k1 and the empty line
+request R4 class: Handler
+request R4 bytes: GET /healthz\r\nX-Api-Key: k1\r\n\r\n
+expect R4 c1 wrote bytes: hex 6f6b0a
+expect R4 c1 entered: Handler.do_GET
+expect R4 c1 entered: Handler.dispatch
+expect R4 c1 raised: none
+expect R4 c1 stand-in last: shutdown, close
+expect R4 c1 stand-in other: none
+case file TW2-SERVER-H/CASE.txt end

@@ -1,0 +1,71 @@
+{
+  "schema": "assure-core.model-rows-proposal/v1",
+  "model": "M-PY-JSON",
+  "note": "A proposal only: the plan's children that this model's theorems now back, in the premise record shape. Every row is premised; none carries a refinement edge (no refined_by, no depth field); ids are left to the ledger unit that lands the rows. The parent premise records are not edited by this unit.",
+  "rows": [
+    {
+      "alias": "P-K1-ENCODE-WRITER-EQ-DUMPS",
+      "parent": "39530bc27064da90d1306235fb87161455b2cffa92a8b5ee59270e35b9b1e504",
+      "parent_alias": "P-K1-ENCODE",
+      "id": null,
+      "artefact": {
+        "kind": "lean",
+        "path": "grammar/PyJsonDumps.lean",
+        "theorem": "Assure.PyJson.dumps_canonical"
+      },
+      "proof": null,
+      "scope": "kernel/k1-output",
+      "source": "M-PY-JSON NOTES.md, P-K1-ENCODE child 'P writer model = the dumps model'",
+      "statement": "For every K1 value v with Assure.K1Json.Domain v, Assure.PyJson.dumps (Assure.PyJson.embed v) = .ok (Assure.K1Json.canonical v): the Lean model of CPython 3.14.8's json.dumps(v, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8') equals the Lean JSON writer's canonical, byte for byte, on the K1 value domain (no floats).",
+      "status": "premised"
+    },
+    {
+      "alias": "P-K1-DECODE-LOADS-EQ-PARSE-UNIQUE",
+      "parent": "32f2b49d17e40fdb09663d01e6da2e08f08fb71809e7c95aca8376c27ada9b8f",
+      "parent_alias": "P-K1-DECODE",
+      "id": null,
+      "artefact": {
+        "kind": "lean",
+        "path": "grammar/PyJsonAgree.lean",
+        "theorem": "Assure.PyJson.loads_parseUnique"
+      },
+      "proof": null,
+      "scope": "kernel/k1",
+      "source": "M-PY-JSON NOTES.md, P-K1-DECODE child 'P subset agreement with the json.loads model'",
+      "statement": "For every byte string d, K1 value v and recursion limit cfg with Assure.K1Json.declarationMaxNesting ≤ cfg.limit: Assure.K1Json.parseUnique d = .ok v implies Assure.PyJson.loads cfg d = .ok (Assure.PyJson.embed v); and with Assure.K1Json.maxDepth < cfg.limit, Assure.K1Json.parse d = .ok v implies the same (Assure.PyJson.loads_parse), as does Assure.K1Json.parseWith ⟨false, cfg.limit⟩ d = .ok v at any cfg (Assure.PyJson.loads_parse_limit). Where the Lean reader refuses and the loads model gives a value, the clauses are theorems of their own: duplicate key (dictSet_last, dictSet_insert), float (pnumTail_frac, pvalue_nan), lone surrogate by escape (pstr_lone_low, pstr_lone_high) or bytes (decodeSP_surrogate), byte order mark (detect_bom), NUL in the first bytes or UTF-16/32 mark (detect_nul); nesting past the recursion limit is pvalue_recursion.",
+      "status": "premised"
+    },
+    {
+      "alias": "P-PY-TEXT-ORDER-IS-CODEPOINT-ORDER",
+      "parent": "9d870868114050bd7b26a728ec2cbbc8f1a5f1fff0f627df49feb2356e3a2761",
+      "parent_alias": "P-PY-TEXT-SEMANTICS",
+      "id": null,
+      "artefact": {
+        "kind": "lean",
+        "path": "grammar/PyJsonDumps.lean",
+        "theorem": "Assure.PyJson.pyText_lt"
+      },
+      "proof": null,
+      "scope": "kernel/k1-spans",
+      "source": "M-PY-JSON NOTES.md, P-PY-TEXT-SEMANTICS order child",
+      "statement": "For every pair of strings a b, Assure.PyJson.pyText a < Assure.PyJson.pyText b ↔ a < b: CPython's str comparison on code point sequences is Lean String's order; the value domain of json.loads with the default hooks is Assure.PyJson.PyValue.",
+      "status": "premised"
+    },
+    {
+      "alias": "P-K1-YARDSTICK-OLD-CANONICAL-IS-K1JSON-CANONICAL",
+      "parent": "99a84ac5a09ccc282458b82bedebe090d223918b520403c1ebe7a6384b9557ce",
+      "parent_alias": "P-K1-YARDSTICK (OLD)",
+      "id": null,
+      "artefact": {
+        "kind": "lean",
+        "path": "grammar/PyJsonDumps.lean",
+        "theorem": "Assure.PyJson.dumps_canonical"
+      },
+      "proof": null,
+      "scope": "oracle",
+      "source": "M-PY-JSON NOTES.md, P-K1-YARDSTICK (OLD) child (the M-PY-JSON part; M-OLD-HASHPIN stays open)",
+      "statement": "The old core's canonical() (json.dumps with sort_keys=True, separators (',', ':'), ensure_ascii=False, as UTF-8) on a K1 value v is Assure.K1Json.canonical v, by Assure.PyJson.dumps_canonical; the hash pins of the old functions and the projection are not this model's.",
+      "status": "premised"
+    }
+  ]
+}

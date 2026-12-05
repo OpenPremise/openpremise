@@ -1,0 +1,380 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-ZOD-OBJECT-KEYS",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "4.6.7",
+   "row": {
+    "alias": "P-LIB-ZOD-OBJECT-KEYS-4-6-7",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "84efd155bed93270286e793fc951be270b536cbd5b0eeb111f0fa3967201d698"
+    },
+    "id": "db3964f277c04ab27654198a0b168cd4a2f969a447c2fbad7bb5e5b460d2d27b",
+    "proof": null,
+    "scope": "library/npm/zod",
+    "source": "proposed library row; the statement is written from the cited lines of this release; it also leans on the ECMAScript language's own rules for `Object.keys`, `for...in`, the `in` operator and `JSON.stringify`, which no cited line carries",
+    "statement": "C0. The statement speaks of a call `safeParse(input)` with no second argument on a schema made by `z.object(shape)`, `z.strictObject(shape)` or `z.looseObject(shape)`, or by `strict()`, `strip()`, `loose()`, `passthrough()` or `catchall(schema)` on one, on which `safeParse` resolves to the method the release's own lines define for a schema, as those lines made it, in a process whose global configuration, at the schema's construction and at the call, holds no `jitless` flag, no post-processor and no memoizer but the default one, which the object's constructor installs where none is set, and under an engine that lets `new Function` run and whose `navigator.userAgent`, where it has one, does not hold `Cloudflare`, so that `safeParse` gives the parse the context `{ async: false }` and the object's parse takes the generated fast pass, and the memoizer's wrapper, which takes itself out on the first parse where its walk of the schema finds no cycle and no edge it cannot follow, leaves the parse as it is, and its `alloc` gives the parse the fresh empty object it is handed. The schema holds no cycle and no edge the walk cannot follow (an accessor in a shape, a lazy schema not yet resolved) and has no check of its own. Each value of the shape is a zod schema (its `_zod.traits` holds `$ZodType`). The shape, the object the schema's definition holds, holds at the schema's first parse and at the call the own keys and the values it held when the schema was made. The shape's keys are strings, none of them an array index and none a name `Object.prototype` holds other than `__proto__`, and its schemas each have `_zod.optin` and `_zod.optout` undefined (a required field). The catchall is one of three kinds by the cited tests: undefined (what `z.object` and `strip()` give), a schema whose `def.type` is `never` (what `z.strictObject`, `strict()` and `catchall(z.never())` give), or any other schema (what `z.looseObject`, `loose()` and `passthrough()` give, `z.unknown()`, and `catchall(schema)` with any other schema). The input is not an object, or is a plain object, its prototype the engine's `Object.prototype`, whose own enumerable string keys are all its keys, none an array index and none an accessor, with no enumerable inherited property. The run of a declared schema is the call of that schema's `_zod.run` that the generated fast pass writes for its key, on a new payload that holds the input's value at the key and an empty list of issues, with the parse's context; the run of the catchall is the call of the catchall schema's `_zod.run` in `handleCatchall`, on such a payload for the undeclared key, with the context it was handed. What each run returns or throws is taken as given; each run answers synchronously. The catchall's run gives one value one answer at each undeclared key that holds it. Clause 1 comes first; clauses 2 to 5 stand in the order the shape phase runs them, for each declared key in turn; clause 6 ends the call where there is no catchall; clauses 7 to 11 stand in the order the catchall phase runs them, for each key of the input in turn; clause 12 says what `safeParse` returns once the parse has returned. Each clause speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. When the input is not an object (its `typeof` is not `object`, or it is null, or it is an array), the parse pushes one issue with the code `invalid_type`, expected `object`, and returns, and neither phase runs. C2. Otherwise the shape phase takes the shape's own keys in the order `Object.keys` gives them, skips the key `__proto__`, and for each other key runs that key's schema once on the input's value at the key, undefined where the input has no own key of that name, and an exception from that run leaves `safeParse` unchanged before any later key is run. C3. Each issue that the run at a key returns is pushed onto the parse's issues in its own order, with the key put first in its path. C4. When the input has no own key of that name and the run returned no issue, one issue with the code `invalid_type`, expected `nonoptional`, and the path of that one key is pushed, and in either case nothing is written to the output for the key. C5. When the input has an own key of that name, the output's key of that name is set to the value the run returned, undefined included, whatever issues the run returned. C6. With no catchall, the parse returns after the shape phase with the output and the issues as they stand. C7. With a catchall, the catchall phase takes the input's keys in the order `for...in` gives them, and a key the shape declares, `__proto__` included, is passed over with nothing pushed or written. C8. An undeclared key `__proto__` is added to the list of unrecognized keys when the catchall's `def.type` is `never`, and is otherwise passed over, the catchall not being run and nothing being written. C9. When the catchall's `def.type` is `never`, any other undeclared key is added to the list of unrecognized keys, the catchall is not run, and nothing is written for the key. C10. With any other catchall, the catchall's schema is run once on the undeclared key's value, an exception from that run leaves `safeParse` unchanged, each issue it returns is pushed in its own order with the key put first in its path, and the output's key of that name is set to the value the run returned, undefined included. C11. After the last key, when the list of unrecognized keys is not empty, one issue with the code `unrecognized_keys` and that list, in the order the keys were met, is pushed after every other issue, and the parse returns. C12. When the parse has returned, `safeParse` returns success with the output as its data when no issue was pushed, and failure carrying the pushed issues in their order otherwise.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/schemas.js",
+     "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
+     "lines": "15-18"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/schemas.js",
+     "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
+     "lines": "140-142"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/schemas.js",
+     "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
+     "lines": "778-780"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/schemas.js",
+     "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
+     "lines": "786-788"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/schemas.js",
+     "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
+     "lines": "849-855"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/schemas.js",
+     "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
+     "lines": "859-874"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/schemas.js",
+     "sha256": "2bf4a631a18f734a9a7ab7fc11bcf919214774d2235a312dcec0dd53d0324c32",
+     "lines": "900-925"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/classic/parse.js",
+     "sha256": "11941573401bbef138842c7a523dff554873343fccbf0e8b0a144259d2d703f1",
+     "lines": "5-5"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "26-32"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "929-950"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1192-1199"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1211-1215"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/parse.js",
+     "sha256": "fb05b91ec260f3f484f7c00a177b6126ceb8fd1b09dc90b1200afdffd4d98efd",
+     "lines": "41-43"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/util.js",
+     "sha256": "bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb",
+     "lines": "218-235"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/memoizer.js",
+     "sha256": "18a3188c51229d9189a5408b0b7fbc3e121b55c2b4c3c406d79cb9b77e7ad964",
+     "lines": "25-69"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/memoizer.js",
+     "sha256": "18a3188c51229d9189a5408b0b7fbc3e121b55c2b4c3c406d79cb9b77e7ad964",
+     "lines": "114-119"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/memoizer.js",
+     "sha256": "18a3188c51229d9189a5408b0b7fbc3e121b55c2b4c3c406d79cb9b77e7ad964",
+     "lines": "162-170"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/memoizer.js",
+     "sha256": "18a3188c51229d9189a5408b0b7fbc3e121b55c2b4c3c406d79cb9b77e7ad964",
+     "lines": "194-203"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/memoizer.js",
+     "sha256": "18a3188c51229d9189a5408b0b7fbc3e121b55c2b4c3c406d79cb9b77e7ad964",
+     "lines": "229-240"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/api.js",
+     "sha256": "03ae6016abc9585e3f3481d6b8d775a95ae4ee65badbde73ca1ed953ff14c0e7",
+     "lines": "459-470"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/core.js",
+     "sha256": "c7ce485c97263e42568d16b11bb4a90133221c7e807498a9273d70f41ba16ef6",
+     "lines": "105-108"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/core.js",
+     "sha256": "c7ce485c97263e42568d16b11bb4a90133221c7e807498a9273d70f41ba16ef6",
+     "lines": "135-140"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "954-954"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "979-979"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1097-1097"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1090-1090"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1114-1119"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1200-1200"
+    },
+    {
+     "clause": "C0",
+     "file": "package/v4/core/util.js",
+     "sha256": "bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb",
+     "lines": "33-46"
+    },
+    {
+     "clause": "C1",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1199-1210"
+    },
+    {
+     "clause": "C1",
+     "file": "package/v4/core/util.js",
+     "sha256": "bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb",
+     "lines": "215-217"
+    },
+    {
+     "clause": "C2",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1097-1097"
+    },
+    {
+     "clause": "C2",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1111-1128"
+    },
+    {
+     "clause": "C2",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1129-1129"
+    },
+    {
+     "clause": "C2",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "930-934"
+    },
+    {
+     "clause": "C3",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1099-1106"
+    },
+    {
+     "clause": "C3",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1146-1150"
+    },
+    {
+     "clause": "C4",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1148-1148"
+    },
+    {
+     "clause": "C4",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1151-1166"
+    },
+    {
+     "clause": "C5",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1148-1148"
+    },
+    {
+     "clause": "C5",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1164-1166"
+    },
+    {
+     "clause": "C5",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1187-1187"
+    },
+    {
+     "clause": "C6",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1187-1188"
+    },
+    {
+     "clause": "C6",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1215-1217"
+    },
+    {
+     "clause": "C7",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "946-946"
+    },
+    {
+     "clause": "C7",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "951-968"
+    },
+    {
+     "clause": "C7",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "1218-1218"
+    },
+    {
+     "clause": "C8",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "955-955"
+    },
+    {
+     "clause": "C8",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "969-974"
+    },
+    {
+     "clause": "C9",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "955-955"
+    },
+    {
+     "clause": "C9",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "975-978"
+    },
+    {
+     "clause": "C10",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "979-979"
+    },
+    {
+     "clause": "C10",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "980-985"
+    },
+    {
+     "clause": "C10",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "893-906"
+    },
+    {
+     "clause": "C10",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "918-925"
+    },
+    {
+     "clause": "C10",
+     "file": "package/v4/core/util.js",
+     "sha256": "bb08133b11b478c8e715038fff26ebea204d7fd5443fba31fe138b142d202efb",
+     "lines": "541-548"
+    },
+    {
+     "clause": "C11",
+     "file": "package/v4/core/schemas.js",
+     "sha256": "0ee56e8afbae28eeb1060a162ad7e56f0675ee6fb83f0ae56bea2e088f6cdbc0",
+     "lines": "987-998"
+    },
+    {
+     "clause": "C12",
+     "file": "package/v4/core/parse.js",
+     "sha256": "fb05b91ec260f3f484f7c00a177b6126ceb8fd1b09dc90b1200afdffd4d98efd",
+     "lines": "47-47"
+    },
+    {
+     "clause": "C12",
+     "file": "package/v4/core/parse.js",
+     "sha256": "fb05b91ec260f3f484f7c00a177b6126ceb8fd1b09dc90b1200afdffd4d98efd",
+     "lines": "51-71"
+    }
+   ]
+  }
+ ]
+}

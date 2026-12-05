@@ -1,0 +1,38 @@
+===== BEGIN print_library_names.py =====
+"""print_library_names.py: prints, as one JSON object on standard output, the running interpreter's own list of the
+top-level module names of its standard library (`sys.stdlib_module_names`), sorted, with the interpreter's release. The
+list is the interpreter's: it is the same on every platform of a release and names modules a build may lack. It brings
+in two modules of the standard library (json, sys) and nothing else; it reads no file, no environment name and no
+clock, and writes nothing but its lines. It judges nothing."""
+import json, sys
+out = {
+    "schema": "assure-core.vocab.interpreter-library-names/v1",
+    "interpreter_release": "%d.%d.%d" % sys.version_info[:3],
+    "names": sorted(sys.stdlib_module_names),
+}
+sys.stdout.write(json.dumps(out, indent=1, sort_keys=True) + "\n")
+===== END print_library_names.py =====
+===== BEGIN run_library_names_job.sh =====
+#!/usr/bin/env bash
+# Prints, for each interpreter of the host, its own list of its standard library's top-level module names. No model,
+# no network, nothing installed or fetched. It starts the host's own interpreters on print_library_names.py (two
+# standard-library modules, no file read). Run in an empty work folder that holds these files; everything it writes
+# goes under ./out.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p out && cd out || exit 2
+date -u +"clock %Y-%m-%dT%H:%M:%SZ"
+status=0
+for py in python3.14 python3.12; do
+  if ! command -v "$py" >/dev/null 2>&1; then echo "interpreter $py: NOT ON THIS HOST'S PATH; no table for it"; continue; fi
+  echo "interpreter $py: $(command -v "$py"); $("$py" --version 2>&1)"
+  rel="$("$py" -I -S -B -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])')"
+  mkdir -p "releases/$rel"
+  if "$py" -I -S -B "$here/print_library_names.py" > "releases/$rel/interpreter-library-names.json"; then
+    echo "library names $py: written for release $rel, $(wc -c < "releases/$rel/interpreter-library-names.json" | tr -d ' ') bytes, sha256 $(sha256sum "releases/$rel/interpreter-library-names.json" | cut -c1-64)"
+  else echo "$py: print_library_names exited $?"; status=1; fi
+done
+if command -v sha256sum >/dev/null 2>&1; then find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS; echo "sums written: $(grep -c . SHA256SUMS) files"; fi
+echo "job exit $status"
+exit $status
+===== END run_library_names_job.sh =====

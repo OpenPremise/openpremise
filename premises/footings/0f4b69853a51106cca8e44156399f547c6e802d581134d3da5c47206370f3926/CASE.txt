@@ -1,0 +1,224 @@
+THE SETUP, written before the run: the page CLEAN-HOST-CASE-COLLECTOR-RUN-3, the page of the run whose record is 13d7f7c89e36d8fff85fad38eb7a610494041e1da8710d827248f2b85056869b, as that record states it; the job of this case ran that page with this case's additions below.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19, 16.15, 17.12 and 18.7 (written in the footing record as 140024, 150019, 160015, 170012 and 180007), a fresh cluster for each release in each run, its owner the first superuser, every statement the server receives written to its own log.
+The program: the collector, one file, of sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a, held to that sum before it is started. It is started in each state with the cluster's own client and a collection role that is a plain login and a member of the two roles the page names.
+How its output is held: after each run of the program a small print-only program of the case reads the folder the program wrote, a file of the owner's own read of the roles view in that state, the role list statement on one line, and the part of the server's log written during that run, and prints one labelled line a part, Q0 to Q11. The expected lines are written against those printed lines.
+Lines that begin "page: " are the page's own words as written before the run.
+
+page: ## The cluster, at each release built
+page: A fresh cluster whose owner, the first superuser, is NAMED `postgres` (the job names it so when it makes the cluster), with `log_statement = 'all'` set in its settings file before it is started, so that the server's own log holds every statement it receives. The job sets the client's own environment so that a client call with no host or port named reaches this cluster's starting database, without a password.
+page: ## STATE A (as `postgres`), then the collector, then the hold
+page: `CREATE ROLE app LOGIN;` `CREATE ROLE assure_reader LOGIN;` `GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;`
+page: A1. As `postgres`, to a file: `SELECT rolname, rolsuper FROM pg_catalog.pg_roles;` unaligned, tuples only, one line a role (`name|t` or `name|f`). (The view as its owner reads it: VIEW.)
+page: A2. THE COLLECTOR, started with the host's python3 and `-B`: `collect_pg.py --out <a new folder OUT-A> --role assure_reader --privileges pg_read_all_settings,pg_read_all_stats --data-dir <the cluster's data directory> --psql <the build's own client> --role-created-for-run yes`. EXPECTED: IT ENDS 0 OR 1 (1 is "collected with recorded gaps"; which of the two is RECORDED, with no expectation), never 2 and never 3. A RUN THAT ENDS 3 KEEPS ITS REFUSAL.json IN THE RETURN AND IS NOT RUN AGAIN IN ANOTHER FORM. RECORDED, NO EXPECTATION: the version line of the python3 that started the collector and of the client it was handed.
+page: A3. `hold_collect.py OUT-A VIEW S.txt <the part of the server's log written during A2>`. THE LOG PART OF A RUN IS CUT BY THE LOG FILE's LENGTH BEFORE AND AFTER THAT RUN, NEVER BY A CLOCK, so that Q11 cannot count another run's statement. EXPECTED, line for line:
+page:  `Q0 REFUSAL.json: absent`
+page:  `Q1 the member roles is a list`
+page:  `Q2 items in the list N; rows the view gave the owner N` with the same number twice (the number itself has no expectation: it is the release's built-in roles and the three)
+page:  `Q3 name and attribute, row for row as a set: equal`
+page:  `Q4 app=false assure_reader=false postgres=true`
+page:  `Q5 names that are the withheld text: 0`
+page:  `Q6 side file entries of id roles: 1; status observed; rows N` with Q2's number
+page:  `Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a`
+page:  `Q10 the statement S stands in QUERIES.json 1 time(s)`
+page:  `Q11 the server's log of this run holds the statement S 1 time(s)`
+page:  RECORDED, NO EXPECTATION WRITTEN: Q8 (the sum the collector states of its queries file) and Q9 (which of its other reads it recorded as gaps on a bare cluster).
+page: A4. `list_members.py OUT-A`, its whole print kept. NO EXPECTATION: it is for a reader who must see, before a folder travels, whether a member's name suggests a host, a path, a user or a time. Where an object is keyed by data (a role's name, a setting's name) the key is printed, since a key is a member's name; in a cluster the job made of made-up roles that is nothing of anyone's. (The collection role is one role more than `app` in this cluster, and must be: the collector refuses a superuser as its collection role, so it cannot be run as `postgres`.)
+page: ## STATE B (as `postgres`): `ALTER ROLE app SUPERUSER;` then B1, B2, B3, B4 as A1, A2, A3, A4 with a new VIEW and a new folder OUT-B
+page: EXPECTED: as state A, but `Q4 app=true assure_reader=false postgres=true`.
+page: ## STATE C (as `postgres`): nine roles more, then C1, C2, C3, C4 as A1, A2, A3, A4 with a new VIEW and a new folder OUT-C
+page: `CREATE ROLE s1 SUPERUSER LOGIN;` `CREATE ROLE n1 LOGIN;` `CREATE ROLE g1 NOLOGIN;` `CREATE ROLE c0 LOGIN CONNECTION LIMIT 0;` `CREATE ROLE v1 LOGIN VALID UNTIL '2000-01-01';` `CREATE ROLE r1 REPLICATION LOGIN;` `CREATE ROLE b1 BYPASSRLS;` `CREATE ROLE u1 LOGIN;` `CREATE ROLE "Zed" LOGIN;`
+page: EXPECTED: as state A, but `Q4 Zed=false app=true assure_reader=false b1=false c0=false g1=false n1=false postgres=true r1=false s1=true u1=false v1=false`.
+
+THE STATE FILES AND THE VIEW FILE THE JOB RAN, whole, each with its sha256:
+=== sql/state-A.sql sha256 e6200844ea5311c0634ac7e9cf2567063508e93982360cf1be464ff405be7b76
+  CREATE ROLE app LOGIN;
+  CREATE ROLE assure_reader LOGIN;
+  GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;
+=== sql/state-B.sql sha256 beba0157eb2d84a95cb1a339105381282fa34a172deb15286d765f38254c3667
+  ALTER ROLE app SUPERUSER;
+=== sql/state-C.sql sha256 c5137a4dc33538dc2add5104563ca51ebcdf192885cb9b3efe5b6bca47d9c079
+  CREATE ROLE s1 SUPERUSER LOGIN;
+  CREATE ROLE n1 LOGIN;
+  CREATE ROLE g1 NOLOGIN;
+  CREATE ROLE c0 LOGIN CONNECTION LIMIT 0;
+  CREATE ROLE v1 LOGIN VALID UNTIL '2000-01-01';
+  CREATE ROLE r1 REPLICATION LOGIN;
+  CREATE ROLE b1 BYPASSRLS;
+  CREATE ROLE u1 LOGIN;
+  CREATE ROLE "Zed" LOGIN;
+=== sql/view.sql sha256 3598cf5760cf8a3e0dd03b6b92f23200f39c46581f12443c73683c2445a59c70
+  SELECT rolname, rolsuper FROM pg_catalog.pg_roles;
+
+THIS CASE's ADDITIONS, written before the run. Everything above stands for it.
+In state C, after that state's statements and before its first read, as postgres: ALTER DATABASE postgres OWNER TO g1; (g1 is a role state C makes). No other statement is added.
+After each state's call of the program, as postgres, in the database the program's connection named, unaligned, tuples only, one line datname|owner (DBVIEW):
+  SELECT datname, pg_catalog.pg_get_userbyid(datdba) FROM pg_catalog.pg_database WHERE datname = current_database();
+The collector's databases statement (D), on one line:
+  SELECT coalesce(json_agg(json_build_object('datname', d.datname::text, 'owner', pg_catalog.pg_get_userbyid(d.datdba), 'datallowconn', d.datallowconn, 'datistemplate', d.datistemplate, 'datacl', d.datacl::text[], 'is_current', d.datname = current_database()) ORDER BY d.datname), '[]'::json) FROM pg_catalog.pg_database d
+THE PRINT OF THIS CASE, one line a part, made after each call from four things: the program's output folder, DBVIEW, D, and the part of the server's log written during that call. It decides nothing. Its text, whole:
+  #!/usr/bin/env python3
+  """hold_db.py OUT DBVIEW D.txt LOGPART: what the collector wrote of the CURRENT DATABASE, beside what the server's own catalog gave
+  its owner in the same state. Reads four files; writes nothing. Prints one line each:
+   DB1 whether the snapshot's member `databases` is a list
+   DB2 the count of its items whose `is_current` is true
+   DB3 the current item's `datname`
+   DB4 the current item's `owner`, and DBVIEW's one line (`datname|owner` as the server's pg_database gave it to the cluster's owner,
+       for current_database()), and `equal` or `DIFFER`
+   DB5 the side file's entries whose `id` is `databases`: how many, its status, its rows; and the items of the list
+   DB6 how many times the statement D stands in the queries file's statements
+   DB7 how many times the server's log part of this run holds D (RECORDED: the collector may read again in other databases)"""
+  import json, os, sys
+  out, viewf, df, logf = sys.argv[1:5]
+  say = lambda k, v: print("%s %s" % (k, v))
+  snap = json.load(open(os.path.join(out, "raw", "catalog_snapshot.json"), encoding="utf-8"))
+  dbs = snap.get("databases"); say("DB1", "the member databases is a list" if isinstance(dbs, list) else "the member databases is NOT a list")
+  cur = [d for d in (dbs or []) if isinstance(d, dict) and d.get("is_current") is True]; say("DB2", "items with is_current true: %d" % len(cur))
+  say("DB3", "the current item's datname: %s" % (cur[0].get("datname") if len(cur) == 1 else "-"))
+  view = [l for l in open(viewf, encoding="utf-8").read().split("\n") if l]
+  vname, vown = (view[0].split("|", 1) + ["-"])[:2] if len(view) == 1 else ("-", "-")
+  own = cur[0].get("owner") if len(cur) == 1 else None
+  say("DB4", "the current item's owner: %s; the server gave %s|%s; %s" % (own, vname, vown, "equal" if len(cur) == 1 and cur[0].get("datname") == vname and own == vown else "DIFFER"))
+  side = json.load(open(os.path.join(out, "COLLECTION-SIDECAR.json"), encoding="utf-8"))
+  ents = [e for e in side.get("entries", []) if isinstance(e, dict) and e.get("id") == "databases"] if isinstance(side.get("entries"), list) else []
+  say("DB5", "side file entries of id databases: %d; status %s; rows %s; items in the list %d" % (len(ents), ents[0].get("status") if ents else "-", ents[0].get("rows") if ents else "-", len(dbs or [])))
+  D = open(df, encoding="utf-8").read().strip()
+  say("DB6", "the statement D stands in QUERIES.json %d time(s)" % open(os.path.join(out, "QUERIES.json"), encoding="utf-8").read().count(D))  # as the base's Q10 counts S
+  say("DB7", "the server's log of this run holds the statement D %d time(s)" % open(logf, encoding="utf-8", errors="replace").read().count(D))
+Q0 and Q7 are the base print's parts of the same names: whether a file REFUSAL.json stands in the output folder; the side file's collector.tool and collector.tool_sha256.
+A line `expect RELEASE STATE: PART TEXT` is one line expected at that release in that state, written before the run; `ends 0 or 1` is how the program ends. In DB5 the letter N stands for one number, the same twice, with no expectation of its own. The name postgres in DB3 and DB4 is the database the program's connection names, printed by the run before its first state; where it is another name, the line reads that name. DB7 and DBVIEW are recorded with no expectation.
+
+expect 14.24 A: ends 0 or 1
+expect 14.24 A: Q0 REFUSAL.json: absent
+expect 14.24 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 14.24 A: DB1 the member databases is a list
+expect 14.24 A: DB2 items with is_current true: 1
+expect 14.24 A: DB3 the current item's datname: postgres
+expect 14.24 A: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 14.24 A: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 14.24 A: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 14.24 B: ends 0 or 1
+expect 14.24 B: Q0 REFUSAL.json: absent
+expect 14.24 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 14.24 B: DB1 the member databases is a list
+expect 14.24 B: DB2 items with is_current true: 1
+expect 14.24 B: DB3 the current item's datname: postgres
+expect 14.24 B: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 14.24 B: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 14.24 B: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 14.24 C: ends 0 or 1
+expect 14.24 C: Q0 REFUSAL.json: absent
+expect 14.24 C: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 14.24 C: DB1 the member databases is a list
+expect 14.24 C: DB2 items with is_current true: 1
+expect 14.24 C: DB3 the current item's datname: postgres
+expect 14.24 C: DB4 the current item's owner: g1; the server gave postgres|g1; equal
+expect 14.24 C: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 14.24 C: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 15.19 A: ends 0 or 1
+expect 15.19 A: Q0 REFUSAL.json: absent
+expect 15.19 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 15.19 A: DB1 the member databases is a list
+expect 15.19 A: DB2 items with is_current true: 1
+expect 15.19 A: DB3 the current item's datname: postgres
+expect 15.19 A: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 15.19 A: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 15.19 A: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 15.19 B: ends 0 or 1
+expect 15.19 B: Q0 REFUSAL.json: absent
+expect 15.19 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 15.19 B: DB1 the member databases is a list
+expect 15.19 B: DB2 items with is_current true: 1
+expect 15.19 B: DB3 the current item's datname: postgres
+expect 15.19 B: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 15.19 B: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 15.19 B: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 15.19 C: ends 0 or 1
+expect 15.19 C: Q0 REFUSAL.json: absent
+expect 15.19 C: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 15.19 C: DB1 the member databases is a list
+expect 15.19 C: DB2 items with is_current true: 1
+expect 15.19 C: DB3 the current item's datname: postgres
+expect 15.19 C: DB4 the current item's owner: g1; the server gave postgres|g1; equal
+expect 15.19 C: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 15.19 C: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 16.15 A: ends 0 or 1
+expect 16.15 A: Q0 REFUSAL.json: absent
+expect 16.15 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 16.15 A: DB1 the member databases is a list
+expect 16.15 A: DB2 items with is_current true: 1
+expect 16.15 A: DB3 the current item's datname: postgres
+expect 16.15 A: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 16.15 A: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 16.15 A: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 16.15 B: ends 0 or 1
+expect 16.15 B: Q0 REFUSAL.json: absent
+expect 16.15 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 16.15 B: DB1 the member databases is a list
+expect 16.15 B: DB2 items with is_current true: 1
+expect 16.15 B: DB3 the current item's datname: postgres
+expect 16.15 B: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 16.15 B: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 16.15 B: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 16.15 C: ends 0 or 1
+expect 16.15 C: Q0 REFUSAL.json: absent
+expect 16.15 C: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 16.15 C: DB1 the member databases is a list
+expect 16.15 C: DB2 items with is_current true: 1
+expect 16.15 C: DB3 the current item's datname: postgres
+expect 16.15 C: DB4 the current item's owner: g1; the server gave postgres|g1; equal
+expect 16.15 C: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 16.15 C: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 17.12 A: ends 0 or 1
+expect 17.12 A: Q0 REFUSAL.json: absent
+expect 17.12 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 17.12 A: DB1 the member databases is a list
+expect 17.12 A: DB2 items with is_current true: 1
+expect 17.12 A: DB3 the current item's datname: postgres
+expect 17.12 A: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 17.12 A: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 17.12 A: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 17.12 B: ends 0 or 1
+expect 17.12 B: Q0 REFUSAL.json: absent
+expect 17.12 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 17.12 B: DB1 the member databases is a list
+expect 17.12 B: DB2 items with is_current true: 1
+expect 17.12 B: DB3 the current item's datname: postgres
+expect 17.12 B: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 17.12 B: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 17.12 B: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 17.12 C: ends 0 or 1
+expect 17.12 C: Q0 REFUSAL.json: absent
+expect 17.12 C: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 17.12 C: DB1 the member databases is a list
+expect 17.12 C: DB2 items with is_current true: 1
+expect 17.12 C: DB3 the current item's datname: postgres
+expect 17.12 C: DB4 the current item's owner: g1; the server gave postgres|g1; equal
+expect 17.12 C: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 17.12 C: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 18.7 A: ends 0 or 1
+expect 18.7 A: Q0 REFUSAL.json: absent
+expect 18.7 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 18.7 A: DB1 the member databases is a list
+expect 18.7 A: DB2 items with is_current true: 1
+expect 18.7 A: DB3 the current item's datname: postgres
+expect 18.7 A: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 18.7 A: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 18.7 A: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 18.7 B: ends 0 or 1
+expect 18.7 B: Q0 REFUSAL.json: absent
+expect 18.7 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 18.7 B: DB1 the member databases is a list
+expect 18.7 B: DB2 items with is_current true: 1
+expect 18.7 B: DB3 the current item's datname: postgres
+expect 18.7 B: DB4 the current item's owner: postgres; the server gave postgres|postgres; equal
+expect 18.7 B: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 18.7 B: DB6 the statement D stands in QUERIES.json 1 time(s)
+expect 18.7 C: ends 0 or 1
+expect 18.7 C: Q0 REFUSAL.json: absent
+expect 18.7 C: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 18.7 C: DB1 the member databases is a list
+expect 18.7 C: DB2 items with is_current true: 1
+expect 18.7 C: DB3 the current item's datname: postgres
+expect 18.7 C: DB4 the current item's owner: g1; the server gave postgres|g1; equal
+expect 18.7 C: DB5 side file entries of id databases: 1; status observed; rows N; items in the list N
+expect 18.7 C: DB6 the statement D stands in QUERIES.json 1 time(s)

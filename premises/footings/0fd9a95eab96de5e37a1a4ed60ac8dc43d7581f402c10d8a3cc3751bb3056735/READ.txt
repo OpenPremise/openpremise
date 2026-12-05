@@ -1,0 +1,228 @@
+A READ OF THE VENDOR's OWN SOURCE: how the right to create in a schema is decided from the schema's stored access list and its owner.
+
+The files: fifteen members of each of the five source archives the vendor publishes, each archive held by its sha256:
+  14.24: postgresql-14.24.tar.bz2 sha256 a7fa7ed3d558172355f51406097a7bd4f6b473be80f311ef7cda96bf383d8897
+  15.19: postgresql-15.19.tar.bz2 sha256 e1a64a87a46b825b88c082e4518161a47aab53c45694964f8ba1df28f7859f89
+  16.15: postgresql-16.15.tar.bz2 sha256 c1575341fa7bd40f5274ea465b34390f4dc64cdd0770af327005caaeb9f6b7ed
+  17.12: postgresql-17.12.tar.bz2 sha256 9cf136a703d8ee2f83465c43be4e9e8e7930c82b0bfba13be7e2537be769ac55
+  18.7: postgresql-18.7.tar.bz2 sha256 441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd
+Each clause below names, for each release, the file, the function with its lines, and the lines the clause rests on. Lines are counted from 1 by line feed.
+
+CLAUSE 1. In tablecmds.c, DefineRelation takes the schema of the relation it makes from one call of RangeVarGetAndCheckCreationNamespace on the statement's own relation name.
+  14.24: tablecmds.c DefineRelation (635-1237): 692
+  15.19: tablecmds.c DefineRelation (679-1278): 736
+  16.15: tablecmds.c DefineRelation (682-1285): 739
+  17.12: tablecmds.c DefineRelation (713-1304): 769
+  18.7: tablecmds.c DefineRelation (778-1390): 843
+
+CLAUSE 2. The command functions of the four other relation kinds call DefineRelation: DefineSequence (sequence.c) with RELKIND_SEQUENCE; DefineVirtualRelation (view.c) with RELKIND_VIEW, and DefineView calls DefineVirtualRelation; DefineCompositeType (typecmds.c) with RELKIND_COMPOSITE_TYPE; and create_ctas_internal (createas.c), which intorel_startup and create_ctas_nodata call.
+  14.24: sequence.c DefineSequence (118-263): 224; view.c DefineVirtualRelation (50-263): 251; view.c DefineView (421-570): 566; typecmds.c DefineCompositeType (2543-2591): 2587; createas.c create_ctas_internal (85-148): 117; createas.c intorel_startup (459-577): 528; createas.c create_ctas_nodata (158-219): 218
+  15.19: sequence.c DefineSequence (120-259): 220; view.c DefineVirtualRelation (50-263): 251; view.c DefineView (437-586): 582; typecmds.c DefineCompositeType (2528-2576): 2572; createas.c create_ctas_internal (85-148): 117; createas.c intorel_startup (459-577): 528; createas.c create_ctas_nodata (158-219): 218
+  16.15: sequence.c DefineSequence (120-259): 220; view.c DefineVirtualRelation (50-263): 251; view.c DefineView (361-510): 506; typecmds.c DefineCompositeType (2527-2575): 2571; createas.c create_ctas_internal (85-148): 117; createas.c intorel_startup (459-577): 528; createas.c create_ctas_nodata (158-219): 218
+  17.12: sequence.c DefineSequence (121-247): 208; view.c DefineVirtualRelation (45-258): 246; view.c DefineView (356-505): 501; typecmds.c DefineCompositeType (2561-2609): 2605; createas.c create_ctas_internal (80-143): 112; createas.c intorel_startup (452-570): 521; createas.c create_ctas_nodata (153-214): 213
+  18.7: sequence.c DefineSequence (121-247): 208; view.c DefineVirtualRelation (45-258): 246; view.c DefineView (356-505): 501; typecmds.c DefineCompositeType (2599-2647): 2643; createas.c create_ctas_internal (82-145): 114; createas.c intorel_startup (459-577): 528; createas.c create_ctas_nodata (155-216): 215
+
+CLAUSE 3. In namespace.c, RangeVarGetAndCheckCreationNamespace, inside its loop: takes the schema from RangeVarGetCreationNamespace; leaves the loop where IsBootstrapProcessingMode() is true; otherwise asks for ACL_CREATE on that schema for the role GetUserId() gives (at 14.24 and 15.19 by pg_namespace_aclcheck; at 16.15, 17.12 and 18.7 by object_aclcheck with NamespaceRelationId) and calls aclcheck_error where the answer is not ACLCHECK_OK. No line of the loop above that ask leaves the loop or the function but the bootstrap one.
+  14.24: namespace.c RangeVarGetAndCheckCreationNamespace (536-636): 566, 573, 585, 589, 590, 591
+  15.19: namespace.c RangeVarGetAndCheckCreationNamespace (536-636): 566, 573, 585, 589, 590, 591
+  16.15: namespace.c RangeVarGetAndCheckCreationNamespace (537-637): 567, 574, 586, 590, 591, 592
+  17.12: namespace.c RangeVarGetAndCheckCreationNamespace (739-839): 769, 776, 788, 792, 793, 794
+  18.7: namespace.c RangeVarGetAndCheckCreationNamespace (739-839): 769, 776, 788, 792, 793, 794
+
+CLAUSE 4. RangeVarGetCreationNamespace, where the relation's name carries a schema's name that is not "pg_temp", gives get_namespace_oid of that name.
+  14.24: namespace.c RangeVarGetCreationNamespace (451-507): 468, 471, 478, 506
+  15.19: namespace.c RangeVarGetCreationNamespace (451-507): 468, 471, 478, 506
+  16.15: namespace.c RangeVarGetCreationNamespace (452-508): 469, 472, 479, 507
+  17.12: namespace.c RangeVarGetCreationNamespace (654-710): 671, 674, 681, 709
+  18.7: namespace.c RangeVarGetCreationNamespace (654-710): 671, 674, 681, 709
+
+CLAUSE 5. In functioncmds.c, CreateFunction takes the schema from QualifiedNameGetCreationNamespace on the statement's function name, asks for ACL_CREATE on it for the role GetUserId() gives (by the function clause 3 names for the release) and calls aclcheck_error where the answer is not ACLCHECK_OK. The same function makes a procedure: it reads stmt->is_procedure.
+  14.24: functioncmds.c CreateFunction (1040-1316): 1080, 1084, 1085, 1086, 1105
+  15.19: functioncmds.c CreateFunction (1021-1297): 1061, 1065, 1066, 1067, 1086
+  16.15: functioncmds.c CreateFunction (1017-1290): 1057, 1061, 1062, 1063, 1082
+  17.12: functioncmds.c CreateFunction (1023-1296): 1063, 1067, 1068, 1069, 1088
+  18.7: functioncmds.c CreateFunction (1038-1314): 1079, 1083, 1084, 1085, 1104
+
+CLAUSE 6. In typecmds.c, DefineDomain takes the schema from QualifiedNameGetCreationNamespace on the statement's domain name, asks for ACL_CREATE on it for the role GetUserId() gives (by the function clause 3 names for the release) and calls aclcheck_error where the answer is not ACLCHECK_OK.
+  14.24: typecmds.c DefineDomain (697-1140): 736, 740, 741, 742, 743
+  15.19: typecmds.c DefineDomain (694-1137): 733, 737, 738, 739, 740
+  16.15: typecmds.c DefineDomain (694-1137): 733, 737, 738, 739, 740
+  17.12: typecmds.c DefineDomain (698-1153): 737, 741, 742, 743, 744
+  18.7: typecmds.c DefineDomain (698-1187): 737, 741, 742, 743, 744
+
+CLAUSE 7. QualifiedNameGetCreationNamespace, where the name carries a schema's name that is not "pg_temp", gives get_namespace_oid of that name.
+  14.24: namespace.c QualifiedNameGetCreationNamespace (3044-3083): 3052, 3055, 3062, 3082
+  15.19: namespace.c QualifiedNameGetCreationNamespace (3044-3083): 3052, 3055, 3062, 3082
+  16.15: namespace.c QualifiedNameGetCreationNamespace (3041-3080): 3049, 3052, 3059, 3079
+  17.12: namespace.c QualifiedNameGetCreationNamespace (3490-3529): 3498, 3501, 3508, 3528
+  18.7: namespace.c QualifiedNameGetCreationNamespace (3490-3529): 3498, 3501, 3508, 3528
+
+CLAUSE 8. The answer to that ask is ACLCHECK_OK where the schema's mask function, called with the bit asked and ACLMASK_ANY, gives a value other than 0, and ACLCHECK_NO_PRIV otherwise. At 14.24 and 15.19 pg_namespace_aclcheck calls pg_namespace_aclmask. At 16.15 object_aclcheck calls object_aclmask, which for NamespaceRelationId returns pg_namespace_aclmask. At 17.12 and 18.7 object_aclcheck returns object_aclcheck_ext, which calls object_aclmask_ext, which for NamespaceRelationId returns pg_namespace_aclmask_ext.
+  14.24: aclchk.c pg_namespace_aclcheck (4766-4772): 4768, 4769, 4771
+  15.19: aclchk.c pg_namespace_aclcheck (5114-5120): 5116, 5117, 5119
+  16.15: aclchk.c object_aclcheck (3765-3771): 3767, 3768, 3770; aclchk.c object_aclmask (3070-3138): 3084, 3085
+  17.12: aclchk.c object_aclcheck (3893-3896): 3895; aclchk.c object_aclcheck_ext (3903-3912): 3907, 3909, 3911; aclchk.c object_aclmask_ext (3112-3193): 3127, 3128
+  18.7: aclchk.c object_aclcheck (3837-3840): 3839; aclchk.c object_aclcheck_ext (3847-3856): 3851, 3853, 3855; aclchk.c object_aclmask_ext (3058-3137): 3073, 3074
+
+CLAUSE 9. The schema's mask function (pg_namespace_aclmask at 14.24, 15.19 and 16.15; pg_namespace_aclmask_ext at 17.12 and 18.7) first returns the whole mask asked where superuser_arg of the role is true.
+  14.24: aclchk.c pg_namespace_aclmask (4205-4291): 4216, 4217
+  15.19: aclchk.c pg_namespace_aclmask (4527-4613): 4538, 4539
+  16.15: aclchk.c pg_namespace_aclmask (3596-3682): 3607, 3608
+  17.12: aclchk.c pg_namespace_aclmask_ext (3665-3761): 3677, 3678
+  18.7: aclchk.c pg_namespace_aclmask_ext (3609-3705): 3621, 3622
+
+CLAUSE 10. Next, where isTempNamespace of the schema is true, it returns by the role's ACL_CREATE_TEMP on the current database, and no line of that branch reads a list of the schema.
+  14.24: aclchk.c pg_namespace_aclmask (4205-4291): 4238, 4241, 4242, 4244
+  15.19: aclchk.c pg_namespace_aclmask (4527-4613): 4560, 4563, 4564, 4566
+  16.15: aclchk.c pg_namespace_aclmask (3596-3682): 3629, 3632, 3633, 3635
+  17.12: aclchk.c pg_namespace_aclmask_ext (3665-3761): 3699, 3702, 3703, 3705
+  18.7: aclchk.c pg_namespace_aclmask_ext (3609-3705): 3643, 3646, 3647, 3649
+
+CLAUSE 11. Otherwise it reads the schema's row, takes the owner from nspowner, and reads nspacl: where nspacl is null it takes the list acldefault(OBJECT_SCHEMA, owner) gives, and where it is not null the stored list; and it sets its result to aclmask(list, role, owner, mask, how).
+  14.24: aclchk.c pg_namespace_aclmask (4205-4291): 4250, 4256, 4258, 4260, 4263, 4269, 4272
+  15.19: aclchk.c pg_namespace_aclmask (4527-4613): 4572, 4578, 4580, 4582, 4585, 4591, 4594
+  16.15: aclchk.c pg_namespace_aclmask (3596-3682): 3641, 3647, 3649, 3651, 3654, 3660, 3663
+  17.12: aclchk.c pg_namespace_aclmask_ext (3665-3761): 3711, 3726, 3728, 3730, 3733, 3739, 3742
+  18.7: aclchk.c pg_namespace_aclmask_ext (3609-3705): 3655, 3670, 3672, 3674, 3677, 3683, 3686
+
+CLAUSE 12. After that it changes its result in one place only: it adds ACL_USAGE where ACL_USAGE was asked and not given and the role has the privileges of pg_read_all_data or of pg_write_all_data. It adds ACL_CREATE nowhere, and it returns that result.
+  14.24: aclchk.c pg_namespace_aclmask (4205-4291): 4272, 4286, 4287, 4288, 4289, 4290
+  15.19: aclchk.c pg_namespace_aclmask (4527-4613): 4594, 4608, 4609, 4610, 4611, 4612
+  16.15: aclchk.c pg_namespace_aclmask (3596-3682): 3663, 3677, 3678, 3679, 3680, 3681
+  17.12: aclchk.c pg_namespace_aclmask_ext (3665-3761): 3742, 3756, 3757, 3758, 3759, 3760
+  18.7: aclchk.c pg_namespace_aclmask_ext (3609-3705): 3686, 3700, 3701, 3702, 3703, 3704
+
+CLAUSE 13. In acl.c, acldefault for OBJECT_SCHEMA sets world_default to ACL_NO_RIGHTS and owner_default to ACL_ALL_RIGHTS_SCHEMA; it writes an item whose grantee is ACL_ID_PUBLIC only where world_default is not ACL_NO_RIGHTS, and an item whose grantee is the owner, holding owner_default, where owner_default is not ACL_NO_RIGHTS. acl.h defines ACL_ALL_RIGHTS_SCHEMA as (ACL_USAGE|ACL_CREATE).
+  14.24: acl.c acldefault (751-856): 793, 794, 795, 830, 832, 848, 850, 852; acl.h : 165
+  15.19: acl.c acldefault (760-869): 802, 803, 804, 843, 845, 861, 863, 865; acl.h : 168
+  16.15: acl.c acldefault (794-903): 836, 837, 838, 877, 879, 895, 897, 899; acl.h : 168
+  17.12: acl.c acldefault (803-912): 845, 846, 847, 886, 888, 904, 906, 908; acl.h : 169
+  18.7: acl.c acldefault (804-913): 846, 847, 848, 887, 889, 905, 907, 909; acl.h : 169
+
+CLAUSE 14. aclmask gives the role, where it has the privileges of the owner, the grant-option bits asked (mask & ACLITEM_ALL_GOPTION_BITS), and does so only where the mask holds a grant-option bit. acl.h defines ACLITEM_ALL_GOPTION_BITS as the upper half of the mode (0xFFFF << 16 at 14.24 and 15.19; 0xFFFFFFFF << 32 at 16.15, 17.12 and 18.7), and parsenodes.h defines ACL_CREATE as (1<<9).
+  14.24: acl.c aclmask (1323-1402): 1348, 1349, 1351; acl.h : 88; parsenodes.h : 92
+  15.19: acl.c aclmask (1339-1418): 1364, 1365, 1367; acl.h : 88; parsenodes.h : 92
+  16.15: acl.c aclmask (1373-1452): 1398, 1399, 1401; acl.h : 88; parsenodes.h : 92
+  17.12: acl.c aclmask (1388-1467): 1413, 1414, 1416; acl.h : 88; parsenodes.h : 85
+  18.7: acl.c aclmask (1389-1468): 1414, 1415, 1417; acl.h : 88; parsenodes.h : 85
+
+CLAUSE 15. aclmask's first pass adds, for each item whose grantee is ACL_ID_PUBLIC or the role itself, taken in order, the item's bits that the mask asks, and returns at once where the result then answers the how asked (for ACLMASK_ANY: is not 0).
+  14.24: acl.c aclmask (1323-1402): 1366, 1367, 1369, 1370, 1371
+  15.19: acl.c aclmask (1339-1418): 1382, 1383, 1385, 1386, 1387
+  16.15: acl.c aclmask (1373-1452): 1416, 1417, 1419, 1420, 1421
+  17.12: acl.c aclmask (1388-1467): 1431, 1432, 1434, 1435, 1436
+  18.7: acl.c aclmask (1389-1468): 1432, 1433, 1435, 1436, 1437
+  The clause as it stands carries the second read's rewording, letter for letter; the first read held it against the lines cited.
+
+CLAUSE 16. aclmask's second pass passes over those items and adds, for each other item, taken in order, that holds a bit still asked, the item's bits that the mask asks where has_privs_of_role(role, the item's grantee) is true, and returns at once where the result then answers the how asked.
+  14.24: acl.c aclmask (1323-1402): 1382, 1387, 1389, 1391, 1392, 1394, 1395, 1396, 1397
+  15.19: acl.c aclmask (1339-1418): 1398, 1403, 1405, 1407, 1408, 1410, 1411, 1412, 1413
+  16.15: acl.c aclmask (1373-1452): 1432, 1437, 1439, 1441, 1442, 1444, 1445, 1446, 1447
+  17.12: acl.c aclmask (1388-1467): 1447, 1452, 1454, 1456, 1457, 1459, 1460, 1461, 1462
+  18.7: acl.c aclmask (1389-1468): 1448, 1453, 1455, 1457, 1458, 1460, 1461, 1462, 1463
+  The clause as it stands carries the second read's rewording, letter for letter; the first read held it against the lines cited.
+
+CLAUSE 17. aclmask sets its result to 0 at its start, sets or adds to it in the three places clauses 14, 15 and 16 name and nowhere else, and returns it; its two passes run over ACL_NUM(acl) items.
+  14.24: acl.c aclmask (1323-1402): 1345, 1356, 1362, 1383, 1401
+  15.19: acl.c aclmask (1339-1418): 1361, 1372, 1378, 1399, 1417
+  16.15: acl.c aclmask (1373-1452): 1395, 1406, 1412, 1433, 1451
+  17.12: acl.c aclmask (1388-1467): 1410, 1421, 1427, 1448, 1466
+  18.7: acl.c aclmask (1389-1468): 1411, 1422, 1428, 1449, 1467
+
+CLAUSE 18. has_privs_of_role(member, role) is true where member is role; where superuser_arg(member) is true; and otherwise where role stands in the list roles_is_member_of(member, ROLERECURSE_PRIVS, ...) gives.
+  14.24: acl.c has_privs_of_role (4860-4877): 4863, 4867, 4874
+  15.19: acl.c has_privs_of_role (4968-4985): 4971, 4975, 4982
+  16.15: acl.c has_privs_of_role (4978-4995): 4981, 4985, 4992
+  17.12: acl.c has_privs_of_role (5151-5168): 5154, 5158, 5165
+  18.7: acl.c has_privs_of_role (5285-5302): 5288, 5292, 5299
+
+CLAUSE 19. roles_is_member_of begins its list with the role itself and, for each role of the list, adds every role that pg_auth_members gives as one it is a member of (SearchSysCacheList1 on AUTHMEMMEMROLE), with this for ROLERECURSE_PRIVS: at 14.24 and 15.19 a role of the list for which has_rolinherit is false adds nothing; at 16.15, 17.12 and 18.7 a membership whose inherit_option is false is passed over.
+  14.24: acl.c roles_is_member_of (4743-4849): 4788, 4790, 4800, 4821, 4796
+  15.19: acl.c roles_is_member_of (4851-4957): 4896, 4898, 4908, 4929, 4904
+  16.15: acl.c roles_is_member_of (4853-4966): 4900, 4902, 4909, 4938, 4926
+  17.12: acl.c roles_is_member_of (5019-5139): 5067, 5069, 5076, 5105, 5093
+  18.7: acl.c roles_is_member_of (5153-5273): 5201, 5203, 5210, 5239, 5227
+
+CLAUSE 20. roles_is_member_of also adds ROLE_PG_DATABASE_OWNER for a role of the list that is the owner of the current database (datdba of the row of MyDatabaseId); at 14.24 and 15.19 this stands below the has_rolinherit test of clause 19, so a database's owner for which has_rolinherit is false is not given it.
+  14.24: acl.c roles_is_member_of (4743-4849): 4773, 4826, 4828
+  15.19: acl.c roles_is_member_of (4851-4957): 4881, 4934, 4936
+  16.15: acl.c roles_is_member_of (4853-4966): 4885, 4943, 4945
+  17.12: acl.c roles_is_member_of (5019-5139): 5052, 5110, 5112
+  18.7: acl.c roles_is_member_of (5153-5273): 5186, 5244, 5246
+
+CLAUSE 21. In superuser.c, superuser_arg gives rolsuper of the role's row in pg_authid, false where there is no row, and true for BOOTSTRAP_SUPERUSERID where IsUnderPostmaster is false.
+  14.24: superuser.c superuser_arg (56-96): 66, 70, 73, 79, 95
+  15.19: superuser.c superuser_arg (56-96): 66, 70, 73, 79, 95
+  16.15: superuser.c superuser_arg (56-96): 66, 70, 73, 79, 95
+  17.12: superuser.c superuser_arg (56-96): 66, 70, 73, 79, 95
+  18.7: superuser.c superuser_arg (56-96): 66, 70, 73, 79, 95
+
+CLAUSE 22. acl.h defines ACL_ID_PUBLIC as 0.
+  14.24: acl.h : 46
+  15.19: acl.h : 46
+  16.15: acl.h : 46
+  17.12: acl.h : 46
+  18.7: acl.h : 46
+
+CLAUSE 23. aclitemout writes a grantee's name (by putid from rolname, or the grantee's number where pg_authid has no row) only where the item's grantee is not ACL_ID_PUBLIC; then the character `=`; then, for each right i below N_ACL_RIGHTS in order, the character ACL_ALL_RIGHTS_STR[i] where the item holds bit i, and `*` where it holds that bit's grant option; then `/` and the grantor.
+  14.24: acl.c aclitemout (594-653): 610, 615, 621, 627, 629, 631, 632, 633, 634, 637
+  15.19: acl.c aclitemout (603-662): 619, 624, 630, 636, 638, 640, 641, 642, 643, 646
+  16.15: acl.c aclitemout (637-696): 653, 658, 664, 670, 672, 674, 675, 676, 677, 680
+  17.12: acl.c aclitemout (646-705): 662, 667, 673, 679, 681, 683, 684, 685, 686, 689
+  18.7: acl.c aclitemout (647-706): 663, 668, 674, 680, 682, 684, 685, 686, 687, 690
+
+CLAUSE 24. In ACL_ALL_RIGHTS_STR as acl.h defines it, the character at place 9 (counted from 0) is C and at place 8 is U; parsenodes.h defines ACL_CREATE as (1<<9) and ACL_USAGE as (1<<8).
+  14.24: acl.h : 151; parsenodes.h : 90; parsenodes.h : 92
+  15.19: acl.h : 153; parsenodes.h : 90; parsenodes.h : 92
+  16.15: acl.h : 153; parsenodes.h : 91; parsenodes.h : 92
+  17.12: acl.h : 154; parsenodes.h : 84; parsenodes.h : 85
+  18.7: acl.h : 154; parsenodes.h : 84; parsenodes.h : 85
+
+CLAUSE 25. putid writes a name between double quotes where is_safe_acl_char(c, false) is false for one of its characters, and as it stands otherwise; is_safe_acl_char(c, false) is false for a character with the high bit set and otherwise true only for a letter or digit (isalnum) or `_`.
+  14.24: acl.c putid (200-226): 208, 210, 214, 223; acl.c is_safe_acl_char (127-132): 129, 130, 131
+  15.19: acl.c putid (203-229): 211, 213, 217, 226; acl.c is_safe_acl_char (130-135): 132, 133, 134
+  16.15: acl.c putid (212-238): 220, 222, 226, 235; acl.c is_safe_acl_char (136-141): 138, 139, 140
+  17.12: acl.c putid (218-244): 226, 228, 232, 241; acl.c is_safe_acl_char (142-147): 144, 145, 146
+  18.7: acl.c putid (222-248): 230, 232, 236, 245; acl.c is_safe_acl_char (146-151): 148, 149, 150
+
+CLAUSE 26. aclcheck_error, handed ACLCHECK_NO_PRIV and OBJECT_SCHEMA, raises an error at ERROR with ERRCODE_INSUFFICIENT_PRIVILEGE and the words `permission denied for schema %s`.
+  14.24: aclchk.c aclcheck_error (3318-3597): 3326, 3402, 3452, 3453
+  15.19: aclchk.c aclcheck_error (3517-3802): 3525, 3604, 3655, 3656
+  16.15: aclchk.c aclcheck_error (2674-2959): 2682, 2761, 2812, 2813
+  17.12: aclchk.c aclcheck_error (2705-2990): 2713, 2792, 2843, 2844
+  18.7: aclchk.c aclcheck_error (2655-2940): 2663, 2742, 2793, 2794
+
+CLAUSE 27. pg_namespace.dat's entry for the schema public gives nspacl as _null_ at each release, and nspowner as pg_database_owner at 15.19, 16.15, 17.12 and 18.7; at 14.24 the entry names no nspowner. pg_authid.dat has an entry whose rolname is pg_database_owner at each release, with rolsuper f and rolinherit t.
+  14.24: pg_namespace.dat : 23; pg_authid.dat : 28
+  15.19: pg_namespace.dat : 24; pg_authid.dat : 28
+  16.15: pg_namespace.dat : 24; pg_authid.dat : 28
+  17.12: pg_namespace.dat : 24; pg_authid.dat : 28
+  18.7: pg_namespace.dat : 24; pg_authid.dat : 28
+
+THE STATEMENT THE CLAUSES CARRY:
+At PostgreSQL 14.24, 15.19, 16.15, 17.12 and 18.7, by the vendor's own source, on a server run under its postmaster and outside its bootstrap mode: where a statement that names a schema other than pg_temp creates in it a table, a view, a materialized view, a sequence, a composite type, a function, a procedure or a domain, the server asks whether the role the statement runs as holds the right to create in that schema, and raises an error where it does not. For a schema that is not a temporary one, that role holds the right exactly where it has the superuser attribute, or an item of the schema's access list holds C and the item's grantee is every role, that role itself, or a role whose privileges that role has (the fifth sentence says which those are). The list is the stored one where one is stored, a stored list of no items among them; where none is stored it is one item, the owner's, holding U and C. The schema's owner as such is given no C. A role has the privileges of itself; of every role, where it has the superuser attribute; and of each role it reaches, step by step, from a role to one it is a member of where that membership inherits (at 14.24 and 15.19: where the member role itself inherits), and from a role that owns the current database to pg_database_owner (at 14.24 and 15.19 only where that owner itself inherits). The text of an item whose grantee is every role begins with `=`; the text of an item whose grantee is a role with a name of one character or more does not. After the grantee the text holds `=`, then, for each right in order, its letter where the item holds the right (C for the right to create, U for usage) and `*` where the item holds that right's grant option, then `/` and the grantor.
+The statement's last sentence carries the second read's rewording, letter for letter; the first read held it against the lines of clause 23.
+
+WHAT THE CITED LINES CALL OR REST ON THAT WAS NOT READ, each with the bounded read that would read it:
+  1. GetUserId: which role a statement runs as (a role set for the session, the owner of a function that runs with its owner's rights). THE READ: src/backend/utils/init/miscinit.c: GetUserId and the places that set the current role.
+  2. that the statements CREATE TABLE, CREATE VIEW, CREATE MATERIALIZED VIEW, CREATE SEQUENCE, CREATE TYPE AS, CREATE FUNCTION, CREATE PROCEDURE and CREATE DOMAIN reach the command functions named, and reach no making of the object before them. THE READ: src/backend/tcop/utility.c (ProcessUtilitySlow), src/backend/parser/parse_utilcmd.c (transformCreateStmt), and for a materialized view the executor's call of intorel_startup.
+  3. get_namespace_oid: that it gives the schema of the name the statement wrote. THE READ: src/backend/catalog/namespace.c get_namespace_oid and the system cache's lookup by name.
+  4. isTempNamespace, and the right to make temporary tables in the database. THE READ: src/backend/catalog/namespace.c isTempNamespace; the database's own mask function in aclchk.c.
+  5. SearchSysCache1, SysCacheGetAttr, DatumGetAclP, check_acl, ACL_NUM and ACL_DAT: that the list aclmask walks is the catalog's stored list of that schema at the moment of the statement. THE READ: src/backend/utils/cache/syscache.c and catcache.c (lookup and invalidation); the two macros in src/include/utils/acl.h.
+  6. list_member_oid, list_append_unique_oid and roles_list_append; has_rolinherit; the keeping of the list of roles between calls (cached_roles) and when it is thrown away. THE READ: src/backend/nodes/list.c; acl.c has_rolinherit and RoleMembershipCacheCallback.
+  7. the keeping of a role's superuser answer between calls (last_roleid) and when it is thrown away. THE READ: superuser.c RoleidCallback.
+  8. code a server loads that is not the vendor's own (a hook on statements or on object access). THE READ: none: the statement speaks of the vendor's own source.
+  9. other roads by which an object comes to stand in a schema: a statement that names no schema, ALTER ... SET SCHEMA, ALTER ... RENAME, CREATE SCHEMA with elements, an extension's script, the binary-upgrade and bootstrap modes; and objects of other kinds. THE READ: the command function of each such statement, with its own ask.
+  10. what names a role can have (an empty name; a name the server would refuse). THE READ: src/backend/parser/scan.l and src/backend/commands/user.c CreateRole.
+  11. how the list's items are written when the whole list is read as text (the array's own quoting of an item). THE READ: src/backend/utils/adt/arrayfuncs.c array_out.
+  12. the nspowner the catalog gives the schema public at 14.24, where the entry names none; and the statements the cluster's making runs on that schema's list. THE READ: src/include/catalog/pg_namespace.h (the column's default) and src/bin/initdb/initdb.c.
+  13. DeconstructQualifiedName: which part of a function's or a domain's name is taken as the schema's name. THE READ: src/backend/catalog/namespace.c DeconstructQualifiedName.
+  14. allocacl and the macro ACLITEM_SET_PRIVS_GOPTIONS: that the default list holds exactly one item, holding U and C and no grant option. THE READ: src/backend/utils/adt/acl.c allocacl; the macro in src/include/utils/acl.h.
+  15. the macros ACLITEM_GET_PRIVS and ACLITEM_GET_GOPTIONS: which bits of an item are rights and which are grant options. THE READ: the two macros in src/include/utils/acl.h.
+  16. that the names ROLE_PG_DATABASE_OWNER, ROLE_PG_READ_ALL_DATA, ROLE_PG_WRITE_ALL_DATA and BOOTSTRAP_SUPERUSERID are the catalog entries of those role names. THE READ: src/include/catalog/pg_authid.dat (each entry's oid_symbol) and the header made from it.
+  17. IsBootstrapProcessingMode and IsUnderPostmaster: where each is defined and set. THE READ: src/include/miscadmin.h and the places that set each.
+  18. isalnum and IS_HIGHBIT_SET: the C library's test of a character, under the server's locale, and the macro. THE READ: the C library's description of isalnum; the macro in src/include/c.h.
+  19. whether an item can hold a right's grant option without that right. THE READ: src/backend/utils/adt/acl.c aclitemin, aclparse and aclupdate.
+  20. that a stored list of no items is taken as a list: the check of a list's shape, which the cited lines call, was not read, and a list stored with no dimensions would be refused there. THE READ: the read named above for the list the mask function walks, with the lines that make an emptied list.
+  21. that putid writes each double quote inside a name it puts between double quotes twice: its lines do so and no clause says it. THE READ: src/backend/utils/adt/acl.c putid, the lines that write a double quote.
+  22. any release but the five named. THE READ: the same anchors held on the files of each further release.

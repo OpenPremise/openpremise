@@ -1,0 +1,197 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing literal-int-values ==
+RETURNED 0
+RETURNED 255
+RETURNED 256
+RETURNED 16
+RETURNED 15
+RETURNED 1000
+RETURNED 100000000000000000000
+== end of listing ==
+== expected literal-int-values ==
+stood | RETURNED 0
+stood | RETURNED 255
+stood | RETURNED 256
+stood | RETURNED 16
+stood | RETURNED 15
+stood | RETURNED 1000
+stood | RETURNED 100000000000000000000
+== end of expected ==
+== listing literal-str-values-in-each-place ==
+RETURNED ''
+RETURNED 'a'
+RETURNED 'abcd'
+RETURNED "it's"
+RETURNED 'kept'
+CALL sink('given', '')
+RETURNED 'done'
+== end of listing ==
+== expected literal-str-values-in-each-place ==
+stood | RETURNED ''
+stood | RETURNED 'a'
+stood | RETURNED 'abcd'
+stood | RETURNED "it's"
+stood | RETURNED 'kept'
+stood | CALL sink('given', '')
+stood | RETURNED 'done'
+== end of expected ==
+== listing literal-bytes-values ==
+RETURNED b''
+RETURNED b'a'
+RETURNED b'abcd'
+CALL sink(b'given', 3)
+RETURNED b'done'
+== end of listing ==
+== expected literal-bytes-values ==
+stood | RETURNED b''
+stood | RETURNED b'a'
+stood | RETURNED b'abcd'
+stood | CALL sink(b'given', 3)
+stood | RETURNED b'done'
+== end of expected ==
+== listing literal-class-is-exactly-the-built-in ==
+RETURNED [True, True, True]
+== end of listing ==
+== expected literal-class-is-exactly-the-built-in ==
+stood | RETURNED [True, True, True]
+== end of expected ==
+== listing literal-calls-no-class-the-module-binds-to-int-str-bytes ==
+RETURNED 5
+RETURNED 'five'
+RETURNED b'five'
+== end of listing ==
+== expected literal-calls-no-class-the-module-binds-to-int-str-bytes ==
+stood | RETURNED 5
+stood | RETURNED 'five'
+stood | RETURNED b'five'
+== end of expected ==
+== listing literal-same-object-at-each-evaluation ==
+RETURNED True
+RETURNED True
+RETURNED True
+RETURNED True
+RETURNED [True, True]
+== end of listing ==
+== expected literal-same-object-at-each-evaluation ==
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED [True, True]
+== end of expected ==
+== listing local-parameter-gives-the-object-passed-not-an-equal-one ==
+RETURNED [True, False, True, False, True]
+== end of listing ==
+== expected local-parameter-gives-the-object-passed-not-an-equal-one ==
+stood | RETURNED [True, False, True, False, True]
+== end of expected ==
+== listing local-assigned-gives-the-latest-binding ==
+RETURNED 'second'
+RETURNED ''
+RETURNED [0]
+RETURNED <o>
+RETURNED 'right'
+RETURNED ''
+RETURNED <boxed>
+== end of listing ==
+== expected local-assigned-gives-the-latest-binding ==
+stood | RETURNED 'second'
+stood | RETURNED ''
+stood | RETURNED [0]
+stood | RETURNED <o>
+stood | RETURNED 'right'
+stood | RETURNED ''
+stood | RETURNED <boxed>
+== end of expected ==
+== listing local-load-tests-reads-and-calls-nothing-of-the-object ==
+RETURNED <t>
+RETURNED <u>
+RETURNED <table>
+RETURNED <holder>
+RETURNED <fn f>
+CALL sink(<t>)
+RETURNED 'done'
+== end of listing ==
+== expected local-load-tests-reads-and-calls-nothing-of-the-object ==
+stood | RETURNED <t>
+stood | RETURNED <u>
+stood | RETURNED <table>
+stood | RETURNED <holder>
+stood | RETURNED <fn f>
+stood | CALL sink(<t>)
+stood | RETURNED 'done'
+== end of expected ==
+== listing module-name-gives-the-object-held-not-an-equal-one ==
+RETURNED [True, False, True]
+RETURNED <flag>
+RETURNED 'module'
+== end of listing ==
+== expected module-name-gives-the-object-held-not-an-equal-one ==
+stood | RETURNED [True, False, True]
+stood | RETURNED <flag>
+stood | RETURNED 'module'
+== end of expected ==
+== listing module-name-is-read-at-the-load-not-at-the-def ==
+RETURNED 'before'
+RETURNED 'after'
+RETURNED 'bound after the def'
+== end of listing ==
+== expected module-name-is-read-at-the-load-not-at-the-def ==
+stood | RETURNED 'before'
+stood | RETURNED 'after'
+stood | RETURNED 'bound after the def'
+== end of expected ==
+== listing module-name-held-by-module-wins-over-built-in ==
+CALL len('abc')
+RETURNED 99
+CALL len('')
+RETURNED 99
+== end of listing ==
+== expected module-name-held-by-module-wins-over-built-in ==
+stood | CALL len('abc')
+stood | RETURNED 99
+stood | CALL len('')
+stood | RETURNED 99
+== end of expected ==
+== listing module-name-not-held-by-module-gives-the-built-in ==
+RETURNED 3
+RETURNED 0
+RETURNED 1
+== end of listing ==
+== expected module-name-not-held-by-module-gives-the-built-in ==
+stood | RETURNED 3
+stood | RETURNED 0
+stood | RETURNED 1
+== end of expected ==
+== listing built-in-name-after-many-loads-then-bound-then-unbound-in-module ==
+RETURNED 6000
+CALL len('ab')
+RETURNED 99
+RETURNED 2
+== end of listing ==
+== expected built-in-name-after-many-loads-then-bound-then-unbound-in-module ==
+stood | RETURNED 6000
+stood | CALL len('ab')
+stood | RETURNED 99
+stood | RETURNED 2
+== end of expected ==
+== listing module-name-after-many-loads-then-rebound-then-unbound ==
+RETURNED 3000
+RETURNED 5
+RAISED NameError
+== end of listing ==
+== expected module-name-after-many-loads-then-rebound-then-unbound ==
+stood | RETURNED 3000
+stood | RETURNED 5
+stood | RAISED NameError
+== end of expected ==
+== listing name-held-by-neither-raises-nameerror ==
+RAISED NameError
+RAISED NameError
+== end of listing ==
+== expected name-held-by-neither-raises-nameerror ==
+stood | RAISED NameError
+stood | RAISED NameError
+== end of expected ==
+cases 16 expected 65 as_expected 65 lines_more 0

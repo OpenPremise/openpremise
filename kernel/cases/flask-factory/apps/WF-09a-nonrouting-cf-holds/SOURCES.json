@@ -1,0 +1,50 @@
+{
+ "flaskr/__init__.py": [
+  "import logging",
+  "from flask import Flask",
+  "from .items import items_bp",
+  "",
+  "",
+  "def create_app(flag=True):",
+  "    app = Flask(__name__, static_folder=None)",
+  "    if flag:",
+  "        app.config[\"A\"] = 1",
+  "    else:",
+  "        app.config[\"A\"] = 2",
+  "    if not app.debug:",
+  "        app.logger.setLevel(logging.WARNING)",
+  "    names = []",
+  "    for d in (\"a\", \"b\"):",
+  "        names.append(d)",
+  "    app.register_blueprint(items_bp, url_prefix=\"/items\")",
+  "    return app",
+  ""
+ ],
+ "flaskr/items.py": [
+  "import functools",
+  "from flask import Blueprint, abort, session",
+  "",
+  "items_bp = Blueprint(\"items\", __name__)",
+  "",
+  "",
+  "def members_only(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(*args, **kwargs):",
+  "        if session.get(\"member\") is None:",
+  "            abort(401)",
+  "        return view(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "",
+  "@items_bp.route(\"/list\")",
+  "@members_only",
+  "def list_items():",
+  "    return \"items\"",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

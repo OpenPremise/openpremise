@@ -1,0 +1,23 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2\n"
+ ],
+ "app.py": [
+  "from functools import wraps\n",
+  "from flask import Flask\n",
+  "import external_policy\n",
+  "\n",
+  "app = Flask(__name__)\n",
+  "\n",
+  "def admin_required(f):\n",
+  "    @wraps(f)\n",
+  "    def wrapper(*args, **kwargs):\n",
+  "        return external_policy.enforce(f, *args, **kwargs)\n",
+  "    return wrapper\n",
+  "\n",
+  "@app.route(\"/admin\")\n",
+  "@admin_required\n",
+  "def panel():\n",
+  "    return \"secret\"\n"
+ ]
+}

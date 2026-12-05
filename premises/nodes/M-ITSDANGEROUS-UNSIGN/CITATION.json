@@ -1,0 +1,416 @@
+{
+  "schema": "assure-core.model-citation/v2",
+  "model": "M-ITSDANGEROUS-UNSIGN",
+  "lean": {
+    "file": "grammar/ItsdangerousUnsign.lean",
+    "module": "grammar.ItsdangerousUnsign",
+    "namespace": "Assure.ItsdangerousUnsign",
+    "sha256": "75bb69aea821f4fdd3d932a87ae51de78748faae2e1fd2649a0a97a84dc9208c",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "itsdangerous"
+  },
+  "surface": "itsdangerous Signer.unsign: when a signed value is accepted and what is returned",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The clauses are about one call of `Signer.unsign` on an instance of the class `Signer` and of no subclass, as the constructor returns it when it is given the keys, the salt, the separator and the derivation name and is left to the defaults the release's lines give for its digest and its algorithm, with no attribute or method assigned on it since; and, of such calls, only about one whose argument is of the interpreter's own type `str` or `bytes` and of no subclass, on an instance whose separator, salt and every base key are of the type `bytes` and of no subclass and whose derivation name is of the type `str` and of no subclass and holds no surrogate code point (U+D800 to U+DFFF). By those lines, on such an instance the digest of clauses 3b and 3c is the interpreter's SHA-1, `hashlib.sha1`, and the HMAC of clause 3d and the MAC of clause 3a are the interpreter's HMAC, `hmac.new`, with that digest. Only a call made in a process in which those two return, for the arguments the release's lines give them, is spoken of. Only a call in which, of the functions it asks outside the release's lines, each of these five, the interpreter's UTF-8 encoder, the URL-safe decoder of clause 3, the digest of clauses 3b and 3c, the HMAC of clause 3d and the MAC of clause 3a, gives one input one answer at each of its calls is spoken of. Of those calls the clauses are about one whose outcome is fixed by that argument, that instance, the release's bytes and the interpreter's release, and by nothing else. A bytes input to that call is taken as it is; a text input is encoded by the interpreter's UTF-8 encoder in strict mode, and if the encoder raises, the call ends in the encoder's exception, neither acceptance nor refusal. The clauses below are over the resulting bytes. Of a call whose outcome anything else fixes, the clauses say nothing."
+    },
+    {
+      "clause": "C1",
+      "text": "If the separator does not occur in the bytes, the call is refused: it raises `BadSignature`, and that refusal carries no payload."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise the bytes are split once, at the last occurrence of the separator, into the value before it and the signature text after it: the separator does not occur again in what follows the first byte of that occurrence."
+    },
+    {
+      "clause": "C3",
+      "text": "The signature text is extended with `=` bytes to the least multiple of four not below its length, and the extended text is handed to the URL-safe decoder; if the decoder raises, the call is refused."
+    },
+    {
+      "clause": "C3a",
+      "text": "Otherwise, with an empty key list the call is refused; with a non-empty key list and a derivation name among the four of clauses 3b to 3e, the call is accepted when, for some base key of the list, the MAC of the value under the key derived from that base key equals the decoded signature, and refused when no base key does."
+    },
+    {
+      "clause": "C3b",
+      "text": "Under the name `concat` the key derived from a base key is the digest of the salt followed by the base key."
+    },
+    {
+      "clause": "C3c",
+      "text": "Under the name `django-concat` it is the digest of the salt, the six bytes `signer` and the base key, in that order."
+    },
+    {
+      "clause": "C3d",
+      "text": "Under the name `hmac` it is the HMAC keyed by the base key over the salt."
+    },
+    {
+      "clause": "C3e",
+      "text": "Under the name `none` it is the base key itself."
+    },
+    {
+      "clause": "C4",
+      "text": "A derivation name that is none of `concat`, `django-concat`, `hmac` and `none`, compared exactly, makes the call raise `TypeError`, neither acceptance nor refusal, once the decoder has returned and the key list is non-empty."
+    },
+    {
+      "clause": "C5",
+      "text": "An accepted call returns the value; a refusal after the split is a `BadSignature` that carries the value as its payload."
+    }
+  ],
+  "releases": [
+    {
+      "release": "2.2.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/9c/cb/8ac0172223afbccb63986cc25049b154ecfb5e85932587206f42317be31d/itsdangerous-2.2.0.tar.gz",
+        "sha256": "e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173",
+        "registry_digest": "sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "244-246"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/encoding.py",
+          "sha256": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+          "lines": "11-17"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "253-253"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "237-239"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "24-28"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "40-45"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "56-64"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "120-120"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "129-137"
+        },
+        {
+          "clause": "C0",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "165-173"
+        },
+        {
+          "clause": "C1",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "248-249"
+        },
+        {
+          "clause": "C1",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+          "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+          "lines": "22-33"
+        },
+        {
+          "clause": "C1",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "144-151"
+        },
+        {
+          "clause": "C2",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "251-251"
+        },
+        {
+          "clause": "C3",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "227-232"
+        },
+        {
+          "clause": "C3",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/encoding.py",
+          "sha256": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+          "lines": "28-38"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "234-242"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "24-28"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "62-64"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "67-73"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "138-143"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "40-45"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "54-54"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "120-120"
+        },
+        {
+          "clause": "C3a",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "165-173"
+        },
+        {
+          "clause": "C3b",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "200-201"
+        },
+        {
+          "clause": "C3b",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "153-158"
+        },
+        {
+          "clause": "C3c",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "202-205"
+        },
+        {
+          "clause": "C3d",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "206-209"
+        },
+        {
+          "clause": "C3e",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "210-211"
+        },
+        {
+          "clause": "C4",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "212-213"
+        },
+        {
+          "clause": "C4",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "236-237"
+        },
+        {
+          "clause": "C4",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "127-127"
+        },
+        {
+          "clause": "C4",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "160-163"
+        },
+        {
+          "clause": "C5",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+          "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+          "lines": "253-256"
+        },
+        {
+          "clause": "C5",
+          "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+          "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+          "lines": "22-33"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.ItsdangerousUnsign.Unsigns",
+    "function": "Assure.ItsdangerousUnsign.unsign",
+    "join": "Assure.ItsdangerousUnsign.unsign_iff",
+    "domain": "Assure.ItsdangerousUnsign.inDomain"
+  },
+  "not_established": [
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    },
+    {
+      "what": "What the digest computes (parameter `dig`). By default it is a bare SHA-1: of the salt followed by the base key under `concat`, and of the salt, a fixed word and the base key under `django-concat`, the default name.",
+      "work": "A SHA-1 node."
+    },
+    {
+      "what": "What the HMAC over the salt computes (parameter `hmacSalt`). By default it is HMAC with SHA-1, keyed by the base key, over the salt.",
+      "work": "An HMAC model over the SHA-1 node (proposed under the name M-PY-HMAC; not in the tree at this base)."
+    },
+    {
+      "what": "What the MAC computes (parameter `mac`). By default it is HMAC with SHA-1, keyed by the derived key, over the value.",
+      "work": "The same HMAC model over the SHA-1 node (M-PY-HMAC; not in the tree at this base)."
+    },
+    {
+      "what": "Which things beyond the four that the scope clause names (the argument, the instance, the release's bytes and the interpreter's release) can fix a call's outcome: the list is not whole. Known: a module-level name that the cited lines read, bound again after import, before the instance is made or after it (the decoder `base64_decode`, the encoder `want_bytes` used on a text argument, the digest comparison `hmac.compare_digest`, and `hashlib` and `hmac` themselves as the signer module names them); the attributes those two modules themselves hold that the lines call (`sha1` of `hashlib`, `new` of `hmac`), bound again before or during the call; the class attribute that gives the default digest (`default_digest_method`, signer.py 120), bound again before the instance is made; an exception for lack of memory or for the depth of the stack; an exception delivered from a signal or set by another thread; a trace, profile, monitoring or audit function. Of a call made after a name or an attribute was so bound the scope clause says nothing, by its sentence on what fixes the outcome: what was bound there is none of the four. Also not established: that the decoder, as imported, raises nothing outside `Exception`; and for which arguments the interpreter's SHA-1 and HMAC return. A call made in a process in which one of those two does not return for the arguments the release's lines give it is outside the scope clause by its own sentence on them: a build without SHA-1 leaves `unsign` by that exception, outside the five outcomes.",
+      "work": "None that closes the list: a use of the premise shows that its own process is none of these, which is the domain as a hypothesis of the claim that uses it. For the two functions, the SHA-1 node, an HMAC node over it and a pin of the interpreter's hash module. For a name or an attribute bound again: one run of each, showing what the release then does."
+    },
+    {
+      "what": "That `hmac.compare_digest` on two bytes values is byte equality (read into the model as equality of two byte lists).",
+      "work": "A read of the pinned interpreter's C source."
+    },
+    {
+      "what": "That bytes containment is contiguous occurrence (read into the model as `occurs`, equal to `List.IsInfix` by `occurs_iff`, and a second time in the domain as `occursIn`, equal to it by `occursIn_iff`) and that `rsplit(sep, 1)` cuts at the occurrence with the greatest start (read into the model as `splitLast`).",
+      "work": "A read of the pinned interpreter's bytes search and split source."
+    },
+    {
+      "what": "What the standard library's URL-safe decoder accepts and returns (parameter `dec`), which decides whether two signature texts decode to the same bytes; the answer belongs to an interpreter release.",
+      "work": "A base64url node on top of the base64 node now in the tree, at the interpreter release the run pins."
+    },
+    {
+      "what": "What the text encoder returns and when it raises (parameter `utf8`).",
+      "work": "A model of the interpreter's strict UTF-8 encoder over code points, joined to the tree's UTF-8 node."
+    },
+    {
+      "what": "That the model's `sign` is the library's `Signer.sign`: `sign` has no clause and no conformance case, and `unsign_sign` is a theorem about the model.",
+      "work": "A sign clause with its own cases and entry point."
+    },
+    {
+      "what": "What the library's encoder `base64_encode` returns (parameter `enc`, an argument of `sign` and `unsign_sign` only). No clause and no conformance case reads it.",
+      "work": "A model of the encoder, beside the sign clause."
+    },
+    {
+      "what": "The constructor: the separator check, and how the key list, the salt, the derivation name, the digest and the algorithm reach the instance. The statement starts from the instance's attributes; the join uses only that the separator is non-empty, and the domain also leaves out a separator the check refuses.",
+      "work": "A constructor node; the alphabet string the check searches (`a` to `z`, `A` to `Z`, `0` to `9`, then `-_=`, in that order) is built from the interpreter's `string` module, which the sdist does not carry."
+    },
+    {
+      "what": "Instances the statement leaves out: an instance of any subclass of `Signer`, whatever the subclass defines, the release's own `TimestampSigner` among them (`itsdangerous-2.2.0/src/itsdangerous/timed.py`, sha256 `e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b`, line 22; its `unsign` reaches this call through `super().unsign(signed_value)` at its line 89); an instance made by a call of the constructor that gives it a digest or an algorithm (`digest_method` or `algorithm`), or that leaves the salt, the separator or the derivation name to the constructor's defaults; an instance made after the class attribute that gives the default digest (`default_digest_method`, signer.py 120) was bound again; and an instance on which a method name, or an attribute the call reads (`sep`, `salt`, `secret_keys`, `key_derivation`, `digest_method`, `algorithm`), was assigned after construction. The call looks `verify_signature`, `derive_key` and the algorithm's comparison up on the instance and reads those attributes from it, and it walks the instance's own key list as it stands at each step (signer.py 236); a subclass, or a digest or an algorithm of the caller's, can change what any of those is or does with nothing assigned on the instance, so such an instance can accept where clause 3a refuses, or not return. The model has no parameter for the comparison and none for an overridden method. No case of the case list makes, in its plain run, an instance with a digest or an algorithm of the caller's, or with the salt, the separator or the derivation name left to the constructor's defaults. Also left out, by the scope clause's sentence on what fixes the outcome: a call made after a method the call looks up was bound again on a class, after the instance was made: `unsign`, `verify_signature` or `derive_key` on the class `Signer`, or `verify_signature` or `get_signature` on the class of the default algorithm or on the class it extends (signer.py 24-28, 62-64). The class is another object than the instance, and the function bound there is none of the four things the clause names.",
+      "work": "For the release's own timed class: cases on an instance of class exactly `TimestampSigner` that reach this call as its `unsign` does, and a row for them. For an instance made with a digest or an algorithm of the caller's, or with the salt, the separator or the derivation name left to the constructor's defaults: cases whose plain run makes such an instance, and a row for them. For any other subclass: a statement of what it defines. For an instance changed after construction: a statement of the call over the attributes it then holds. For a method bound again on a class: one run of each, showing what the release then does."
+    },
+    {
+      "what": "A separator that occurs as a contiguous run in the alphabet the constructor's check searches (`a`, `ab`, `=` and `-_=` are four). It is outside `inDomain` by the conjunct `!occursIn sep alphabet`, like the empty separator. An input that has it stands for no instance as the constructor returns it: signer.py 146-151 raise when the separator is found in the alphabet, and bytes containment is read as contiguous occurrence (an item above). The conjunct writes the alphabet's 65 bytes out, and `alphabet_spec` ties them to their description (a to z, A to Z, the digits, then `-_=`). That the interpreter's `string.ascii_letters` and `string.digits` are the first 62 of those bytes (encoding.py 42 builds the alphabet from them and the text `-_=`) is read from no pinned file.",
+      "work": "A pin of the lines of the interpreter's `string` module that set `ascii_letters` and `digits`, and the constructor node."
+    },
+    {
+      "what": "Inputs the model's types cannot hold: a `signed_value` that is neither text nor bytes; a derivation name that is not a text, or that holds a lone surrogate; a salt, a separator or a base key that is not bytes (the constructor encodes a text; it keeps a salt other than None, a separator and each element of a key list of any other type as given).",
+      "work": "Wider input types and their cases."
+    },
+    {
+      "what": "An empty separator. It is outside `inDomain` by the conjunct `!sep.isEmpty`; the join `unsign_iff` carries the hypothesis that the separator is not empty, and `inDomain_sep` shows the domain implies it. An input that has it stands for no instance as the constructor returns it: signer.py 146-151 raise when the separator is found in the alphabet. That bytes containment finds an empty bytes value in the alphabet is read from no pinned file.",
+      "work": "A read of the pinned interpreter's bytes search source, and the constructor node."
+    },
+    {
+      "what": "Inputs above the size bounds of `inDomain`, one conjunct for each bound: a separator above 16 bytes; a salt above 256 bytes; more than 8 base keys; a base key above 256 bytes; a `bytes` argument above 2048 bytes; a `text` argument above 2048 code points. The reason for each bound is the cost of evaluating the case in the kernel. The theorems hold at every size; the bounds are where agreement with the library is claimed.",
+      "work": "A run and a kernel replay at larger sizes."
+    },
+    {
+      "what": "A `text` argument that holds a number of 1114112 or above. It is outside `inDomain` by the conjunct `(text.getD []).all (fun c => decide (c < 1114112))`. The conjunct only keeps the Lean type, a list of naturals, to values that stand for a real input: such a number is not a code point, so a list that holds one stands for no text.",
+      "work": "None: no real input is excluded."
+    },
+    {
+      "what": "That the kernel reduces every core definition `unsignTable` reaches when a case is replayed: `List.length` with `%` and `-` on naturals (in `padSig`), equality of a `String` with four literals (in `Derivation.ofName`), and equality tests on lists, pairs, `UInt8` and `Nat` (in the lookups, the prefix test and the MAC comparison). The same holds of what `inDomain` reaches on each case: `occursIn` over the alphabet's 65 bytes, `List.all`, `Option.getD` and the decision of `\u2264` and `<` on naturals. The run's kernel replay closed every equation of the 132 cases, so the kernel reduced them on those inputs; nothing in this node shows how it unfolds them, or that it does on another input.",
+      "work": "A read of how the kernel unfolds each definition, or the replay repeated on each new case list."
+    },
+    {
+      "what": "Every release other than 2.2.0, 2.1.2 and 1.1.0 among them.",
+      "work": "Each release's own sdist, its own citations and its own run."
+    },
+    {
+      "what": "That every lookup the model makes on a case is the one the library made, for the rows where no equation can show it. The entry point reads the five outside functions from the run's tables, and a lookup that finds no row answers a default the replay chooses. The replay chooses each case's defaults against that case's outcome and adds, for each recorded row (a row recorded twice with one answer being one row: the digest's row and the MAC's row of the case `c3a-same-key-twice-refused` were), one equation with the row taken out that closes only if the outcome changes: 307 such equations close, and each of the 37 cases refused on a mismatch has a second outcome equation under other defaults. No default can make a miss count for 24 rows in 4 cases accepted by a key other than the newest (the derivation and MAC rows of the keys tried before it: a miss there ends in the same acceptance whatever it answers), nor for the decoder's row in 4 refusals with an empty key list (a raise and a value both end in the refusal). And in 3 accepted cases with more keys than the library tried, that the model asks nothing for the remaining keys is shown by no equation.",
+      "work": "An entry point in which a miss is its own answer, one the library never gives, so that no equation can close on it."
+    },
+    {
+      "what": "How the run records what the functions outside the cited lines answer. Each case is run twice. The plain run puts nothing in any callable's place and records the outcome alone. The recorded run records five tables: the digest and the MAC through the constructor's own `digest_method` and `algorithm` arguments (a function that calls the library's default digest, and an instance of a subclass of the library's `HMACAlgorithm` over that digest whose `get_signature` calls the library's own); the decoder and the salt HMAC through stand-ins for the names `base64` in the encoding module and `hmac` in the signer module; and the text encoder one call up, at the release's own `want_bytes` as the signer module names it, since `str.encode` cannot be replaced. Those three names are put back after the call. The recorded call is also made with every warning let through and kept; none was recorded in any case. A replaced object can change the path the library takes, so each table holds the answers on the path the recorded run's objects gave; that the plain run's functions gave the same answers is shown only by the two outcomes being equal in each of the 132 cases.",
+      "work": "Observation from the interpreter's own call and return events, with nothing put in a callable's place, under a call description that the base's own harness runs."
+    },
+    {
+      "what": "Agreement on a second run. The record is of one run, made once; nothing in this folder shows that a repeated run writes the same record.",
+      "work": "The run repeated, with its record compared with this one file by file."
+    },
+    {
+      "what": "Every interpreter other than the run's (CPython 3.14.8 with OpenSSL 3.0.13). The answers of the five functions the model takes as parameters come from the interpreter's own library (its text encoder, its URL-safe decoder, its SHA-1 and its HMAC), the three operations read into the model as definitions are the interpreter's, and the 132 cases were run on that one.",
+      "work": "The run repeated on each interpreter release for which agreement is claimed."
+    },
+    {
+      "what": "A call in which a function outside the release's lines answers one input two ways: an encoder, a decoder, a digest, an HMAC or a MAC that is asked twice with one input within the call and answers differently. The scope clause leaves such a call out, the model taking each of the five as one function of its input, which the entry point reads from one table. Beside the five the call asks the comparison `hmac.compare_digest` at signer.py 28, once for each key tried; the model reads it as equality of two byte lists, which the item on that comparison holds as not established. In the recorded run one case asks the digest, the MAC and the comparison twice with one input, and each answered alike both times.",
+      "work": "A model in which each outside function is asked by the place of its call, with cases in which two answers differ."
+    }
+  ]
+}

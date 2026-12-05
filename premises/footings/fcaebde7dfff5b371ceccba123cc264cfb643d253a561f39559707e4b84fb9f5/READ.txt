@@ -1,0 +1,21 @@
+One-hand release source read
+P-LIB-FLASK-REGISTERED-DECORATOR-RESULT-3-1-2
+
+Statement
+C0. Under Python 3.14.8 decorator application order and the shipped Flask 3.1.2 methods, consider a successful definition decorated, from top to bottom, by route, another decorator D, and a decorator G. If applying D to the result of applying G returns a replacement callable F, the route decorator passes F to add_url_rule. The successful registration stores F under its endpoint. If F never delegates to the result of G, Flask's ordinary dispatch to F does not itself invoke that result.
+C1. If D instead appears above route, G appears immediately below route, and G returns a callable, the route decorator receives the result of G and returns it on successful registration. A different object returned by D can be bound to the Python name while that endpoint still maps to the object received by route. These statements assume no subsequent alteration of the endpoint mapping, no side effects that alter dispatch, and a matched request that reaches ordinary view dispatch.
+
+Archive and source member SHA-256
+bf656c15c80190ed628ad08cdfd3aaa35beb087855e2f494910aa3774cc4fd87  flask-3.1.2.tar.gz
+c120125d8745456266a9c2f45eaf93ecdf8f0d55128851af8cef643d9839f1b9  src/flask/sansio/scaffold.py
+e446f1c0739c86072966a4326a503dbf20c1a299273af0e0e815705c5c850f6b  src/flask/sansio/app.py
+5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7  src/flask/app.py
+c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73  Python-3.14.8.tar.xz
+35e6dfbf2794d367774253655d95b6d5ef91ba63084685624144f2b3945e3e2f  Doc/reference/compound_stmts.rst
+
+Clause-by-clause read
+C0. Python Doc/reference/compound_stmts.rst 1259-1275 describes the nested application. Flask src/flask/sansio/scaffold.py 360-365, src/flask/sansio/app.py 653-661 and src/flask/app.py 889-902 supply the passing, storing and ordinary invocation of the same object. Flask performs no separate call to an inner decorator's return value.
+C1. The same lines apply with D on the other side of route. Python binds the outer result at completion. Flask has already stored the object handed to route. This statement excludes decorators that separately update Flask's registry or dispatch and excludes early replies.
+
+Scope
+This is a release source reading under Python 3.14.8. It supplies no second hand, application run, or proof that the production route reader enforces the conditions.

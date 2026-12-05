@@ -1,0 +1,267 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-COOKIESIG-UNSIGN",
+  "lean": {
+    "file": "grammar/CookieSigUnsign.lean",
+    "module": "grammar.CookieSigUnsign",
+    "namespace": "Assure.CookieSigUnsign",
+    "sha256": "b8c5c6171616dd4bcbe69443651f77db6255cbdae36617329ec1e62fe9337373",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "npm",
+    "package": "cookie-signature"
+  },
+  "surface": "cookie-signature unsign(input, key): when it returns the cut text, when it returns the boolean false, and what it throws otherwise",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call `unsign(input, key)` of the function that the package's one module assigns to its exports under that name, in a program where each thing the code reads at the call, itself or through the `String.prototype` methods it calls, is as the package's module or Node.js defined it, replaced neither before the module was loaded nor since. These are `exports.sign`; `crypto.createHmac` and `crypto.timingSafeEqual`, with the `update` of the object `createHmac` returns and the `digest` of what `update` returns; the globals `Buffer` and `TypeError`, with `Buffer.from` and the `length` its results inherit; the `String.prototype` methods `lastIndexOf`, `slice` and `replace`; and what `replace` reads of the regular expression of the strip (`RegExp.prototype[Symbol.replace]`, `exec` and the flag properties). What the HMAC chain, `Buffer.from` and `crypto.timingSafeEqual` read inside Node.js is not in this list: it is part of what each is taken to answer. A recording function that stands in the place of one of the things listed, calls it with the receiver and the arguments it was given and hands back what it returned or threw, is no replacement in this sense. The first argument is of any kind. The key argument is absent (null or undefined, which an argument not passed is) or present (any other value; an object for which the language lets `null ==` hold although it is neither null nor undefined is outside the statement), and the package's own code tests nothing else about it. The call of `exports.sign` is read as the body of `sign`: its own two argument tests cannot fail there, since the cut text is a text and the key argument has passed the same test. What the HMAC chain `crypto.createHmac('sha256', key).update(text).digest('base64')` answers for a present key and a text (a digest text, or a throw), the bytes `Buffer.from` returns for a text, and what `crypto.timingSafeEqual` answers for two byte sequences of equal count (true or false) are taken as given. `Buffer.from` gives one text one answer at both of its calls. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When `typeof input` is not `'string'`, `unsign` throws a `TypeError` with the message \"Signed cookie string must be provided.\" and the key argument is not read."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise, when the key argument is null or undefined, `unsign` throws a `TypeError` with the message \"Secret key must be provided.\", and none of the HMAC chain, `Buffer.from` and `crypto.timingSafeEqual` has been called."
+    },
+    {
+      "clause": "C3",
+      "text": "Otherwise the cut text is `input.slice(0, input.lastIndexOf('.'))`: the code units of the input before its last full stop, or, when the input holds no full stop, the input without its last code unit, which for the empty input is the empty text."
+    },
+    {
+      "clause": "C4",
+      "text": "`crypto.createHmac` is then called once with the text `sha256` and the key argument as received, then, where it returned, `update` once on the object it returned with the cut text and no second argument, then, where that returned, `digest` once on what `update` returned with the text `base64`, and a throw from any of the three leaves `unsign` as that throw."
+    },
+    {
+      "clause": "C5",
+      "text": "When the chain returns a digest text, the expected text is the cut text, then one full stop, then the digest text without its whole trailing run of `=`, no other code unit of it being removed or changed."
+    },
+    {
+      "clause": "C6",
+      "text": "`Buffer.from` is called on the expected text and then on the input, and when the two results hold different counts of bytes `unsign` returns the boolean false and `crypto.timingSafeEqual` is not called."
+    },
+    {
+      "clause": "C7",
+      "text": "Otherwise `crypto.timingSafeEqual` is called with the expected text's bytes first and the input's bytes second, and when it answers false `unsign` returns the boolean false."
+    },
+    {
+      "clause": "C8",
+      "text": "Otherwise `unsign` returns the cut text, which may be the empty text."
+    }
+  ],
+  "releases": [
+    {
+      "release": "1.2.2",
+      "artefact": {
+        "kind": "registry tarball",
+        "url": "https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.2.2.tgz",
+        "sha256": "4d2bbaaf1c299e60ef0d7df952b52af95b20d56cbcbd4468d4210650083553d3",
+        "registry_digest": "sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg=="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "16-24"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "36-47"
+        },
+        {
+          "clause": "C1",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "37-37"
+        },
+        {
+          "clause": "C2",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "38-38"
+        },
+        {
+          "clause": "C3",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "39-39"
+        },
+        {
+          "clause": "C4",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "40-40"
+        },
+        {
+          "clause": "C4",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "19-22"
+        },
+        {
+          "clause": "C5",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "40-40"
+        },
+        {
+          "clause": "C5",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "19-23"
+        },
+        {
+          "clause": "C6",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "41-46"
+        },
+        {
+          "clause": "C7",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "43-46"
+        },
+        {
+          "clause": "C8",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "43-46"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.CookieSigUnsign.Unsigns",
+    "function": "Assure.CookieSigUnsign.unsign",
+    "join": "Assure.CookieSigUnsign.unsign_iff",
+    "domain": "Assure.CookieSigUnsign.inDomain",
+    "asked": "Assure.CookieSigUnsign.unsignAsked",
+    "asked_sound": "Assure.CookieSigUnsign.unsignAsked_sound",
+    "asked_total": "Assure.CookieSigUnsign.unsignAsked_total",
+    "entry": "Assure.CookieSigUnsign.unsignRun",
+    "entry_sound": "Assure.CookieSigUnsign.unsignRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The HMAC chain: that it computes HMAC-SHA256 of the text's bytes under the key and writes the 32 bytes of the result in padded base64, which encoding `update` gives a text passed with no encoding argument (a text that holds a lone surrogate included) and whether a process-wide setting of the release can change it, and which values it takes as a key; the model's one parameter `mac` stands for the three calls as clause 4 writes them and carries neither the text `sha256` nor the text `base64`, which no theorem reads and only the run's record of the calls' arguments shows.",
+      "work": "An HMAC node over the tree's SHA-256 model, with the tree's base64 model and a node for the text encoding, composed with this one by a theorem that puts their function in this parameter's place, the two texts then being that function's algorithm and encoding; the key kinds read from a pinned Node.js release."
+    },
+    {
+      "what": "What the chain throws: the model says that the throw leaves `unsign` (`Mac.threw`, `Outcome.macThrew`) and carries neither its constructor nor its message, which are Node.js's and may be a `TypeError` like the function's own two.",
+      "work": "An answer shape for each refusal, read from a pinned Node.js release, and cases for each kind of key."
+    },
+    {
+      "what": "`Buffer.from`: that it returns the UTF-8 bytes of a text, and what it returns for a text that holds a lone surrogate, which the cut of clause 3 makes from a well-formed input that holds no full stop and ends in a surrogate pair; if it returns the UTF-8 bytes of a well-formed text and writes a lone surrogate as the three UTF-8 bytes of the code point 65533, then among JavaScript texts no other text has the bytes of an input that is well-formed UTF-16 and holds no code unit 65533, and another text has the bytes of an input that holds a lone surrogate or the code unit 65533; the first hypothesis of `accepted_is_signed` (`hinj`) ranges over every list of naturals, a list that is no JavaScript text included, of which `Buffer.from` says nothing, so on that condition it holds for an input of the first kind exactly where the model's `bytes` gives no such list the input's bytes, and it fails for an input of the second kind, of which `accepted_is_signed` says nothing and `accepted_bytes_signed` still speaks.",
+      "work": "A node for the conversion over the tree's UTF-8 model, with its rule for a lone surrogate and for a natural of 65536 or more stated; the first hypothesis of `accepted_is_signed` is then a theorem for exactly the inputs it holds on."
+    },
+    {
+      "what": "`crypto.timingSafeEqual`: that it answers true exactly when the two sequences are equal, of which `accepted_bytes_signed` and `accepted_is_signed` assume one half (true only on equal sequences, `heq`) and `signed_is_accepted` the other (true on a sequence and itself, `hrefl`), and anything about the time it takes, which is no returned value.",
+      "work": "A cited reading of the comparison in a pinned Node.js release, or a premise on that release with a drawn case set."
+    },
+    {
+      "what": "A throw from `Buffer.from` or from `crypto.timingSafeEqual`: the types of the two parameters hold none, and no input in the domain is known to make either throw.",
+      "work": "An answer shape and a clause for each, if a pinned release shows one."
+    },
+    {
+      "what": "The key argument: the model does not look inside a key; a present key is an index the case chooses, which only names it in the chain's table, so the statement says nothing of a key's kind or of two keys that are equal as values.",
+      "work": "A kind for the key argument, carrying its bytes where it has them, with the chain's reading of each kind."
+    },
+    {
+      "what": "An object for which the language lets `null ==` hold although it is neither null nor undefined: clause 0 puts it outside the statement, since the test at line 38 holds of it and the function throws there for a value that is neither null nor undefined.",
+      "work": "The absent kind stated by the test itself, and a case where a release offers such an object."
+    },
+    {
+      "what": "The first argument's kinds other than a text: one input kind, `InputArg.notText`, stands for all of them, as the test at line 37 tells none apart.",
+      "work": "Cases over the kinds; the statement needs no more."
+    },
+    {
+      "what": "The digest text's shape: a 32-byte digest in padded base64 is 44 characters ending in one `=`, so if the chain is what its name says no recorded case reaches the strip on a run of another length, a digest text that holds a full stop, or `signed_is_accepted` with its hypothesis `hdot` false.",
+      "work": "The HMAC node and the tree's base64 model named in the item on the HMAC chain, by which every digest text is 43 characters of the base64 alphabet and one `=`, so that a run of another length and a full stop cannot arise; recording alone does not close it, and the theorems speak of every digest text."
+    },
+    {
+      "what": "The engine: `typeof`, the loose equality with null, `if` and `throw` with a `TypeError` built from a message, `lastIndexOf` and `slice` with a negative end on a primitive string, the joining of texts, `replace` with the regular expression of the strip, the `length` of a `Buffer.from` result, the strict equality of two counts, the `&&` that leaves its right side uncalled, the conditional that returns one of two values, and the order in which the statements, the declarations and the calls of a chain run, with a throw inside a call leaving the function that made the call (the cited lines hold no `try`), are read as the language's definition gives them; the definition is not among the inputs, so every clause is the package's text read through it, and these in particular are a reading of that definition and not of the package's text: that a text is the sequence of its UTF-16 code units, that a first argument which passes the test of clause 1 is a text, that what clauses 1 and 2 throw is a `TypeError` whose message is the text written, the two kinds of key argument in clause 0 and that the two tests of `sign` cannot fail there, the part of clause 3 after its colon, the order of the clauses and of the calls in clauses 4 and 6 and that a throw from the chain leaves `unsign`, the joining and the strip of clause 5, the count test of clause 6 with the comparison left uncalled, and which of the two values clauses 6 to 8 return.",
+      "work": "A cited reading of the definition for each; the cases listed for clauses 1 to 8 show the run's release on those cases."
+    },
+    {
+      "what": "Release 1.0.7 and every release other than 1.2.2: the acceptance at 1.0.7 is a different statement.",
+      "work": "A node of its own for 1.0.7, not in the tree at this base; for any other release, a pin and a comparison of its `index.js`."
+    },
+    {
+      "what": "`sign` called by itself, with its own two `TypeError`s.",
+      "work": "A node of its own, not in the tree at this base."
+    },
+    {
+      "what": "A program in which something the code reads at the call was replaced, before the module is loaded or after, other than by a recording function as clause 0 describes one: `exports.sign`; `crypto.createHmac` or `crypto.timingSafeEqual`, the `update` of the object `createHmac` returns or the `digest` of what `update` returns; the global `Buffer` or `TypeError`, `Buffer.from` or the `length` its results inherit; a `String.prototype` method the code calls (`lastIndexOf`, `slice`, `replace`); or what `replace` reads of the regular expression (`RegExp.prototype[Symbol.replace]`, `exec`, the flag properties): the code reads each of them at the call.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "The Node.js release: none is among the inputs; the clauses are written from the package's own text, read as the language's definition gives its operators, statements and built-in methods (the engine item), and every parameter's answers are those of the one release the run is made on, which the run records by its own version line; a release older than the range `package.json` declares may lack a function the code calls.",
+      "work": "The run's release pinned by the digest of its publisher's file and named in the record's toolchain line, and a run for each release line in the declared range."
+    },
+    {
+      "what": "What callers do around the call: a prefix they take off, URL decoding, a list of keys tried in turn, each of which belongs to the calling package.",
+      "work": "A node for each calling package's use of `unsign`, at that package's pinned release."
+    },
+    {
+      "what": "That the cases are observed with recording functions in the place of `exports.sign`, of `crypto.createHmac` (with the `update` of the object it returns and the `digest` of what `update` returns), of `Buffer.from` and of `crypto.timingSafeEqual`: the function reads each of the four at the call, so a recorder sees every call the function makes, but that a call passed through a recorder answers and throws as the call without it is not shown.",
+      "work": "Recording from the engine's own call events."
+    },
+    {
+      "what": "Calls of the recorded `Buffer.from` that the package does not make: Node.js's own code may reach the recorder, as a `createHmac` that turns a text key into bytes through `Buffer.from` would; the run tells such a call from the package's two by the recorded call that was running when it was made, not by the call site, lists it in the record and keeps it as no row.",
+      "work": "Recording from the engine's own call events."
+    },
+    {
+      "what": "A text above 4096 code units (the domain's first conjunct): the theorems hold at every length and the package's code sets no limit on a text's length; the bound is where agreement with the library is claimed, and the reason for 4096 is that the package's `package.json` describes it as signing cookies (line 5) and RFC 6265 (section 6.1) says a general-use user agent should provide at least 4096 bytes for each cookie, counted as the sum of the lengths of its name, value and attributes, so every signed value whose UTF-8 bytes fit a cookie of that size is inside the bound, a text having no more code units than UTF-8 bytes; above it lie texts so long that the engine cannot build the expected text or its bytes, for which the joining or `Buffer.from` throws before the count test, an exit the model does not have.",
+      "work": "A run and a kernel replay at larger sizes, and an outcome for the engine's limit on a text's length."
+    },
+    {
+      "what": "A list holding a natural of 65536 or more (the domain's second conjunct): it is the code units of no JavaScript text and no call can be given it; the model's text type is wider than the texts.",
+      "work": "A type of code units below 65536, which removes the conjunct."
+    },
+    {
+      "what": "A key index of 256 or more (the domain's third conjunct): the index only names a key in a case's table and no theorem reads its size; a case list needs one name for each key it uses, and 256 are more than the conformance classes call for.",
+      "work": "A longer case list, if one names more keys."
+    },
+    {
+      "what": "A `Buffer.from` that gives one text two answers at its two calls: clause 0 leaves it out, the model's parameter being one function of the text, which the entry point reads from one table.",
+      "work": "A parameter for each of the two calls, or a scope clause and cases."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

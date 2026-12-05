@@ -1,0 +1,89 @@
+FILE RUN RESULT
+release: 3.14.8
+before the cases: site module not loaded; no trace hook; no profile hook; no monitoring tool set; meta path BuiltinImporter, FrozenImporter, PathFinder; path hooks zipimporter, path_hook_for_FileFinder
+after the cases: site module not loaded; no trace hook; no profile hook; no monitoring tool set; meta path BuiltinImporter, FrozenImporter, PathFinder; path hooks zipimporter, path_hook_for_FileFinder
+== listing module-file-in-both-entries-first-decides ==
+RETURNED ('a/m.py', 'a')
+== end of listing ==
+== expected module-file-in-both-entries-first-decides ==
+stood | RETURNED ('a/m.py', 'a')
+== end of expected ==
+== listing module-file-in-the-second-entry-only ==
+RETURNED ('b/m.py', 'b')
+== end of listing ==
+== expected module-file-in-the-second-entry-only ==
+stood | RETURNED ('b/m.py', 'b')
+== end of expected ==
+== listing folder-with-initial-file-first-module-file-second ==
+RETURNED ('a/m/__init__.py', 'a-pkg')
+== end of listing ==
+== expected folder-with-initial-file-first-module-file-second ==
+stood | RETURNED ('a/m/__init__.py', 'a-pkg')
+== end of expected ==
+== listing module-file-first-folder-with-initial-file-second ==
+RETURNED ('a/m.py', 'a')
+== end of listing ==
+== expected module-file-first-folder-with-initial-file-second ==
+stood | RETURNED ('a/m.py', 'a')
+== end of expected ==
+== listing bare-folder-first-module-file-second ==
+RETURNED ('b/m.py', 'b')
+== end of listing ==
+== expected bare-folder-first-module-file-second ==
+stood | RETURNED ('b/m.py', 'b')
+== end of expected ==
+== listing bare-folder-first-folder-with-initial-file-second ==
+RETURNED ('b/m/__init__.py', 'b-pkg')
+== end of listing ==
+== expected bare-folder-first-folder-with-initial-file-second ==
+stood | RETURNED ('b/m/__init__.py', 'b-pkg')
+== end of expected ==
+== listing module-file-first-bare-folder-second ==
+RETURNED ('a/m.py', 'a')
+== end of listing ==
+== expected module-file-first-bare-folder-second ==
+stood | RETURNED ('a/m.py', 'a')
+== end of expected ==
+== listing two-bare-folders-then-a-module-file-in-the-third-entry ==
+RETURNED ('c/m.py', 'c')
+== end of listing ==
+== expected two-bare-folders-then-a-module-file-in-the-third-entry ==
+stood | RETURNED ('c/m.py', 'c')
+== end of expected ==
+== listing one-bare-folder-and-no-other ==
+RETURNED 'namespace:a/m'
+RETURNED ('a/m/sub.py', 's')
+== end of listing ==
+== expected one-bare-folder-and-no-other ==
+stood | RETURNED 'namespace:a/m'
+stood | RETURNED ('a/m/sub.py', 's')
+== end of expected ==
+== listing two-bare-folders-and-none-decides ==
+RETURNED 'namespace:a/m,b/m'
+RETURNED ('a/m/one.py', 'one')
+RETURNED ('b/m/two.py', 'two')
+== end of listing ==
+== expected two-bare-folders-and-none-decides ==
+stood | RETURNED 'namespace:a/m,b/m'
+stood | RETURNED ('a/m/one.py', 'one')
+stood | RETURNED ('b/m/two.py', 'two')
+== end of expected ==
+== listing two-bare-folders-in-the-other-order-of-the-path ==
+RETURNED 'namespace:b/m,a/m'
+== end of listing ==
+== expected two-bare-folders-in-the-other-order-of-the-path ==
+stood | RETURNED 'namespace:b/m,a/m'
+== end of expected ==
+== listing two-bare-folders-holding-a-file-of-one-name ==
+RETURNED ('a/m/s.py', 'a-s')
+== end of listing ==
+== expected two-bare-folders-holding-a-file-of-one-name ==
+stood | RETURNED ('a/m/s.py', 'a-s')
+== end of expected ==
+== listing no-entry-holds-the-name ==
+RAISED ModuleNotFoundError
+== end of listing ==
+== expected no-entry-holds-the-name ==
+stood | RAISED ModuleNotFoundError
+== end of expected ==
+cases 13 expected 16 as_expected 16 lines_more 0

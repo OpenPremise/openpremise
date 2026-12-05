@@ -1,0 +1,57 @@
+{
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  ""
+ ],
+ "webapp/settings.py": [
+  "import os",
+  "SECRET_KEY = os.environ[\"SIGNING_CONFIGURATION\"]",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/tokens.py": [
+  "from django.core.signing import TimestampSigner",
+  "make_signer = TimestampSigner",
+  "def prepare_setup():",
+  "    raise RuntimeError('setup unavailable')",
+  "",
+  "signer = make_signer(key='q', fallback_keys=[], sep=\":\", salt=\"report\", algorithm=\"sha256\")",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path",
+  "",
+  "from webapp.views import home, items",
+  "",
+  "urlpatterns = [",
+  "    path(\"home/\", home),",
+  "    path(\"items/\", items),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required",
+  "",
+  "",
+  "@login_required",
+  "def home(request):",
+  "    raise RuntimeError(\"guarded\")",
+  "",
+  "",
+  "@login_required",
+  "def items(request):",
+  "    raise RuntimeError(\"guarded\")",
+  ""
+ ]
+}

@@ -1,0 +1,108 @@
+===== BEGIN make_table.py =====
+"""make_table.py NOSITE.json SITE.json OUT.json: from the two prints of print_builtin_names.py for ONE interpreter
+release, writes the pinned table interpreter-builtin-names.json in the form its schema word names: one JSON
+object of exactly the members schema, interpreter_release, names, site_names. `names` is the print of the start with
+no site module; `site_names` is what the plain start holds beside it. It stops, writing nothing, where the two prints
+are not of one release, where a print's flags are not what its start should give, or where the start with no site
+module holds a name the plain start lacks. Standard library only; reads its two inputs and writes its one output."""
+import hashlib, json, sys
+nosite_p, site_p, out_p = sys.argv[1:4]
+a = json.load(open(nosite_p, encoding="utf-8")); b = json.load(open(site_p, encoding="utf-8"))
+def stop(why):
+    sys.stderr.write("make_table: STOP: %s\n" % why); sys.exit(2)
+for k in ("implementation", "release", "releaselevel"):
+    if a[k] != b[k]: stop("the two prints differ in %s: %r and %r" % (k, a[k], b[k]))
+if a["implementation"] != "cpython" or a["releaselevel"] != "final": stop("not a final release of the reference implementation: %r %r" % (a["implementation"], a["releaselevel"]))
+if not (a["no_site_flag"] and not a["site_module_present"]): stop("the first print is not of a start with no site module")
+if not (not b["no_site_flag"] and b["site_module_present"]): stop("the second print is not of a plain start with the site module")
+na, nb = a["names"], b["names"]
+if na != sorted(set(na)) or nb != sorted(set(nb)): stop("a print's names are not sorted and distinct")
+if not set(na) <= set(nb): stop("the start with no site module holds names the plain start lacks: %r" % sorted(set(na) - set(nb)))
+table = {"schema": "assure-core.vocab.interpreter-builtin-names/v1", "interpreter_release": a["release"],
+         "names": na, "site_names": sorted(set(nb) - set(na))}
+text = json.dumps(table, indent=1, sort_keys=True) + "\n"
+open(out_p, "w", encoding="utf-8", newline="\n").write(text)
+print("make_table: release %s names %d site_names %d %s sha256 %s" % (table["interpreter_release"], len(na), len(table["site_names"]), json.dumps(table["site_names"]), hashlib.sha256(text.encode("utf-8")).hexdigest()))
+===== END make_table.py =====
+===== BEGIN print_builtin_names.py =====
+"""print_builtin_names.py: prints, as one JSON object on standard output, the names the running interpreter's own
+builtins module holds, with the interpreter's release and whether the standard site module was brought in at this
+start. It brings in three modules of the standard library (builtins, json, sys) and nothing else; it reads no file,
+no environment name and no clock, and writes nothing but its one line. Run it twice for one release: once with the
+start flags -I -S (no site module) and once with -I alone (a plain isolated start)."""
+import builtins, json, sys
+out = {
+    "implementation": sys.implementation.name,
+    "release": "%d.%d.%d" % sys.version_info[:3],
+    "releaselevel": sys.version_info.releaselevel,
+    "no_site_flag": bool(sys.flags.no_site),
+    "site_module_present": "site" in sys.modules,
+    "names": sorted(dir(builtins)),
+}
+sys.stdout.write(json.dumps(out, sort_keys=True) + "\n")
+===== END print_builtin_names.py =====
+===== BEGIN print_symtable_kinds.py =====
+"""print_symtable_kinds.py: prints, as one JSON object on standard output, the closed lists of table kinds that the
+running interpreter's own symbol-table modules hold. It takes no argument and reads no file.
+  low_level_type_constants: every attribute of the built-in module `_symtable` whose name starts with TYPE_, with its value;
+  symbol_table_type_members: the members of the class `symtable.SymbolTableType` (name and value) where the module has
+  that class; null where it has none.
+It judges nothing and maps nothing: the two lists are printed as the modules hold them."""
+import json
+import sys
+import symtable
+import _symtable
+
+
+def main():
+    low = {}
+    for n in sorted(dir(_symtable)):
+        if n.startswith("TYPE_"):
+            v = getattr(_symtable, n)
+            low[n] = v if isinstance(v, (int, str)) else repr(v)
+    cls = getattr(symtable, "SymbolTableType", None)
+    members = None
+    if cls is not None:
+        members = {}
+        for m in cls:
+            members[m.name] = m.value if isinstance(m.value, (int, str)) else repr(m.value)
+    out = {
+        "implementation": sys.implementation.name,
+        "release": "%d.%d.%d" % sys.version_info[:3],
+        "releaselevel": sys.version_info.releaselevel,
+        "low_level_type_constants": low,
+        "symbol_table_type_members": members,
+    }
+    json.dump(out, sys.stdout, sort_keys=True, indent=1)
+    sys.stdout.write("\n")
+
+
+main()
+===== END print_symtable_kinds.py =====
+===== BEGIN run_builtin_names_job.sh =====
+#!/usr/bin/env bash
+# Prints the pinned table of the interpreter's own builtin names, one table a release, and
+# the closed lists of table kinds the interpreter's own symbol-table modules hold, one print a release.
+# No model, no network, nothing installed or fetched. It starts the host's own interpreters on print_builtin_names.py
+# (three standard-library modules, no file read), print_symtable_kinds.py (four standard-library modules, no file read)
+# and make_table.py (its two inputs, its one output). Run in an empty work folder that holds this script and the three
+# programs; everything it writes goes under ./out.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p out && cd out || exit 2
+date -u +"clock %Y-%m-%dT%H:%M:%SZ"
+status=0
+for py in python3.14 python3.12; do
+  if ! command -v "$py" >/dev/null 2>&1; then echo "interpreter $py: NOT ON THIS HOST'S PATH; no table for it"; continue; fi
+  echo "interpreter $py: $(command -v "$py"); $("$py" --version 2>&1)"
+  "$py" -I -S -B "$here/print_builtin_names.py" > "names-$py-nosite.json" || { echo "$py: the start with no site module exited $?"; status=1; continue; }
+  "$py" -I -B "$here/print_builtin_names.py" > "names-$py-site.json" || { echo "$py: the plain start exited $?"; status=1; continue; }
+  rel="$("$py" -I -S -B -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])')"
+  mkdir -p "releases/$rel"
+  python3.14 -I -B "$here/make_table.py" "names-$py-nosite.json" "names-$py-site.json" "releases/$rel/interpreter-builtin-names.json" || { echo "$py: make_table exited $?"; status=1; }
+  if "$py" -I -S -B "$here/print_symtable_kinds.py" > "releases/$rel/symtable-kinds.json"; then echo "symtable kinds $py: written for release $rel, $(wc -c < "releases/$rel/symtable-kinds.json" | tr -d ' ') bytes"; else echo "$py: print_symtable_kinds exited $?"; status=1; fi
+done
+if command -v sha256sum >/dev/null 2>&1; then find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS; echo "sums written: $(grep -c . SHA256SUMS) files"; fi
+echo "job exit $status"
+exit $status
+===== END run_builtin_names_job.sh =====

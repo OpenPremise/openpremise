@@ -1,0 +1,109 @@
+/-
+Gate code, written in Lean: the listing program of the judge of Lean exports. It is kept under a name that does not end
+in .lean, so the Lean gate does not walk it; it is run only from the base's copy, by the pinned `lean`, with the
+release's own library on its path, after it is copied to a name ending in .lean in a scratch directory:
+
+    lean --run ExportListing.lean <export.ndjson> > <listing.ndjson>
+
+It takes one argument, the export's path, reads that file and nothing else, writes only to standard output, and
+imports only the release's own library. It reads the export with the release's own export parser (LeanExport.Parse).
+The export is data: nothing from it is added to the environment of this process.
+
+Its output is a closed form, one JSON object per line, keys sorted, no space (ci/tools/lean_judge.py reads it):
+  for each constant, in the parser's order:
+    {"kind":K,"levels":[N,...],"name":N,"refs":[N,...]}
+    N is a name as the list of its parts, each a string or a natural number, in order; K is one of axiom, def,
+    theorem, opaque, quot, inductive, constructor, recursor; levels are the universe parameter names in order; refs
+    are the names of the constants its fields refer to: every constant in its type, its value and its recursor rules'
+    right-hand sides, and the names in its all, ctors, induct and rule ctor fields, each once, sorted by their
+    written form;
+  then one line {"axiom":N} for each declared axiom, in the parser's order;
+  then the last line {"axioms":A,"count":C,"map_size":M}.
+-/
+import LeanExport.Parse
+import Lean.Data.Json
+import Lean.Util.FoldConsts
+
+open Lean
+
+def kindOf : ConstantInfo → String
+  | .axiomInfo _ => "axiom"
+  | .defnInfo _ => "def"
+  | .thmInfo _ => "theorem"
+  | .opaqueInfo _ => "opaque"
+  | .quotInfo _ => "quot"
+  | .inductInfo _ => "inductive"
+  | .ctorInfo _ => "constructor"
+  | .recInfo _ => "recursor"
+
+def partsOf : Name → Array Json
+  | .anonymous => #[]
+  | .str p s => (partsOf p).push (Json.str s)
+  | .num p n => (partsOf p).push (toJson n)
+
+def nameJson (n : Name) : Json := Json.arr (partsOf n)
+
+def exprsOf : ConstantInfo → Array Expr
+  | .axiomInfo v => #[v.type]
+  | .defnInfo v => #[v.type, v.value]
+  | .thmInfo v => #[v.type, v.value]
+  | .opaqueInfo v => #[v.type, v.value]
+  | .quotInfo v => #[v.type]
+  | .inductInfo v => #[v.type]
+  | .ctorInfo v => #[v.type]
+  | .recInfo v => #[v.type] ++ (v.rules.map (·.rhs)).toArray
+
+def namesOf : ConstantInfo → List Name
+  | .axiomInfo _ => []
+  | .defnInfo v => v.all
+  | .thmInfo v => v.all
+  | .opaqueInfo v => v.all
+  | .quotInfo _ => []
+  | .inductInfo v => v.all ++ v.ctors
+  | .ctorInfo v => [v.induct]
+  | .recInfo v => v.all ++ v.rules.map (·.ctor)
+
+def refsOf (info : ConstantInfo) : Array Json := Id.run do
+  let mut names : Array Name := (namesOf info).toArray
+  for e in exprsOf info do
+    names := names ++ e.getUsedConstants
+  let keyed := names.map fun n => ((nameJson n).compress, n)
+  let sorted := keyed.qsort (fun a b => a.1 < b.1)
+  let mut out : Array Json := #[]
+  let mut last : Option String := none
+  for (k, n) in sorted do
+    if last != some k then
+      out := out.push (nameJson n)
+      last := some k
+  return out
+
+def main (args : List String) : IO UInt32 := do
+  let [path] := args | do
+    IO.eprintln "usage: ExportListing <export.ndjson>"
+    return 2
+  let handle ← IO.FS.Handle.mk path .read
+  let exported ← LeanExport.parseStream (.ofHandle handle)
+  let out ← IO.getStdout
+  let mut n : Nat := 0
+  for name in exported.constOrder do
+    match exported.constMap[name]? with
+    | none =>
+      IO.eprintln s!"constant in the order list but not in the map: {name}"
+      return 1
+    | some info =>
+      out.putStrLn <| Json.compress <| Json.mkObj [
+        ("name", nameJson name),
+        ("kind", .str (kindOf info)),
+        ("levels", Json.arr (info.levelParams.toArray.map nameJson)),
+        ("refs", Json.arr (refsOf info))
+      ]
+      n := n + 1
+  let axioms := exported.constOrder.filter fun name =>
+    match exported.constMap[name]? with
+    | some (.axiomInfo _) => true
+    | _ => false
+  for name in axioms do
+    out.putStrLn <| Json.compress <| Json.mkObj [("axiom", nameJson name)]
+  out.putStrLn <| Json.compress <| Json.mkObj [
+    ("count", toJson n), ("map_size", toJson exported.constMap.size), ("axioms", toJson axioms.size)]
+  return 0

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "meta/rowpath-link-same-file",
+  "plant": "selftest_meta.py#a",
+  "tool": "py_ast_snapshot",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "z/inp/m.py": "def f(:\n",
+    "z/sib/keep.txt": "keep\n"
+   },
+   "symlinks": {
+    "z/hop": "sib"
+   }
+  },
+  "args": [
+   "--input",
+   "{{tree}}/z/hop/../inp"
+  ],
+  "expect": {
+   "exit": 0,
+   "files": [
+    [
+     "m.py",
+     false,
+     {
+      "kind": "SyntaxError",
+      "lineno": 1,
+      "msg": "invalid syntax"
+     }
+    ]
+   ],
+   "refused": []
+  },
+  "formal": "none yet",
+  "fixture_sha256": "ffcdaada240bf0584a1a8622b4f91ac7cba89fd4c85448649ef39179cc69eac5"
+ }
+]

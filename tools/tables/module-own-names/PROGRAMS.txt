@@ -1,0 +1,74 @@
+===== BEGIN make_names_table.py =====
+"""make_names_table.py PRINTS_FILE OUT_FILE: reads the lines `NAMES <how> <list>` the job's own small files printed under one
+interpreter, each list a Python list of texts as the interpreter itself wrote it, and writes one JSON object: the
+interpreter's release and, for each way a file was started, the sorted names its namespace held before its first
+statement bound one. It brings in four modules of the standard library (ast, hashlib, json, sys), reads its one input
+and writes its one output. STOPS, writing nothing, where a way is printed twice with different lists, where a line does
+not read, or where a way of the five is missing."""
+import ast, hashlib, json, sys
+src, out = sys.argv[1], sys.argv[2]
+WAYS = ("module", "package_initialiser", "submodule", "script", "package_run_as_main")
+got = {}
+for line in open(src, encoding="utf-8"):
+    if not line.startswith("NAMES "): continue
+    _, how, rest = line.rstrip("\n").split(" ", 2)
+    names = ast.literal_eval(rest)
+    if not (isinstance(names, list) and all(isinstance(n, str) for n in names) and names == sorted(names)):
+        sys.exit("make_names_table: STOP: a line does not read: " + how)
+    if how in got and got[how] != names: sys.exit("make_names_table: STOP: the way %s is printed twice with different lists" % how)
+    got[how] = names
+missing = [w for w in WAYS if w not in got]
+if missing: sys.exit("make_names_table: STOP: no print for " + ", ".join(missing))
+obj = {"schema": "assure-core.vocab.module-own-names/v1", "interpreter_release": "%d.%d.%d" % sys.version_info[:3], "ways": {w: got[w] for w in WAYS}}
+text = json.dumps(obj, indent=1, sort_keys=True) + "\n"
+open(out, "w", encoding="utf-8", newline="\n").write(text)
+common = sorted(set.intersection(*(set(v) for v in got.values())))
+print("make_names_table: release %s; names by way: %s; in every way %d; sha256 %s" % (obj["interpreter_release"], ", ".join("%s %d" % (w, len(got[w])) for w in WAYS), len(common), hashlib.sha256(text.encode("utf-8")).hexdigest()))
+===== END make_names_table.py =====
+===== BEGIN mod_plain.py =====
+# A small file of the table's own: its first statement prints the names this module's
+# namespace holds before any statement of it has bound one. It brings in nothing and reads nothing.
+print("NAMES module " + repr(sorted(globals())))
+===== END mod_plain.py =====
+===== BEGIN pkg/__init__.py =====
+# A small file of the table's own: its first statement prints the names this module's
+# namespace holds before any statement of it has bound one. It brings in nothing and reads nothing.
+print("NAMES package_initialiser " + repr(sorted(globals())))
+===== END pkg/__init__.py =====
+===== BEGIN pkg/__main__.py =====
+# A small file of the table's own: its first statement prints the names this module's
+# namespace holds before any statement of it has bound one. It brings in nothing and reads nothing.
+print("NAMES package_run_as_main " + repr(sorted(globals())))
+===== END pkg/__main__.py =====
+===== BEGIN pkg/sub.py =====
+# A small file of the table's own: its first statement prints the names this module's
+# namespace holds before any statement of it has bound one. It brings in nothing and reads nothing.
+print("NAMES submodule " + repr(sorted(globals())))
+===== END pkg/sub.py =====
+===== BEGIN run_module_names_job.sh =====
+#!/usr/bin/env bash
+# Prints, for each interpreter of the host, the names a module's namespace holds before any
+# statement of it has bound one, by five ways a file is started: brought in as a module, as a package's initialiser, as a
+# submodule; run as a script; a package run as the main module. No model, no network, nothing installed or fetched. It
+# starts the host's own interpreters on the four small files beside it (each one print statement, nothing brought in)
+# and on make_names_table.py. Run in an empty work folder that holds these files; everything it writes goes under ./out.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p out && cd out || exit 2
+date -u +"clock %Y-%m-%dT%H:%M:%SZ"
+status=0
+for py in python3.14 python3.12; do
+  if ! command -v "$py" >/dev/null 2>&1; then echo "interpreter $py: NOT ON THIS HOST'S PATH; no table for it"; continue; fi
+  echo "interpreter $py: $(command -v "$py"); $("$py" --version 2>&1)"
+  p="prints-$py.txt"; : > "$p"
+  "$py" -I -S -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import mod_plain; import pkg; import pkg.sub' "$here" >> "$p" || { echo "$py: the three brought in exited $?"; status=1; continue; }
+  "$py" -I -S -B "$here/mod_plain.py" | sed 's/^NAMES module /NAMES script /' >> "$p" || { echo "$py: the script exited $?"; status=1; continue; }
+  "$py" -I -S -B -c 'import sys, runpy; sys.path.insert(0, sys.argv[1]); runpy.run_module("pkg", run_name="__main__", alter_sys=False)' "$here" | grep '^NAMES package_run_as_main ' >> "$p" || { echo "$py: the package run as main exited $?"; status=1; continue; }
+  rel="$("$py" -I -S -B -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])')"
+  mkdir -p "releases/$rel"
+  "$py" -I -S -B "$here/make_names_table.py" "$p" "releases/$rel/module-own-names.json" || { echo "$py: make_names_table exited $?"; status=1; }
+done
+if command -v sha256sum >/dev/null 2>&1; then find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS; echo "sums written: $(grep -c . SHA256SUMS) files"; fi
+echo "job exit $status"
+exit $status
+===== END run_module_names_job.sh =====

@@ -1,0 +1,25 @@
+One-hand release source read
+P-LIB-FLASK-DEFAULT-OPTIONS-AND-STATIC-DISPATCH-3-1-2
+
+Statement
+C0. With Flask 3.1.2 as shipped and ordinary method names and flags, add_url_rule reads provide_automatic_options from its argument, or from the callable if the argument is None. If the result is None, OPTIONS is absent from the normalized base method set and the PROVIDE_AUTOMATIC_OPTIONS configuration is truthy, it sets the flag True and adds OPTIONS to required_methods. In the other cases where the result is None it sets the flag False. An explicit Boolean bypasses that conditional insertion. It unions the callable's required methods, including any it already specified, with the base method set, and stores the flag on the rule.
+C1. On a request that reaches dispatch_request with a successfully matched rule and no routing exception, a truthy rule flag and method OPTIONS select make_default_options_response. Otherwise dispatch_request calls the endpoint's registered view via ensure_sync. In full_dispatch_request the preprocessor runs before dispatch_request. A non-None result from an applicable before_request callback returns from preprocessing and skips dispatch_request.
+C2. On successful construction with the shipped Flask constructor, a static_folder other than None registers a static endpoint at the resolved static_url_path followed by /<path:filename>. The registered callable invokes the application's send_static_file at call time. The default folder and URL give /static/<path:filename>. An explicit URL path has trailing slashes removed. With static_folder=None the constructor skips this registration.
+
+Archive and source member SHA-256
+bf656c15c80190ed628ad08cdfd3aaa35beb087855e2f494910aa3774cc4fd87  flask-3.1.2.tar.gz
+c120125d8745456266a9c2f45eaf93ecdf8f0d55128851af8cef643d9839f1b9  src/flask/sansio/scaffold.py
+e446f1c0739c86072966a4326a503dbf20c1a299273af0e0e815705c5c850f6b  src/flask/sansio/app.py
+5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7  src/flask/app.py
+c73271ea826a18495386d12085937b65018cc394c3172b91c5491e73046e0280  src/flask/views.py
+c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73  Python-3.14.8.tar.xz
+35e6dfbf2794d367774253655d95b6d5ef91ba63084685624144f2b3945e3e2f  Doc/reference/compound_stmts.rst
+
+Clause-by-clause read
+C0. Flask src/flask/sansio/app.py 616-651 has separate base set, required set, flag determination and union. src/flask/app.py 208 gives the default configuration True. src/flask/views.py 129-135 copies the class's methods and provide_automatic_options to the callable returned by as_view.
+C1. Flask src/flask/app.py 889-902, 911-920 and 1281-1296. The flag is tested on the matched rule. Callback and signal execution precede dispatch. A non-None callback result returns at 1294 and the if at 916 skips the dispatch call.
+C2. Flask src/flask/app.py 230 and 267-279 and src/flask/sansio/scaffold.py 223-269. The constructor checks has_static_folder and registers a lambda calling send_static_file through the application. The property uses the explicit URL prefix or the basename of the resolved folder. Its setter strips trailing slashes.
+
+Scope
+This is a release source reading under Python 3.14.8. It supplies no second hand, application run, or proof that the production route reader enforces the conditions.
+Python version identifies the reading context. This row does not assert a separate result about Python decorator order.

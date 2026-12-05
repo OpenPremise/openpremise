@@ -1,0 +1,40 @@
+{
+ "requirements.txt": [
+  "django==5.2.7\n"
+ ],
+ "webapp/__init__.py": [],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-secret-not-used\"\n",
+  "ROOT_URLCONF = \"webapp.urls\"\n",
+  "MIDDLEWARE = [\n",
+  "    \"django.middleware.security.SecurityMiddleware\",\n",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",\n",
+  "    \"django.middleware.common.CommonMiddleware\",\n",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",\n",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",\n",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n",
+  "]\n",
+  "INSTALLED_APPS = [\n",
+  "    \"django.contrib.auth\",\n",
+  "    \"django.contrib.contenttypes\",\n",
+  "    \"django.contrib.sessions\",\n",
+  "]\n"
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path\n",
+  "from . import views\n",
+  "urlpatterns = [path('panel/', views.panel)]\n"
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import user_passes_test\n",
+  "from django.http import HttpResponse\n",
+  "\n",
+  "def test_member(u, /):\n",
+  "    return u.is_staff\n",
+  "\n",
+  "@user_passes_test(test_member)\n",
+  "def panel(request):\n",
+  "    return HttpResponse('ok')\n"
+ ]
+}

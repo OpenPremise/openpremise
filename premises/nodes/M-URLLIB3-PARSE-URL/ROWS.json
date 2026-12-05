@@ -1,0 +1,230 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-URLLIB3-PARSE-URL",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "2.8.0",
+   "row": {
+    "alias": "P-LIB-URLLIB3-PARSE-URL-2-8-0",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
+    },
+    "id": "2a984c45386f5cf6cd377eae8cb56d1acdbcc372415f1494be83c421f59b8a09",
+    "proof": null,
+    "scope": "library/pypi/urllib3",
+    "source": "proposed library row; the statement is written from the cited lines of this release; it also leans on the interpreter's own `re`, `repr`, `rpartition`, `lower` and `int`, and on the truth value of a text, which no cited line carries",
+    "statement": "C0. A text is a Python `str`, a sequence of code points; a letter is one of the ASCII letters `a` to `z` and `A` to `Z`, and a digit one of `0` to `9`; the lowering of a text maps each of `A` to `Z` to its lower case and leaves every other code point. The statement speaks of a call `parse_url(url)` of the function defined in the module `urllib3.util.url` as imported, the one `urllib3.util` exports, with `url` of class exactly `str`. It speaks of the exception that ends the call and, where the call returns, of the `scheme`, `auth`, `host` and `port` fields of the returned `Url`; the fields `path`, `query` and `fragment`, and the steps that compute them, are outside it, and those steps are taken to return and to change none of the four. What the full match of the host-and-port pattern gives for a text, what the userinfo encode `_encode_invalid_chars(auth, _USERINFO_CHARS)` returns for a userinfo, and what the host normalisation `_normalize_host(host, scheme)` does for a host and a scheme are taken as given. `LocationParseError` is the library's class, a subclass of `LocationValueError`, of `ValueError` and of `HTTPError`, whose constructor makes its message, `Failed to parse: ` followed by the location, from the one location it is given and keeps that location as its attribute `location`. Clauses 1 to 12 stand in the order the call runs them, and each of clauses 2 to 12 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. When `url` is empty, the call returns `Url()`, whose four fields are None, and asks none of the three functions taken as given. C2. Otherwise, unless `url` starts with `/`, or with a letter followed by a run, possibly empty, of letters, digits, `+` and `-` and then by `:`, the url is prefixed with `//`, and the url of the later clauses is the url after this step. C3. The scheme is the text before the url's first `:` where the url starts with a letter and every code point before that `:` is a letter, a digit, `+`, `-` or `.`, and is None otherwise; the rest is the text after that `:`, or the whole url where the scheme is None. C4. The authority is the longest run of code points none of which is `\\`, `/`, `?` or `#` that follows the first two code points of the rest where those are `//`, and is None where the rest does not start with `//`. C5. The scheme counts for normalisation when it is None or its lowering is `http` or `https`; a scheme that is not None is lowered, and the lowered scheme is the one the later clauses pass and return. C6. When the authority is None or empty, the userinfo, the host and the port are None; otherwise the authority is split at its last `@` into the userinfo before it and the host-and-port text after it, the userinfo being empty and the text the whole authority where it holds no `@`, and an empty userinfo is None. C7. With a non-empty authority the full match of the host-and-port pattern is asked for the text, and where it matches, the host is its host group and the port its port group, which is None where the pattern's colon did not match. C8. When it does not match, `LocationParseError` is raised, whose location is `Host `, the interpreter's `repr` of the text, ` contains invalid character ` and the `repr` of the one-code-point text of the first of the text's code points that is at most 32 or is 127, where the text holds such a code point, and is the `repr` of the text followed by ` is not a valid host or port` otherwise. C9. When it matches, a userinfo that is not None is replaced by the userinfo encode's answer for it where the scheme counts for normalisation and is kept as it is otherwise. C10. An empty port group is None, a port group that is not None is read as the decimal value of its digits, and when that value is above 65535, `LocationParseError` is raised with the url of clause 2 as its location, before the host normalisation is asked. C11. Then the host normalisation is asked once, for the host (None where clause 6 made it so) and the lowered scheme, and an exception it raises leaves `parse_url` unchanged. C12. When the normalisation returns, the call returns a `Url` whose `scheme` is the lowered scheme, whose `auth` is the userinfo after clause 9, whose `host` is the normalisation's answer and whose `port` is the value of clause 10, or None.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "13-13"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "86-99"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "110-124"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "471-471"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "18-18"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "192-203"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/__init__.py",
+     "sha256": "faa792d1071e8af6b3bc110a0cd142008fba00271d0ce1384ccbe8ed22cd9404",
+     "lines": "19-19"
+    },
+    {
+     "clause": "C1",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "499-501"
+    },
+    {
+     "clause": "C1",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "86-99"
+    },
+    {
+     "clause": "C1",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "110-124"
+    },
+    {
+     "clause": "C2",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "19-19"
+    },
+    {
+     "clause": "C2",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "503-504"
+    },
+    {
+     "clause": "C3",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "21-28"
+    },
+    {
+     "clause": "C3",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "516-516"
+    },
+    {
+     "clause": "C4",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "21-28"
+    },
+    {
+     "clause": "C4",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "516-516"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "13-13"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "517-517"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "519-520"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "122-123"
+    },
+    {
+     "clause": "C6",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "522-524"
+    },
+    {
+     "clause": "C6",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "539-540"
+    },
+    {
+     "clause": "C7",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "525-525"
+    },
+    {
+     "clause": "C7",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "534-534"
+    },
+    {
+     "clause": "C8",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "20-20"
+    },
+    {
+     "clause": "C8",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "526-533"
+    },
+    {
+     "clause": "C8",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "196-203"
+    },
+    {
+     "clause": "C9",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "535-536"
+    },
+    {
+     "clause": "C10",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "537-538"
+    },
+    {
+     "clause": "C10",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "542-547"
+    },
+    {
+     "clause": "C10",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "196-203"
+    },
+    {
+     "clause": "C11",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "549-549"
+    },
+    {
+     "clause": "C12",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "569-577"
+    },
+    {
+     "clause": "C12",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "110-124"
+    }
+   ]
+  }
+ ]
+}

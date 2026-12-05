@@ -1,0 +1,18 @@
+First joint source reading, Flask 3.1.2 with CPython 3.14.8. One hand. No program run is asserted.
+
+The local archive Python-3.14.8.tar.xz has SHA-256 c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73.
+The archive flask-3.1.2.tar.gz has SHA-256 bf656c15c80190ed628ad08cdfd3aaa35beb087855e2f494910aa3774cc4fd87. Each sum below is of an uncompressed member of the named release archive.
+
+C0. In the Flask archive, PKG-INFO line 3 gives version 3.1.2 (SHA-256 a1183adc300021ca0b02bee4cd380810a7e6f3fe07313469996988a6d758fe3b). pyproject.toml line 22 states the package requires Python >=3.9 (SHA-256 e14476b8d0cadf862b25eee62f63793db0cf941a96cb8b8a9eaee6ce2a70c4f6). src/flask/app.py lines 889-902 handle routing exceptions and the automatic OPTIONS case before using rule.endpoint as the key into self.view_functions, passing that entry to ensure_sync and calling the result with **view_args (SHA-256 5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7). Reaching that branch and having a particular view callable are application conditions.
+In the CPython archive, Include/patchlevel.h line 27 reports the exact release. SHA-256 3c6ae425793fdfde91e3e0b777e81805b71f20c085c31de5ed4c586a3328b388.
+
+C1. Objects/object.c lines 1290-1303 check the attribute-name type and call the receiver's tp_getattro when present. SHA-256 80e6f9a3463c8015926a9967b4a49072bc090b3996ae652614be6db5830744a7.
+Objects/typeobject.c lines 10390-10432 select the __getattr__ implementation for that receiver type and call it with the requested name on the missing-attribute paths. The lookup can therefore return an object selected by application code. SHA-256 fbfe5ac18847548ffd203a1b5e2d14f5464010c3cc6ecdc5adb790d4fd36ae8c.
+Objects/abstract.c lines 153-163 check the mapping slot and call mp_subscript(o, key) when present. SHA-256 5eeff9306d90cfd1cc817c7db4dda29b06932d0ef09ce664323e66bcf829b2a3.
+
+C2. Python/bltinmodule.c lines 1914-1923 implement len by calling PyObject_Size on the argument. SHA-256 25234c39aafcd1da77b9cf94938d9e72ffcbee9e76aed34fa6b235cc8ffe970a. Objects/abstract.c lines 57-71 select and call the sequence-length slot when present. The callee depends on the argument type.
+
+C3. Lib/enum.py lines 677, 705-721, 825-829 and 879 select the functional class-creation form for a memberless class with suitable arguments and return a class built by its metaclass. SHA-256 fd23a7598fa1104ef892abcd4154d3627283e6361eb7a91cd11dc4a7b6fb3a93.
+Lib/warnings.py lines 15-31 import _getcategory from _py_warnings. SHA-256 142225786de63c593f1c9abdacf5b4fc0b05dd847f6bed0ebb4b4aa2d4d93b02. Lib/_py_warnings.py lines 398-416 resolve an unqualified name in builtins, require a Warning subclass and return it. SHA-256 7728580177727fa3b295478cef4777a9d2a364c5cbd809efcea352db31144f85.
+
+This reading supplies four release clauses. Application reachability, classification of other library members, and absence of application-specific or installed-library behavior require separate evidence.

@@ -1,0 +1,120 @@
+premise: P-LIB-STARLETTE-HEADER-READ-FORM-1-10-0
+kind: header-read
+releases: starlette 1.10.0, in CPython 3.14.8.
+interpreter: 3.14.8
+request class: starlette.requests.Request
+written before the run. Each answer expected is in the words the result uses.
+how called: for each line, in a new scope (type http; headers, the pairs sent, each name and value as bytes by latin-1, held in a list or a tuple as the line says), the run makes Request(scope) with the class Request of starlette.requests and evaluates request.headers.get(name) with the name sent.
+the words: value, what the evaluation returned, as the interpreter's ascii() gives it.
+each line is run under three values of the interpreter's hash seed, in three new processes: 0, 1 and 2.
+== under hash seed 0 ==
+note: clause 1: no header at all
+send: {"container": "list", "headers": [], "name": "x-key"}
+expect: value=None
+note: clause 2: a control, the header sent
+send: {"container": "list", "headers": [["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 2: the first of two
+send: {"container": "list", "headers": [["x-key", "abc"], ["x-key", "def"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: another header only
+send: {"container": "list", "headers": [["other", "1"]], "name": "x-key"}
+expect: value=None
+note: clause 2: the name written in upper case is lower-cased
+send: {"container": "list", "headers": [["x-key", "abc"]], "name": "X-Key"}
+expect: value='abc'
+note: clause 1: a pair whose name is not in lower case is compared as it stands
+send: {"container": "list", "headers": [["X-Key", "abc"]], "name": "x-key"}
+expect: value=None
+note: clause 2: the scope's member a tuple
+send: {"container": "tuple", "headers": [["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: the scope's member an empty tuple
+send: {"container": "tuple", "headers": [], "name": "x-key"}
+expect: value=None
+note: clause 2: a value with a byte above 0x7f is decoded as latin-1
+send: {"container": "list", "headers": [["x-key", "caf\u00e9"]], "name": "x-key"}
+expect: value='caf\xe9'
+note: clause 2: an empty value is not the absence value
+send: {"container": "list", "headers": [["x-key", ""]], "name": "x-key"}
+expect: value=''
+note: clause 2: the pair is not the first
+send: {"container": "list", "headers": [["a", "1"], ["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: a longer name does not match
+send: {"container": "list", "headers": [["x-key2", "abc"]], "name": "x-key"}
+expect: value=None
+== under hash seed 1 ==
+note: clause 1: no header at all
+send: {"container": "list", "headers": [], "name": "x-key"}
+expect: value=None
+note: clause 2: a control, the header sent
+send: {"container": "list", "headers": [["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 2: the first of two
+send: {"container": "list", "headers": [["x-key", "abc"], ["x-key", "def"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: another header only
+send: {"container": "list", "headers": [["other", "1"]], "name": "x-key"}
+expect: value=None
+note: clause 2: the name written in upper case is lower-cased
+send: {"container": "list", "headers": [["x-key", "abc"]], "name": "X-Key"}
+expect: value='abc'
+note: clause 1: a pair whose name is not in lower case is compared as it stands
+send: {"container": "list", "headers": [["X-Key", "abc"]], "name": "x-key"}
+expect: value=None
+note: clause 2: the scope's member a tuple
+send: {"container": "tuple", "headers": [["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: the scope's member an empty tuple
+send: {"container": "tuple", "headers": [], "name": "x-key"}
+expect: value=None
+note: clause 2: a value with a byte above 0x7f is decoded as latin-1
+send: {"container": "list", "headers": [["x-key", "caf\u00e9"]], "name": "x-key"}
+expect: value='caf\xe9'
+note: clause 2: an empty value is not the absence value
+send: {"container": "list", "headers": [["x-key", ""]], "name": "x-key"}
+expect: value=''
+note: clause 2: the pair is not the first
+send: {"container": "list", "headers": [["a", "1"], ["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: a longer name does not match
+send: {"container": "list", "headers": [["x-key2", "abc"]], "name": "x-key"}
+expect: value=None
+== under hash seed 2 ==
+note: clause 1: no header at all
+send: {"container": "list", "headers": [], "name": "x-key"}
+expect: value=None
+note: clause 2: a control, the header sent
+send: {"container": "list", "headers": [["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 2: the first of two
+send: {"container": "list", "headers": [["x-key", "abc"], ["x-key", "def"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: another header only
+send: {"container": "list", "headers": [["other", "1"]], "name": "x-key"}
+expect: value=None
+note: clause 2: the name written in upper case is lower-cased
+send: {"container": "list", "headers": [["x-key", "abc"]], "name": "X-Key"}
+expect: value='abc'
+note: clause 1: a pair whose name is not in lower case is compared as it stands
+send: {"container": "list", "headers": [["X-Key", "abc"]], "name": "x-key"}
+expect: value=None
+note: clause 2: the scope's member a tuple
+send: {"container": "tuple", "headers": [["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: the scope's member an empty tuple
+send: {"container": "tuple", "headers": [], "name": "x-key"}
+expect: value=None
+note: clause 2: a value with a byte above 0x7f is decoded as latin-1
+send: {"container": "list", "headers": [["x-key", "caf\u00e9"]], "name": "x-key"}
+expect: value='caf\xe9'
+note: clause 2: an empty value is not the absence value
+send: {"container": "list", "headers": [["x-key", ""]], "name": "x-key"}
+expect: value=''
+note: clause 2: the pair is not the first
+send: {"container": "list", "headers": [["a", "1"], ["x-key", "abc"]], "name": "x-key"}
+expect: value='abc'
+note: clause 1: a longer name does not match
+send: {"container": "list", "headers": [["x-key2", "abc"]], "name": "x-key"}
+expect: value=None

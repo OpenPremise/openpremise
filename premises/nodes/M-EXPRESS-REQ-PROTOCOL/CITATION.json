@@ -1,0 +1,367 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-EXPRESS-REQ-PROTOCOL",
+  "lean": {
+    "file": "grammar/ExpressReqProtocol.lean",
+    "module": "grammar.ExpressReqProtocol",
+    "namespace": "Assure.ExpressReqProtocol",
+    "sha256": "00ececd2f2bed488ca76360db11f4d518637b92e8d2ac4ed3d4b4a1f81d23216",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "npm",
+    "package": "express"
+  },
+  "surface": "The getter `protocol` of express's request prototype, `req.protocol`, read on a request made from an application's `app.request`, under the setting `trust proxy` set to a function the caller gave: what it returns for each `X-Forwarded-Proto` value, socket and answer of that trust function. The socket's flag is an argument the domain excludes nothing by.",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a read of the property `protocol` on an object `r` made as `Object.create(app.request)`, where `app` is what the package's export returns when called with no argument and the caller has called `app.set('trust proxy', f)` with a function `f`, nothing has written the setting `trust proxy` or `trust proxy fn` since that call, and the caller has not mounted `app` on another application. `app.request` is as the line that makes it left it: its prototype is the request prototype of `lib/request.js`, and its one own property is the data property `app`, which holds `app`; and `app.settings` is the object the application's own lines made, which has no prototype, written by those lines alone. The own properties of `r` are exactly two data properties, `socket` and `headers`, each holding an object. The getter's one read of `encrypted` on that `socket` gives `true`, `false` or undefined, and its one read of `remoteAddress` gives a string or undefined; the one read of `x-forwarded-proto` that `req.get` makes on that `headers` gives a string or undefined; none of the three reads raises. `f` returns `true` or `false` and does not throw. From the start of the read to its return `r`, `app.request`, `app.settings` and the two settings are as this clause says; code that runs in that time and changes one of them, `f` or an accessor of `socket` or of `headers` included, is left out, whatever it changes. What `f` answers is taken as given. From the loading of the package to the return of the read, the getter, `req.get`, `app.get`, `app.set`, `compileTrust` and the string methods `toLowerCase`, `indexOf`, `substring` and `trim` are the ones the release's lines and the runtime define, replaced by nobody. A string, here and in every clause, is a primitive string, taken by its UTF-16 code units. Clauses 1 to 6 stand in the order the getter runs, each of clauses 4 to 6 speaking only of a read that clause 3 has not ended, and clause 7 says what the trim of clauses 5 and 6 removes. Each sentence of this clause that says something is so of the read, of the process the read is made in, or of an answer the read is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of reads of which each is so, and says nothing of any other read."
+    },
+    {
+      "clause": "C1",
+      "text": "The getter's fallback value, proto, is `'https'` when `this.socket.encrypted` is truthy and `'http'` otherwise."
+    },
+    {
+      "clause": "C2",
+      "text": "The trust function is the setting `trust proxy fn` that `this.app.get('trust proxy fn')` returns, which is `f` itself, because `app.set('trust proxy', f)` stores `compileTrust(f)` and `compileTrust` returns a function argument unchanged."
+    },
+    {
+      "clause": "C3",
+      "text": "The trust function is called once, as `trust(this.socket.remoteAddress, 0)`, before any header is read, and when its answer is falsy the getter returns proto, whatever the `X-Forwarded-Proto` header holds."
+    },
+    {
+      "clause": "C4",
+      "text": "Otherwise the working value is `this.get('X-Forwarded-Proto')`, which `req.get` lower-cases to the key `x-forwarded-proto` and reads from `this.headers`, and proto when that value is absent or the empty string."
+    },
+    {
+      "clause": "C5",
+      "text": "When the working value holds a comma, whose first index `header.indexOf(',')` gives, the getter returns `header.substring(0, index).trim()`, the part before that first comma trimmed as clause 7 says, so that a value that starts with a comma gives the empty string."
+    },
+    {
+      "clause": "C6",
+      "text": "Otherwise the getter returns `header.trim()`, the whole working value trimmed as clause 7 says, so that a value of white space alone gives the empty string."
+    },
+    {
+      "clause": "C7",
+      "text": "The runtime's `trim` removes from both ends every code unit among U+0009 to U+000D, U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF, which are ECMA-262's WhiteSpace and LineTerminator, and keeps every other code unit, a lone surrogate included."
+    }
+  ],
+  "releases": [
+    {
+      "release": "5.2.1",
+      "artefact": {
+        "kind": "registry tarball",
+        "url": "https://registry.npmjs.org/express/-/express-5.2.1.tgz",
+        "sha256": "1773a16c02b4422653479b9c4d211268f7022bdac0d817b5698535bb485dd005",
+        "registry_digest": "sha512-hIS4idWWai69NezIdRt2xFVofaF4j+6INOpJlVOLDO8zXGpUVEVzIYk12UUi2JzjEzWL3IOAxcTubgz9Po0yXw=="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "30-30"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "37-37"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "284-302"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "508-514"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/express.js",
+          "sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+          "lines": "20-20"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/express.js",
+          "sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+          "lines": "27-27"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/express.js",
+          "sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+          "lines": "36-56"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "4d2f5afc192178c5b0dc418d2da5826d52a8b6998771b011aede7fdba9118140",
+          "lines": "11-11"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "351-355"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "360-360"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "370-371"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "471-476"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/utils.js",
+          "sha256": "4bd3bf9c911e086d1911954708de7a6c384ed924360e3fd1d4a43c98bd68b112",
+          "lines": "194-195"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "63-83"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "64-64"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "285-287"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "288-288"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "351-355"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "360-360"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "370-371"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "471-476"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/utils.js",
+          "sha256": "4bd3bf9c911e086d1911954708de7a6c384ed924360e3fd1d4a43c98bd68b112",
+          "lines": "194-195"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "290-292"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "296-296"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "63-83"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "297-297"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "299-300"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "297-297"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "299-299"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "301-301"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "300-301"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.ExpressReqProtocol.Protocol",
+    "function": "Assure.ExpressReqProtocol.protocol",
+    "join": "Assure.ExpressReqProtocol.protocol_iff",
+    "domain": "Assure.ExpressReqProtocol.inDomain",
+    "asked": "Assure.ExpressReqProtocol.protocolAsked",
+    "asked_sound": "Assure.ExpressReqProtocol.protocolAsked_sound",
+    "asked_total": "Assure.ExpressReqProtocol.protocolAsked_total",
+    "entry": "Assure.ExpressReqProtocol.protocolRun",
+    "entry_sound": "Assure.ExpressReqProtocol.protocolRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The trust function (the parameter `trust`): the statement holds for every function the caller gives to `app.set('trust proxy', f)` and says nothing of the two functions `compileTrust` writes itself, for `true` and for a number (`lib/utils.js` 197-205), nor of those it makes from any other value, a string, a list and the application's default `false` among them (`this.set('trust proxy', false)`, `lib/application.js` line 99), each of which is what the `proxy-addr` package's `compile` returns (`lib/utils.js` 207-213).",
+      "work": "A node for the remaining branches of `compileTrust`, and a node of `proxy-addr`'s `compile` at the release the run loads, each composed with this one by a theorem that puts its function in this parameter's place."
+    },
+    {
+      "what": "That an answer the run sets is one a real trust function gives: in every case of classes 1 to 7 and of the domain's bounds the answer is set by the case through a stand-in; only in the class of observed answers is it observed, from a function of its two arguments that the case hands in as a caller would, under a watcher that only records; none is observed from a function the library made, and no case observes a caller's function whose answer is not determined by its two arguments. Beside the count of agreeing cases the record gives the count of cases in which a set answer was read.",
+      "work": "The two nodes of the item above, whose functions are of their arguments and can be recorded; for a caller's function that reads something beside its two arguments, a class of cases that hands one in under the watcher, with a ruling on how its rows are keyed."
+    },
+    {
+      "what": "A trust answer that is neither `true` nor `false`: the getter reads only its truth value, and the model's answer type holds a Boolean.",
+      "work": "An input kind for the answer with the runtime's truth test stated, and cases."
+    },
+    {
+      "what": "A trust function that throws, and a setting `trust proxy fn` that is not a function: the getter's call `trust(this.socket.remoteAddress, 0)` then raises, and the model has no outcome for a raise.",
+      "work": "An outcome for the raise and cases."
+    },
+    {
+      "what": "A socket whose `encrypted` is neither `true`, `false` nor absent: the getter reads only its truth value, and the model's flag is a Boolean.",
+      "work": "An input kind for it with the runtime's truth test stated, and cases."
+    },
+    {
+      "what": "A `remoteAddress` that is neither a string nor absent (null, a number, an object): the getter hands it to the trust function unread, and the model's key type holds a string or nothing.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A header member `x-forwarded-proto` that is not a string (a list or another object a caller put in `headers`): `indexOf`, `substring` and `trim` are then that value's own or missing.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "What the runtime's HTTP parser puts in `headers`: how it joins a repeated `X-Forwarded-Proto` line, what it strips from a value and what it refuses; the statement starts from the `headers` object as given.",
+      "work": "A model of the runtime's header parse at the release the run names, or cases through a real server on a loopback socket."
+    },
+    {
+      "what": "A request whose prototype `app.handle` set (`lib/application.js` 152-170) rather than `Object.create`, and a request with no own `socket` or `headers`, which then reads them through `http.IncomingMessage.prototype`.",
+      "work": "A node of `app.handle`, and a scope clause and cases for the inherited properties."
+    },
+    {
+      "what": "A mounted application: the handler `onmount` of its `mount` event (`lib/application.js` 109-122) puts the parent's `request` under its `app.request` and the parent's `settings` under its `settings` (118 and 121), and it deletes the application's own settings `trust proxy` and `trust proxy fn` (113-114), so that the parent's are read, only where the member of `settings` that `trustProxyDefaultSymbol` names (the string `'@@symbol:trust_proxy_default'`, line 47) is still `true`, as `defaultConfiguration` defines it (101-105) and as it stays until the application calls `app.set('trust proxy', ...)` itself, which defines it `false` (373-377), and where `typeof parent.settings['trust proxy fn'] === 'function'` (111-112); and an application whose setting `trust proxy` or `trust proxy fn` was written again after the call clause 0 names, by `app.set`, by `app.enable` or `app.disable` (451-453 and 463-465) or by a write to `app.settings`.",
+      "work": "A node of the `mount` event and of the setting's inheritance, and a scope clause and cases for a later write."
+    },
+    {
+      "what": "A process in which the getter, `req.get`, `app.get`, `app.set`, `compileTrust` or a string method was replaced.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "The runtime's own rules, which clauses 0 to 7 lean on and no cited line carries: `Object.create` and the read of a property through a prototype, `typeof` of a function and `arguments.length`, that `METHODS` of `node:http` holds `GET`, from which `exports.methods` at `lib/utils.js` line 29 and `lib/application.js` 471-472 define `app.get`, the truth test of `encrypted`, of the answer and of the header value, `||`, `toLowerCase` on the constant name, `indexOf` with a comma, `substring` and `trim`, and the set of Space_Separator code points, which the model takes from the Unicode data of CPython 3.14.8 (Unicode 16.0.0) and which the runtime takes from its own Unicode tables; the library's metadata allows Node.js 18 and later (`\"node\": \">= 18\"` under `engines`, `package.json` line 83).",
+      "work": "A cited reading of the engine's string methods and white-space table at the release the run names, or a model of them; for another release, the run repeated on it."
+    },
+    {
+      "what": "Which exit ended the read where two exits return the same text (the untrusted fallback and a trusted value that trims to the same text): the model's outcome is the returned string alone, as the record gives it, and the exit is not part of the outcome.",
+      "work": "None for a caller, who sees only the string; the row of the trust table shows the answer the read turned on."
+    },
+    {
+      "what": "`req.secure` (`lib/request.js` 313-315), which compares this getter's result with `'https'`; `req.host` and `req.hostname` (405-418 and 431-445), which read `X-Forwarded-Host` and call the same trust function with the same two arguments, though only where that header is not empty (407-409); and `req.ip` and `req.ips` (327-330 and 344-353), which hand the whole decision to the `proxy-addr` package.",
+      "work": "A node for each, the first composed with this one, the last two being nodes of `proxy-addr`."
+    },
+    {
+      "what": "A `remoteAddress` above 256 code units: the theorems hold at every length, and the bound is where agreement with the library is claimed; the getter passes the address to the trust function unread.",
+      "work": "A run and a kernel replay with longer addresses."
+    },
+    {
+      "what": "An `X-Forwarded-Proto` value above 8192 code units: the theorems hold at every length, and the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay with longer values."
+    },
+    {
+      "what": "A code unit above 65535 in a `remoteAddress`: no string of the runtime holds one, since a string is a list of 16-bit code units, so no case can hold it; the model's `Nat` can.",
+      "work": "None for a string of the runtime."
+    },
+    {
+      "what": "A code unit above 65535 in an `X-Forwarded-Proto` value: no string of the runtime holds one there either, so no case can hold it; the model's `Nat` can.",
+      "work": "None for a string of the runtime."
+    },
+    {
+      "what": "A request object with an own property beside `socket` and `headers` (an own `app`, `get` or `protocol` among them), an `app.request` with an own property beside `app` or with another prototype, and an `app.settings` that is another object than the one the application's lines made: clause 0 leaves each out; with an own `app` that holds another application the getter reads that application's trust function (`lib/request.js` 288).",
+      "work": "A statement over the objects the getter then reads, with cases."
+    },
+    {
+      "what": "A trust function, or an accessor of `socket` or of `headers`, that changes `r`, `app.request` or the settings while the read runs: clause 0 leaves it out, whatever it changes; the fallback is read before the trust function is called and the header after it.",
+      "work": "A statement of the read over the state at each of its steps, with cases."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

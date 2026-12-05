@@ -1,0 +1,49 @@
+{
+ "requirements.txt": [
+  "django==5.2.7\n"
+ ],
+ "webapp/__init__.py": [],
+ "webapp/middleware.py": [
+  "class PathFilterMiddleware:\n",
+  "    RULES = [\n",
+  "        ('deny', '/*'),\n",
+  "    ]\n",
+  "    def __init__(self, get_response):\n",
+  "        self.get_response = get_response\n",
+  "    def __call__(self, request):\n",
+  "        return self.get_response(request)\n"
+ ],
+ "webapp/settings.py": [
+  "import os\n",
+  "SECRET_KEY = os.environ.get(\"DJANGO_SIGNING\", \"placeholder\")\n",
+  "ROOT_URLCONF = \"webapp.urls\"\n",
+  "MIDDLEWARE = [\n",
+  "    \"django.middleware.security.SecurityMiddleware\",\n",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",\n",
+  "    \"django.middleware.common.CommonMiddleware\",\n",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",\n",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",\n",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n",
+  "    \"webapp.middleware.PathFilterMiddleware\",\n",
+  "]\n",
+  "INSTALLED_APPS = [\n",
+  "    \"django.contrib.auth\",\n",
+  "    \"django.contrib.contenttypes\",\n",
+  "    \"django.contrib.sessions\",\n",
+  "]\n"
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path\n",
+  "from . import views\n",
+  "urlpatterns = [path('dash/', views.dash)]\n"
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required\n",
+  "from django.http import HttpResponse\n",
+  "\n",
+  "@login_required\n",
+  "def dash(request):\n",
+  "    return HttpResponse('ok')\n"
+ ]
+}

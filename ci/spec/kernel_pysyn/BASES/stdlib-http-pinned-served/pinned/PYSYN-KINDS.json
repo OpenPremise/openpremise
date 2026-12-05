@@ -1,0 +1,160 @@
+{
+ "schema": "assure-core.vocab.kind-file/v1",
+ "name": "syntax_python",
+ "prefix": "pysyn",
+ "lean": "PysynKind",
+ "max_id_length": 256,
+ "kinds": [
+  {"id": "pysyn.module_name", "lean": "pysynModuleName", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "module", "type": "string", "nullable": false, "sort": "value"},
+   {"name": "root", "type": "string", "nullable": false, "sort": "value"},
+   {"name": "is_package_init", "type": "boolean", "nullable": false, "sort": "value"},
+   {"name": "parts", "type": "integer", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "pysyn.scope_declaration", "lean": "pysynScopeDeclaration", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "node", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "scope", "type": "string", "nullable": false, "sort": "value", "names": "syn.scope"},
+   {"name": "name", "type": "string", "nullable": false, "sort": "value"},
+   {"name": "form", "type": "string", "nullable": false, "words": ["global", "nonlocal", "annotation_only"], "sort": "value"},
+   {"name": "index", "type": "integer", "nullable": false, "sort": "identity"}
+  ]},
+  {"id": "pysyn.comparison", "lean": "pysynComparison", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "node", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "test_form", "type": "string", "nullable": false, "words": ["compare", "bool_and", "bool_or", "not", "name", "call", "attribute_chain", "literal", "other"], "sort": "value"},
+   {"name": "operators", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "first_operator", "type": "string", "nullable": true, "words": ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE", "Is", "IsNot", "In", "NotIn"], "sort": "value"},
+   {"name": "left", "type": "string", "nullable": true, "sort": "value", "names": "syn.node"},
+   {"name": "right", "type": "string", "nullable": true, "sort": "value", "names": "syn.node"},
+   {"name": "polarity", "type": "boolean", "nullable": true, "sort": "value"}
+  ]},
+  {"id": "pysyn.path_part", "lean": "pysynPathPart", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "index", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "part", "type": "string", "nullable": false, "sort": "value"},
+   {"name": "is_last", "type": "boolean", "nullable": false, "sort": "value"},
+   {"name": "prefix", "type": "string", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "pysyn.import_link", "lean": "pysynImportLink", "writer": "fact_maker", "operands": [
+   {"name": "scope", "type": "string", "nullable": false, "sort": "identity", "names": "syn.scope"},
+   {"name": "name", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "target", "type": "string", "nullable": false, "words": ["binding_in_input", "module_in_input", "outside_input", "builtin_name", "implicit_name", "attribute_or_submodule", "unbound"], "sort": "value"},
+   {"name": "site", "type": "string", "nullable": true, "sort": "value", "names": "syn.binding"},
+   {"name": "sites", "type": "integer", "nullable": true, "sort": "value"},
+   {"name": "import", "type": "string", "nullable": true, "sort": "value", "names": "syn.import"},
+   {"name": "via_import", "type": "string", "nullable": true, "sort": "value", "names": "syn.import_target"},
+   {"name": "next", "type": "string", "nullable": true, "sort": "value", "names": "pysyn.import_link"},
+   {"name": "module", "type": "string", "nullable": true, "sort": "value"},
+   {"name": "qualified", "type": "string", "nullable": true, "sort": "value"}
+  ]},
+  {"id": "pysyn.conditional_expression", "lean": "pysynConditionalExpression", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "node", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "test", "type": "string", "nullable": false, "sort": "value", "names": "syn.node"}
+  ]},
+  {"id": "pysyn.declared_interpreter_release", "lean": "pysynDeclaredInterpreterRelease", "writer": "fact_maker", "operands": [
+   {"name": "doc", "type": "string", "nullable": false, "words": ["declaration"], "sort": "identity"},
+   {"name": "release", "type": "string", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "pysyn.pinned_package", "lean": "pysynPinnedPackage", "writer": "fact_maker", "operands": [
+   {"name": "package", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "release", "type": "string", "nullable": false, "sort": "value"},
+   {"name": "locator", "type": "string", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "pysyn.boolean_operand", "lean": "pysynBooleanOperand", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "operation", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "index", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "operator", "type": "string", "nullable": false, "words": ["and", "or"], "sort": "value"},
+   {"name": "count", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "operand", "type": "string", "nullable": false, "sort": "value", "names": "syn.node"},
+   {"name": "language", "type": "string", "nullable": false, "words": ["python", "javascript", "typescript"], "sort": "value"}
+  ]},
+  {"id": "pysyn.receiver_write", "lean": "pysynReceiverWrite", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "node", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_line", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "end_col", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "write_form", "type": "string", "nullable": false, "words": ["attribute_store", "attribute_delete", "attribute_update", "set_by_call", "delete_by_call"], "sort": "value"},
+   {"name": "receiver_of", "type": "string", "nullable": false, "words": ["outside_input", "module_in_input", "class_in_input", "function_in_input"], "sort": "value"},
+   {"name": "receiver_qualified", "type": "string", "nullable": false, "sort": "value"},
+   {"name": "receiver_told", "type": "string", "nullable": false, "words": ["whole", "root_alone"], "sort": "value"},
+   {"name": "written_name", "type": "string", "nullable": true, "sort": "value"}
+  ]},
+  {"id": "pysyn.package_imported_unread", "lean": "pysynPackageImportedUnread", "writer": "fact_maker", "operands": [
+   {"name": "package", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "imports", "type": "integer", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "pysyn.declared_import_root", "lean": "pysynDeclaredImportRoot", "writer": "fact_maker", "operands": [
+   {"name": "place", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "root", "type": "string", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "pysyn.source_file_under_no_app_root", "lean": "pysynSourceFileUnderNoAppRoot", "writer": "fact_maker", "operands": [
+   {"name": "path", "type": "string", "nullable": false, "sort": "identity"}
+  ]}
+ ],
+ "gap_constructs": [
+  {"id": "pysyn.attribute_write_dynamic", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.builtin_names_not_handed", "work": ["reader_construct"], "kinds": ["syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.builtins_write", "work": ["reader_construct"], "kinds": ["pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact", "global"]},
+  {"id": "pysyn.cap_reached", "work": ["reader_construct"], "kinds": ["syn.enclosure"], "extents": ["file"]},
+  {"id": "pysyn.declared_release_not_read", "work": ["reader_construct", "input", "declaration"], "kinds": ["pysyn.declared_interpreter_release"], "extents": ["input"]},
+  {"id": "pysyn.dunder_all_computed", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.file_code_refused", "work": ["reader_construct", "input"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["fact", "file"]},
+  {"id": "pysyn.file_not_decoded", "work": ["reader_construct"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["fact", "file"]},
+  {"id": "pysyn.file_not_read", "work": ["reader_construct"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["fact", "file"]},
+  {"id": "pysyn.file_parse_failed", "work": ["reader_construct", "input"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["fact", "file"]},
+  {"id": "pysyn.file_path_form", "work": ["reader_construct"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_count", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["fact", "input"]},
+  {"id": "pysyn.file_symbol_table_refused", "work": ["reader_construct", "input"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["fact", "file"]},
+  {"id": "pysyn.file_under_no_import_root", "work": ["declaration"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.import_by_other_spelling", "work": ["reader_construct", "declaration"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.import_cycle", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.import_dynamic", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "input"]},
+  {"id": "pysyn.import_of_bare_folder", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.import_of_module_of_input_not_in_folder", "work": ["input", "declaration"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.import_of_unread_file_of_input", "work": ["input", "declaration"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.import_roots_not_read", "work": ["declaration"], "kinds": ["pysyn.declared_import_root", "pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "input"]},
+  {"id": "pysyn.import_system_changed", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "input"]},
+  {"id": "pysyn.initialiser_root", "work": ["reader_construct", "input", "declaration"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "file"]},
+  {"id": "pysyn.module_below_top", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.module_getattr", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.module_own_names_not_handed", "work": ["reader_construct"], "kinds": ["pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.module_shadowed", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "module"]},
+  {"id": "pysyn.namespace_write_dynamic", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding", "syn.binding_site", "syn.definition_edge"], "extents": ["fact", "input", "name_in_scope", "scope"]},
+  {"id": "pysyn.nonlocal_unbound", "work": ["reader_construct"], "kinds": ["pysyn.receiver_write", "syn.binding_site", "syn.definition", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.not_importable_name", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "file"]},
+  {"id": "pysyn.packages_imported_not_whole", "work": ["reader_construct", "input", "declaration"], "kinds": ["pysyn.package_imported_unread"], "extents": ["input"]},
+  {"id": "pysyn.private_name_read_in_class", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.relative_import_beyond_top", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact"]},
+  {"id": "pysyn.root_not_text", "work": ["input", "declaration"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "pysyn.source_file_under_no_app_root", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "input"]},
+  {"id": "pysyn.root_reads_no_file", "work": ["input", "declaration"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "syn.binding_site", "syn.definition_edge", "syn.import_target"], "extents": ["fact", "input"]},
+  {"id": "pysyn.roots_read_no_source_file", "work": ["input", "declaration"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_count", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["input"]},
+  {"id": "pysyn.star_import", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding", "syn.binding_site", "syn.definition_edge"], "extents": ["fact", "scope"]},
+  {"id": "pysyn.submodule_bound_from_outside", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding", "syn.binding_site", "syn.definition_edge"], "extents": ["fact", "name_in_scope", "scope"]},
+  {"id": "pysyn.submodule_side_unread", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.receiver_write", "syn.binding", "syn.binding_site", "syn.definition_edge"], "extents": ["fact", "name_in_scope"]},
+  {"id": "pysyn.type_parameter_named_not_local", "work": ["reader_construct"], "kinds": ["pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.type_parameters_in_class_body", "work": ["reader_construct"], "kinds": ["pysyn.receiver_write", "syn.binding_site", "syn.definition_edge"], "extents": ["fact"]},
+  {"id": "pysyn.value_over_bound", "work": ["reader_construct"], "kinds": ["pysyn.import_link", "pysyn.module_name", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_count", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.parameter", "syn.reference", "syn.scope"], "extents": ["fact", "input"]},
+  {"id": "pysyn.walk_left_out", "work": ["reader_construct"], "kinds": ["pysyn.comparison", "pysyn.conditional_expression", "pysyn.import_link", "pysyn.package_imported_unread", "pysyn.receiver_write", "pysyn.scope_declaration", "syn.binding", "syn.binding_count", "syn.binding_site", "syn.call", "syn.call_argument", "syn.class_base", "syn.decorator", "syn.definition", "syn.definition_edge", "syn.dynamic_site", "syn.enclosure", "syn.exit", "syn.import", "syn.import_target", "syn.literal", "syn.node", "syn.parameter", "syn.reference", "syn.scope", "syn.statement"], "extents": ["fact", "input"]}
+ ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "assure-core.proposed-rows/v1",
+  "note": "A proposal only. Every row is premised and carries no refinement edge; the ledger change (refined_by, depth) is a later unit. The parent is P-PY-TEXT-SEMANTICS: id 9d870868114050bd7b26a728ec2cbbc8f1a5f1fff0f627df49feb2356e3a2761 in premises/PREMISES.json at this base (the refinement plan names its predecessor 84e7a0325bd02c6c5de82f0f29ff2474748aedeb80ce3a64b8c1c7eb934b02f4, which the row supersedes). The parent's fifth clause (on bytes that are not UTF-8, K1Spec's utf8DecodeError is the first error CPython 3.14.8's 'utf-8' decoder reports and utf8Message is str() of that error cut to its first 120 characters) is not covered by these rows; it is the UTF-8 model's (premises/nodes/M-UTF8).",
+  "parent": {
+    "alias": "P-PY-TEXT-SEMANTICS",
+    "id": "9d870868114050bd7b26a728ec2cbbc8f1a5f1fff0f627df49feb2356e3a2761"
+  },
+  "rows": [
+    {
+      "alias": "P-PY-TEXT-SPLITLINES-SLICE",
+      "status": "premised",
+      "statement": "K1Spec.splitLines and pySlice are str.splitlines(keepends=True) over the line-boundary set CPython 3.14.8 documents and list slicing lines[a:b] with Python's index clamping, for every string and i64 bound.",
+      "model": "M-PY-TEXT",
+      "kind": "proof + external-pin",
+      "lean": ["Assure.PyText.splitLines_eq", "Assure.PyText.lineBreak_set", "Assure.PyText.pySlice_eq", "Assure.PyText.pySlice_eq_i64", "Assure.PyText.pySlice_eq_adjusted"],
+      "remains": "the pin: CPython 3.14.8 implements Objects/stringlib/split.h, _PyUnicode_IsLinebreak, _PyEval_SliceIndex, PySlice_AdjustIndices and list_slice as Assure.PyText states them"
+    },
+    {
+      "alias": "P-PY-TEXT-ORDER",
+      "status": "premised",
+      "statement": "K1Spec's string order is code-point order and equals UTF-8 byte order, and CPython 3.14.8 compares str by code point.",
+      "model": "M-PY-TEXT + PIN-CPYTHON-3.14.8",
+      "kind": "proof + external-pin",
+      "lean": ["Assure.PyText.lt_iff_strCompare", "Assure.PyText.le_iff_strCompare", "Assure.PyText.strCompare_utf8", "Assure.PyText.compareCodes_encodeAll"],
+      "remains": "the pin: CPython 3.14.8's unicode_compare is Assure.PyText.compareCodes on code points"
+    },
+    {
+      "alias": "P-PY-TEXT-REPR-DECODE",
+      "status": "premised",
+      "statement": "K1Spec.pyRepr and pyTypeName are repr() and type(v).__name__ of the values json.loads makes with every string ASCII and no float; textOf is bytes.decode('utf-8','replace') on valid UTF-8.",
+      "model": "M-PY-TEXT + M-PY-JSON",
+      "kind": "proof + external-pin",
+      "lean": ["Assure.PyText.pyReprV_toVal", "Assure.PyText.pyRepr_eq", "Assure.PyText.pyTypeName_eq", "Assure.PyText.pyStrRepr_eq", "Assure.PyText.textOf_eq", "Assure.PyText.textOf_illFormed"],
+      "remains": "the pin (unicode_repr, long_to_decimal_string, list_repr, dict_repr, unicode_decode_utf8 with 'replace' as Assure.PyText states them), and M-PY-JSON: that json.loads's values on K1's inputs are Assure.PyText.PyVal values whose toVal is the K1Spec.Val the spec reads"
+    }
+  ]
+}

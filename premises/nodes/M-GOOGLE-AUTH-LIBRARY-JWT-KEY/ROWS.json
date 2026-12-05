@@ -1,0 +1,177 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-GOOGLE-AUTH-LIBRARY-JWT-KEY",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "9.15.1",
+   "row": {
+    "alias": "P-LIB-GOOGLE-AUTH-LIBRARY-JWT-KEY-9-15-1",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "32fe2b64b2e8acebd08536935c13ce0c2a63e656f92964f74d1f5c93e5860d30"
+    },
+    "id": "fc80a048d71629401666394b602fe3f6d9443ec89136fd3ebb1fed0c5b967695",
+    "proof": null,
+    "scope": "library/npm/google-auth-library",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call verifySignedJwtWithCertsAsync(jwt, certs, requiredAudience, issuers, maxExpiry) on an OAuth2Client as its constructor returns it from no argument, in a Node.js process with no global window, so that the method's call of createCrypto() returns a NodeCrypto. The method is async, so where a clause says an exception is raised or leaves the call, the promise the call returns is rejected with it. jwt is a string, taken as its UTF-16 code units; certs is a plain object whose own properties are data properties holding strings, as Object.fromEntries makes one from pairs of strings with distinct keys; requiredAudience, issuers and maxExpiry are any values, and no exit of this statement reads them, the method replacing a falsy maxExpiry by the default and nothing more. The decode (crypto.decodeBase64StringUtf8 on a part) and the parse (JSON.parse on a decoded text, with the reads the method makes of the value it returns: its truth value, and the conversion of its member kid to a property key) are taken as given, the decode is taken to return, and so is JSON.stringify of the header where clause 7 writes it. The decode gives one part one answer at both of its calls, and the parse gives one decoded text one answer at both of its calls. Clauses 1 to 8 stand in the order the call runs them, and each of clauses 2 to 8 speaks only of a call that no earlier clause has ended; the statement ends where the call reaches the test of the header's member alg, and what the method does from there is outside it. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The JWT is cut at every full stop, as jwt.split('.') cuts a string at each code unit 46, and when that does not give exactly three parts an Error is raised whose message is 'Wrong number of segments in token: ' followed by the JWT. C2. Otherwise, when the parse of what the first part decodes to raises, that exception leaves the call, its message replaced, where it is an instance of Error, by the text \"Can't parse token envelope: \" followed by the first part, then a quote, a colon and a space, then the exception's own message. C3. Otherwise, when the parsed header is falsy (null, false, a zero or the empty string), an Error is raised whose message is \"Can't parse token envelope: \" followed by the first part. C4. Otherwise, when the parse of what the second part decodes to raises, that exception leaves the call, its message replaced, where it is an instance of Error, by the text \"Can't parse token payload '\" followed by the first part, which writes neither the second part nor the exception's own message. C5. Otherwise, when the parsed payload is falsy, an Error is raised whose message is \"Can't parse token payload: \" followed by the second part. C6. Otherwise, when converting the header's member kid to a property key raises, that exception leaves the call before certs is looked at, and it is a TypeError where the member is an object whose conversion to a primitive gets a primitive from neither its toString nor its valueOf, or an array holding such an object. C7. Otherwise, when certs has no own property of that key (a key undefined where the header has no member kid, a header that is a number, a string, true or an array included, and an inherited name such as constructor included), an Error is raised whose message is 'No pem found for envelope: ' followed by JSON.stringify of the header. C8. Otherwise the certificate is certs[envelope.kid], the value of that own property, and the call goes on to the test of the header's member alg with it, the third part, which the method takes as the signature, having decided no clause.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "648-652"
+    },
+    {
+     "clause": "C0",
+     "file": "package/build/src/crypto/crypto.js",
+     "sha256": "e9c84794462d77c57c87a9868419ee0c7bf8e48ce3e643d5ea5114c5f1061943",
+     "lines": "22-32"
+    },
+    {
+     "clause": "C1",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "653-656"
+    },
+    {
+     "clause": "C2",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "661-669"
+    },
+    {
+     "clause": "C3",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "670-672"
+    },
+    {
+     "clause": "C4",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "673-681"
+    },
+    {
+     "clause": "C5",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "682-684"
+    },
+    {
+     "clause": "C6",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "685-685"
+    },
+    {
+     "clause": "C7",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "685-688"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "658-658"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "689-689"
+    }
+   ]
+  },
+  {
+   "release": "10.9.1",
+   "row": {
+    "alias": "P-LIB-GOOGLE-AUTH-LIBRARY-JWT-KEY-10-9-1",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "499530b85428ea27785a8ea1772458d6b821d2c917cbc1ae8f8843dca9b5327a"
+    },
+    "id": "1f37dcd611f5f1e7547ba887caed93973b14095d01e8c276766f3ecc250beb40",
+    "proof": null,
+    "scope": "library/npm/google-auth-library",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call verifySignedJwtWithCertsAsync(jwt, certs, requiredAudience, issuers, maxExpiry) on an OAuth2Client as its constructor returns it from no argument, in a Node.js process with no global window, so that the method's call of createCrypto() returns a NodeCrypto. The method is async, so where a clause says an exception is raised or leaves the call, the promise the call returns is rejected with it. jwt is a string, taken as its UTF-16 code units; certs is a plain object whose own properties are data properties holding strings, as Object.fromEntries makes one from pairs of strings with distinct keys; requiredAudience, issuers and maxExpiry are any values, and no exit of this statement reads them, the method replacing a falsy maxExpiry by the default and nothing more. The decode (crypto.decodeBase64StringUtf8 on a part) and the parse (JSON.parse on a decoded text, with the reads the method makes of the value it returns: its truth value, and the conversion of its member kid to a property key) are taken as given, the decode is taken to return, and so is JSON.stringify of the header where clause 7 writes it. The decode gives one part one answer at both of its calls, and the parse gives one decoded text one answer at both of its calls. Clauses 1 to 8 stand in the order the call runs them, and each of clauses 2 to 8 speaks only of a call that no earlier clause has ended; the statement ends where the call reaches the test of the header's member alg, and what the method does from there is outside it. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The JWT is cut at every full stop, as jwt.split('.') cuts a string at each code unit 46, and when that does not give exactly three parts an Error is raised whose message is 'Wrong number of segments in token: ' followed by the JWT. C2. Otherwise, when the parse of what the first part decodes to raises, that exception leaves the call, its message replaced, where it is an instance of Error, by the text \"Can't parse token envelope: \" followed by the first part, then a quote, a colon and a space, then the exception's own message. C3. Otherwise, when the parsed header is falsy (null, false, a zero or the empty string), an Error is raised whose message is \"Can't parse token envelope: \" followed by the first part. C4. Otherwise, when the parse of what the second part decodes to raises, that exception leaves the call, its message replaced, where it is an instance of Error, by the text \"Can't parse token payload '\" followed by the first part, which writes neither the second part nor the exception's own message. C5. Otherwise, when the parsed payload is falsy, an Error is raised whose message is \"Can't parse token payload: \" followed by the second part. C6. Otherwise, when converting the header's member kid to a property key raises, that exception leaves the call before certs is looked at, and it is a TypeError where the member is an object whose conversion to a primitive gets a primitive from neither its toString nor its valueOf, or an array holding such an object. C7. Otherwise, when certs has no own property of that key (a key undefined where the header has no member kid, a header that is a number, a string, true or an array included, and an inherited name such as constructor included), an Error is raised whose message is 'No pem found for envelope: ' followed by JSON.stringify of the header. C8. Otherwise the certificate is certs[envelope.kid], the value of that own property, and the call goes on to the test of the header's member alg with it, the third part, which the method takes as the signature, having decided no clause.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "685-689"
+    },
+    {
+     "clause": "C0",
+     "file": "package/build/src/crypto/crypto.js",
+     "sha256": "6ad5f7a8cb78d5cb988eaa4232742f0614aef20ec694e91c04846d189288b715",
+     "lines": "43-53"
+    },
+    {
+     "clause": "C1",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "690-693"
+    },
+    {
+     "clause": "C2",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "698-706"
+    },
+    {
+     "clause": "C3",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "707-709"
+    },
+    {
+     "clause": "C4",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "710-718"
+    },
+    {
+     "clause": "C5",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "719-721"
+    },
+    {
+     "clause": "C6",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "722-722"
+    },
+    {
+     "clause": "C7",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "722-725"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "695-695"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "726-726"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,326 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-PYJWT-JWK-SELECT",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "2.15.1",
+      "row": {
+        "alias": "P-LIB-PYJWT-JWK-SELECT-2-15-1",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+        },
+        "id": "c7c64f2a3e92a9061b745a7c4cd12e492bb933331210fcd59ea5c5b069b34094",
+        "proof": null,
+        "scope": "library/pypi/PyJWT",
+        "source": "proposed library row; the statement is written from the cited lines of this release",
+        "statement": "C0. The statement speaks of one run of the body of `get_signing_key(kid)`, made by a single caller, on an instance built by the constructor of the class `PyJWKClient` itself, whatever calls were made on it before, on which no method was replaced and no attribute assigned from outside the class's own lines. With `cache_keys` false, the default, every call `get_signing_key(kid)` on the instance is such a run; with it true the constructor stores in the method's place a wrapper that remembers answers, and the statement speaks only of a run that wrapper makes. `kid`, the key id sought, is None or a text, the empty text included. The key-set read is the instance's `get_jwk_set(refresh)`: it is asked first with `refresh` false and at most once more with `refresh` true, the forced read, and each answer is taken as given: it raised, or it returned a key set. Of a returned set the statement reads only the list of its keys in the set's order and, of each key, two values, its use and its key id, each a value the standard library's JSON parser returns (a text, an int, a float, a bool, None, a list or a dict), None standing also for a member the key's data does not have. The state the cooldown test reads is taken as it stands at the moment of the test, after the first read has returned: whether the set cache is enabled (the instance's `jwk_set_cache` is not None, which is how the constructor leaves it for a true `cache_jwk_set`, the default); the stamp of the last successful fetch (`_last_successful_fetch`: None, as the constructor leaves it, or a float); and the cooldown duration (`cooldown_duration`, 30 by default, which the constructor stores only when it is not below zero and is finite). The clock is `time.monotonic()`, called with no argument, and its one reading at the cooldown test is taken as given: a finite float whose class is exactly `float`, taken as the exact rational that float stands for, p/d in lowest terms with d a power of two, as the float's own integer ratio gives it. A stamp that is not None is a float of that class whose value is an integer, and the cooldown duration is an int whose class is exactly `int`. The statement speaks only of a run in which, where the cooldown test subtracts, p minus the stamp times d lies between minus and plus 2 to the 53: the reading less the stamp is then itself the value of a float, so the interpreter's float subtraction gives it without rounding. The interpreter compares a float with an int by their exact values, so the comparison of clause 6 is one of that difference with the integer duration: p minus the stamp times d against the duration times d. A text counts as true exactly when it is not empty, None counts as false, and a key object counts as true, its class defining neither a truth value nor a length of its own. The method's own lines write the stamp at one place: after a forced read whose filtered list is not empty the clock is read once more, apart from the cooldown test's reading and as the run's only reading where that test read none, and the stamp is set to that reading; the statement carries neither that reading nor the stamp a run leaves behind. Clauses 1 to 11 stand in the order the run takes them, and each of clauses 3 and 5 to 11 says what the run has passed when it is reached. Each sentence of this clause that says something is so of the run, of the process the run is made in, or of an answer the run is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of runs of which each is so, and says nothing of any other run. C1. The first action inside the instance's lock is the first read, `get_jwk_set` with `refresh` false, made through `get_signing_keys()`, and an exception it raises, whatever its class, leaves `get_signing_key` as that same exception. C2. When a read returns, `get_signing_keys` builds the read's filtered list, which holds, in the set's order, exactly the keys of the returned set whose use is None or equal to the text `sig` and whose key id counts as true, so that a key is kept exactly when its use is absent, null or the three code points of `sig` and its key id is a text that is not empty or a value of another kind that counts as true: an int or a float other than zero, the bool True, or a list or a dict that is not empty. C3. With the first read returned, when its filtered list is empty, `PyJWKClientError` is raised with the message \"The JWKS endpoint did not contain any signing keys\", and neither the clock nor a second read is asked. C4. `match_kid` walks a filtered list in its order and gives the first key whose key id equals `kid` by `==`, or None when no key's does, where, `kid` being None or a text and every key of a filtered list having a key id that counts as true, a key's id equals `kid` exactly when it is a text of the same code points as `kid`, so that no key matches a `kid` that is None or the empty text. C5. With the first read returned and its filtered list not empty, when a key of that list matches, the call returns the first such key in the list's order, the very object the first read's set holds, and neither the clock nor a second read is asked. C6. With the first read returned, its filtered list not empty and no key of it matching, the cooldown test is made, by which the run is cooling down exactly when the set cache is enabled, the stamp is not None and the clock's reading minus the stamp is less than the cooldown duration, a difference equal to the duration not being less, and the clock is read at this test, by `time.monotonic()` called with no argument, exactly when the cache is enabled and the stamp is not None, and then once. C7. With the first read returned, its filtered list not empty and no key of it matching, when the run is cooling down, `PyJWKClientError` is raised with the message `Unable to find a signing key that matches: \"{kid}\"`, in which `{kid}` stands for the text of `kid` and for the four letters `None` when `kid` is None, and no second read is asked. C8. With the first read returned, its filtered list not empty, no key of it matching and the run not cooling down, the forced read is asked, once, `get_jwk_set` with `refresh` true, made through `get_signing_keys(refresh=True)`, and an exception it raises, whatever its class, leaves `get_signing_key` as that same exception. C9. With the forced read returned, when its filtered list is empty, `PyJWKClientError` is raised with the message \"The JWKS endpoint did not contain any signing keys\". C10. With the forced read returned and its filtered list not empty, when a key of that list matches, the call returns the first such key in the list's order, the very object the forced read's set holds. C11. With the forced read returned, its filtered list not empty and no key of it matching, `PyJWKClientError` is raised with the message `Unable to find a signing key that matches: \"{kid}\"`, in which `{kid}` stands for the text of `kid` and for the four letters `None` when `kid` is None.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "35-46"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "113-113"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "117-128"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "130-139"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "141-145"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "263-263"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "277-277"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "282-287"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "290-290"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "19-137"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "277-278"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "234-234"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "247-247"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "248-248"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "250-256"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "261-261"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "123-137"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "278-278"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "248-248"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "258-259"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "96-97"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "315-316"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "326-333"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "123-129"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "279-279"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "281-281"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "298-298"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "19-137"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "281-287"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "288-288"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "293-296"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "96-97"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "288-289"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "234-234"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "247-247"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "289-289"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "248-248"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "258-259"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "96-97"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "291-291"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "293-293"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "298-298"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "19-137"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "291-291"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+          "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+          "lines": "293-296"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "96-97"
+        }
+      ]
+    }
+  ]
+}

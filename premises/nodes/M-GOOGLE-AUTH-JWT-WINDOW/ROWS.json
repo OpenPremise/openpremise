@@ -1,0 +1,152 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-GOOGLE-AUTH-JWT-WINDOW",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "2.62.0",
+   "row": {
+    "alias": "P-LIB-GOOGLE-AUTH-JWT-WINDOW-2-62-0",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "0bef0ce54bdf9ce226c5d66e4264413bd918141c31bbe49fb52eac882f513d69"
+    },
+    "id": "3cafba7f2fadcda57b5e288821b381c1294fffc720234b1139d193c405f02dc6",
+    "proof": null,
+    "scope": "library/pypi/google-auth",
+    "source": "proposed library row; the statement is written from the cited lines of this release and, where it states the interpreter's rules or the kind of the payload, from no cited line; the notes' Not established items say which",
+    "statement": "C0. The statement speaks of a call `_verify_iat_and_exp(payload, clock_skew_in_seconds)` in the module as imported. The decoded payload is a dict as the standard library's JSON parser returns one for an object, so its keys are str and each value is a dict, a list, a str, an int, a float, a bool or None. Only the members \"iat\" and \"exp\" are read, and each is taken by its kind: absent; an int that is not a bool; a bool; or a value that is not a number, which is a str, None, a list or a dict. `clock_skew_in_seconds` is of class exactly `int`, so it is no bool, and is 0 when the caller leaves it out. The clock's one reading, an int of whole seconds, is taken as given. A float claim is outside the statement, and so is a call in which the reading, the issued-at claim, or the expiry claim plus the skew, is an int of more digits than the interpreter's limit for writing an int as decimal text. `MalformedError` and `InvalidValue` are the library's classes of those names, each a subclass of `ValueError` and of `DefaultCredentialsError`, itself a subclass of `GoogleAuthError`, whose constructor passes its positional arguments on unchanged, so the text of each exception is its message; the `TypeError` of clauses 5 and 7 is the interpreter's own and is a subclass of none of them. Clause 1 comes first; clauses 2, 3 and 5 to 9 stand in the order the call runs its tests, and each of them speaks only of a call in which the reading returned and that no earlier one of them has ended; clause 4 says how the arithmetic of clauses 6 and 8 counts a claim. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The first action is one reading of the clock, `_helpers.datetime_to_secs(_helpers.utcnow())`, a call that passes `utcnow` no argument, taken before either claim is looked at and used unchanged by both comparisons. C2. When the key \"iat\" is not in the decoded payload, `MalformedError` is raised with the message `Token does not contain required claim {}` formatted with that key, that is `Token does not contain required claim iat`, whatever the expiry claim, the skew and the reading are. C3. Otherwise, when the key \"exp\" is not in the decoded payload, `MalformedError` is raised with the message `Token does not contain required claim {}` formatted with that key, that is `Token does not contain required claim exp`, whatever kind the issued-at claim is. C4. In the subtraction of clause 6 and the addition of clause 8, an int claim counts as itself and a bool claim counts as 1 for True and 0 for False, which is how the interpreter's `-` and `+` read a bool beside an int, so the difference and the sum are ints and the two comparisons read those. C5. With both keys present, when the issued-at claim is not a number, the subtraction `iat - clock_skew_in_seconds` raises `TypeError`, and that exception leaves the function before the expiry claim is read. C6. Otherwise, when `now < iat - clock_skew_in_seconds`, the reading being strictly less than the issued-at claim minus the skew, `InvalidValue` is raised with the message `Token used too early, {} < {}. Check that your computer's clock is set correctly.` formatted with the reading and then the claim as given, not the claim minus the skew; a reading equal to that difference passes. C7. Otherwise, when the expiry claim is not a number, the addition `exp + clock_skew_in_seconds` raises `TypeError`, and that exception leaves the function. C8. Otherwise, when `exp + clock_skew_in_seconds < now`, the expiry claim plus the skew being strictly less than the reading, `InvalidValue` is raised with the message `Token expired, {} < {}` formatted with that sum and then the reading; a reading equal to the sum passes. C9. Otherwise the function ends and returns None.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "191-191"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "18-28"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "44-45"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "79-80"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "91-92"
+    },
+    {
+     "clause": "C1",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "204-204"
+    },
+    {
+     "clause": "C1",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "218-218"
+    },
+    {
+     "clause": "C1",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "230-230"
+    },
+    {
+     "clause": "C2",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "207-211"
+    },
+    {
+     "clause": "C2",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "79-80"
+    },
+    {
+     "clause": "C3",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "207-211"
+    },
+    {
+     "clause": "C3",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "79-80"
+    },
+    {
+     "clause": "C4",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "217-218"
+    },
+    {
+     "clause": "C4",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "229-230"
+    },
+    {
+     "clause": "C5",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "214-217"
+    },
+    {
+     "clause": "C6",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "217-223"
+    },
+    {
+     "clause": "C6",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "91-92"
+    },
+    {
+     "clause": "C7",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "226-229"
+    },
+    {
+     "clause": "C8",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "229-231"
+    },
+    {
+     "clause": "C8",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "91-92"
+    },
+    {
+     "clause": "C9",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "230-231"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,305 @@
+[
+ {
+  "row": {
+   "id": "kernel_requirements_parse/r1-item-parses",
+   "plant": "requirements_parse.rs#r1-item-parses",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the requirements parse word: case r1, a list-item line that parses: its one reading\n"
+    },
+    "bytes": {
+     "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c20616e64206e6f6e65206f6620617070206861732069742e0a"
+    }
+   },
+   "args": [
+    "requirements-parse",
+    "--requirements",
+    "{{tree}}/requirements.md",
+    "--sentences",
+    "{{head}}/kernel/sentences/pg-declared.json",
+    "--out",
+    "{{state}}/parse.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "parse.json": {
+      "sha256": "0a3a3807f7a2b049f4599044e39229ffe9ddf7d4b89516d2b92e97cb65401bd1",
+      "length": 254,
+      "text": "{\"schema\":\"assure-core.requirements-parse/v1\",\"lines\":[{\"line\":1,\"sha256\":\"f312959bebc1f577b21eb6ca25d5d5912e54a60ba8afe1689c7c0689deda639d\",\"item\":true,\"readings\":[{\"obligation\":\"SU-1\",\"values\":{\"administrators\":[\"postgres\"],\"applications\":[\"app\"]}}]}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "730d021eaa4291f500262bd5bae4ad09983e9e7d49b5f3c8cb74e5fa45503534"
+  },
+  "by": "kernel_requirements_parse/r1-item-parses-v2",
+  "why": "The old row showed the requirements parse document at the schema word assure-core.requirements-parse/v1, each reading {obligation, values}; each reading now names its profile in a new first member `profile` and the schema word moved to assure-core.requirements-parse/v2, so the new row shows the document the word now writes."
+ },
+ {
+  "row": {
+   "id": "kernel_requirements_parse/r2-not-item-parses",
+   "plant": "requirements_parse.rs#r2-not-item-parses",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the requirements parse word: case r2, a line that is not a list item and parses: the word offers it\n"
+    },
+    "bytes": {
+     "requirements.md": "4e6f206f626a65637420796f75206c69737465642061732073656e736974697665206361727269657320612070726976696c656765206772616e74656420746f20657665727920726f6c652e0a"
+    }
+   },
+   "args": [
+    "requirements-parse",
+    "--requirements",
+    "{{tree}}/requirements.md",
+    "--sentences",
+    "{{head}}/kernel/sentences/pg-declared.json",
+    "--out",
+    "{{state}}/parse.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "parse.json": {
+      "sha256": "75a09bc9766a34be7004e3d8abba015a397d2f24d5d3838dfd11e277a685ed4a",
+      "length": 205,
+      "text": "{\"schema\":\"assure-core.requirements-parse/v1\",\"lines\":[{\"line\":1,\"sha256\":\"56374750c16cb7bd89682a967ad270f9d277acca5f06659b79ad90d25d752a84\",\"item\":false,\"readings\":[{\"obligation\":\"PRIV-4\",\"values\":{}}]}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "d5eba0debd99bc181a3a0c71c4deebfe24cf7abddd46ee019c76b02634fed8d6"
+  },
+  "by": "kernel_requirements_parse/r2-not-item-parses-v2",
+  "why": "The old row showed the requirements parse document at the schema word assure-core.requirements-parse/v1, each reading {obligation, values}; each reading now names its profile in a new first member `profile` and the schema word moved to assure-core.requirements-parse/v2, so the new row shows the document the word now writes."
+ },
+ {
+  "row": {
+   "id": "kernel_requirements_parse/r3-two-lines-one-requirement",
+   "plant": "requirements_parse.rs#r3-two-lines-one-requirement",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the requirements parse word: case r3, one requirement over two lines: each line read alone, neither parses\n"
+    },
+    "bytes": {
+     "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c0a2020616e64206e6f6e65206f6620617070206861732069742e0a"
+    }
+   },
+   "args": [
+    "requirements-parse",
+    "--requirements",
+    "{{tree}}/requirements.md",
+    "--sentences",
+    "{{head}}/kernel/sentences/pg-declared.json",
+    "--out",
+    "{{state}}/parse.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "parse.json": {
+      "sha256": "23a93fca7ae5d64e1dd0b71d211ae643a7221f56ef1eace182eae9ada6d5b998",
+      "length": 283,
+      "text": "{\"schema\":\"assure-core.requirements-parse/v1\",\"lines\":[{\"line\":1,\"sha256\":\"d49dfaca7dcc75a38f35a72c1e69a093d47a0fed924a744e88c041794e2dc367\",\"item\":true,\"readings\":[]},{\"line\":2,\"sha256\":\"e78f11ae4f9cc6df2f068ff75842b31e57ddcfe4bd90f5551c7a82b74885d8dd\",\"item\":false,\"readings\":[]}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "3bea20427a48fa45cbc0c2bdd3d04f32de399af131efc9ef1579a691b51a4f84"
+  },
+  "by": "kernel_requirements_parse/r3-two-lines-one-requirement-v2",
+  "why": "The old row showed the requirements parse document at the schema word assure-core.requirements-parse/v1, each reading {obligation, values}; each reading now names its profile in a new first member `profile` and the schema word moved to assure-core.requirements-parse/v2, so the new row shows the document the word now writes."
+ },
+ {
+  "row": {
+   "id": "kernel_requirements_parse/r4-two-obligations-both-kept",
+   "plant": "requirements_parse.rs#r4-two-obligations-both-kept",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the requirements parse word: case r4, a line two obligations parse: both readings, in the files' order\n",
+     "pg-second.json": "{\"schema\":\"assure-core.profile.sentences/v2\",\"profile_id\":\"pg-second\",\"obligations\":[{\"obligation_id\":\"SU-1\",\"sentences\":[{\"text\":\"The roles with the stored superuser attribute are exactly {administrators}, and none of {applications} has it.\",\"sha256\":\"99b03031261cee966d3172adec9887630b15c65700aeb7f2d96c383295cde237\"}],\"parameters\":[{\"name\":\"administrators\",\"type\":\"string\",\"many\":false,\"held_to\":[\"line\"]},{\"name\":\"applications\",\"type\":\"string\",\"many\":false,\"held_to\":[\"line\"]}],\"scope_kinds\":[],\"stacks\":[]}],\"parameter_documents\":[{\"obligation\":\"SU-1\",\"parameter\":\"administrators\",\"document\":\"administrators\"},{\"obligation\":\"SU-1\",\"parameter\":\"applications\",\"document\":\"applications\"}]}"
+    },
+    "bytes": {
+     "requirements.md": "2d2054686520726f6c65732077697468207468652073746f7265642073757065727573657220617474726962757465206172652065786163746c7920706f7374677265732c20616e64206e6f6e65206f6620617070206861732069742e0a"
+    }
+   },
+   "args": [
+    "requirements-parse",
+    "--requirements",
+    "{{tree}}/requirements.md",
+    "--sentences",
+    "{{head}}/kernel/sentences/pg-declared.json",
+    "--sentences",
+    "{{tree}}/pg-second.json",
+    "--out",
+    "{{state}}/parse.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "parse.json": {
+      "sha256": "e6dbf3c412aba79fc419e8bcf815b92cfd509d2c38f4a3375f9b1827cfcf2aab",
+      "length": 336,
+      "text": "{\"schema\":\"assure-core.requirements-parse/v1\",\"lines\":[{\"line\":1,\"sha256\":\"f312959bebc1f577b21eb6ca25d5d5912e54a60ba8afe1689c7c0689deda639d\",\"item\":true,\"readings\":[{\"obligation\":\"SU-1\",\"values\":{\"administrators\":[\"postgres\"],\"applications\":[\"app\"]}},{\"obligation\":\"SU-1\",\"values\":{\"administrators\":\"postgres\",\"applications\":\"app\"}}]}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "294a9bf0a94a70c87c9bcef554247f5e6b855ea10ac4f0bbc7ea4d5ac950cd4e"
+  },
+  "by": "kernel_requirements_parse/r4-two-obligations-both-kept-v2",
+  "why": "The old row showed the requirements parse document at the schema word assure-core.requirements-parse/v1, each reading {obligation, values}; each reading now names its profile in a new first member `profile` and the schema word moved to assure-core.requirements-parse/v2, so the new row shows the document the word now writes, its two readings of SU-1 told apart by profile (pg-declared, then pg-second)."
+ },
+ {
+  "row": {
+   "id": "kernel_requirements_parse/r5-empty-file",
+   "plant": "requirements_parse.rs#r5-empty-file",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the requirements parse word: case r5, an empty file: no lines\n"
+    },
+    "bytes": {
+     "requirements.md": ""
+    }
+   },
+   "args": [
+    "requirements-parse",
+    "--requirements",
+    "{{tree}}/requirements.md",
+    "--sentences",
+    "{{head}}/kernel/sentences/pg-declared.json",
+    "--out",
+    "{{state}}/parse.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "parse.json": {
+      "sha256": "5204ad9875305b13733cbc0708cfb96e0a42c978929d51452ab7bd8b219c2ff6",
+      "length": 57,
+      "text": "{\"schema\":\"assure-core.requirements-parse/v1\",\"lines\":[]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "142a517b7dbdda3f565aba128dbcdd6a32febb37b4254055f8b3b7943780cf16"
+  },
+  "by": "kernel_requirements_parse/r5-empty-file-v2",
+  "why": "The old row showed the requirements parse document at the schema word assure-core.requirements-parse/v1, each reading {obligation, values}; each reading now names its profile in a new first member `profile` and the schema word moved to assure-core.requirements-parse/v2, so the new row shows the document the word now writes."
+ },
+ {
+  "row": {
+   "id": "kernel_requirements_parse/r6-no-obligation-parses",
+   "plant": "requirements_parse.rs#r6-no-obligation-parses",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the requirements parse word: case r6, a line no obligation parses: the empty readings\n"
+    },
+    "bytes": {
+     "requirements.md": "2d204576657279207461626c6520697320656e637279707465642e0a"
+    }
+   },
+   "args": [
+    "requirements-parse",
+    "--requirements",
+    "{{tree}}/requirements.md",
+    "--sentences",
+    "{{head}}/kernel/sentences/pg-declared.json",
+    "--out",
+    "{{state}}/parse.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "parse.json": {
+      "sha256": "1695977a0b80c445baa8dd2e3da4affd453ed46aa649094de6f5adf6a8f2bfef",
+      "length": 169,
+      "text": "{\"schema\":\"assure-core.requirements-parse/v1\",\"lines\":[{\"line\":1,\"sha256\":\"6b5345101b668b820af4f876f79a9469b0079051d472b49dfce2e0b3ad5f2359\",\"item\":true,\"readings\":[]}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "2875b7c0164cb89557ba3718bb7e11f81e5330827582e4ff4dccfa9ee61aaae2"
+  },
+  "by": "kernel_requirements_parse/r6-no-obligation-parses-v2",
+  "why": "The old row showed the requirements parse document at the schema word assure-core.requirements-parse/v1, each reading {obligation, values}; each reading now names its profile in a new first member `profile` and the schema word moved to assure-core.requirements-parse/v2, so the new row shows the document the word now writes."
+ }
+]

@@ -1,0 +1,496 @@
+{
+ "schema": "assure-core.vocab.kind-file/v1",
+ "name": "pd_kinds_su1",
+ "prefix": "pd",
+ "lean": "PdKindsSu1",
+ "max_id_length": 96,
+ "kinds": [
+  {
+   "id": "pd.decl_admin",
+   "lean": "pdDeclAdmin",
+   "writer": "fact_maker",
+   "listing": "declared",
+   "omit": "may",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    }
+   ]
+  },
+  {
+   "id": "pd.decl_app",
+   "lean": "pdDeclApp",
+   "writer": "fact_maker",
+   "listing": "declared",
+   "omit": "may",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    }
+   ]
+  },
+  {
+   "id": "pd.server_release",
+   "lean": "pdServerRelease",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "doc",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "server"
+     ],
+     "sort": "identity"
+    },
+    {
+     "name": "major",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "outside",
+      "not_a_major",
+      "not_integer",
+      "absent",
+      "unread"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "side_major",
+     "type": "integer",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "release_int",
+     "type": "integer",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "snap_release_int",
+     "type": "integer",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "release_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "side_major_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "snap_release_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "release_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "unreadable",
+      "absent"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "side_major_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "unreadable",
+      "absent"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "snap_release_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "unreadable",
+      "absent",
+      "snapshot_not_read"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "release_pair",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "same",
+      "differ",
+      "one_held",
+      "none_held",
+      "snapshot_not_read"
+     ],
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "pd.role",
+   "lean": "pdRole",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "superuser",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "first_super",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "first_super_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "su1_major",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "outside",
+      "not_a_major",
+      "not_integer",
+      "absent",
+      "unread"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "admins_declared",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent",
+      "not_of_type",
+      "item_over_length"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "apps_declared",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent",
+      "not_of_type",
+      "item_over_length"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "is_admin",
+     "way": "member",
+     "in": "pd.decl_admin",
+     "key": [
+      {
+       "asker": "name",
+       "in": "name"
+      }
+     ],
+     "some": "listed",
+     "none": "unlisted",
+     "whole": {
+      "operand": "admins_declared",
+      "at": "declared"
+     }
+    },
+    {
+     "name": "is_app",
+     "way": "member",
+     "in": "pd.decl_app",
+     "key": [
+      {
+       "asker": "name",
+       "in": "name"
+      }
+     ],
+     "some": "listed",
+     "none": "unlisted",
+     "whole": {
+      "operand": "apps_declared",
+      "at": "declared"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pd.b67p_m7_roster",
+   "lean": "pdB67pM7Roster",
+   "writer": "fact_maker",
+   "listing": "declared",
+   "omit": "never",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    }
+   ]
+  },
+  {
+   "id": "pd.b67p_m7_role",
+   "lean": "pdB67pM7Role",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "b67p_at",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "b67p_len",
+     "type": "integer",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "b67p_pg",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "b67p_major",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "outside",
+      "not_a_major",
+      "not_integer",
+      "absent",
+      "unread"
+     ],
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "b67p_pinned",
+     "way": "member",
+     "in": "pd.b67p_m7_roster",
+     "key": [
+      {
+       "asker": "b67p_at",
+       "in": "name"
+      }
+     ],
+     "some": "pinned",
+     "none": "not_pinned",
+     "whole": "always"
+    }
+   ]
+  },
+  {
+   "id": "pd.b67p_m7_dname",
+   "lean": "pdB67pM7Dname",
+   "writer": "fact_maker",
+   "listing": "declared",
+   "omit": "may",
+   "operands": [
+    {
+     "name": "b67p_at",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "b67p_list",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "administrators",
+      "applications"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "b67p_name",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "b67p_roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "b67p_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "b67p_dname_role",
+     "way": "member",
+     "in": "pd.role",
+     "key": [
+      {
+       "asker": "b67p_name",
+       "in": "name"
+      }
+     ],
+     "some": "role",
+     "none": "not_role",
+     "whole": {
+      "operand": "b67p_roles_read",
+      "at": "complete"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pd.b67p_m7_decl",
+   "lean": "pdB67pM7Decl",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "b67p_at",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declaration"
+     ],
+     "sort": "identity"
+    },
+    {
+     "name": "b67p_roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "pd.collector",
+   "lean": "pdCollector",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "doc",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "collector"
+     ],
+     "sort": "identity"
+    },
+    {
+     "name": "tool",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "tool_sum",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "tool_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "side_not_handed",
+      "side_unread",
+      "member_absent",
+      "sum_not_of_form"
+     ],
+     "sort": "value"
+    }
+   ]
+  }
+ ]
+}

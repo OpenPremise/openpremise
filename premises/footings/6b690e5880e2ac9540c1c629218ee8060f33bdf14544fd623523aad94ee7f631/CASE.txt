@@ -1,0 +1,187 @@
+THE CASE: the read of the table `user` of the schema `mysql` by the one statement a collector sends over it, asked of MySQL itself at two releases, with the sign-in of an account that has no name; two pages of steps, the second run after the first in the state the first leaves.
+The server: MySQL built from the vendor's own published source archive at the releases 8.0.46 and 8.4.11, the archives: mysql-boost-8.0.46.tar.gz sha256 dff4332ee7f8f37fc0516c66763600a22a81c8192c743c477b6484206e314f2f; mysql-8.4.11.tar.gz sha256 eb3051164d625dd346a8203f76e0d5d5d9aec51dbe9d51788e39ec6b3f1394c2. The server's own version line at each: Ver 8.0.46 for Linux on x86_64 (Source distribution); Ver 8.4.11 for Linux on x86_64 (Source distribution).
+A third release, 9.7.2, was to be run: its source archive was unpacked and its build call made as the first build line below has it, and that call did not end 0; nothing of it was built and no step was run at it. The result says so on the last line of its first part. Nothing else here speaks of it.
+The expected lines below were written before the run.
+THE STATEMENT, so called in the steps (sha256 of its text edb01618807f00ad839eb0c0642d316de787d1e22f48daff6a3e42fa09fcf178):
+  SELECT User, Host, account_locked, plugin, password_lifetime, COALESCE(JSON_EXTRACT(User_attributes, '$.Password_locking.password_lock_time_days'), 0), COALESCE(JSON_EXTRACT(User_attributes, '$.Password_locking.failed_login_attempts'), 0), IF(JSON_EXTRACT(User_attributes, '$.additional_password') IS NULL, 'N', 'Y'), JSON_EXTRACT(User_attributes, '$.Restrictions') FROM mysql.user ORDER BY User, Host
+A PASSWORD, written {PW:name} in a step's text, is a text made in the run for that name, the same wherever the name stands, and written nowhere.
+WHAT WAS DONE, in this order (a name between angle brackets stands for a folder or file of the run's own):
+  the environment of every call below: LC_ALL=C and TZ=UTC; TMPDIR and HOME set to two folders of the run's own; the variables MYSQL_HOST, MYSQL_TCP_PORT, MYSQL_UNIX_PORT, MYSQL_PWD, MYSQL_HISTFILE, MYSQL_TEST_LOGIN_FILE, MYSQL_PS1 and MYSQL_HOME unset, then MYSQL_HISTFILE=/dev/null; ulimit -f 4000000
+  build tools, once, before the first release's build, each from its published source archive:
+    CMake 4.4.5 (cmake-4.4.5.tar.gz sha256 a0c54c88abb8078dd8eccadb717fc6bb194bf18e7d44c86309910288886e04e2): ./bootstrap --prefix=<the tools folder>/cmake --parallel=<a number> -- -DCMAKE_USE_OPENSSL=OFF -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release; make -j <a number>; make install
+    OpenSSL 3.5.9 (openssl-3.5.9.tar.gz sha256 603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a): ./Configure linux-x86_64 --prefix=<the tools folder>/openssl --openssldir=<the tools folder>/openssl/ssl --libdir=lib shared no-tests -Wl,-rpath,<the tools folder>/openssl/lib; make -j <a number>; make install_sw
+    ncurses 6.6 (ncurses-6.6.tar.gz sha256 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11): CFLAGS=-fPIC ./configure --prefix=<the tools folder>/ncurses --without-shared --with-normal --without-debug --without-cxx --without-cxx-binding --without-ada --without-manpages --without-progs --without-tests --enable-overwrite --disable-db-install --disable-widec; make -j <a number>; make install
+    patchelf 0.19.3 (patchelf-0.19.3.tar.gz sha256 fac76a3c0b730e8d53ea1d10cd6015322d78c9900af91736f2cca51d5837b612): ./configure --prefix=<the tools folder>/patchelf; make -j <a number>; make install; then <the tools folder>/patchelf/bin put first on the path
+  then, at each release:
+  build: <the CMake built above> -S <the release's source> -B <a build folder> -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=<the build's folder> -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_PREFIX_PATH=<the tools folder>/ncurses -DCURSES_INCLUDE_PATH=<the tools folder>/ncurses/include -DCURSES_LIBRARY=<the tools folder>/ncurses/lib/libncurses.a -DCURSES_NCURSES_LIBRARY=<the tools folder>/ncurses/lib/libncurses.a -DCURSES_CURSES_LIBRARY=<the tools folder>/ncurses/lib/libncurses.a -DWITH_SSL=<the tools folder>/openssl -DWITH_TIRPC=bundled -DWITH_ZLIB=bundled -DWITH_ZSTD=bundled -DWITH_LZ4=bundled -DWITH_EDITLINE=bundled -DWITH_ICU=bundled -DWITH_PROTOBUF=bundled -DWITH_LIBEVENT=bundled -DWITH_FIDO=none -DWITH_AUTHENTICATION_FIDO=OFF -DWITH_AUTHENTICATION_WEBAUTHN=OFF -DWITH_AUTHENTICATION_LDAP=OFF -DWITH_AUTHENTICATION_KERBEROS=OFF -DWITH_UNIT_TESTS=OFF -DWITH_ROUTER=OFF -DWITH_NDB=OFF -DWITH_NDBCLUSTER=OFF -DWITH_SYSTEMD=OFF -DWITH_MYSQLX=OFF -DINSTALL_STATIC_LIBRARIES=OFF -DINSTALL_MYSQLTESTDIR=
+         and at 8.0.46 alone, two options more: -DWITH_BOOST=<the release's source>/boost/boost_1_77_0 -DDOWNLOAD_BOOST=0
+  build: <the CMake built above> --build <the build folder> -j <a number>
+  build: <the CMake built above> --install <the build folder>
+  after the install: the release's unpacked source and the build folder removed
+  data folder: <the build's folder>/bin/mysqld --no-defaults --initialize-insecure --basedir=<the build's folder> --datadir=<a new data folder> --log-error=<a log file>
+  server: <the build's folder>/bin/mysqld --no-defaults --basedir=<the build's folder> --datadir=<the data folder> --socket=<a socket file> --skip-networking --loose-mysqlx=OFF --secure-file-priv=NULL --pid-file=<a file> --log-error=<a log file> --tmpdir=<a folder>, started once and left running for every step
+  before the first step: <the build's folder>/bin/mysqladmin --defaults-file=<the first account's option file> ping, once a second until it ends 0, 120 times at most
+  each step: <the build's folder>/bin/mysql --defaults-file=<an option file of three lines, [client], user=<the step's account> and socket=<the socket file>, and of a fourth, password=<the password of the name the step gives>, where the step signs in with one> --force, then the step's options, the step's text on its standard input (where the text holds a password's mark, the client is given a copy of the step's file in which each mark is filled, and the copy is removed after the call); one call of the client a step, but for the steps of one session, whose texts go to ONE call in their order with the option -v after the step's options
+  after the last step: a dump in hex of step K1's output written beside it; <the build's folder>/bin/mysqladmin --defaults-file=<the first account's option file> shutdown, then a wait of 60 seconds at most for the server's process to end, and that process ended by the signal 9 if it still ran; the data folder removed; the option files and the passwords removed, so that each release had passwords of its own; the server's own log kept.
+THE STEPS, in the order they were run at each release (the first account is root, signed in with no password, as the data folder's making leaves it):
+  STEP S1 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER 'app'@'localhost' IDENTIFIED BY '{PW:app}';
+    EXPECTED: none: recorded
+  STEP S2 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER 'collector'@'localhost' IDENTIFIED BY '{PW:collector}';
+    EXPECTED: none: recorded
+  STEP S3 | as root | password: none | options: none | session: its own call
+    TEXT: GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON *.* TO 'collector'@'localhost';
+    EXPECTED: none: recorded
+  STEP S4 | as root | password: none | options: none | session: its own call
+    TEXT: GRANT SHOW_ROUTINE ON *.* TO 'collector'@'localhost';
+    EXPECTED: none: recorded
+  STEP A1 | as root | password: none | options: none | session: its own call
+    TEXT: SELECT COUNT(*) FROM mysql.user WHERE User = '';
+    EXPECTED: one row, exactly: 0
+  STEP A2 | as nobody1 | password: none | options: none | session: its own call
+    TEXT: SELECT 1;
+    EXPECTED: refused: the client's exit not 0, no output, the error beginning: ERROR 1045 (28000)
+  STEP A3 | as nobody1 | password: none | options: none | session: its own call
+    TEXT: no call of the client: the whole error line of A2, in the server's own words
+    EXPECTED: none: recorded
+  STEP B0 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER ''@'localhost';
+    EXPECTED: none: recorded
+  STEP B1 | as root | password: none | options: none | session: its own call
+    TEXT: SELECT COUNT(*) FROM mysql.user WHERE User = '';
+    EXPECTED: one row, exactly: 1
+  STEP B2 | as nobody1 | password: none | options: none | session: its own call
+    TEXT: SELECT USER(), CURRENT_USER();
+    EXPECTED: one row, exactly: nobody1@localhost\t@localhost
+  STEP B3 | as nobody2 | password: none | options: none | session: its own call
+    TEXT: SELECT USER(), CURRENT_USER();
+    EXPECTED: one row, exactly: nobody2@localhost\t@localhost
+  STEP B4 | as root | password: none | options: none | session: its own call
+    TEXT: SELECT CURRENT_USER();
+    EXPECTED: one row, exactly: root@localhost
+  STEP B5 | as app | password: none | options: none | session: its own call
+    TEXT: SELECT 1;
+    EXPECTED: none: recorded
+  STEP B6a | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER 'nobody3'@'192.0.2.7';
+    EXPECTED: none: recorded
+  STEP B6b | as nobody3 | password: none | options: none | session: its own call
+    TEXT: SELECT USER(), CURRENT_USER();
+    EXPECTED: one row, exactly: nobody3@localhost\t@localhost
+  STEP B6c | as root | password: none | options: none | session: its own call
+    TEXT: DROP USER 'nobody3'@'192.0.2.7';
+    EXPECTED: none: recorded
+  STEP B7 | as app | password: its own | options: none | session: its own call
+    TEXT: SELECT CURRENT_USER();
+    EXPECTED: one row, exactly: app@localhost
+  STEP B8a | as root | password: none | options: none | session: its own call
+    TEXT: DROP USER ''@'localhost';
+    EXPECTED: none: recorded
+  STEP B8b | as nobody1 | password: none | options: none | session: its own call
+    TEXT: SELECT 1;
+    EXPECTED: refused: the client's exit not 0, no output, the error beginning: ERROR 1045 (28000)
+  STEP C0 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER ''@'%';
+    EXPECTED: none: recorded
+  STEP C1 | as nobody1 | password: none | options: none | session: its own call
+    TEXT: SELECT USER(), CURRENT_USER();
+    EXPECTED: one row, exactly: nobody1@localhost\t@%
+  STEP C2a | as root | password: none | options: none | session: its own call
+    TEXT: DROP USER ''@'%';
+    EXPECTED: none: recorded
+  STEP C2b | as nobody1 | password: none | options: none | session: its own call
+    TEXT: SELECT 1;
+    EXPECTED: refused: the client's exit not 0, no output, the error beginning: ERROR 1045 (28000)
+  STEP D0 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER ''@'localhost';
+    EXPECTED: none: recorded
+  STEP D1 | as root | password: none | options: none | session: its own call
+    TEXT: SELECT COUNT(*) FROM mysql.user;
+    EXPECTED: none: recorded
+  STEP D2 | as root | password: none | options: none | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: as many rows as the first account's count of the table's rows
+  STEP D3 | as collector | password: its own | options: none | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: output equal byte for byte to step D2's, and as many rows as the first account's count
+  STEP D4 | as collector | password: its own | options: none | session: its own call
+    TEXT: SELECT COUNT(*) FROM mysql.user WHERE User = '';
+    EXPECTED: one row, exactly: 1
+  STEP D5 | as app | password: its own | options: none | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: none: recorded
+  STEP E1 | as root | password: none | options: none | session: its own call
+    TEXT: SELECT VERSION();
+    EXPECTED: none: recorded
+  STEP E2 | as root | password: none | options: none | session: its own call
+    TEXT: SHOW CREATE TABLE mysql.user;
+    EXPECTED: none: recorded
+  STEP E3 | as root | password: none | options: none | session: its own call
+    TEXT: SHOW GRANTS FOR 'collector'@'localhost';
+    EXPECTED: none: recorded
+  STEP T1 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER 'c_global'@'localhost' IDENTIFIED BY '{PW:c_global}';
+    EXPECTED: none: recorded
+  STEP T2 | as root | password: none | options: none | session: its own call
+    TEXT: GRANT SELECT ON *.* TO 'c_global'@'localhost';
+    EXPECTED: none: recorded
+  STEP T3 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER 'c_schema'@'localhost' IDENTIFIED BY '{PW:c_schema}';
+    EXPECTED: none: recorded
+  STEP T4 | as root | password: none | options: none | session: its own call
+    TEXT: GRANT SELECT ON mysql.* TO 'c_schema'@'localhost';
+    EXPECTED: none: recorded
+  STEP T5 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER 'c_table'@'localhost' IDENTIFIED BY '{PW:c_table}';
+    EXPECTED: none: recorded
+  STEP T6 | as root | password: none | options: none | session: its own call
+    TEXT: GRANT SELECT ON mysql.user TO 'c_table'@'localhost';
+    EXPECTED: none: recorded
+  STEP F0 | as root | password: none | options: none | session: its own call
+    TEXT: SELECT COUNT(*) FROM mysql.user;
+    EXPECTED: none: recorded
+  STEP F1 | as root | password: none | options: --batch --raw --skip-column-names | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: none: recorded
+  STEP F2 | as c_global | password: its own | options: --batch --raw --skip-column-names | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: output equal byte for byte to step F1's, and as many rows as the first account's count
+  STEP F3 | as c_schema | password: its own | options: --batch --raw --skip-column-names | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: output equal byte for byte to step F1's, and as many rows as the first account's count
+  STEP F4 | as c_table | password: its own | options: --batch --raw --skip-column-names | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: output equal byte for byte to step F1's, and as many rows as the first account's count
+  STEP G1a | as c_table | password: its own | options: --batch --raw --skip-column-names | session: G1
+    TEXT: SET SESSION sql_select_limit = 2;
+    EXPECTED: none: recorded
+  STEP G1b | as c_table | password: its own | options: --batch --raw --skip-column-names | session: G1
+    TEXT: THE STATEMENT
+    EXPECTED: 2 rows; the client's exit 0 and no error
+  STEP G1c | as c_table | password: its own | options: --batch --raw --skip-column-names | session: G1
+    TEXT: SHOW WARNINGS;
+    EXPECTED: 0 rows
+  STEP G2 | as c_table | password: its own | options: --batch --raw --skip-column-names | session: its own call
+    TEXT: SELECT @@SESSION.sql_select_limit, @@GLOBAL.sql_select_limit, @@SESSION.max_execution_time;
+    EXPECTED: one row of three fields: the first two equal, the third 0
+  STEP G3 | as c_table | password: its own | options: none | session: its own call
+    TEXT: THE STATEMENT, the client given one option more, the option its own help text names for its safe mode (the result names it)
+    EXPECTED: none: recorded
+  STEP H1a | as root | password: none | options: --batch --raw --skip-column-names | session: H1
+    TEXT: THE STATEMENT FOR SHARE
+    EXPECTED: output equal byte for byte to step F1's, and as many rows as the first account's count
+  STEP H1b | as root | password: none | options: --batch --raw --skip-column-names | session: H1
+    TEXT: SHOW WARNINGS;
+    EXPECTED: 1 row or more
+  STEP K0 | as root | password: none | options: none | session: its own call
+    TEXT: CREATE USER 'k\ttab'@'localhost'; / CREATE USER 'k\nlf'@'localhost'; / CREATE USER 'NULL'@'localhost';   (the file's lines as written, one after another; a backslash and a letter in a name is the server's own way of writing a tab or a line feed in a text)
+    EXPECTED: none: recorded
+  STEP K1 | as root | password: none | options: --batch --raw --skip-column-names | session: its own call
+    TEXT: THE STATEMENT
+    EXPECTED: more lines than the first account's count and three
+  STEP K2 | as root | password: none | options: none | session: its own call
+    TEXT: DROP USER 'k\ttab'@'localhost'; / DROP USER 'k\nlf'@'localhost'; / DROP USER 'NULL'@'localhost';   (the file's lines as written, one after another; a backslash and a letter in a name is the server's own way of writing a tab or a line feed in a text)
+    EXPECTED: none: recorded
+HOW AN EXPECTED LINE IS HELD AGAINST AN OUTPUT: where a step has no option, the client prints the column names on the output's first line and the rows after it, and the rows are what is held; where the options hold --skip-column-names, every line is a row; in a session, the client prints each statement between two lines of hyphens and its rows after them.
+EXPECTED LINES: 23 at each release.

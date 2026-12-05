@@ -1,0 +1,247 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing round-trip-empty-bytes ==
+RETURNED (True, True, b'')
+== end of listing ==
+== expected round-trip-empty-bytes ==
+stood | RETURNED (True, True, b'')
+== end of expected ==
+== listing round-trip-few-bytes ==
+RETURNED (True, True, b'a')
+RETURNED (True, True, b'abc')
+RETURNED (True, True, b'key 1234')
+RETURNED (True, True, b'\x00\x00\x01')
+== end of listing ==
+== expected round-trip-few-bytes ==
+stood | RETURNED (True, True, b'a')
+stood | RETURNED (True, True, b'abc')
+stood | RETURNED (True, True, b'key 1234')
+stood | RETURNED (True, True, b'\x00\x00\x01')
+== end of expected ==
+== listing round-trip-thousand-equal-bytes ==
+RETURNED (True, True, True, 1000)
+== end of listing ==
+== expected round-trip-thousand-equal-bytes ==
+stood | RETURNED (True, True, True, 1000)
+== end of expected ==
+== listing decompress-empty-bytes-raises ==
+CALL handler()
+RETURNED 'handled'
+CALL handler()
+RAISED error
+== end of listing ==
+== expected decompress-empty-bytes-raises ==
+stood | CALL handler()
+stood | RETURNED 'handled'
+stood | CALL handler()
+stood | RAISED error
+== end of expected ==
+== listing decompress-made-up-bytes-raises ==
+CALL handler()
+RETURNED 'handled'
+CALL handler()
+RAISED error
+CALL handler()
+RETURNED 'handled'
+CALL handler()
+RAISED error
+CALL handler()
+RETURNED 'handled'
+== end of listing ==
+== expected decompress-made-up-bytes-raises ==
+stood | CALL handler()
+stood | RETURNED 'handled'
+stood | CALL handler()
+stood | RAISED error
+stood | CALL handler()
+stood | RETURNED 'handled'
+stood | CALL handler()
+stood | RAISED error
+stood | CALL handler()
+stood | RETURNED 'handled'
+== end of expected ==
+== listing decompress-cut-short-raises ==
+RETURNED b'abcabc'
+CALL handler()
+RETURNED 'handled'
+CALL handler()
+RAISED error
+CALL handler()
+RETURNED 'handled'
+CALL handler()
+RAISED error
+== end of listing ==
+== expected decompress-cut-short-raises ==
+stood | RETURNED b'abcabc'
+stood | CALL handler()
+stood | RETURNED 'handled'
+stood | CALL handler()
+stood | RAISED error
+stood | CALL handler()
+stood | RETURNED 'handled'
+stood | CALL handler()
+stood | RAISED error
+== end of expected ==
+== listing decompress-cut-short-thousand-raises ==
+RETURNED True
+CALL handler()
+RETURNED 'handled'
+CALL handler()
+RETURNED 'handled'
+== end of listing ==
+== expected decompress-cut-short-thousand-raises ==
+stood | RETURNED True
+stood | CALL handler()
+stood | RETURNED 'handled'
+stood | CALL handler()
+stood | RETURNED 'handled'
+== end of expected ==
+== listing decompress-error-class-is-zlib-error ==
+CALL handler()
+RETURNED (True, True, False)
+CALL handler()
+RETURNED (True, True, False)
+CALL handler()
+RETURNED (True, True, False)
+RETURNED 'no exception'
+== end of listing ==
+== expected decompress-error-class-is-zlib-error ==
+stood | CALL handler()
+stood | RETURNED (True, True, False)
+stood | CALL handler()
+stood | RETURNED (True, True, False)
+stood | CALL handler()
+stood | RETURNED (True, True, False)
+stood | RETURNED 'no exception'
+== end of expected ==
+== listing test-false-for-at-most-eight-bytes ==
+RETURNED False
+RETURNED False
+RETURNED False
+RETURNED False
+RETURNED False
+== end of listing ==
+== expected test-false-for-at-most-eight-bytes ==
+stood | RETURNED False
+stood | RETURNED False
+stood | RETURNED False
+stood | RETURNED False
+stood | RETURNED False
+== end of expected ==
+== listing test-true-for-thousand-equal-bytes ==
+RETURNED True
+RETURNED True
+== end of listing ==
+== expected test-true-for-thousand-equal-bytes ==
+stood | RETURNED True
+stood | RETURNED True
+== end of expected ==
+== listing rjust-pads-zero-bytes-on-the-left ==
+RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x00\x00')
+RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00ab')
+RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x01\x00')
+RETURNED (True, 8, b'\x00abcdefg')
+RETURNED (True, 8, b'abcdefgh')
+== end of listing ==
+== expected rjust-pads-zero-bytes-on-the-left ==
+stood | RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x00\x00')
+stood | RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00ab')
+stood | RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x01\x00')
+stood | RETURNED (True, 8, b'\x00abcdefg')
+stood | RETURNED (True, 8, b'abcdefgh')
+== end of expected ==
+== listing unpack-gives-the-number-first-byte-highest ==
+RETURNED 0
+RETURNED 1
+RETURNED 256
+RETURNED 258
+RETURNED 1
+RETURNED 24930
+RETURNED 72057594037927936
+RETURNED 7
+RETURNED 18446744073709551615
+RETURNED (True, 1, True, (0,))
+RETURNED (True, 1, True, (258,))
+== end of listing ==
+== expected unpack-gives-the-number-first-byte-highest ==
+stood | RETURNED 0
+stood | RETURNED 1
+stood | RETURNED 256
+stood | RETURNED 258
+stood | RETURNED 1
+stood | RETURNED 24930
+stood | RETURNED 72057594037927936
+stood | RETURNED 7
+stood | RETURNED 18446744073709551615
+stood | RETURNED (True, 1, True, (0,))
+stood | RETURNED (True, 1, True, (258,))
+== end of expected ==
+== listing pack-gives-eight-bytes ==
+RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x00\x00')
+RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x00\x01')
+RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x01\x02')
+RETURNED (True, 8, b'\xff\xff\xff\xff\xff\xff\xff\xff')
+== end of listing ==
+== expected pack-gives-eight-bytes ==
+stood | RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x00\x00')
+stood | RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x00\x01')
+stood | RETURNED (True, 8, b'\x00\x00\x00\x00\x00\x00\x01\x02')
+stood | RETURNED (True, 8, b'\xff\xff\xff\xff\xff\xff\xff\xff')
+== end of expected ==
+== listing pack-lstrip-drops-zero-bytes-on-the-left ==
+RETURNED b''
+RETURNED b'\x01'
+RETURNED b'\x01\x00'
+RETURNED b'\x01\x02'
+RETURNED b'ab'
+RETURNED b'\x01\x00\x00\x00\x00\x00\x00\x00'
+RETURNED b'\xff\xff\xff\xff\xff\xff\xff\xff'
+== end of listing ==
+== expected pack-lstrip-drops-zero-bytes-on-the-left ==
+stood | RETURNED b''
+stood | RETURNED b'\x01'
+stood | RETURNED b'\x01\x00'
+stood | RETURNED b'\x01\x02'
+stood | RETURNED b'ab'
+stood | RETURNED b'\x01\x00\x00\x00\x00\x00\x00\x00'
+stood | RETURNED b'\xff\xff\xff\xff\xff\xff\xff\xff'
+== end of expected ==
+== listing pack-out-of-range-raises ==
+RAISED error
+RAISED error
+RAISED error
+RAISED error
+RETURNED b'\xff\xff\xff\xff\xff\xff\xff\xff'
+== end of listing ==
+== expected pack-out-of-range-raises ==
+stood | RAISED error
+stood | RAISED error
+stood | RAISED error
+stood | RAISED error
+stood | RETURNED b'\xff\xff\xff\xff\xff\xff\xff\xff'
+== end of expected ==
+== listing unpack-wrong-length-raises-struct-error ==
+RAISED error
+RAISED error
+RAISED error
+RAISED error
+RETURNED (7,)
+RETURNED (True, True, False)
+RETURNED (True, True, False)
+RETURNED (True, True, False)
+RETURNED (True, True, False)
+RETURNED 'no exception'
+== end of listing ==
+== expected unpack-wrong-length-raises-struct-error ==
+stood | RAISED error
+stood | RAISED error
+stood | RAISED error
+stood | RAISED error
+stood | RETURNED (7,)
+stood | RETURNED (True, True, False)
+stood | RETURNED (True, True, False)
+stood | RETURNED (True, True, False)
+stood | RETURNED (True, True, False)
+stood | RETURNED 'no exception'
+== end of expected ==
+cases 16 expected 90 as_expected 90 lines_more 0

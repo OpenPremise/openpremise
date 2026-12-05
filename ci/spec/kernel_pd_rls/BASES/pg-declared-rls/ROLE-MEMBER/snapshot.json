@@ -1,0 +1,79 @@
+{
+ "collection": {
+  "server_version_num": 180007,
+  "unreadable_views": []
+ },
+ "roles": [
+  {
+   "rolname": "postgres",
+   "rolsuper": true,
+   "bootstrap": true,
+   "rolcanlogin": true,
+   "rolinherit": true,
+   "rolbypassrls": true
+  },
+  {
+   "rolname": "app_user",
+   "rolsuper": false,
+   "bootstrap": false,
+   "rolcanlogin": true,
+   "rolinherit": true,
+   "rolbypassrls": false
+  },
+  {
+   "rolname": "tenant_group",
+   "rolsuper": false,
+   "bootstrap": false,
+   "rolcanlogin": false,
+   "rolinherit": true,
+   "rolbypassrls": false
+  },
+  {
+   "rolname": "other_group",
+   "rolsuper": false,
+   "bootstrap": false,
+   "rolcanlogin": false,
+   "rolinherit": true,
+   "rolbypassrls": false
+  }
+ ],
+ "memberships": [
+  {
+   "admin_option": false,
+   "grantor": "postgres",
+   "inherit_option": true,
+   "member": "app_user",
+   "roleid": "tenant_group",
+   "set_option": true
+  }
+ ],
+ "objects": [
+  {
+   "schema": "public",
+   "relname": "orders",
+   "relkind": "r",
+   "owner": "postgres",
+   "relacl": [
+    "postgres=arwdDxtm/postgres",
+    "app_user=arwd/postgres"
+   ],
+   "relrowsecurity": true,
+   "relforcerowsecurity": true
+  }
+ ],
+ "policies": [
+  {
+   "schema": "public",
+   "polrelid": "orders",
+   "polname": "orders_tenant",
+   "polcmd": "*",
+   "polroles": [
+    "tenant_group"
+   ],
+   "polpermissive": true,
+   "polqual": "(tenant_name = 'North West'::text)",
+   "polwithcheck": "(tenant_name = 'North West'::text)"
+  }
+ ],
+ "inherits": []
+}

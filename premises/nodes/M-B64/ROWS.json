@@ -1,0 +1,64 @@
+{
+ "schema": "assure-core.premise-proposal/v1",
+ "model": "M-B64",
+ "note": "A proposal only: every row premised, proof null, no refined_by or other refinement edge; premises/PREMISES.json is unchanged. The grammar/Base64.lean pin is the file's sha256 at this node's head; ids are the content key of {pin, statement}. The row P-K1-BASE64-RUST is not taken (its `not_taken` field): the decoder's policy is ruled to be the lax one, so that row, which states the strict decode, is false of kernel/src/base64.rs; P-K1-BASE64-RUST-LAX is the open Rust child.",
+ "rows": [
+  {
+   "alias": "P-K1-BASE64-MODEL",
+   "artefact": {
+    "kind": "file",
+    "path": "grammar/Base64.lean",
+    "sha": "afbdd4d1b55af0c887fe80346585bb73b23773255ccd042c6588d7a2ab4fa44b"
+   },
+   "id": "53cbc914b00aa1b9820ed3b5e76fae42a7fb551c18096f038c7dfb0b140696f8",
+   "proof": null,
+   "scope": "kernel/k1",
+   "source": "M-B64 model child of P-K1-BASE64 449f1b2d80999aff5e3c5686345b711f08a89c52886ac10bca84cc4c3b3e7fff (proof side)",
+   "statement": "grammar/Base64.lean's Assure.Base64.decode, the RFC 4648 section 4 padded standard-alphabet decode with section 3.5's zero pad bits, returns exactly the bytes a canonical padded string encodes and none for any other string: for every string s and byte list bs, decode s = some bs iff s = encode bs (decode_eq_some_iff), so a final group with a non-zero pad bit is refused whatever precedes it (decode_pad2_refuses, decode_pad1_refuses); and decode (encode bs) = some bs for every byte list (decode_encode).",
+   "status": "premised"
+  },
+  {
+   "alias": "P-K1-BASE64-B64ENCODE-PIN",
+   "artefact": {
+    "kind": "external",
+    "path": "cpython v3.14.8 Lib/base64.py",
+    "sha": "87fca266896d1069fa218eafd976be35bca402b29fdf24bc2863f855e60c2027"
+   },
+   "id": "802103692eed86d68bb3ff35a7bf33fe5c18adc2e549d11e3e52427e89aa7083",
+   "proof": null,
+   "scope": "kernel/k1",
+   "source": "M-B64 external-pin child of P-K1-BASE64 449f1b2d80999aff5e3c5686345b711f08a89c52886ac10bca84cc4c3b3e7fff",
+   "statement": "CPython 3.14.8's base64.b64encode (Lib/base64.py: binascii.b2a_base64(s, newline=False)) is grammar/Base64.lean's Assure.Base64.encode on every byte list; the evidence is RFC 4648 section 10's vectors and python3.14-generated vectors as conformance examples, not a proof.",
+   "status": "premised"
+  },
+  {
+   "alias": "P-K1-BASE64-RUST",
+   "artefact": {
+    "kind": "file",
+    "path": "kernel/src/base64.rs",
+    "sha": "15c97f502166e04843d48e651723dc82e9f98f6f0b164dc7d28a810505ceddbd"
+   },
+   "id": "b4d8cade302afbd73e513bc6550efbb84220db287e068383f09ab1ec7c39754b",
+   "not_taken": "The policy ruled for kernel/src/base64.rs's decode is the lax one, so this row, which states the strict decode, is false of the file; the row whose alias ends -LAX (P-K1-BASE64-RUST-LAX) is the open child.",
+   "proof": null,
+   "scope": "kernel/k1",
+   "source": "M-RUST-SEM -> M-B64 open child of P-K1-BASE64 449f1b2d80999aff5e3c5686345b711f08a89c52886ac10bca84cc4c3b3e7fff; expected false as the file stands (it does not check pad bits), see RUST-LAX",
+   "statement": "Under the Lean semantics of Rust 1.99.1, the denotation f of kernel/src/base64.rs's decode satisfies Assure.Base64.RustDecodeIsModel f (grammar/Base64.lean): f s = Assure.Base64.decode s for every string s.",
+   "status": "premised"
+  },
+  {
+   "alias": "P-K1-BASE64-RUST-LAX",
+   "artefact": {
+    "kind": "file",
+    "path": "kernel/src/base64.rs",
+    "sha": "15c97f502166e04843d48e651723dc82e9f98f6f0b164dc7d28a810505ceddbd"
+   },
+   "id": "28ca3dfd48df4afb6cb17e59c1fa84ecd19593db878a48897befa5bce3f0a6a9",
+   "proof": null,
+   "scope": "kernel/k1",
+   "source": "M-RUST-SEM -> M-B64 open child of P-K1-BASE64 449f1b2d80999aff5e3c5686345b711f08a89c52886ac10bca84cc4c3b3e7fff, the statement the file as read would meet",
+   "statement": "Under the Lean semantics of Rust 1.99.1, the denotation f of kernel/src/base64.rs's decode satisfies Assure.Base64.RustDecodeIsLaxModel f (grammar/Base64.lean): f s = Assure.Base64.decodeLax s for every string s, the section 4 decode with a final group's pad bits dropped, which agrees with Assure.Base64.decode wherever decode returns bytes (decodeLax_of_decode).",
+   "status": "premised"
+  }
+ ]
+}

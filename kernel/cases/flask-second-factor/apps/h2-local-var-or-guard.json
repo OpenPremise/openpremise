@@ -1,0 +1,30 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "from flask import Flask, abort, redirect, request, session",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "",
+  "def check_code(uid, code):",
+  "    return bool(uid and code)",
+  "",
+  "@app.route(\"/login\", methods=[\"POST\"])",
+  "def login():",
+  "    session.clear()",
+  "    session[\"pending_user_id\"] = \"u1\"",
+  "    return redirect(\"/login/code\")",
+  "",
+  "@app.route(\"/login/code\", methods=[\"POST\"])",
+  "def verify_code():",
+  "    uid = session.get(\"pending_user_id\")",
+  "    if uid is None or not check_code(uid, request.form.get(\"code\", \"\")):",
+  "        abort(401)",
+  "    session.pop(\"pending_user_id\")",
+  "    session[\"user_id\"] = uid",
+  "    return redirect(\"/notes\")",
+  ""
+ ]
+}

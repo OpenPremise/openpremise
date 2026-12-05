@@ -1,0 +1,217 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing from-import-alone-binds-the-attributes-objects ==
+RETURNED True
+RETURNED True
+== end of listing ==
+== expected from-import-alone-binds-the-attributes-objects ==
+stood | RETURNED True
+stood | RETURNED True
+== end of expected ==
+== listing from-import-binds-no-name-functools ==
+RAISED NameError
+RETURNED [True, True]
+RAISED NameError
+== end of listing ==
+== expected from-import-binds-no-name-functools ==
+stood | RAISED NameError
+stood | RETURNED [True, True]
+stood | RAISED NameError
+== end of expected ==
+== listing from-import-partial-used ==
+CALL add(1, 2)
+RETURNED 3
+CALL add(1, 10)
+RETURNED 11
+CALL add(1, 5)
+RETURNED 6
+== end of listing ==
+== expected from-import-partial-used ==
+stood | CALL add(1, 2)
+stood | RETURNED 3
+stood | CALL add(1, 10)
+stood | RETURNED 11
+stood | CALL add(1, 5)
+stood | RETURNED 6
+== end of expected ==
+== listing from-import-wraps-used ==
+CALL inner('a')
+CALL greet('a')
+RETURNED 'hi a'
+CALL inner('b')
+CALL greet('b')
+RETURNED 'hi b'
+== end of listing ==
+== expected from-import-wraps-used ==
+stood | CALL inner('a')
+stood | CALL greet('a')
+stood | RETURNED 'hi a'
+stood | CALL inner('b')
+stood | CALL greet('b')
+stood | RETURNED 'hi b'
+== end of expected ==
+== listing instance-bound-once-init-writes-one-line ==
+CALL Box.__init__()
+CALL CASE()
+RETURNED True
+RETURNED [True, True]
+RETURNED True
+RETURNED 'box'
+RETURNED [True, True]
+== end of listing ==
+== expected instance-bound-once-init-writes-one-line ==
+stood | CALL Box.__init__()
+stood | CALL CASE()
+stood | RETURNED True
+stood | RETURNED [True, True]
+stood | RETURNED True
+stood | RETURNED 'box'
+stood | RETURNED [True, True]
+== end of expected ==
+== listing instance-read-before-its-statement ==
+RAISED NameError
+CALL Box.__init__()
+RETURNED True
+RETURNED True
+== end of listing ==
+== expected instance-read-before-its-statement ==
+stood | RAISED NameError
+stood | CALL Box.__init__()
+stood | RETURNED True
+stood | RETURNED True
+== end of expected ==
+== listing instance-statement-between-two-writing-statements ==
+CALL before()
+CALL Box.__init__()
+CALL after()
+CALL CASE()
+RETURNED True
+== end of listing ==
+== expected instance-statement-between-two-writing-statements ==
+stood | CALL before()
+stood | CALL Box.__init__()
+stood | CALL after()
+stood | CALL CASE()
+stood | RETURNED True
+== end of expected ==
+== listing two-statements-two-calls-two-objects ==
+CALL Box.__init__()
+CALL Box.__init__()
+RETURNED False
+RETURNED [True, True]
+RETURNED False
+== end of listing ==
+== expected two-statements-two-calls-two-objects ==
+stood | CALL Box.__init__()
+stood | CALL Box.__init__()
+stood | RETURNED False
+stood | RETURNED [True, True]
+stood | RETURNED False
+== end of expected ==
+== listing instance-changed-between-reads-is-the-same-object ==
+CALL Counter.__init__()
+RETURNED 1
+RETURNED 2
+RETURNED 3
+RETURNED True
+RETURNED 3
+== end of listing ==
+== expected instance-changed-between-reads-is-the-same-object ==
+stood | CALL Counter.__init__()
+stood | RETURNED 1
+stood | RETURNED 2
+stood | RETURNED 3
+stood | RETURNED True
+stood | RETURNED 3
+== end of expected ==
+== listing instance-of-a-class-with-a-listed-base ==
+CALL Child.__init__()
+CALL Base.__init__()
+RETURNED ['base', 'child']
+RETURNED [True, True]
+RETURNED True
+== end of listing ==
+== expected instance-of-a-class-with-a-listed-base ==
+stood | CALL Child.__init__()
+stood | CALL Base.__init__()
+stood | RETURNED ['base', 'child']
+stood | RETURNED [True, True]
+stood | RETURNED True
+== end of expected ==
+== listing body-three-writing-statements-and-defs-between ==
+CALL first()
+CALL second()
+CALL third()
+CALL CASE()
+CALL middle-body()
+RETURNED 'm'
+== end of listing ==
+== expected body-three-writing-statements-and-defs-between ==
+stood | CALL first()
+stood | CALL second()
+stood | CALL third()
+stood | CALL CASE()
+stood | CALL middle-body()
+stood | RETURNED 'm'
+== end of expected ==
+== listing body-case-function-defined-first ==
+CALL one(1)
+CALL two(2, 'b')
+CALL three(3)
+CALL CASE()
+CALL tail()
+RETURNED 't'
+== end of listing ==
+== expected body-case-function-defined-first ==
+stood | CALL one(1)
+stood | CALL two(2, 'b')
+stood | CALL three(3)
+stood | CALL CASE()
+stood | CALL tail()
+stood | RETURNED 't'
+== end of expected ==
+== listing body-one-function-called-by-two-statements ==
+CALL one()
+CALL note()
+CALL two()
+CALL note()
+RETURNED 'n'
+CALL three()
+CALL CASE()
+== end of listing ==
+== expected body-one-function-called-by-two-statements ==
+stood | CALL one()
+stood | CALL note()
+stood | CALL two()
+stood | CALL note()
+stood | RETURNED 'n'
+stood | CALL three()
+stood | CALL CASE()
+== end of expected ==
+== listing names-bound-once-same-object-at-later-reads ==
+CALL Box.__init__()
+CALL helper()
+RETURNED 'h'
+RETURNED [True, True, True, True, True]
+CALL Box.__init__()
+RETURNED [True, True, True, True, True]
+RETURNED [False]
+== end of listing ==
+== expected names-bound-once-same-object-at-later-reads ==
+stood | CALL Box.__init__()
+stood | CALL helper()
+stood | RETURNED 'h'
+stood | RETURNED [True, True, True, True, True]
+stood | CALL Box.__init__()
+stood | RETURNED [True, True, True, True, True]
+stood | RETURNED [False]
+== end of expected ==
+== listing imported-names-called-with-no-argument ==
+RAISED TypeError
+RAISED TypeError
+== end of listing ==
+== expected imported-names-called-with-no-argument ==
+stood | RAISED TypeError
+stood | RAISED TypeError
+== end of expected ==
+cases 15 expected 77 as_expected 77 lines_more 0

@@ -1,0 +1,68 @@
+{
+ "table": "STARTS",
+ "about": "The closed list of SHOWN starts: where a file of the tree sent shows the command that starts the process. Nothing else in the files is a start: a script of any other name, a Procfile line of another process type, a Dockerfile of any other name, is no start and is not read for one. Each name is read at the tree's ROOT ALONE, as the scope ruling on the place gives it until the reader is handed a declared application root: a file of one of these names below the root (a node_modules folder never read) is NOT SHOWN, makes no start and withholds nothing, and the goals member's starts_below_root counts the files of these names below the root the finder passed over (a number). A start file at the root that the listing did not read as data (over the bound, not a regular file, not UTF-8, a JSON text that fails) WITHHOLDS: an unread start, handed up as another program.",
+ "starts": [
+  {
+   "name": "package.json",
+   "place": "scriptStart",
+   "member": "scripts.start",
+   "why": "the package.json script named start is the command a package manager runs for its start; a script of any other name (test, dev, build) is no start",
+   "source": {
+    "kind": "rule",
+    "rule": "the start rule's closed list of shown starts, first entry"
+   }
+  },
+  {
+   "name": "Procfile",
+   "place": "procfileWeb",
+   "member": "the line whose process type is web",
+   "why": "a Procfile's web line is the command a platform runs for the web process; a line of another process type is no start",
+   "source": {
+    "kind": "rule",
+    "rule": "the start rule's closed list of shown starts, second entry"
+   }
+  },
+  {
+   "name": "Dockerfile",
+   "place": "dockerfile",
+   "member": "the start by Docker's rule through its stages",
+   "why": "the image's start: the final stage's last ENTRYPOINT with its last CMD, else up the FROM chain within the file, else the base",
+   "source": {
+    "kind": "rule",
+    "rule": "the counted Dockerfile names, exactly"
+   }
+  },
+  {
+   "name": "Dockerfile.prod",
+   "place": "dockerfile",
+   "member": "the start by Docker's rule through its stages",
+   "why": "a counted production variant, by its exact name; a development, test or per-service variant is no shown start",
+   "source": {
+    "kind": "rule",
+    "rule": "the counted Dockerfile names, exactly"
+   }
+  },
+  {
+   "name": "Dockerfile.production",
+   "place": "dockerfile",
+   "member": "the start by Docker's rule through its stages",
+   "why": "a counted production variant, by its exact name",
+   "source": {
+    "kind": "rule",
+    "rule": "the counted Dockerfile names, exactly"
+   }
+  }
+ ],
+ "parser_directives": {
+  "why": "a parser directive line passes where it is syntax naming exactly docker/dockerfile or docker.io/docker/dockerfile at tag 1 or 1.<digits> (Docker's own frontend at a stable release), or is check (it sets which build checks run); every other directive (another name, a -labs tag, another frontend, an unknown name) leaves the start unread",
+  "owed": "by rule, a read of Docker's reference owed",
+  "syntax": [
+   "docker/dockerfile",
+   "docker.io/docker/dockerfile"
+  ],
+  "pass": [
+   "syntax",
+   "check"
+  ]
+ }
+}

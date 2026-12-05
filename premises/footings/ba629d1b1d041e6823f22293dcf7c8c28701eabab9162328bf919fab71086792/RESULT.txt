@@ -1,0 +1,295 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing plain-def-whole-order ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler', ('dep-1',), False)
+RETURNED 'body'
+== end of listing ==
+== expected plain-def-whole-order ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler', ('dep-1',), False)
+stood | RETURNED 'body'
+== end of expected ==
+== listing async-def-whole-order ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler', ('dep-1',), False)
+RETURNED 'body'
+== end of listing ==
+== expected async-def-whole-order ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler', ('dep-1',), False)
+stood | RETURNED 'body'
+== end of expected ==
+== listing plain-def-body-writes-only-when-called ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+CALL body('req', 'dep-1')
+RETURNED 'body'
+== end of listing ==
+== expected plain-def-body-writes-only-when-called ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | CALL body('req', 'dep-1')
+stood | RETURNED 'body'
+== end of expected ==
+== listing async-def-body-writes-only-when-driven ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+CALL body('req', 'dep-1')
+RETURNED 'body'
+== end of listing ==
+== expected async-def-body-writes-only-when-driven ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | CALL body('req', 'dep-1')
+stood | RETURNED 'body'
+== end of expected ==
+== listing decorator-returns-a-text ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+RETURNED 'a text'
+RETURNED False
+CALL body('req', 'dep-1')
+RETURNED 'body'
+== end of listing ==
+== expected decorator-returns-a-text ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | RETURNED 'a text'
+stood | RETURNED False
+stood | CALL body('req', 'dep-1')
+stood | RETURNED 'body'
+== end of expected ==
+== listing decorator-returns-another-callable-async-def ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+RETURNED True
+RETURNED False
+CALL standin('req')
+RETURNED 'stand-in result'
+== end of listing ==
+== expected decorator-returns-another-callable-async-def ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | RETURNED True
+stood | RETURNED False
+stood | CALL standin('req')
+stood | RETURNED 'stand-in result'
+== end of expected ==
+== listing decorator-returns-the-function-name-bound-before ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler', 'old')
+RETURNED True
+RETURNED 'body'
+== end of listing ==
+== expected decorator-returns-the-function-name-bound-before ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler', 'old')
+stood | RETURNED True
+stood | RETURNED 'body'
+== end of expected ==
+== listing decorator-returns-the-function-async-def ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+RETURNED True
+== end of listing ==
+== expected decorator-returns-the-function-async-def ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | RETURNED True
+== end of expected ==
+== listing default-made-once-called-twice-without-once-with ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+CALL body('req')
+RETURNED True
+CALL body('req')
+RETURNED True
+CALL body('req')
+RETURNED 'given'
+RETURNED 1
+== end of listing ==
+== expected default-made-once-called-twice-without-once-with ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | CALL body('req')
+stood | RETURNED True
+stood | CALL body('req')
+stood | RETURNED True
+stood | CALL body('req')
+stood | RETURNED 'given'
+stood | RETURNED 1
+== end of expected ==
+== listing d-rebound-after-the-def ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+RETURNED 'dep-1'
+RETURNED 'dep-1'
+== end of listing ==
+== expected d-rebound-after-the-def ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | RETURNED 'dep-1'
+stood | RETURNED 'dep-1'
+== end of expected ==
+== listing g-rebound-after-the-def ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+RETURNED 'dep made from g-1'
+RETURNED 'dep made from g-1'
+== end of listing ==
+== expected g-rebound-after-the-def ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | RETURNED 'dep made from g-1'
+stood | RETURNED 'dep made from g-1'
+== end of expected ==
+== listing d-and-g-rebound-after-the-async-def ==
+READ N.m
+CALL m('p')
+CALL D('g-1')
+CALL deco('handler')
+RETURNED 'dep-1'
+RETURNED 'dep-1'
+== end of listing ==
+== expected d-and-g-rebound-after-the-async-def ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D('g-1')
+stood | CALL deco('handler')
+stood | RETURNED 'dep-1'
+stood | RETURNED 'dep-1'
+== end of expected ==
+== listing d-and-g-bound-twice-before-the-def ==
+READ N.m
+CALL m('p')
+CALL D-second('g-second')
+CALL deco('handler')
+RETURNED 'dep-second'
+== end of listing ==
+== expected d-and-g-bound-twice-before-the-def ==
+stood | READ N.m
+stood | CALL m('p')
+stood | CALL D-second('g-second')
+stood | CALL deco('handler')
+stood | RETURNED 'dep-second'
+== end of expected ==
+== listing two-statements-plain-defs-different-paths ==
+READ N.m
+CALL m('/a')
+CALL D('g-one')
+CALL deco('first', [])
+READ N.m
+CALL m('/b')
+CALL D('g-two')
+CALL deco('second', ['first'])
+RETURNED 'body-a'
+RETURNED 'body-b'
+== end of listing ==
+== expected two-statements-plain-defs-different-paths ==
+stood | READ N.m
+stood | CALL m('/a')
+stood | CALL D('g-one')
+stood | CALL deco('first', [])
+stood | READ N.m
+stood | CALL m('/b')
+stood | CALL D('g-two')
+stood | CALL deco('second', ['first'])
+stood | RETURNED 'body-a'
+stood | RETURNED 'body-b'
+== end of expected ==
+== listing two-statements-async-defs-different-paths ==
+READ N.m
+CALL m('/a')
+CALL D('g-one')
+CALL deco('first', [])
+READ N.m
+CALL m('/b')
+CALL D('g-two')
+CALL deco('second', ['first'])
+RETURNED 'body-a'
+RETURNED 'body-b'
+== end of listing ==
+== expected two-statements-async-defs-different-paths ==
+stood | READ N.m
+stood | CALL m('/a')
+stood | CALL D('g-one')
+stood | CALL deco('first', [])
+stood | READ N.m
+stood | CALL m('/b')
+stood | CALL D('g-two')
+stood | CALL deco('second', ['first'])
+stood | RETURNED 'body-a'
+stood | RETURNED 'body-b'
+== end of expected ==
+== listing two-statements-one-name ==
+READ N.m
+CALL m('/a')
+CALL D('g-one')
+CALL deco('handler', False)
+READ N.m
+CALL m('/b')
+CALL D('g-two')
+CALL deco('handler', True)
+RETURNED False
+RETURNED True
+RETURNED 'body-b'
+== end of listing ==
+== expected two-statements-one-name ==
+stood | READ N.m
+stood | CALL m('/a')
+stood | CALL D('g-one')
+stood | CALL deco('handler', False)
+stood | READ N.m
+stood | CALL m('/b')
+stood | CALL D('g-two')
+stood | CALL deco('handler', True)
+stood | RETURNED False
+stood | RETURNED True
+stood | RETURNED 'body-b'
+== end of expected ==
+cases 16 expected 114 as_expected 114 lines_more 0

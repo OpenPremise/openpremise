@@ -1,0 +1,68 @@
+{
+  "schema": "assure-core.premise-proposal/v1",
+  "note": "A proposal only: the refinement-plan children of P-E1-ROW-READER-SCHEDULER-R2 and the P-E1-EVAL-CONFORMS child this model serves, as premise rows. Every row is premised and none carries a refinement edge; premises/PREMISES.json is not edited. The theorems named under `backed_by` are in grammar/E1Sched*.lean (namespace Assure.E1Sched).",
+  "model": "M-E1-SCHED",
+  "rows": [
+    {
+      "alias": "P-E1-SCHED-MODEL",
+      "parent": "P-E1-ROW-READER-SCHEDULER-R2",
+      "kind": "proof",
+      "model": "M-E1-SCHED",
+      "scope": "kernel/e1",
+      "statement": "Assure.E1Sched (grammar/E1Sched*.lean): load V rs reads every row before scheduling (load_ok_iff) and refuses the first row failing a ROW-SCHEMA.json column constraint or Row.valid at its first failing column (readRows_error_iff, readRows_ok_iff, load_valid); the schedule is a permutation of the read rows (schedule_perm) in STRATA rank order (schedule_rank_sorted), every intra-stratum emit-read edge forward (schedule_edges_pairwise), out of (rank, priority, source_order, place) order only where such an edge requires (schedule_key_order); it refuses exactly a row placed before the closure stratum against its operator or coverage_required, at phase, the first in input order (schedule_phase_iff), or an intra-stratum emit-read cycle (schedule_refuses_iff), naming at least one row, only rows on a cycle, and every row on a cycle in the earliest stratum holding one (load_cycle_exact); caps carry unchanged (schedule_caps, load_caps); and the schedule is the same for every order of the read rows (schedule_perm_invariant), whether a profile loads does not depend on its rows' order (load_perm_ok), and with no tie on (rank, priority, source_order) every order of its rows runs them in the same order (load_perm_cells). Each is a Lean theorem over every vocabulary and row list.",
+      "backed_by": [
+        "Assure.E1Sched.readRows_ok_iff",
+        "Assure.E1Sched.readRows_error_iff",
+        "Assure.E1Sched.firstFail_some_iff",
+        "Assure.E1Sched.load_ok_iff",
+        "Assure.E1Sched.load_valid",
+        "Assure.E1Sched.valid_iff",
+        "Assure.E1Sched.schedule_perm",
+        "Assure.E1Sched.schedule_rank_sorted",
+        "Assure.E1Sched.schedule_edges_pairwise",
+        "Assure.E1Sched.schedule_key_order",
+        "Assure.E1Sched.schedule_phase_iff",
+        "Assure.E1Sched.schedule_cycle_sound",
+        "Assure.E1Sched.load_cycle_exact",
+        "Assure.E1Sched.schedule_refuses_iff",
+        "Assure.E1Sched.schedule_caps",
+        "Assure.E1Sched.load_caps",
+        "Assure.E1Sched.schedule_perm_invariant",
+        "Assure.E1Sched.readRows_perm_ok",
+        "Assure.E1Sched.load_perm_ok",
+        "Assure.E1Sched.load_perm_cells"
+      ],
+      "status": "premised"
+    },
+    {
+      "alias": "P-E1-SCHED-SCHEMA-CHECKED",
+      "parent": "P-E1-ROW-READER-SCHEDULER-R2",
+      "kind": "checked-relation",
+      "model": "M-K1-JSON",
+      "scope": "kernel/e1",
+      "statement": "kernel/vocab/ROW-SCHEMA.json's columns (names in order, kind, nullable, required_when, constraint), STRATA.json's ids in rank order, OPERATORS.json's ids and input names and FACT-KINDS.json's ids are Assure.E1Sched.rowSchema, stratumOf, opOf, opInputs and Vocabulary.pinned (proposed gate rows row-schema/e1sched-columns, strata/e1sched-ids, operators/e1sched-ids, operators/e1sched-inputs, fact-kinds/e1sched-pinned, the vocab_agree pattern; refinement target: M-K1-JSON's reader over the pinned bytes, so the agreement is a theorem).",
+      "backed_by": [],
+      "status": "premised"
+    },
+    {
+      "alias": "P-E1-SCHED-RUST",
+      "parent": "P-E1-ROW-READER-SCHEDULER-R2",
+      "kind": "open",
+      "model": "M-RUST-SEM -> M-E1-SCHED",
+      "scope": "kernel/e1",
+      "statement": "kernel/src/eval/rows.rs `read` and schedule.rs `schedule` are, under the Lean semantics of Rust 1.99.1, Assure.E1Sched.readRows and scheduleRows over the K1 JSON value of the profile document (waypoint: a transcription_pin/cite gate over the cited spans and a cargo vector gate of load refusals).",
+      "backed_by": [],
+      "status": "premised"
+    },
+    {
+      "alias": "P-E1-EVAL-ORDER",
+      "parent": "P-E1-EVAL-CONFORMS",
+      "kind": "open",
+      "model": "M-RUST-SEM + Ops.lean + M-E1-SCHED",
+      "scope": "kernel/e1",
+      "statement": "ops.rs and gate.rs over types.rs, run by run.rs, are, under the Lean semantics of Rust 1.99.1, Assure.Ops's thirteen operators and aggregateAt, chooseAt, domainCloseAt, closedAntiJoinAt over the scheduler model's order Assure.E1Sched.load (grammar/E1SchedLoad.lean).",
+      "backed_by": [],
+      "status": "premised"
+    }
+  ]
+}

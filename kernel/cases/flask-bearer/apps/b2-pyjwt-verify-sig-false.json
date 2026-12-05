@@ -1,0 +1,23 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  "PyJWT==2.15.1",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "from flask import Flask, abort, request",
+  "import jwt",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "",
+  "@app.route(\"/api/unsafe\")",
+  "def unsafe_view():",
+  "    hdr = request.headers.get(\"Authorization\", \"\")",
+  "    if not hdr.startswith(\"Bearer \"):",
+  "        abort(401)",
+  "    tok = hdr.split(\" \", 1)[1]",
+  "    data = jwt.decode(tok, options={\"verify_signature\": False})",
+  "    return {\"sub\": data.get(\"sub\")}",
+  ""
+ ]
+}

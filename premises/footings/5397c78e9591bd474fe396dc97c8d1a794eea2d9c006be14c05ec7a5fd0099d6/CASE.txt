@@ -1,0 +1,99 @@
+CASE OF A RUN, written before the run, for the premise P-PG-RLS-READ-POLICY-JOINS: the parts of its page that are this premise's.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19 and 16.15 (written in the footing record as 140024, 150019 and 160015), a fresh cluster for each release, the server run in its ordinary multi-user mode.
+One run, its page a case of three parts run in the page's order in one cluster a release: part R is this premise's; its other two parts are other statements'. The state and its two controls (0.2, 0.3) are the state every part rests on: their expected lines are shown below as "state" lines and are counted in no record, and a record is made only where both controls read as expected at every release.
+Lines that begin "page: " are the page's own words as written before the run.
+A line "expect ID: exactly TEXT" is the one line the job's return holds for that statement where the server prints TEXT and nothing else (where the server prints several lines the return joins them with " | ", and TEXT is written so); "expect ID: refused" a refusal, whatever its words; "expect ID: one item G=LETTERS" a list printed that holds exactly one item beginning "G=", its letters between "=" and "/" exactly LETTERS. Each at each release.
+A line "state ID: exactly TEXT" is a control of the state, read as an expect line is read and not counted.
+A statement of the page with no expect line is recorded as the server answered it; it is not counted.
+
+run 1
+page: ## How it is run
+page: `owner` is the cluster's first account. A statement marked `owner` is run by it; a statement marked `app` or `colr` is run IN A SESSION OPENED AS THAT ROLE INTO `d_pin` (its own login), not by a superuser taking the role. Each statement is recorded on its own line as the server answers it, unaligned, a refusal with its SQLSTATE and its own words. A REFUSAL IS AN ANSWER: record it and go on. Run the parts and their lines in the order written. "exactly" means the line the server prints is that text and nothing else; "refused" means the server refuses the statement, whatever its words; "one item" means the list printed holds exactly one item beginning with the text named, and that item's privilege letters (between `=` and `/`) are exactly the letters named.
+page: ## The state, made once on a fresh cluster by the owner
+page: 0.1 `CREATE ROLE app LOGIN;` `CREATE ROLE colr LOGIN;` `CREATE DATABASE d_pin;` Every later statement is in `d_pin`.
+page: 0.2 `SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname IN ('app', 'colr') ORDER BY 1;` EXPECTED: exactly two lines, `app|f|f` and `colr|f|f`.
+page: 0.3 `SHOW row_security;` as `app`. EXPECTED: exactly `on`.
+
+Part L ran before this premise's part in the same cluster. Its statements are shown here as the case's text has them and are another statement's: no line of it is expected, held or counted in this record.
+page: ## Part L: the letters (S-LETTERS)
+page: By the owner: `CREATE TABLE t_n (tenant text, v int);` `CREATE TABLE t_r (tenant text, v int);` `CREATE TABLE t_a (tenant text, v int);` `CREATE TABLE t_w (tenant text, v int);` `CREATE TABLE t_d (tenant text, v int);` `CREATE TABLE t_c (tenant text, v int);` `INSERT INTO t_c VALUES ('a', 1);`
+page: L1 owner: `SELECT relacl IS NULL FROM pg_class WHERE relname = 't_n';` EXPECTED: exactly `t`.
+page: L2 app: `SELECT count(*) FROM t_n;` EXPECTED: refused.
+page: L3 owner: `GRANT SELECT ON t_r TO app;` then `SELECT relacl::text[] FROM pg_class WHERE relname = 't_r';` EXPECTED: one item beginning `app=`, its letters exactly `r`.
+page: L4 owner: `GRANT INSERT ON t_a TO app;` then the same read of `t_a`. EXPECTED: one item beginning `app=`, its letters exactly `a`.
+page: L5 owner: `GRANT UPDATE ON t_w TO app;` then the same read of `t_w`. EXPECTED: one item beginning `app=`, its letters exactly `w`.
+page: L6 owner: `GRANT DELETE ON t_d TO app;` then the same read of `t_d`. EXPECTED: one item beginning `app=`, its letters exactly `d`.
+page: L7 owner: `GRANT SELECT (v) ON t_c TO colr;` then `SELECT attacl::text[] FROM pg_attribute WHERE attrelid = 't_c'::regclass AND attname = 'v';` EXPECTED: one item beginning `colr=`, its letters exactly `r`.
+page: L8 owner: `GRANT INSERT (v) ON t_c TO colr;` then the same read. EXPECTED: one item beginning `colr=`, its letters exactly `ar`.
+page: L9 owner: `GRANT UPDATE (v) ON t_c TO colr;` then the same read. EXPECTED: one item beginning `colr=`, its letters exactly `arw`.
+page: L10 owner: `GRANT REFERENCES (v) ON t_c TO colr;` then the same read. EXPECTED: one item beginning `colr=`, its letters exactly `arwx`.
+page: L11 owner: `GRANT DELETE (v) ON t_c TO colr;` EXPECTED: refused.
+page: L12 owner: `SELECT relacl IS NULL FROM pg_class WHERE relname = 't_c';` EXPECTED: exactly `t` (no item of the table itself was made by the grants on a column).
+page: L13 colr: `SELECT v FROM t_c;` EXPECTED: exactly `1`.
+page: L14 colr: `SELECT tenant FROM t_c;` EXPECTED: refused.
+page: L15 colr: `DELETE FROM t_c;` EXPECTED: refused.
+
+Part C ran before this premise's part in the same cluster. Its statements are shown here as the case's text has them and are another statement's: no line of it is expected, held or counted in this record.
+page: ## Part C: which commands a policy applies to, and by which clause (S-COMMANDS)
+page: By the owner, for each of the five tables `c_s`, `c_all`, `c_i`, `c_u`, `c_d`: `CREATE TABLE <name> (tenant text, v int);` `ALTER TABLE <name> ENABLE ROW LEVEL SECURITY;` `GRANT SELECT, INSERT, UPDATE, DELETE ON <name> TO app;` and, for every one but `c_i`, `INSERT INTO <name> VALUES ('a', 1), ('b', 2);`
+page: The policies, by the owner:
+page: C0.1 `CREATE POLICY p_s ON c_s FOR SELECT USING (tenant = 'a');`
+page: C0.2 `CREATE POLICY p_all ON c_all FOR ALL USING (tenant = 'a');`
+page: C0.3 `CREATE POLICY p_i ON c_i FOR INSERT WITH CHECK (tenant = 'a');`
+page: C0.4 `CREATE POLICY p_u_read ON c_u FOR SELECT USING (true);` `CREATE POLICY p_u ON c_u FOR UPDATE USING (tenant = 'a') WITH CHECK (v < 100);`
+page: C0.5 `CREATE POLICY p_d_read ON c_d FOR SELECT USING (true);` `CREATE POLICY p_d ON c_d FOR DELETE USING (tenant = 'a');`
+page: C0.6 `CREATE POLICY p_bad_i ON c_i FOR INSERT USING (true);` EXPECTED: refused.
+page: C0.7 `CREATE POLICY p_bad_s ON c_s FOR SELECT WITH CHECK (true);` EXPECTED: refused.
+page: C0.8 `CREATE POLICY p_bad_d ON c_d FOR DELETE WITH CHECK (true);` EXPECTED: refused.
+page: C0.9 `SELECT c.relname, p.polname, p.polcmd, p.polqual IS NOT NULL, p.polwithcheck IS NOT NULL FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid ORDER BY 1, 2;` EXPECTED: exactly seven lines: `c_all|p_all|*|t|f`, `c_d|p_d|d|t|f`, `c_d|p_d_read|r|t|f`, `c_i|p_i|a|f|t`, `c_s|p_s|r|t|f`, `c_u|p_u|w|t|t`, `c_u|p_u_read|r|t|f`.
+page: A SELECT POLICY ALONE (`c_s`), as app:
+page: C1 `SELECT tenant, v FROM c_s ORDER BY 1;` EXPECTED: exactly `a|1`.
+page: C2 `INSERT INTO c_s VALUES ('a', 3);` EXPECTED: refused.
+page: C3 `UPDATE c_s SET v = v;` EXPECTED: exactly `UPDATE 0`.
+page: C4 `DELETE FROM c_s;` EXPECTED: exactly `DELETE 0`.
+page: C5 owner: `SELECT count(*) FROM c_s;` EXPECTED: exactly `2`.
+page: AN ALL POLICY (`c_all`), as app:
+page: C6 `SELECT tenant, v FROM c_all ORDER BY 1;` EXPECTED: exactly `a|1`.
+page: C7 `UPDATE c_all SET v = v;` EXPECTED: exactly `UPDATE 1`.
+page: C8 `INSERT INTO c_all VALUES ('b', 9);` EXPECTED: refused.
+page: C9 `INSERT INTO c_all VALUES ('a', 3);` EXPECTED: exactly `INSERT 0 1`.
+page: C10 `DELETE FROM c_all;` EXPECTED: exactly `DELETE 2`.
+page: C11 owner: `SELECT tenant, v FROM c_all ORDER BY 1, 2;` EXPECTED: exactly `b|2`.
+page: AN INSERT POLICY ALONE (`c_i`), as app:
+page: C12 `INSERT INTO c_i VALUES ('a', 1);` EXPECTED: exactly `INSERT 0 1`.
+page: C13 `INSERT INTO c_i VALUES ('b', 2);` EXPECTED: refused.
+page: C14 `SELECT count(*) FROM c_i;` EXPECTED: exactly `0`.
+page: C15 owner: `SELECT tenant, v FROM c_i ORDER BY 1;` EXPECTED: exactly `a|1`.
+page: AN UPDATE POLICY WITH BOTH CLAUSES (`c_u`), as app:
+page: C16 `UPDATE c_u SET v = 5;` EXPECTED: exactly `UPDATE 1`.
+page: C17 `UPDATE c_u SET v = 500 WHERE tenant = 'a';` EXPECTED: refused.
+page: C18 `UPDATE c_u SET v = 7 WHERE tenant = 'b';` EXPECTED: exactly `UPDATE 0`.
+page: C19 `DELETE FROM c_u;` EXPECTED: exactly `DELETE 0`.
+page: C20 owner: `SELECT tenant, v FROM c_u ORDER BY 1;` EXPECTED: exactly two lines, `a|5` and `b|2`.
+page: A DELETE POLICY (`c_d`), as app:
+page: C21 `DELETE FROM c_d;` EXPECTED: exactly `DELETE 1`.
+page: C22 `UPDATE c_d SET v = 9;` EXPECTED: exactly `UPDATE 0`.
+page: C23 owner: `SELECT tenant, v FROM c_d ORDER BY 1;` EXPECTED: exactly `b|2`.
+
+page: ## Part R: when a SELECT policy joins an UPDATE or a DELETE (S-READ)
+page: By the owner: `CREATE TABLE c_r (tenant text, v int);` `INSERT INTO c_r VALUES ('a', 1), ('b', 2);` `ALTER TABLE c_r ENABLE ROW LEVEL SECURITY;` `GRANT SELECT, UPDATE, DELETE ON c_r TO app;` `CREATE POLICY p_r_s ON c_r FOR SELECT USING (tenant = 'a');` `CREATE POLICY p_r_u ON c_r FOR UPDATE USING (true) WITH CHECK (true);` `CREATE POLICY p_r_d ON c_r FOR DELETE USING (true);`
+page: As app, in this order:
+page: R1 `UPDATE c_r SET v = 0;` EXPECTED: exactly `UPDATE 2` (no clause reads a column: the SELECT policy does not join).
+page: R2 `UPDATE c_r SET v = 1 WHERE v = 0;` EXPECTED: exactly `UPDATE 1` (the WHERE reads a column: the SELECT policy joins).
+page: R3 owner: `SELECT tenant, v FROM c_r ORDER BY 1;` EXPECTED: exactly two lines, `a|1` and `b|0`.
+page: R4 `UPDATE c_r SET v = 2 RETURNING tenant;` EXPECTED: exactly two lines, `a` and `UPDATE 1` (the RETURNING reads a column).
+page: R5 `DELETE FROM c_r WHERE v >= 0;` EXPECTED: exactly `DELETE 1`.
+page: R6 owner: `SELECT tenant, v FROM c_r ORDER BY 1;` EXPECTED: exactly `b|0`.
+page: R7 `DELETE FROM c_r;` EXPECTED: exactly `DELETE 1` (no clause reads a column).
+page: R8 owner: `SELECT count(*) FROM c_r;` EXPECTED: exactly `0`.
+
+state 0.2: exactly app|f|f | colr|f|f
+state 0.3: exactly on
+expect R1: exactly UPDATE 2
+expect R2: exactly UPDATE 1
+expect R3: exactly a|1 | b|0
+expect R4: exactly a | UPDATE 1
+expect R5: exactly DELETE 1
+expect R6: exactly b|0
+expect R7: exactly DELETE 1
+expect R8: exactly 0

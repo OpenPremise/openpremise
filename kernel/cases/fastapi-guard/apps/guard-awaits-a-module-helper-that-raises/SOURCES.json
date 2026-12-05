@@ -1,0 +1,23 @@
+{
+ "app/main.py": [
+  "from fastapi import Depends, FastAPI, HTTPException, Request",
+  "",
+  "app = FastAPI()",
+  "",
+  "",
+  "async def check(request: Request):",
+  "    if request.headers.get(\"x-key\") is None:",
+  "        raise HTTPException(status_code=401, detail=\"no key\")",
+  "",
+  "",
+  "async def guard(request: Request):",
+  "    await check(request)",
+  "    return \"ok\"",
+  "",
+  "",
+  "@app.get(\"/items\")",
+  "async def items(user=Depends(guard)):",
+  "    return {}",
+  ""
+ ]
+}

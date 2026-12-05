@@ -1,0 +1,338 @@
+[
+  {
+    "id": "alb-tls13-hybrid-fallback",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"\n}\n",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "alb-fips-hybrid-fallback",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09\"\n}\n",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "alb-tls12-hybrid",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-TLS13-1-2-PQ-2025-09\"\n}\n",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "alb-tls13-classical",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-2021-06\"\n}\n",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "alb-legacy",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-2016-08\"\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "alb-forged-policy",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2099-09\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-embedded-policy",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"copied_ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-template-policy",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTPS\"\n  ssl_policy = \"${local.policy}\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-http-unrelated-policy",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\n  protocol = \"HTTP\"\n  ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-policy-variable",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\nprotocol = \"HTTPS\"\nssl_policy = var.policy\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-policy-omitted",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\nprotocol = \"HTTPS\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-policy-in-nested-action",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\nprotocol = \"HTTPS\"\ndefault_action { ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\" }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-policy-shadowed",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\nprotocol = \"HTTPS\"\nssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"\nssl_policy = \"ELBSecurityPolicy-2016-08\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-resource-disabled",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\ncount = 0\nprotocol = \"HTTPS\"\nssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-commented-policy",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\nprotocol = \"HTTPS\"\n# ssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-unknown-resource",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener_rule\" \"edge\" {\nprotocol = \"HTTPS\"\nssl_policy = \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cloudfront-tls13-protocol-only",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_cloudfront_distribution\" \"edge\" {\nviewer_certificate {\n minimum_protocol_version = \"TLSv1.3_2025\"\n}\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cloudfront-default-cert-override",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_cloudfront_distribution\" \"edge\" {\nviewer_certificate {\n cloudfront_default_certificate = true\n minimum_protocol_version = \"TLSv1.3_2025\"\n}\n}\n",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "cloudfront-tls12",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_cloudfront_distribution\" \"edge\" {\nviewer_certificate {\n minimum_protocol_version = \"TLSv1.2_2025\"\n}\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cloudfront-origin-policy-only",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_cloudfront_distribution\" \"edge\" {\norigin {\n minimum_protocol_version = \"TLSv1.3_2025\"\n}\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cloudfront-viewer-variable",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_cloudfront_distribution\" \"edge\" {\nviewer_certificate {\n minimum_protocol_version = var.policy\n}\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "acm-default-rsa",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_acm_certificate\" \"edge\" {\ndomain_name = \"example.test\"\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "acm-ec",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_acm_certificate\" \"edge\" {\nkey_algorithm = \"EC_prime256v1\"\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "acm-imported-key-material",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_acm_certificate\" \"edge\" {\nprivate_key = \"example-data\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "acm-unsupported-dsa",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_acm_certificate\" \"edge\" {\nkey_algorithm = \"ML_DSA_65\"\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "acm-variable",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_acm_certificate\" \"edge\" {\nkey_algorithm = var.key\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-alb-hybrid",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::ElasticLoadBalancingV2::Listener\", \"Properties\": {\"Protocol\": \"HTTPS\", \"SslPolicy\": \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"}}}}",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-alb-conditional",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::ElasticLoadBalancingV2::Listener\", \"Properties\": {\"Protocol\": \"HTTPS\", \"SslPolicy\": \"ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\"}, \"Condition\": \"EnableEdge\"}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-alb-intrinsic",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::ElasticLoadBalancingV2::Listener\", \"Properties\": {\"Protocol\": \"HTTPS\", \"SslPolicy\": {\"Ref\": \"SecurityPolicy\"}}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-alb-dynamic-reference",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::ElasticLoadBalancingV2::Listener\", \"Properties\": {\"Protocol\": \"HTTPS\", \"SslPolicy\": \"{{resolve:ssm:listenerPolicy}}\"}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-cloudfront-upstream-only",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::CloudFront::Distribution\", \"Properties\": {\"DistributionConfig\": {\"Origins\": [{\"OriginSSLProtocols\": [\"TLSv1.3\"]}]}}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-cloudfront-tls11",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::CloudFront::Distribution\", \"Properties\": {\"DistributionConfig\": {\"ViewerCertificate\": {\"MinimumProtocolVersion\": \"TLSv1.1_2016\"}}}}}}",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cfn-cloudfront-tls13",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::CloudFront::Distribution\", \"Properties\": {\"DistributionConfig\": {\"ViewerCertificate\": {\"MinimumProtocolVersion\": \"TLSv1.3_2025\"}}}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-cloudfront-cloud-default",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::CloudFront::Distribution\", \"Properties\": {\"DistributionConfig\": {\"ViewerCertificate\": {\"MinimumProtocolVersion\": \"TLSv1.3_2025\", \"CloudFrontDefaultCertificate\": true}}}}}}",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-acm-classical",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::CertificateManager::Certificate\", \"Properties\": {\"DomainName\": \"viewer.example.test\", \"KeyAlgorithm\": \"RSA_2048\"}}}}",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cfn-acm-omitted",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::CertificateManager::Certificate\", \"Properties\": {\"DomainName\": \"viewer.example.test\"}}}}",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cfn-acm-reference",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::CertificateManager::Certificate\", \"Properties\": {\"KeyAlgorithm\": {\"Ref\": \"Algorithm\"}}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-pca-distinct",
+    "kind": "aws-edge-cfn",
+    "source": "{\"Resources\": {\"Edge\": {\"Type\": \"AWS::ACMPCA::CertificateAuthority\", \"Properties\": {\"KeyAlgorithm\": \"ML_DSA_65\"}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-yaml-alb",
+    "kind": "aws-edge-cfn-yaml",
+    "source": "Resources:\n  Edge:\n    Type: AWS::ElasticLoadBalancingV2::Listener\n    Properties:\n      Protocol: HTTPS\n      SslPolicy: ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\n",
+    "expected": "transition",
+    "adversarial": false
+  },
+  {
+    "id": "cfn-yaml-tag",
+    "kind": "aws-edge-cfn-yaml",
+    "source": "Resources:\n  Edge:\n    Type: AWS::ElasticLoadBalancingV2::Listener\n    Properties:\n      Protocol: HTTPS\n      SslPolicy: !Ref ListenerPolicy\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-json-later-duplicate",
+    "kind": "aws-edge-cfn-json",
+    "source": "{\"Resources\":{\"Edge\":{\"Type\":\"AWS::CertificateManager::Certificate\",\"Properties\":{\"KeyAlgorithm\":\"RSA_2048\",\"KeyAlgorithm\":\"ML_DSA_65\"}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-macro",
+    "kind": "aws-edge-cfn-json",
+    "source": "{\"Transform\": \"Macro\", \"Resources\": {\"Edge\": {\"Type\": \"AWS::CertificateManager::Certificate\", \"Properties\": {\"KeyAlgorithm\": \"RSA_2048\"}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cfn-json-rejects-yaml",
+    "kind": "aws-edge-cfn-json",
+    "source": "Resources:\n  Edge:\n    Type: AWS::ElasticLoadBalancingV2::Listener\n    Properties:\n      Protocol: HTTPS\n      SslPolicy: ELBSecurityPolicy-TLS13-1-3-PQ-2025-09\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-same-line-assignments",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" { protocol = \"HTTPS\" ssl_policy = \"ELBSecurityPolicy-2016-08\" }",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "alb-same-line-inner-assignments",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_lb_listener\" \"edge\" {\nprotocol = \"HTTPS\" ssl_policy = \"ELBSecurityPolicy-2016-08\"\n}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "acm-single-line-single-argument",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_acm_certificate\" \"edge\" { domain_name = \"test.example\" }",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cloudfront-inline-single-argument",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_cloudfront_distribution\" \"edge\" {\n viewer_certificate { minimum_protocol_version = \"TLSv1.2_2025\" }\n} ",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cloudfront-inline-multiple-arguments",
+    "kind": "aws-edge-tf",
+    "source": "resource \"aws_cloudfront_distribution\" \"edge\" {\n viewer_certificate { minimum_protocol_version = \"TLSv1.2_2025\" cloudfront_default_certificate = false }\n} ",
+    "expected": "unknown",
+    "adversarial": true
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "schema": "assure-core.vocab.evaluator-caps/v1",
+  "rule": "each cap binds to the evaluator; nothing reads a figure of this file at run time: the evaluator takes each bound from its own code, and this file states it as data; exactly one of value and value_text carries a cap's figure, the other null or absent: value, a JSON integer, not negative, or value_text, its decimal text (digits only: no sign, no blank, no leading zero, no exponent); a figure above the safe integer range of the document form takes value_text, with value null; a reader that takes value_text reads it as an integer of its own language or as text, never as a floating number",
+  "scope_note": "the value form's two bounds, the constants of kernel/src/eval/values.rs",
+  "caps": [
+    {"id": "value.string_bytes", "lean": "valueStringBytes", "reader": "evaluator", "constant": "STRING_MAX_BYTES", "value": 4096, "unit": "bytes", "exhaustion": "a fact's string value of more than STRING_MAX_BYTES bytes is refused, code string_over_bound (`check_value`)", "source": "kernel/src/eval/values.rs, the constant STRING_MAX_BYTES"},
+    {"id": "value.integer_magnitude", "lean": "valueIntegerMagnitude", "reader": "evaluator", "constant": "INTEGER_MAX_MAGNITUDE", "value": null, "value_text": "9223372036854775807", "unit": "magnitude", "exhaustion": "a fact's integer value whose magnitude is more than INTEGER_MAX_MAGNITUDE is refused, code integer_over_bound (`check_value`); the load refuses a cmp bound outside it, code bound_outside_form (`check_predicate_in`), and an integer literal outside it, code literal_not_integer (`literal_fits`); the test, `int_in_bounds`, takes one leading minus off and holds the magnitude to INTEGER_MAX_MAGNITUDE, so -9223372036854775808 is outside the bound and is refused", "source": "kernel/src/eval/values.rs, the constant INTEGER_MAX_MAGNITUDE"}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+ "requirements.txt": [
+  "Django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  ""
+ ],
+ "webapp/patch.py": [
+  "import webapp.views as v",
+  "[v][0].lr = lambda f: f",
+  ""
+ ],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-key-not-used\"",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.middleware.security.SecurityMiddleware\",",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.middleware.common.CommonMiddleware\",",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.http import HttpResponse",
+  "from django.urls import path",
+  "from webapp import views",
+  "",
+  "def open_view(request):",
+  "    return HttpResponse(\"open\")",
+  "",
+  "views.inside = open_view",
+  "",
+  "urlpatterns = [",
+  "    path(\"inside/\", views.inside),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required as lr",
+  "from django.http import HttpResponse",
+  "import webapp.patch",
+  "",
+  "@lr",
+  "def inside(request):",
+  "    return HttpResponse(\"ok\")",
+  ""
+ ],
+ "SHA256SUMS": [
+  "04a645d46ee1dd46d8ee6806ffc6f66c9131cacd6303177cfe86c0ec2038dbec  webapp/views.py",
+  "0c02e3cff25f63be2bda6262354738a81f4a2dda1efb210554d7c081e792a712  webapp/urls.py",
+  "2d4e35d554ebe9368c86e4f09506f8058f92fc2138bda0699e5ee0214d2e5f82  webapp/patch.py",
+  "7e2f5f524fad955fb8988981c922f7686b2b937eb5536bfc608b4e9c30882e53  declaration.json",
+  "a22b57a9a05d4ad2691b618a56b6b2f32f5e581400ef4cb5028b7cadf9826bbf  webapp/settings.py",
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  webapp/__init__.py",
+  "f3d41ee6dd0ce52c8c7ad0a4aaf700e86d77143858581cb96533c006f21c80dd  requirements.txt"
+ ]
+}

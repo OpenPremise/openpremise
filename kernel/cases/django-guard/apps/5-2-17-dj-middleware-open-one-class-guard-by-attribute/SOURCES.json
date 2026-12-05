@@ -1,0 +1,103 @@
+{
+ "SHA256SUMS": [
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  app/__init__.py",
+  "070a321ac2d94defaa6f7969de2b37a3ec51fc401518979e016a1ec5b65cc94e  app/extras.py",
+  "b53d698b4c8b759cd49997ae8e55ae45241e1ad9568d7d6400a03892fbbfc886  app/settings.py",
+  "9aac928f6b17564deba4d81f9fac5e42fe3cb72f18f393070b554f3256850d35  app/urls.py",
+  "8d024cd8414acba6471c79302fff9d1c36348c4498832e80dd2a01119d84495e  app/views.py",
+  "df162dcd91650583817b36e62977721a97033ac6bd1f3793e03f97a63ccb2c57  app/wsgi.py",
+  "bd69a67f5a83fbaa9c67e112098f7391172805b0fbfc670eef7a0be25b1b96a8  declaration.json",
+  "332718ff130cf791f54e24b0fe97a03b9fd098f78749f0e6e2b248d0e72006c0  requirements.md",
+  "56cbd1c0a43496327d9af1bf231abd19bb1b0e2f0a14734319fe3108dda90b13  requirements.txt",
+  ""
+ ],
+ "app/__init__.py": [
+  ""
+ ],
+ "app/extras.py": [
+  "def configure(space):",
+  "    space[\"SITE_LABEL\"] = \"site one\"",
+  "",
+  "",
+  "class Member:",
+  "    is_authenticated = True",
+  "    is_active = True",
+  "    is_anonymous = False",
+  "",
+  "",
+  "class AsMember:",
+  "    def __init__(self, get_response):",
+  "        self.get_response = get_response",
+  "",
+  "    def __call__(self, request):",
+  "        request.user = Member()",
+  "        return self.get_response(request)",
+  ""
+ ],
+ "app/settings.py": [
+  "import os",
+  "",
+  "SECRET_KEY = os.environ[\"DJANGO_SECRET_KEY\"]",
+  "DEBUG = False",
+  "ALLOWED_HOSTS = [\"localhost\"]",
+  "ROOT_URLCONF = \"app.urls\"",
+  "LOGIN_URL = \"/enter/\"",
+  "",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  "",
+  "MIDDLEWARE = [",
+  "    \"app.extras.AsMember\",",
+  "]",
+  "",
+  "SESSION_ENGINE = \"django.contrib.sessions.backends.signed_cookies\"",
+  "SESSION_COOKIE_AGE = 1209600",
+  ""
+ ],
+ "app/urls.py": [
+  "from django.urls import path",
+  "",
+  "from app import views",
+  "",
+  "urlpatterns = [",
+  "    path(\"account/\", views.account_page),",
+  "    path(\"reports/\", views.reports_page),",
+  "]",
+  ""
+ ],
+ "app/views.py": [
+  "import django.contrib.auth.decorators as signin",
+  "",
+  "",
+  "@signin.login_required",
+  "def account_page(request):",
+  "    raise RuntimeError(\"the account view was entered\")",
+  "",
+  "",
+  "@signin.login_required",
+  "def reports_page(request):",
+  "    raise RuntimeError(\"the reports view was entered\")",
+  ""
+ ],
+ "app/wsgi.py": [
+  "import os",
+  "",
+  "from django.core.wsgi import get_wsgi_application",
+  "",
+  "os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"app.settings\")",
+  "",
+  "application = get_wsgi_application()",
+  ""
+ ],
+ "requirements.md": [
+  "- R1 [auth]: No route outside the declared public routes is enabled for the anonymous principal in the initial state.",
+  ""
+ ],
+ "requirements.txt": [
+  "Django==5.2.17",
+  ""
+ ]
+}

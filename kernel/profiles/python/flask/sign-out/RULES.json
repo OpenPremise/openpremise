@@ -1,0 +1,673 @@
+[
+ {
+  "rule_id": "flask_signout_route",
+  "profile": "python-flask",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 3,
+  "input_kind": [
+   "flask.signout"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "flask.signout",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 0,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_missing"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_uncleared"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_role_guarded"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_listing_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "route_form_unread"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_form_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "signout_form_unread"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_revocation_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "state_after_signout_not_shown"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_backend_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_interface_replaced"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_hook_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "state_written_before_view"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_writer_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_model_unread"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "signout_withheld"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_model_outside_two_states"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "AUTH-4"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "flaska.q_signout",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "flask_signout_obligation",
+  "profile": "python-flask",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 2,
+  "source_order": 4,
+  "input_kind": [
+   "flaska.q_signout"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "flaska.q_signout",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 0,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "factory_external_call_not_stated"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "factory_external_call_not_stated"
+     },
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_guard_of_a_read_form"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_guard_of_a_read_form"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "public_list_outside_plain_form"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "public_list_outside_plain_form"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "public_comparison_not_stated"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "public_comparison_not_stated"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "public_row_matches_several_rules"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "public_row_matches_several_rules"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "state_written_before_view"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "state_written_before_view"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "session_interface_replaced"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_interface_replaced"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "run_mode_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "run_mode_unread"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_parameters_outside_rule"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_parameters_outside_rule"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "view_kind_outside_the_rows"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "view_kind_outside_the_rows"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "guard_form_outside_subset"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "guard_form_outside_subset"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "refusal_form_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "refusal_form_unread"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "route_form_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "route_form_unread"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_signout_view_declared"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_signout_view_declared"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "session_model_outside_two_states"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_model_outside_two_states"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "signout_not_registered_once"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "signout_not_registered_once"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "signout_form_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "signout_form_unread"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "state_after_signout_not_shown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "state_after_signout_not_shown"
+     },
+     {
+      "rank": 19,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "session_model_unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "session_model_unread"
+     },
+     {
+      "rank": 20,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "folder_not_a_tried_application"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "folder_not_a_tried_application"
+     },
+     {
+      "rank": 21,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds_on_assumed_machinery"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds_on_assumed_machinery"
+     },
+     {
+      "rank": 22,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds_on_stated_machinery_and_factory_calls"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds_on_stated_machinery_and_factory_calls"
+     },
+     {
+      "rank": 23,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds_on_stated_machinery"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds_on_stated_machinery"
+     },
+     {
+      "rank": 24,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds_on_stated_factory_calls"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds_on_stated_factory_calls"
+     },
+     {
+      "rank": 25,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 26,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "AUTH-4"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "flask_signout_route",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "obligation"
+        },
+        "from_field": null,
+        "literal": "AUTH-4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "flaska.signout_obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

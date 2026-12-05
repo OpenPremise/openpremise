@@ -1,0 +1,85 @@
+{
+  "schema": "assure-core.proposer.pointers/v1",
+  "stack": "python/flask",
+  "old_core": {
+    "path": "assure/checkers/identity/proposal/python_flask.py",
+    "commit": "668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "sha256": "d6aa4e71cc89167441bf5b9b5d24e345db33d483fdfa5d15f6af505b1665fd74"
+  },
+  "rules": [
+    {
+      "id": "build-join-raw-keys",
+      "rule": "A pointer is formed by joining raw keys with a slash and is never escaped on construction.",
+      "separator": "/",
+      "escaped_on_construction": false,
+      "templates": [
+        {
+          "template": "/guards/{i}/library/{sub}",
+          "fstring": true,
+          "cite": "assure/checkers/identity/proposal/python_flask.py:3534 at 668d7a3e"
+        },
+        {
+          "template": "/guards/{i}/{k}",
+          "fstring": true,
+          "cite": "assure/checkers/identity/proposal/python_flask.py:3536 at 668d7a3e"
+        }
+      ],
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3531-3536 at 668d7a3e"
+    },
+    {
+      "id": "decode-tokens",
+      "rule": "To decode a pointer, split it on the slash, drop the first token, then replace ~1 with / in each token, then ~0 with ~, in that order.",
+      "split": "/",
+      "drop_first_token": true,
+      "decode_order": [
+        "~1 -> /",
+        "~0 -> ~"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3342-3343 at 668d7a3e"
+    },
+    {
+      "id": "resolve",
+      "rule": "A pointer resolves when every decoded token names a node: a dict token must be a key, a list token must be ASCII digits with no leading zero (the token 0 allowed) and in range; any other token does not resolve.",
+      "decode_order": [
+        "~1 -> /",
+        "~0 -> ~"
+      ],
+      "dict_token": "must be a key of the dict",
+      "list_token": {
+        "ascii_digits": true,
+        "leading_zero": "refused except the token 0",
+        "in_range": "int(tok) < len(node)"
+      },
+      "otherwise": false,
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3429-3441 at 668d7a3e"
+    },
+    {
+      "id": "source-value-locator",
+      "rule": "A source value is the path and line joined by a colon.",
+      "locator": {
+        "template": "{mod.rel}:{line}",
+        "fstring": true,
+        "cite": "assure/checkers/identity/proposal/python_flask.py:298 at 668d7a3e"
+      },
+      "cite": "assure/checkers/identity/proposal/python_flask.py:297-298 at 668d7a3e"
+    },
+    {
+      "id": "source-value-unread",
+      "rule": "A leaf whose line was not read has the source value unread.",
+      "value": "unread",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3474 at 668d7a3e"
+    },
+    {
+      "id": "final-filter-resolving-sources",
+      "rule": "Sources keep every key whose pointer resolves in the declaration, containers included, and are never filled for a missing leaf; the filter runs before repair and again after it.",
+      "keeps": "every pointer that resolves, containers included",
+      "fills_missing_leaves": false,
+      "applied": [
+        "before repair",
+        "after repair"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3601 at 668d7a3e",
+      "second_cite": "assure/checkers/identity/proposal/python_flask.py:3603 at 668d7a3e"
+    }
+  ]
+}

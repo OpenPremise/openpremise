@@ -1,0 +1,260 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-PYJWT-CLAIMS-TIME",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "2.15.1",
+      "row": {
+        "alias": "P-LIB-PYJWT-CLAIMS-TIME-2-15-1",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+        },
+        "id": "e23565a1819be0ffc86978dbda663a267fab185387a1b294db3cae81e07a54b5",
+        "proof": null,
+        "scope": "library/pypi/PyJWT",
+        "source": "proposed library row; the statement is written from the cited lines of this release",
+        "statement": "C0. The statement speaks of one part of a call _validate_claims(payload, options, audience, issuer, subject, leeway) on a PyJWT instance: the clock's reading and the three time checks that follow it. That part begins when the call that checks the required claims has returned, and it ends either with an exception raised in one of the three helpers, which nothing in _validate_claims catches, or by reaching the issuer check, the step that follows the expiry check. In the function's order of steps this part stands fourth: after the leeway conversion, the audience type test and the required claims, and before the issuer, audience, subject and id checks. The payload is a dict as the standard library's JSON parser returns one for an object, so its keys are str and each value is of one of seven kinds: a dict, a list, a str, an int, a float, a bool or None. Only its members \"iat\", \"nbf\" and \"exp\" are read, and each is taken by its kind: absent; an int that is not a bool; or a present value of another kind. options is a dict holding the keys \"verify_iat\", \"verify_nbf\" and \"verify_exp\"; each of the three flags is a value of one of the same seven kinds and is read by its truth value. leeway is an int that is not a bool, and is 0 when the caller leaves it out. The clock's one reading is a finite float; it is taken as given, as the exact rational that float stands for, p/d with d at least 1. What int answers for a present value that is not an int is taken as given too, and the statement speaks only of calls in which each such answer is an int returned or an instance of ValueError, TypeError or OverflowError raised, a subclass included. The statement also speaks only of calls in which int gives one value one answer at each of its calls. The statement also speaks only of calls in which the two float sums the helpers compute, the reading plus the leeway and the reading minus the leeway, are exact: each, as the interpreter computes it in floats, has the value of the exact sum or difference of the reading and the leeway. The interpreter compares an int with a float by their exact values, so each comparison below is one of an integer n with a rational, and n against p/d plus or minus the leeway is n times d against p plus or minus the leeway times d. InvalidIssuedAtError, ImmatureSignatureError, DecodeError and ExpiredSignatureError are the library's classes of those names, each a direct subclass of the library's base class for a failed decode, InvalidTokenError, which is a subclass of PyJWTError and through it of Exception, and none of the other three is a subclass of DecodeError. Clauses 1 to 3 speak of every call inside this part; clauses 4 to 10 stand in the order the call runs its tests, and each of them speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The clock is read once, by datetime.now(tz=timezone.utc).timestamp(), in which now is passed the one argument tz, the constant timezone.utc, the UTC time zone, and timestamp is passed none, before the first of the three gates tests for its key and whether or not any check will run, and that one reading is handed unchanged to every check that runs. C2. The three checks stand in the order issued-at, not-before, expiry, with nothing between them, and each is reached only where no earlier one has raised and then runs exactly when its key (\"iat\", \"nbf\", \"exp\") is in the payload and its flag (options[\"verify_iat\"], options[\"verify_nbf\"], options[\"verify_exp\"]) is true, so that a claim whose check does not run is neither converted nor compared and refuses nothing. C3. A check that runs first converts its claim by int, and the conversion of an int that is not a bool is that int itself. C4. When the issued-at check runs and the conversion raises an instance of ValueError, TypeError or OverflowError, InvalidIssuedAtError is raised with the message \"Issued At claim (iat) must be an integer.\" C5. Otherwise, when the issued-at check runs and the converted integer is greater than the reading plus the leeway, ImmatureSignatureError is raised with the message \"The token is not yet valid (iat)\", and an integer equal to that sum passes. C6. Otherwise, when the not-before check runs and the conversion raises an instance of ValueError, TypeError or OverflowError, DecodeError is raised with the message \"Not Before claim (nbf) must be an integer.\" C7. Otherwise, when the not-before check runs and the converted integer is greater than the reading plus the leeway, ImmatureSignatureError is raised with the message \"The token is not yet valid (nbf)\", and an integer equal to that sum passes. C8. Otherwise, when the expiry check runs and the conversion raises an instance of ValueError, TypeError or OverflowError, DecodeError is raised with the message \"Expiration Time claim (exp) must be an integer.\" C9. Otherwise, when the expiry check runs and the converted integer is less than or equal to the reading minus the leeway, ExpiredSignatureError is raised with the message \"Signature has expired\", so that an integer equal to that difference is refused. C10. Otherwise no exception is raised and control reaches the issuer check, the step that follows the expiry check.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "12-22"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "384-424"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "478-478"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "482-482"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "493-493"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "496-496"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "507-507"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "512-512"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "9-12"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-18"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "28-31"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "47-50"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "53-56"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "8-8"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "401-401"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "404-404"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "407-407"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "410-410"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "470-475"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "485-490"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "499-504"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "403-410"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "477-477"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "492-492"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "506-506"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "476-481"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "47-50"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "482-483"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "53-56"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "491-494"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-18"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "496-497"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "53-56"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "505-510"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-18"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "512-513"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "28-31"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "403-412"
+        }
+      ]
+    }
+  ]
+}

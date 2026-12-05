@@ -1,0 +1,32 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "import functools",
+  "import hmac",
+  "from flask import Flask, abort, request",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "EXPECTED = \"case-placeholder-token\"",
+  "",
+  "def require_api_token(fn):",
+  "    @functools.wraps(fn)",
+  "    def wrapper(*args, **kwargs):",
+  "        hdr = request.headers.get(\"Authorization\", \"\")",
+  "        if not hdr.startswith(\"Bearer \"):",
+  "            abort(401)",
+  "        tok = hdr.split(\" \", 1)[1]",
+  "        if not hmac.compare_digest(tok, EXPECTED):",
+  "            abort(401)",
+  "        return fn(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "@app.route(\"/api/metrics\")",
+  "@require_api_token",
+  "def metrics():",
+  "    return {\"ok\": True}",
+  ""
+ ]
+}

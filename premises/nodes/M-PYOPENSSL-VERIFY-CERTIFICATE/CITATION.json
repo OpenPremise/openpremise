@@ -1,0 +1,540 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-PYOPENSSL-VERIFY-CERTIFICATE",
+  "lean": {
+    "file": "grammar/PyopensslVerifyCertificate.lean",
+    "module": "grammar.PyopensslVerifyCertificate",
+    "namespace": "Assure.PyopensslVerifyCertificate",
+    "sha256": "d9d113878dfef8ad58d4462ef3ef447967a57c25dfeafa6665b464eb0ba04413",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "pyopenssl"
+  },
+  "surface": "what the expression `X509StoreContext(store, certificate, chain).verify_certificate()` of `OpenSSL.crypto` does: the constructor's check of the untrusted chain and the stack it builds from it, the one question `verify_certificate` puts to OpenSSL's path validation, and the rule by which that answer becomes a return of None or an `X509StoreContextError` with its message and its list of errors",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of the expression `X509StoreContext(store, certificate, chain).verify_certificate()`, a construction followed by one call of `verify_certificate` on the object the constructor returned, with nothing done to the object or to the store between them. `store` is an instance of `X509Store` as its constructor returns it, whatever certificates, revocation lists, flags or time have been put in it before the construction; `certificate` is an instance of `X509` as the library's own functions make one; `chain` is None or an object of class exactly `list`, each element of which is an instance of `X509`, a subclass included, or an object of any other class; of `certificate` and of each element of `chain` that is an instance of `X509`, each read that the cited lines make of its `_x509` member returns the object that the library's own function that made it set there, and raises nothing, and the read of `_store` on `store` returns the object its constructor set, and raises nothing. The model names the store and each certificate by a number the case gives it. What OpenSSL's path validation answers, the store context's error code and error depth after it, and the error string for a code are taken as given. The two reads of the error code that the method makes on one store context give one answer. Every allocation and reference call of the cited lines succeeds: the new stack, each reference and push, the new store context and its initialisation. A push puts its certificate after those pushed before it, so that the stack holds the certificates pushed, in the order of the pushes. Where the validation's answer is 0 or below, the error string is a text that decodes as UTF-8, and the copy of the store context's current certificate is made and wrapped without an exception. `TypeError` is the interpreter's own; `X509StoreContextError` is the module's class of that name, a subclass of `Exception` and of no other class of the module, whose constructor passes the message on unchanged, so the text of the exception is its message. Clauses 1 to 3 are the constructor's and clauses 4 to 6 the call's, in the order they run, and each of clauses 3 to 6 speaks only of an expression that no earlier clause has ended. Each sentence of this clause that says something is so of an evaluation of the expression, of the process that evaluation is made in, or of an answer that evaluation is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of evaluations of which each is so, and says nothing of any other evaluation."
+    },
+    {
+      "clause": "C1",
+      "text": "The constructor keeps the store and the certificate, and when `chain` is None or of length zero the stack it keeps is NULL."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise, at the first element of `chain`, in its order, that is no instance of `X509`, the constructor raises `TypeError` with the message \"One of the elements is not an X509 instance\", so that the expression ends there and nothing is validated."
+    },
+    {
+      "clause": "C3",
+      "text": "Otherwise the constructor makes a new stack and pushes onto it the certificate of each element of `chain`, in the order of `chain`, a certificate that occurs twice being pushed twice, and that stack is the one it keeps."
+    },
+    {
+      "clause": "C4",
+      "text": "`verify_certificate` calls `_verify_certificate`, which makes a new store context, initialises it with the store, the certificate and the stack the constructor kept, and asks `X509_verify_cert` once on it."
+    },
+    {
+      "clause": "C5",
+      "text": "When that answer is 0 or below, `X509StoreContextError` is raised out of `verify_certificate`, whose message is the error string for the store context's error code, decoded as UTF-8, and whose `errors` is the list of that error code, the store context's error depth and that message, in this order."
+    },
+    {
+      "clause": "C6",
+      "text": "When that answer is above 0, `verify_certificate` returns None."
+    }
+  ],
+  "releases": [
+    {
+      "release": "26.4.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/3f/e8/7325d258199b159eb2c03fe32107533e2832e70e63f4fb88a6aa00023201/pyopenssl-26.4.0.tar.gz",
+        "sha256": "28dfcce0162b9211413e26dfbfdf1d24317fbeba18fc93c12400a1856b2a0bc7",
+        "registry_digest": "sha256:28dfcce0162b9211413e26dfbfdf1d24317fbeba18fc93c12400a1856b2a0bc7"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "781-781"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1300-1302"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1456-1470"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1473-1473"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1489-1497"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1514-1514"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1515-1515"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1522-1522"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1523-1525"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1538-1542"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1550-1552"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1564-1566"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1568-1571"
+        },
+        {
+          "clause": "C1",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1489-1497"
+        },
+        {
+          "clause": "C1",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1511-1512"
+        },
+        {
+          "clause": "C2",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1518-1527"
+        },
+        {
+          "clause": "C3",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1489-1497"
+        },
+        {
+          "clause": "C3",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1514-1516"
+        },
+        {
+          "clause": "C3",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1518-1527"
+        },
+        {
+          "clause": "C4",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1590-1600"
+        },
+        {
+          "clause": "C4",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1555-1573"
+        },
+        {
+          "clause": "C5",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1574-1575"
+        },
+        {
+          "clause": "C5",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1529-1553"
+        },
+        {
+          "clause": "C5",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1456-1470"
+        },
+        {
+          "clause": "C6",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1574-1574"
+        },
+        {
+          "clause": "C6",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1577-1577"
+        },
+        {
+          "clause": "C6",
+          "file": "pyopenssl-26.4.0/src/OpenSSL/crypto.py",
+          "sha256": "3917cbd0336a0440680742eef261d7eb7e13d02cc1c19e460a926f75e8e4ecbf",
+          "lines": "1590-1600"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    },
+    {
+      "release": "25.3.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/80/be/97b83a464498a79103036bc74d1038df4a7ef0e402cfaf4d5e113fb14759/pyopenssl-25.3.0.tar.gz",
+        "sha256": "c981cb0a3fd84e8602d7afc209522773b94c1c2446a3c710a75b06fe1beae329",
+        "registry_digest": "sha256:c981cb0a3fd84e8602d7afc209522773b94c1c2446a3c710a75b06fe1beae329"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1199-1199"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1726-1728"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1882-1896"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1899-1899"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1915-1923"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1940-1940"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1941-1941"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1948-1948"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1949-1951"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1964-1968"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1976-1978"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1990-1992"
+        },
+        {
+          "clause": "C0",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1994-1997"
+        },
+        {
+          "clause": "C1",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1915-1923"
+        },
+        {
+          "clause": "C1",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1937-1938"
+        },
+        {
+          "clause": "C2",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1944-1953"
+        },
+        {
+          "clause": "C3",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1915-1923"
+        },
+        {
+          "clause": "C3",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1940-1942"
+        },
+        {
+          "clause": "C3",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1944-1953"
+        },
+        {
+          "clause": "C4",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "2016-2026"
+        },
+        {
+          "clause": "C4",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1981-1999"
+        },
+        {
+          "clause": "C5",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "2000-2001"
+        },
+        {
+          "clause": "C5",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1955-1979"
+        },
+        {
+          "clause": "C5",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "1882-1896"
+        },
+        {
+          "clause": "C6",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "2000-2000"
+        },
+        {
+          "clause": "C6",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "2003-2003"
+        },
+        {
+          "clause": "C6",
+          "file": "pyopenssl-25.3.0/src/OpenSSL/crypto.py",
+          "sha256": "2b16d7022b52243310a59d1db03db9a2c9ef830aab590de6d5830ae6e2f31215",
+          "lines": "2016-2026"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.PyopensslVerifyCertificate.VerifiesCertificate",
+    "function": "Assure.PyopensslVerifyCertificate.verifyCertificate",
+    "join": "Assure.PyopensslVerifyCertificate.verifyCertificate_iff",
+    "domain": "Assure.PyopensslVerifyCertificate.inDomain",
+    "asked": "Assure.PyopensslVerifyCertificate.verifyCertificateAsked",
+    "asked_sound": "Assure.PyopensslVerifyCertificate.verifyCertificateAsked_sound",
+    "asked_total": "Assure.PyopensslVerifyCertificate.verifyCertificateAsked_total",
+    "entry": "Assure.PyopensslVerifyCertificate.verifyCertificateRun",
+    "entry_sound": "Assure.PyopensslVerifyCertificate.verifyCertificateRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "the validation: what `X509_verify_cert` decides for a store, a certificate and an untrusted stack: chain building, signatures, validity periods, basic constraints, revocation lists and the store's flags, in OpenSSL's C code inside the compiled binding of the `cryptography` distribution, which is not among the inputs (the parameter `verify`, read at 26.4.0 line 1573, 25.3.0 line 1999)",
+      "work": "a model of X.509 path validation as the OpenSSL release bundled in the pinned `cryptography` wheel performs it, read from that release's source, with a theorem that puts its function in this parameter's place"
+    },
+    {
+      "what": "the error code and the error depth: what the store context holds after a validation that answered 0 or below (the parameters `code` and `depth`, read at 26.4.0 lines 1540, 1544 and 1545, 25.3.0 lines 1966, 1970 and 1971)",
+      "work": "the same model of path validation, extended with the error state it leaves"
+    },
+    {
+      "what": "the error string: which text the OpenSSL release gives for each code, that the pointer it returns is not NULL, and that the text decodes as UTF-8; clause 0 takes the last two as given, and a case in which either failed ends in another exception than clause 5's, is reported and is not counted as agreement (the parameter `text`, at 26.4.0 lines 1538-1542, 25.3.0 lines 1964-1968)",
+      "work": "that release's table of strings for the codes, as data the kernel reads, with a gate that reads it against the bytes"
+    },
+    {
+      "what": "the second read of the error code: the library reads it twice, once for the message and once for the first member of `errors`, and the model reads it once; a case in which the two reads were answered differently is void (26.4.0 lines 1540 and 1544, 25.3.0 lines 1966 and 1970)",
+      "work": "a statement from the model of path validation that the error state does not change between the reads"
+    },
+    {
+      "what": "the validation's answer below 0: which answers below 0 the OpenSSL release gives, and for what, is not read, its code not being among the inputs; every parameter is recorded and never set, so a case holds such an answer only where the validation gives one, and no listed class is known to reach one; clause 5 holds of it in the model as of 0",
+      "work": "a read of the pinned OpenSSL's validation for its answers below 0, and a case that reaches one"
+    },
+    {
+      "what": "the validation's answer above 1: clause 6 and the model accept every answer above 0, and no listed class is known to reach an answer above 0 other than 1, so the cases hold clause 6 at 1 alone",
+      "work": "the same read, for its answers above 0"
+    },
+    {
+      "what": "the stack's order: that a push puts its certificate after those already in the stack is OpenSSL's, and clause 0 takes it as given; the run reads what the stack holds at the initialisation through the binding's own reads (`sk_X509_num` and `sk_X509_value`, named at 26.4.0 lines 1506-1507, 25.3.0 lines 1932-1933) and not from the pushes it recorded, so a stack in another order than the pushes gives a key the model does not ask, and the case does not agree",
+      "work": "the pinned OpenSSL's stack code read, or the model of path validation taking the pushes as its argument"
+    },
+    {
+      "what": "the exception's `certificate`: a copy of the store context's current certificate, which the model does not carry; the three calls that make and wrap the copy (26.4.0 lines 1550-1552 and `X509._from_raw_x509_ptr` at 794-800, which makes no test of the pointer it is given; 25.3.0 lines 1976-1978 and 1212-1218) run after the reads of the code and the depth and before the raise, clause 0 takes them to return, and a case in which one of them raised is reported and is not counted as agreement",
+      "work": "a parameter for the current certificate, with certificates named by their DER bytes, and a field on the outcome"
+    },
+    {
+      "what": "an allocation or reference call of the cited lines that fails: the new stack, a reference, a push, the new store context or its initialisation, each of which raises the module's `Error` (26.4.0 line 106, 25.3.0 line 116), a failed push through `_raise_current_error` (26.4.0 line 112, 25.3.0 line 122, built from `exception_from_error_queue` of `src/OpenSSL/_util.py`, 26.4.0 lines 36-59, 25.3.0 lines 39-62) and each of the others through `_openssl_assert` (26.4.0 line 113, 25.3.0 line 123, built from `make_assert`, 26.4.0 lines 62-75, 25.3.0 lines 65-78); clause 0 leaves them out, the run records each such answer, and a case in which one failed is reported and is not counted as agreement",
+      "work": "a parameter for each with its own outcome, and cases in which the binding is made to fail"
+    },
+    {
+      "what": "a `chain` that is neither None nor of class exactly `list`: a tuple or another sequence, and an instance of a subclass of `list`, whose length and iteration are its own, each of which the constructor takes, and an object with no length, which raises at the length test; the model's input type holds an option of a list",
+      "work": "an input kind for each and cases"
+    },
+    {
+      "what": "a `store` that is no instance of `X509Store` or a `certificate` that is no instance of `X509`: the constructor does not test them, and the call raises when it reads their pointers; the model's input type holds a number for each",
+      "work": "an input kind for each and cases"
+    },
+    {
+      "what": "an element of `chain` or a `certificate` that is an instance of `X509` with no certificate of its own, or whose certificate was replaced",
+      "work": "a scope clause and cases"
+    },
+    {
+      "what": "a store changed after the construction, `set_store`, a second call of `verify_certificate`, and `get_verified_chain`, which shares `_verify_certificate`",
+      "work": "a node for each"
+    },
+    {
+      "what": "the host's clock and the store's content: where the store has no time set, the validation compares validity periods with the host's clock, inside the parameter, and the key names the store and the certificates by the case's numbers and carries neither what the store holds nor the time; so the validation's answer is a function of its key within one case only, a table is one case's, and a row recorded in one case says nothing of an equal key in another; the answer is recorded and never set",
+      "work": "the model of path validation with the time as its argument"
+    },
+    {
+      "what": "a host name: the lines cited initialise the context with the store, the certificate and the stack, and the question the model asks holds no host name; that the validation then makes no host-name comparison is OpenSSL's",
+      "work": "a later node on the absence of a host-name check, with a read of the pinned OpenSSL's host-check entry points"
+    },
+    {
+      "what": "that the run observes the four parameters by putting a recording object in the place of the module's name `_lib` (bound at 26.4.0 lines 41-43, 25.3.0 lines 47-49), no argument of the constructor or of the call carrying any of them, which changes nothing only if the library reads that name where the run replaced it",
+      "work": "recording from the interpreter's own call events"
+    },
+    {
+      "what": "the interpreter's and the binding layer's own rules, which the clauses lean on and no cited line carries: that the length test and the loop read a `list` as its elements in order, that the instance test is true of an instance of `X509` or of a subclass and of nothing else, that the binding hands a C integer back as an int which `<= 0` and `> 0` compare as integers, that the read of the error string gives its bytes up to the first zero byte, and that decoding as UTF-8 gives the text or raises; the cited lines carry the operators and the calls, and their meaning is the interpreter's and `cffi`'s at the releases the run names",
+      "work": "a cited reading of the interpreter's and of `cffi`'s source for these, or a model of them"
+    },
+    {
+      "what": "a process in which a name the cited lines read at each call was replaced after import, other than the run's one replacement: the module's `X509`, `_ffi`, `_openssl_assert`, `_raise_current_error` or `X509StoreContextError`, or a method of `X509StoreContext`, a subclass of it that defines one included",
+      "work": "a scope clause and cases"
+    },
+    {
+      "what": "the `cryptography` release beside each release: the two releases' own metadata allow ranges of `cryptography` that do not meet, so the two runs have different `cryptography` releases, each with the OpenSSL it bundles, and each run's answers and error strings are that environment's alone",
+      "work": "a run for each `cryptography` release a release's metadata allows, each recorded"
+    },
+    {
+      "what": "that the installed bytes are the sdist's: the run imports the cited files from the unpacked sdist, and a wheel of the same release is not compared",
+      "work": "the wheels pinned and their `src/OpenSSL` files compared by sha256"
+    },
+    {
+      "what": "a chain above 8 elements: the theorems hold at every length, and the bound is where agreement with the library is claimed; it takes in the chains a caller hands for a certificate and its intermediates and keeps each case's tables small",
+      "work": "a run and a kernel replay with longer chains"
+    },
+    {
+      "what": "an element of `chain`, a `certificate` or a `store` whose class answers a read of its `_x509` or `_store` member otherwise than with the object set there when it was made (an instance of a subclass that defines the member as a property or answers attribute reads itself), or whose member was assigned again after it was made: the reads at 26.4.0 lines 1522, 1523 and 1569 (25.3.0 lines 1948, 1949 and 1995) may then return different objects or raise; clause 0 leaves such an evaluation out, and the model names each certificate and the store by one number",
+      "work": "an input kind for such an object, with what each read answers, and cases"
+    },
+    {
+      "what": "agreement beyond the listed cases",
+      "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+    }
+  ]
+}

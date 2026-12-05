@@ -1,0 +1,396 @@
+[
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-split-holds",
+   "plant": "tree_check.py#rl1-split-holds",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"id\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"id\": \"M-RL1-B\",\n   \"statement\": \"obligations-v1:[\\\"b\\\"]\",\n   \"status\": \"premised\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\",\n    \"M-RL1-B\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "refused": [],
+    "debt": {
+     "a": 3,
+     "a/b": 0,
+     "total": 3
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "3a0da324b909ce3c1f71ea334d061b324f9afd052bd30d40e831d2836edffe45"
+  },
+  "by": "tree/tree_check/rl1-split-onto-models-no-record",
+  "why": "The old row showed a split onto two models holding, with exit 0 and debt 3; the new row shows it refused split-unauthorised on the parent for want of an implication record, with exit 1 and debt 2."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-split-missing-atom",
+   "plant": "tree_check.py#rl1-split-missing-atom",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"id\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"id\": \"M-RL1-B\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\",\n    \"M-RL1-B\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "split-not-partition",
+      "2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930"
+     ]
+    ],
+    "debt": {
+     "a": 2,
+     "a/b": 0,
+     "total": 2
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "9638db9537e67152dbb397d9049cf594ba893ff870fc46ace9f24e6698d201e1"
+  },
+  "by": "tree/tree_check/rl1-split-missing-atom-no-record",
+  "why": "The old row showed split-not-partition alone; the new row shows split-unauthorised beside it on the same node, the split being onto two models without an implication record."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-split-extra-atom",
+   "plant": "tree_check.py#rl1-split-extra-atom",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"id\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"id\": \"M-RL1-B\",\n   \"statement\": \"obligations-v1:[\\\"b\\\",\\\"c\\\"]\",\n   \"status\": \"premised\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\",\n    \"M-RL1-B\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "split-not-partition",
+      "2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930"
+     ]
+    ],
+    "debt": {
+     "a": 2,
+     "a/b": 0,
+     "total": 2
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "9ba27926a8ff3da19989bf1e26bb36072df83746702ff58919767f18e85abe9a"
+  },
+  "by": "tree/tree_check/rl1-split-extra-atom-no-record",
+  "why": "The old row showed split-not-partition alone; the new row shows split-unauthorised beside it on the same node, the split being onto two models without an implication record."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-split-not-obligations",
+   "plant": "tree_check.py#rl1-split-not-obligations",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"ec5b0f861141672dc199488e8c530372ab077d9ab1ca48048e2e933236564bef\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"id\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"id\": \"M-RL1-B\",\n   \"statement\": \"obligations-v1:[\\\"b\\\"]\",\n   \"status\": \"premised\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"id\": \"ec5b0f861141672dc199488e8c530372ab077d9ab1ca48048e2e933236564bef\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\",\n    \"M-RL1-B\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"plain prose, not obligations\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "split-not-partition",
+      "ec5b0f861141672dc199488e8c530372ab077d9ab1ca48048e2e933236564bef"
+     ]
+    ],
+    "debt": {
+     "a": 2,
+     "a/b": 0,
+     "total": 2
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "230d0db3564b8d939741a9926d2c01220f748b53b4496aaed7c70aad327b81c9"
+  },
+  "by": "tree/tree_check/rl1-split-not-obligations-no-record",
+  "why": "The old row showed split-not-partition alone; the new row shows split-unauthorised beside it on the same node, the split being onto two models without an implication record."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-unknown-refinement-child",
+   "plant": "tree_check.py#rl1-unknown-refinement-child",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-NOPE\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "split-not-partition",
+      "2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930"
+     ],
+     [
+      "unknown-refinement-child",
+      "2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930"
+     ]
+    ],
+    "debt": {
+     "a": 2,
+     "a/b": 0,
+     "total": 2
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "66a06e7e79aebb231aecdf4409b3c46bc28ef7114a476cd21742441eed420d56"
+  },
+  "by": "tree/tree_check/rl1-unknown-refinement-child-no-record",
+  "why": "The old row showed split-not-partition and unknown-refinement-child on a split whose one child is unknown; the new row shows split-unauthorised beside them, the split being neither mechanical nor backed by an implication record."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-refinement-cycle",
+   "plant": "tree_check.py#rl1-refinement-cycle",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"edge\": \"split\",\n   \"id\": \"M-RL1-A\",\n   \"refined_by\": [\n    \"M-RL1-B\"\n   ],\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"edge\": \"split\",\n   \"id\": \"M-RL1-B\",\n   \"refined_by\": [\n    \"M-RL1-A\"\n   ],\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "refinement-cycle",
+      "M-RL1-A"
+     ],
+     [
+      "refinement-cycle",
+      "M-RL1-B"
+     ]
+    ],
+    "debt": {
+     "a": 2,
+     "a/b": 0,
+     "total": 2
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "a195ac7acca9c3a1c561b2dadb8986c24c59637d2b922aaf63640d956f5240f2"
+  },
+  "by": "tree/tree_check/rl1-refinement-cycle-no-record",
+  "why": "The old row showed the two refinement-cycle refusals alone; the new row shows split-unauthorised beside them on each of the three split nodes, each splitting onto a model and naming no implication record."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-checked-unbacked",
+   "plant": "tree_check.py#rl1-checked-unbacked",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"id\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"gate\": {\n    \"control\": \"a control row\",\n    \"plant_ids\": [\n     \"spec_run.py#plant\"\n    ],\n    \"row_id\": \"M-RL1-C\",\n    \"tool\": \"ci/tools/spec_run.py\",\n    \"tool_sha256_at_base\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n   },\n   \"id\": \"M-RL1-C\",\n   \"refinement_target\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"b\\\"]\",\n   \"status\": \"checked\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\",\n    \"M-RL1-C\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "checked-unbacked",
+      "M-RL1-C"
+     ]
+    ],
+    "debt": {
+     "a": 3,
+     "a/b": 0,
+     "total": 3
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ef9a57244daebe69b6ee4bf0ecf35f1226dcd6bc4ec76dcafa7f0cb161d390dd"
+  },
+  "by": "tree/tree_check/rl1-checked-unbacked-no-record",
+  "why": "The old row showed checked-unbacked on the child alone, with debt 3; the new row shows split-unauthorised on the parent beside it, the split being onto two models without an implication record, with debt 2."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-height-right",
+   "plant": "tree_check.py#rl1-height-right",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"height\": 0,\n   \"id\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"id\": \"M-RL1-B\",\n   \"statement\": \"obligations-v1:[\\\"b\\\"]\",\n   \"status\": \"premised\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"height\": 1,\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\",\n    \"M-RL1-B\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "refused": [],
+    "debt": {
+     "a": 3,
+     "a/b": 0,
+     "total": 3
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "2e1e4098193030a0238e6105b5c107fbe5b890e007f68b69798ec162c4ece6b2"
+  },
+  "by": "tree/tree_check/rl1-height-right-no-record",
+  "why": "The old row showed a ledger whose declared heights are the computed ones holding, with exit 0 and debt 3; the new row shows it refused split-unauthorised on the parent, its split being onto two models without an implication record, with exit 1 and debt 2."
+ },
+ {
+  "row": {
+   "id": "tree/tree_check/rl1-height-wrong",
+   "plant": "tree_check.py#rl1-height-wrong",
+   "tool": "tree_check",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "tree-ok",
+    "overlay": {
+     "a/Cert.lean": "namespace T\n\ntheorem two : (1 : Nat) = 1 := rfl\n\nend T\n",
+     "a/One.lean": "namespace T\n\ntheorem one : True := trivial\n\nend T\n",
+     "a/requirements.json": "{\n \"claims\": [\n  {\n   \"children\": [\n    \"a/mid\",\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/top\",\n   \"premises\": [\n    \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n    \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\"\n   ],\n   \"root\": true,\n   \"text\": \"The tree's top claim holds, resting on its parts.\"\n  },\n  {\n   \"certificate\": {\n    \"file\": \"a/Cert.lean\",\n    \"pin\": \"497b60b376c15af465dba808f9663c713d10d49cf291ef1ee75218432f83b9b5\",\n    \"signer\": \"Fixture <fixture@example.com>\",\n    \"statement_sha256\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\",\n    \"theorem\": \"T.two\",\n    \"toolchain\": {\n     \"lake_manifest_sha256\": \"2222222222222222222222222222222222222222222222222222222222222222\",\n     \"lean\": \"4.35.0\",\n     \"lean_check\": \"1111111111111111111111111111111111111111111111111111111111111111\"\n    }\n   },\n   \"children\": [\n    \"a/b/leaf\"\n   ],\n   \"id\": \"a/mid\",\n   \"text\": \"The middle step holds.\"\n  }\n ],\n \"schema\": \"assure-core.req.manifest/v1\",\n \"source_sha256\": \"26830d23805b9b92de8d8ef16fc4032407bf7410c5423484fc200519d36d42aa\"\n}\n",
+     "premises/PREMISES.json": "{\n \"models\": [\n  {\n   \"id\": \"M-RL1-A\",\n   \"statement\": \"obligations-v1:[\\\"a\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"id\": \"M-RL1-B\",\n   \"statement\": \"obligations-v1:[\\\"b\\\"]\",\n   \"status\": \"premised\"\n  }\n ],\n \"premises\": [\n  {\n   \"alias\": \"P-X\",\n   \"artefact\": {\n    \"kind\": \"file\",\n    \"path\": \"a/data.txt\",\n    \"sha\": \"1cae323c95ddba1a662759eb9499cbd41b9afe4060022291439d7174689201a1\"\n   },\n   \"edge\": \"split\",\n   \"height\": 2,\n   \"id\": \"2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930\",\n   \"proof\": null,\n   \"refined_by\": [\n    \"M-RL1-A\",\n    \"M-RL1-B\"\n   ],\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"obligations-v1:[\\\"a\\\",\\\"b\\\"]\",\n   \"status\": \"premised\"\n  },\n  {\n   \"alias\": \"P-Y\",\n   \"artefact\": {\n    \"kind\": \"git-tree\",\n    \"path\": \"a/c\",\n    \"sha\": \"da98520c4c54b9dc1ec9bc437527a5bb16cfaec6\"\n   },\n   \"id\": \"6d7da1cc16b5e96ef59df259c1bdc9d90284c7d7a29f75ad7bc1db0eb684616a\",\n   \"proof\": null,\n   \"scope\": \"a\",\n   \"source\": \"the spec row\",\n   \"statement\": \"the fixture's second premise, over a directory\",\n   \"status\": \"premised\"\n  }\n ],\n \"schema\": \"assure-core.premise/v2\"\n}\n"
+    },
+    "aux": {
+     "lean-report.json": {
+      "text": "{\"results\": [{\"axioms\": {\"T.one\": []}, \"file\": \"a/One.lean\", \"result\": \"pass\", \"statements\": {\"T.one\": \"42fc02a0dec817fa8a8ef701911b150aef359fed6a10772bb180ff1efa519788\"}}, {\"axioms\": {\"T.two\": []}, \"file\": \"a/Cert.lean\", \"result\": \"pass\", \"statements\": {\"T.two\": \"82f7a2c0b399ebabc2882fb1ef1b1e70fe5681677935026c9c6d19ab59e28ddd\"}}]}\n"
+     },
+     "axioms.json": {
+      "text": "[\"propext\"]\n"
+     }
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "height-mismatch",
+      "2e175ce40d8aef1a3144d2e99695c970b381e7f7f435090a2df7396c8a64f930"
+     ]
+    ],
+    "debt": {
+     "a": 2,
+     "a/b": 0,
+     "total": 2
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "8bbe058f25f9566f398a8c4aeeab6b4c6f35409a0c9ce1adb5491e0c5f5d8799"
+  },
+  "by": "tree/tree_check/rl1-height-wrong-no-record",
+  "why": "The old row showed height-mismatch alone; the new row shows split-unauthorised beside it on the parent, the split being onto two models without an implication record."
+ }
+]

@@ -1,0 +1,41 @@
+{
+ "requirements.txt": [
+  "django==5.2.7\n",
+  "djangorestframework==3.18.3\n"
+ ],
+ "webapp/__init__.py": [],
+ "webapp/settings.py": [
+  "import os\n",
+  "SECRET_KEY = os.environ.get(\"DJANGO_SIGNING\", \"placeholder\")\n",
+  "ROOT_URLCONF = \"webapp.urls\"\n",
+  "MIDDLEWARE = [\n",
+  "    \"django.middleware.security.SecurityMiddleware\",\n",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",\n",
+  "    \"django.middleware.common.CommonMiddleware\",\n",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",\n",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",\n",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n",
+  "]\n",
+  "INSTALLED_APPS = [\n",
+  "    \"django.contrib.auth\",\n",
+  "    \"django.contrib.contenttypes\",\n",
+  "    \"django.contrib.sessions\",\n",
+  "]\n"
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path\n",
+  "from . import views\n",
+  "urlpatterns = [path('status/', views.StatusView.as_view())]\n"
+ ],
+ "webapp/views.py": [
+  "from rest_framework.permissions import AllowAny\n",
+  "from rest_framework.response import Response\n",
+  "from rest_framework.views import APIView\n",
+  "\n",
+  "class StatusView(APIView):\n",
+  "    permission_classes = [AllowAny]\n",
+  "    def get(self, request):\n",
+  "        return Response({'up': True})\n"
+ ]
+}

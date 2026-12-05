@@ -1,0 +1,394 @@
+[
+  {
+    "id": "cert-rsa",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": {\"algorithm\": \"RSA\"}}}",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cert-ecdsa",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": {\"algorithm\": \"ECDSA\"}}}",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cert-ed25519",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": {\"algorithm\": \"Ed25519\"}}}",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cert-default",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": {\"size\": 2048}}}",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "cert-pq-unimplemented",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": {\"algorithm\": \"ML_DSA_65\"}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cert-variable",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": {\"algorithm\": \"${CERT_ALGORITHM}\"}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cert-null",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": null}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "cert-invalid-type",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"cert-manager.io/v1\", \"kind\": \"Certificate\", \"metadata\": {\"name\": \"viewer\"}, \"spec\": {\"privateKey\": {\"algorithm\": [\"RSA\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-strict",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "policy-listener-strict",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\", \"sectionName\": \"https\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "policy-classical",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"P-256\"]}}}",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "policy-mixed",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"P-256\", \"X25519MLKEM768\"]}}}",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "policy-classical-maximum",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.2\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "policy-mixed-protocol",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.2\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "policy-numeric-version",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": 1.3, \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-obsolete-draft-group",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519Kyber768Draft00\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-suffix-lookalike",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768-EXPERIMENTAL\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-groups-string",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": \"X25519MLKEM768\"}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-groups-empty",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": []}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-groups-duplicate",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\", \"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-field-shadow",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"], \"ecdh_curves\": [\"X25519\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-unknown-version",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"${TLS_MIN}\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-tls-field-missing",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}]}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-max-omitted",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-no-target",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-wrong-target",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"HTTPRoute\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-other-target-group",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"unrelated.example\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-wrong-crd",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"BackendTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-selector-override",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}, \"targetSelectors\": [{\"kind\": \"Gateway\"}]}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-template-in-namespace",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"{{ .Values.namespace }}\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-status-only",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.envoyproxy.io/v1alpha1\", \"kind\": \"ClientTrafficPolicy\", \"metadata\": {\"name\": \"limit-tls\", \"namespace\": \"edge\"}, \"spec\": {\"targetRefs\": [{\"group\": \"gateway.networking.k8s.io\", \"kind\": \"Gateway\", \"name\": \"edge\"}], \"tls\": {\"minVersion\": \"1.3\", \"maxVersion\": \"1.3\", \"ecdhCurves\": [\"X25519MLKEM768\"]}}, \"status\": {\"conditions\": [{\"type\": \"Accepted\", \"status\": \"True\"}]}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-yaml-strict",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n      name: edge\n  tls:\n    minVersion: \"1.3\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - X25519MLKEM768\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "policy-yaml-duplicate",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n      name: edge\n  tls:\n    minVersion: \"1.3\"\n    minVersion: \"1.2\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - X25519MLKEM768\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-yaml-trailing-document",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n      name: edge\n  tls:\n    minVersion: \"1.3\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - X25519MLKEM768\n---\nkind: Certificate\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-yaml-tagged-curve",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n      name: edge\n  tls:\n    minVersion: \"1.3\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - !Custom X25519MLKEM768\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-yaml-indent-shift",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n       name: edge\n  tls:\n    minVersion: \"1.3\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - X25519MLKEM768\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-yaml-merge",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n      name: edge\n  tls: &tls\n    <<: *tls\n    minVersion: \"1.3\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - X25519MLKEM768\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-yaml-alias",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n      name: edge\n  tls:\n    minVersion: \"1.3\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - *replacement\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-annotation-only",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"networking.k8s.io/v1\", \"kind\": \"Ingress\", \"metadata\": {\"annotations\": {\"nginx.ingress.kubernetes.io/ssl-protocols\": \"TLSv1.3\", \"nginx.ingress.kubernetes.io/ssl-ecdh-curve\": \"X25519MLKEM768\"}}, \"data\": {\"ssl-protocols\": \"TLSv1.3\", \"ssl-ecdh-curve\": \"X25519MLKEM768\"}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "configmap-unbound",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"v1\", \"kind\": \"ConfigMap\", \"metadata\": {\"annotations\": {\"nginx.ingress.kubernetes.io/ssl-protocols\": \"TLSv1.3\", \"nginx.ingress.kubernetes.io/ssl-ecdh-curve\": \"X25519MLKEM768\"}}, \"data\": {\"ssl-protocols\": \"TLSv1.3\", \"ssl-ecdh-curve\": \"X25519MLKEM768\"}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "gateway-unrecognized-options",
+    "kind": "k8s-json",
+    "source": "{\"apiVersion\": \"gateway.networking.k8s.io/v1\", \"kind\": \"Gateway\", \"metadata\": {\"annotations\": {\"nginx.ingress.kubernetes.io/ssl-protocols\": \"TLSv1.3\", \"nginx.ingress.kubernetes.io/ssl-ecdh-curve\": \"X25519MLKEM768\"}}, \"data\": {\"ssl-protocols\": \"TLSv1.3\", \"ssl-ecdh-curve\": \"X25519MLKEM768\"}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "envoy-socket-strict",
+    "kind": "k8s-envoy",
+    "source": "{\"name\": \"envoy.transport_sockets.tls\", \"typed_config\": {\"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\", \"common_tls_context\": {\"tls_params\": {\"tls_minimum_protocol_version\": \"TLSv1_3\", \"tls_maximum_protocol_version\": \"TLSv1_3\", \"ecdh_curves\": [\"X25519MLKEM768\"]}, \"tls_certificates\": [{\"certificate_chain\": {\"filename\": \"certs/server.pem\"}, \"private_key\": {\"filename\": \"certs/key.pem\"}}]}}}",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "envoy-unknown-socket-type",
+    "kind": "k8s-envoy",
+    "source": "{\"name\": \"envoy.transport_sockets.tls\", \"typed_config\": {\"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext\", \"common_tls_context\": {\"tls_params\": {\"tls_minimum_protocol_version\": \"TLSv1_3\", \"tls_maximum_protocol_version\": \"TLSv1_3\", \"ecdh_curves\": [\"X25519MLKEM768\"]}, \"tls_certificates\": [{\"certificate_chain\": {\"filename\": \"certs/server.pem\"}, \"private_key\": {\"filename\": \"certs/key.pem\"}}]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "envoy-missing-credential-reference",
+    "kind": "k8s-envoy",
+    "source": "{\"name\": \"envoy.transport_sockets.tls\", \"typed_config\": {\"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\", \"common_tls_context\": {\"tls_params\": {\"tls_minimum_protocol_version\": \"TLSv1_3\", \"tls_maximum_protocol_version\": \"TLSv1_3\", \"ecdh_curves\": [\"X25519MLKEM768\"]}}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "envoy-opaque-transport",
+    "kind": "k8s-envoy",
+    "source": "{\"name\": \"envoy.transport_sockets.raw_buffer\", \"typed_config\": {\"@type\": \"type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext\", \"common_tls_context\": {\"tls_params\": {\"tls_minimum_protocol_version\": \"TLSv1_3\", \"tls_maximum_protocol_version\": \"TLSv1_3\", \"ecdh_curves\": [\"X25519MLKEM768\"]}, \"tls_certificates\": [{\"certificate_chain\": {\"filename\": \"certs/server.pem\"}, \"private_key\": {\"filename\": \"certs/key.pem\"}}]}}}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "policy-json-rejects-yaml",
+    "kind": "k8s-json",
+    "source": "apiVersion: gateway.envoyproxy.io/v1alpha1\nkind: ClientTrafficPolicy\nmetadata:\n  name: edge\nspec:\n  targetRefs:\n    - group: gateway.networking.k8s.io\n      kind: Gateway\n      name: edge\n  tls:\n    minVersion: \"1.3\"\n    maxVersion: \"1.3\"\n    ecdhCurves:\n      - X25519MLKEM768\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-nginx-configmap-strict",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"X25519MLKEM768\"\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "ingress-nginx-configmap-unscoped",
+    "kind": "k8s-yaml",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"X25519MLKEM768\"\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-nginx-configmap-snippet-override",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"X25519MLKEM768\"\n  http-snippet: \"ssl_ecdh_curve X25519;\"\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-nginx-configmap-namespace-omitted",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"X25519MLKEM768\"\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-nginx-configmap-mixed",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"X25519MLKEM768:X25519\"\n",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-nginx-configmap-classical",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"prime256v1\"\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "ingress-nginx-configmap-legacy",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.2 TLSv1.3\"\n  ssl-ecdh-curve: \"X25519MLKEM768\"\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "ingress-nginx-configmap-auto",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"auto\"\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-nginx-configmap-delimiter",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"X25519MLKEM768,X25519\"\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "ingress-nginx-configmap-dynamic",
+    "kind": "k8s-ingress-nginx-configmap",
+    "source": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  ssl-protocols: \"TLSv1.3\"\n  ssl-ecdh-curve: \"${PQ_GROUP}\"\n",
+    "expected": "unknown",
+    "adversarial": true
+  }
+]

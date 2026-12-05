@@ -1,0 +1,149 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing raise-two-keywords-in-a-def ==
+CALL before()
+CALL Boom.__init__(7, 'seven')
+RAISED Boom
+CALL before()
+CALL Boom.__init__(7, 'seven')
+RETURNED (2, True, 7, 'seven')
+== end of listing ==
+== expected raise-two-keywords-in-a-def ==
+stood | CALL before()
+stood | CALL Boom.__init__(7, 'seven')
+stood | RAISED Boom
+stood | CALL before()
+stood | CALL Boom.__init__(7, 'seven')
+stood | RETURNED (2, True, 7, 'seven')
+== end of expected ==
+== listing raise-two-keywords-in-an-async-def ==
+CALL before()
+CALL Boom.__init__(7, 'seven')
+RETURNED ('raised', 'Boom')
+CALL before()
+CALL Boom.__init__(7, 'seven')
+RETURNED (2, True, 7, 'seven')
+== end of listing ==
+== expected raise-two-keywords-in-an-async-def ==
+stood | CALL before()
+stood | CALL Boom.__init__(7, 'seven')
+stood | RETURNED ('raised', 'Boom')
+stood | CALL before()
+stood | CALL Boom.__init__(7, 'seven')
+stood | RETURNED (2, True, 7, 'seven')
+== end of expected ==
+== listing raise-keyword-order-swapped ==
+CALL before()
+CALL Boom.__init__(9, 'nine')
+RAISED Boom
+CALL before()
+CALL Boom.__init__(9, 'nine')
+RETURNED (2, True, 9, 'nine')
+== end of listing ==
+== expected raise-keyword-order-swapped ==
+stood | CALL before()
+stood | CALL Boom.__init__(9, 'nine')
+stood | RAISED Boom
+stood | CALL before()
+stood | CALL Boom.__init__(9, 'nine')
+stood | RETURNED (2, True, 9, 'nine')
+== end of expected ==
+== listing raise-keyword-order-swapped-in-an-async-def ==
+CALL before()
+CALL Boom.__init__(9, 'nine')
+RETURNED ('raised', 'Boom')
+== end of listing ==
+== expected raise-keyword-order-swapped-in-an-async-def ==
+stood | CALL before()
+stood | CALL Boom.__init__(9, 'nine')
+stood | RETURNED ('raised', 'Boom')
+== end of expected ==
+== listing raise-one-keyword ==
+CALL before()
+CALL Single.__init__(3)
+RAISED Single
+CALL before()
+CALL Single.__init__(3)
+RETURNED (2, True, 3)
+== end of listing ==
+== expected raise-one-keyword ==
+stood | CALL before()
+stood | CALL Single.__init__(3)
+stood | RAISED Single
+stood | CALL before()
+stood | CALL Single.__init__(3)
+stood | RETURNED (2, True, 3)
+== end of expected ==
+== listing raise-class-bound-by-assignment-to-a-second-name ==
+CALL before()
+CALL Boom.__init__(1, 'one')
+RAISED Boom
+CALL before()
+CALL Boom.__init__(1, 'one')
+RETURNED (2, True, True, 1, 'one')
+== end of listing ==
+== expected raise-class-bound-by-assignment-to-a-second-name ==
+stood | CALL before()
+stood | CALL Boom.__init__(1, 'one')
+stood | RAISED Boom
+stood | CALL before()
+stood | CALL Boom.__init__(1, 'one')
+stood | RETURNED (2, True, True, 1, 'one')
+== end of expected ==
+== listing read-a-constant ==
+RETURNED 41
+== end of listing ==
+== expected read-a-constant ==
+stood | RETURNED 41
+== end of expected ==
+== listing read-name-rebound-at-top-level-after-the-def ==
+RETURNED ['second']
+RETURNED True
+== end of listing ==
+== expected read-name-rebound-at-top-level-after-the-def ==
+stood | RETURNED ['second']
+stood | RETURNED True
+== end of expected ==
+== listing read-name-rebound-between-two-calls ==
+RETURNED 'first'
+RETURNED None
+RETURNED 'second'
+== end of listing ==
+== expected read-name-rebound-between-two-calls ==
+stood | RETURNED 'first'
+stood | RETURNED None
+stood | RETURNED 'second'
+== end of expected ==
+== listing read-twice-in-one-call-with-a-rebinding-between ==
+RETURNED ('first', 'second')
+== end of listing ==
+== expected read-twice-in-one-call-with-a-rebinding-between ==
+stood | RETURNED ('first', 'second')
+== end of expected ==
+== listing read-in-an-async-def-rebound-before-the-drive ==
+RETURNED ('returned', 'first')
+RETURNED None
+RETURNED ('returned', 'second')
+== end of listing ==
+== expected read-in-an-async-def-rebound-before-the-drive ==
+stood | RETURNED ('returned', 'first')
+stood | RETURNED None
+stood | RETURNED ('returned', 'second')
+== end of expected ==
+== listing read-name-that-is-a-local-of-another-function ==
+RETURNED 'of the module'
+RETURNED ('local of other', 'of the module')
+RETURNED 'of the module'
+== end of listing ==
+== expected read-name-that-is-a-local-of-another-function ==
+stood | RETURNED 'of the module'
+stood | RETURNED ('local of other', 'of the module')
+stood | RETURNED 'of the module'
+== end of expected ==
+== listing read-name-the-module-never-binds ==
+RAISED NameError
+== end of listing ==
+== expected read-name-the-module-never-binds ==
+stood | RAISED NameError
+== end of expected ==
+cases 13 expected 47 as_expected 47 lines_more 0

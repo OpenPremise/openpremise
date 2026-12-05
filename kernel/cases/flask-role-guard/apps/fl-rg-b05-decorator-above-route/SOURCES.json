@@ -1,0 +1,25 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2\n"
+ ],
+ "app.py": [
+  "from functools import wraps\n",
+  "from flask import Flask, abort\n",
+  "from flask_login import current_user\n",
+  "\n",
+  "app = Flask(__name__)\n",
+  "\n",
+  "def admin_required(f):\n",
+  "    @wraps(f)\n",
+  "    def wrapper(*args, **kwargs):\n",
+  "        if not current_user.is_admin:\n",
+  "            abort(403)\n",
+  "        return f(*args, **kwargs)\n",
+  "    return wrapper\n",
+  "\n",
+  "@admin_required\n",
+  "@app.route(\"/admin\")\n",
+  "def panel():\n",
+  "    return \"secret\"\n"
+ ]
+}

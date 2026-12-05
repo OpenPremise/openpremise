@@ -1,0 +1,406 @@
+{
+ "schema": "assure-core.g2.schedule/v1",
+ "about": "The one projection schedule of the old core's envelope builder: build's own steps in build's order (serve/envelope.py:1681-1771 at 668d7a3e3b6b06436abfd831dba606ce0061f5c2); every mode of grammar/G2/MODES.json runs a subsequence of these steps, each in that mode's source, plus its own steps.",
+ "cites": [
+  "serve/envelope.py:1679-1772 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+ ],
+ "legend": {
+  "writes": "envelope fields, by top-level key or dotted subkey; a value computed before the frame is named by the field it is placed in",
+  "reads": "\"profile\" is the live profile argument (any profile.<attr> or getattr(profile, ...)); \"envelope.profile\" is the envelope's own profile id string; \"arg:<name>\" is another argument of build; any other name is an envelope field"
+ },
+ "steps": [
+  {
+   "id": "bind_readings",
+   "writes": [
+    "readings"
+   ],
+   "reads": [
+    "profile",
+    "arg:result.readings",
+    "arg:manifest"
+   ],
+   "cites": [
+    "serve/envelope.py:1682 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1245-1270 (_bound_declared_actionability) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "fail_on_words",
+   "writes": [
+    "policy.fail_on",
+    "policy.allow_partial"
+   ],
+   "reads": [
+    "profile",
+    "arg:fail_on",
+    "arg:allow_partial"
+   ],
+   "cites": [
+    "serve/envelope.py:1683-1687 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "refuses": "bad_input when a fail-on word is neither one of the profile's statuses nor strict (1686-1687)"
+  },
+  {
+   "id": "machines",
+   "writes": [
+    "machines"
+   ],
+   "reads": [
+    "profile",
+    "arg:result.machines",
+    "arg:result.rows",
+    "arg:result.a0"
+   ],
+   "cites": [
+    "serve/envelope.py:1688-1693 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:589-595 (with_refusal_statuses) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "rows",
+   "writes": [
+    "rows"
+   ],
+   "reads": [
+    "profile",
+    "readings",
+    "arg:result.rows",
+    "arg:machine_leaves"
+   ],
+   "cites": [
+    "serve/envelope.py:1694-1696 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "outcome",
+   "writes": [
+    "outcome"
+   ],
+   "reads": [
+    "profile",
+    "rows",
+    "machines"
+   ],
+   "cites": [
+    "serve/envelope.py:1697 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "the decisive statuses are the profile's (decisive_statuses(profile), 1688)"
+  },
+  {
+   "id": "scope_observed",
+   "writes": [
+    "scope_observed"
+   ],
+   "reads": [
+    "profile",
+    "arg:result.scope_observed",
+    "arg:result.readings",
+    "arg:result.a0"
+   ],
+   "cites": [
+    "serve/envelope.py:1698-1702 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1731-1732 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "computed at 1698-1702, placed in the envelope at 1731-1732 after the frame"
+  },
+  {
+   "id": "frame",
+   "writes": [
+    "schema",
+    "check_id",
+    "profile",
+    "profile_version",
+    "profile_sha256",
+    "checker",
+    "engine",
+    "input",
+    "outcome",
+    "charged",
+    "readings",
+    "rows",
+    "counts",
+    "machines_refused",
+    "a0",
+    "machines",
+    "vocabulary",
+    "policy",
+    "scope_notes",
+    "not_observed_lines",
+    "observed_facts",
+    "checker.entry_sha256",
+    "declaration"
+   ],
+   "reads": [
+    "profile",
+    "readings",
+    "rows",
+    "machines",
+    "outcome",
+    "policy.fail_on",
+    "policy.allow_partial",
+    "arg:check_id",
+    "arg:engine",
+    "arg:manifest",
+    "arg:settings",
+    "arg:not_observed",
+    "arg:confirm_leaves",
+    "arg:result.checker_version",
+    "arg:result.counts",
+    "arg:result.a0",
+    "arg:result.checker_entry_sha256",
+    "arg:result"
+   ],
+   "cites": [
+    "serve/envelope.py:1703-1730 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:396-405 (mark_machine_refusals) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:408-415 (obligation_counts) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:418-432 (machines_refused) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1396-1408 (with_proposed_requirement) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1667-1676 (scope_notes) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "the fixed fields schema through observed_facts (1703-1726), checker.entry_sha256 (1727-1728) and declaration (1729-1730); the values of readings, rows, machines and outcome come from the steps above, rows marked (mark_machine_refusals) and with proposed requirements; policy.exit and policy.reason start null"
+  },
+  {
+   "id": "bounds",
+   "writes": [
+    "bounds"
+   ],
+   "reads": [
+    "profile",
+    "readings",
+    "machines",
+    "scope_observed"
+   ],
+   "cites": [
+    "serve/envelope.py:1734 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "not_established",
+   "writes": [
+    "not_established"
+   ],
+   "reads": [
+    "profile",
+    "rows",
+    "readings",
+    "machines",
+    "arg:manifest"
+   ],
+   "cites": [
+    "serve/envelope.py:1735-1737 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:781-838 (not_established) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "reads the profile's verdict statuses, id, words (profile_words) and obligation list"
+  },
+  {
+   "id": "bias",
+   "writes": [
+    "bias"
+   ],
+   "reads": [
+    "profile",
+    "rows",
+    "machines"
+   ],
+   "cites": [
+    "serve/envelope.py:1738 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "strict_unobservable",
+   "writes": [
+    "not_established"
+   ],
+   "reads": [
+    "profile",
+    "not_established",
+    "bias",
+    "rows",
+    "machines",
+    "policy.fail_on"
+   ],
+   "cites": [
+    "serve/envelope.py:1741-1743 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1074-1109 (strict_unobservable) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "http_actions",
+   "writes": [
+    "not_established"
+   ],
+   "reads": [
+    "profile",
+    "not_established"
+   ],
+   "cites": [
+    "serve/envelope.py:1744 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1285-1299 (http_actions) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "pg_observed_needs",
+   "writes": [
+    "not_established"
+   ],
+   "reads": [
+    "profile",
+    "not_established"
+   ],
+   "cites": [
+    "serve/envelope.py:1745 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1323-1330 (pg_observed_needs) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "without_provider_managed",
+   "writes": [
+    "not_established"
+   ],
+   "reads": [
+    "profile",
+    "not_established",
+    "readings"
+   ],
+   "cites": [
+    "serve/envelope.py:1746 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1310-1320 (without_provider_managed) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "with_because",
+   "writes": [
+    "not_established"
+   ],
+   "reads": [
+    "profile",
+    "not_established",
+    "rows",
+    "readings",
+    "machines"
+   ],
+   "cites": [
+    "serve/envelope.py:1747 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1484 (with_because) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "undecided",
+   "writes": [
+    "undecided_by_cause"
+   ],
+   "reads": [
+    "not_established",
+    "envelope.profile"
+   ],
+   "cites": [
+    "serve/envelope.py:1748 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:598-607 (_undecided) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "writes undecided_by_cause when a group is undecided, else removes the key"
+  },
+  {
+   "id": "warnings",
+   "writes": [
+    "warnings"
+   ],
+   "reads": [
+    "profile",
+    "rows",
+    "readings",
+    "arg:result",
+    "arg:manifest"
+   ],
+   "cites": [
+    "serve/envelope.py:1749-1751 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1519 (endpoint_warnings) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1574 (limit_warnings) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1590-1598 (declared_ignored_warnings) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1604 (dynamic_registration_warnings) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "decide",
+   "writes": [
+    "colour",
+    "policy.exit",
+    "policy.reason"
+   ],
+   "reads": [
+    "rows",
+    "machines",
+    "scope_observed",
+    "policy",
+    "bias"
+   ],
+   "cites": [
+    "serve/envelope.py:1752 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:610-615 (_decide) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "reads as _decide's docstring names them (rows, machines, scope, fail-on, bias); serve.render.decide itself is outside this unit's inputs and reads the whole envelope, never the profile"
+  },
+  {
+   "id": "completion",
+   "writes": [
+    "completion"
+   ],
+   "reads": [
+    "vocabulary",
+    "machines",
+    "rows",
+    "scope_observed",
+    "not_established",
+    "policy.exit",
+    "arg:collected_at",
+    "arg:loaded"
+   ],
+   "cites": [
+    "serve/envelope.py:1753 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1016-1035 (completion) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "why_consequences",
+   "writes": [
+    "why",
+    "consequences"
+   ],
+   "reads": [
+    "profile",
+    "rows",
+    "readings",
+    "machines"
+   ],
+   "cites": [
+    "serve/envelope.py:1755-1757 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "id": "words",
+   "writes": [
+    "obligation_words",
+    "machine_words"
+   ],
+   "reads": [
+    "profile",
+    "rows"
+   ],
+   "cites": [
+    "serve/envelope.py:1760-1770 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "each key is written only when the profile row carries it"
+  },
+  {
+   "id": "flags",
+   "writes": [
+    "flags"
+   ],
+   "reads": [],
+   "cites": [
+    "serve/envelope.py:1771 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ],
+   "note": "the keys serve.flags() returns (serve/__init__.py, outside this unit's inputs)"
+  }
+ ]
+}

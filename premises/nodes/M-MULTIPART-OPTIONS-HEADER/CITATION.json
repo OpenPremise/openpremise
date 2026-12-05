@@ -1,0 +1,258 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-MULTIPART-OPTIONS-HEADER",
+ "lean": {
+  "file": "grammar/MultipartOptionsHeader.lean",
+  "module": "grammar.MultipartOptionsHeader",
+  "namespace": "Assure.MultipartOptionsHeader",
+  "sha256": "ece5d7041e280049f60a4f190da694b560ff9f482ce742b9c363dd3a0f2878b8",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "python-multipart"
+ },
+ "surface": "What `parse_options_header` (`python_multipart/multipart.py`) returns for a header value: the test of a value that counts as false, the latin-1 decode of bytes, the path with no semicolon, the split into parts by the module-private helper `_parseparam`, which a semicolon inside a double-quoted string does not end, the writing of each part around its first `=`, and, for each option, the skip of a key holding `*`, the removal of the quotes and of two escapes, the cut of a `filename` value that looks like a Windows path, and the dict's last-wins assignment.",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `parse_options_header(value)` of the function in the module `python_multipart.multipart` as imported, where `value` is None, a str of class exactly `str` whose every code point is below 256, or bytes of class exactly `bytes`. The function's one helper is `_parseparam`, which clauses 4 and 5 state; every other step is the interpreter's own on code points below 256, a method of its `str`, `bytes`, `list` or `dict`, its builtins `isinstance` and `len`, or an operator on those types, read as the interpreter at the run's release defines it: `str.lower` changes exactly the code points 65 to 90 and 192 to 222 but 215, each to itself plus 32, and `str.strip`, `str.lstrip` and `str.rstrip` with no argument remove exactly the code points 9 to 13, 28 to 32, 133 and 160. Every return is a pair of bytes and a dict whose keys and values are bytes, and its items are read in the dict's own order; inside this scope no line of the function raises, since the decode with latin-1 maps each byte to the code point of its value and every encode with latin-1 meets only code points below 256. Clauses 1 to 3 stand in the order the call runs them; clauses 4 to 11 speak of a call that clauses 1 and 3 have not ended, clauses 4 and 5 in the order `_parseparam` runs, clauses 6 to 10 in the order the loop over the options runs, and clause 11 ends the call. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "When `value` tests false, which in this scope is None, the empty str or the empty bytes, the call returns the empty bytes and the empty dict."
+  },
+  {
+   "clause": "C2",
+   "text": "Otherwise bytes are decoded with latin-1, so that the text has one code point for each byte, of that byte's value, a str is the text as given, and the assertion that the text is a str holds."
+  },
+  {
+   "clause": "C3",
+   "text": "When the text holds no semicolon, the call returns the text lower-cased by `str.lower`, then stripped by `str.strip`, encoded with latin-1, and the empty dict."
+  },
+  {
+   "clause": "C4",
+   "text": "Otherwise `_parseparam` puts a semicolon in front of the text and cuts what follows it into parts: each part starts just after a semicolon and ends at the first semicolon at or after its start before which, within the part, the count of double quotes less the count of the two-code-point pairs of a backslash followed by a double quote is even, or at the end of the text where no semicolon meets that test; the next part starts just after the semicolon that ended this one, and the cut stops with the part that ends at the end of the text, so that a text ending in a semicolon ends with an empty part."
+  },
+  {
+   "clause": "C5",
+   "text": "Each part is written as follows: where it holds `=`, its text before its first `=` with `str.rstrip` applied and then `str.lower`, then `=`, then its text after that `=` with `str.lstrip` applied, the whole then stripped by `str.strip`; and where it holds no `=`, the part stripped by `str.strip`."
+  },
+  {
+   "clause": "C6",
+   "text": "The first part, as clause 5 writes it, is the media type, and it is lower-cased only where clause 5 lowers it; the other parts are read as options in their order, into a dict that starts empty."
+  },
+  {
+   "clause": "C7",
+   "text": "Each option is split by `str.partition` at its first `=` into a key, the text before it, and a value, the text after it, the value being empty where the option holds no `=`."
+  },
+  {
+   "clause": "C8",
+   "text": "An option whose key holds `*` is skipped and changes nothing."
+  },
+  {
+   "clause": "C9",
+   "text": "A value of at least two code points whose first and last code points are each a double quote loses those two, and then, by `str.replace` from left to right and without overlap, each pair of two backslashes becomes one backslash, and after that each pair of a backslash followed by a double quote becomes a double quote."
+  },
+  {
+   "clause": "C10",
+   "text": "When the key is exactly `filename` and the value after clause 9 has `:` and then a backslash as its second and third code points, or begins with two backslashes, the value becomes its text after its last backslash, as `val.split(\"\\\\\")[-1]` gives it."
+  },
+  {
+   "clause": "C11",
+   "text": "Each option that clause 8 has not skipped sets the dict's entry for its key encoded with latin-1 to its value encoded with latin-1, an option whose key is already in the dict replacing that entry's value and keeping its place, and the call returns the media type encoded with latin-1 and the dict."
+  }
+ ],
+ "releases": [
+  {
+   "release": "0.0.32",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/5b/42/55c32bb9b12693c092ad250a0e82edb5b31ddeda6eb772de5f308b3804ad/python_multipart-0.0.32.tar.gz",
+    "sha256": "be54b7f3fa167bb83e4fcd936b887b708f4e57fe75911c02aebf53efaf8d938e",
+    "registry_digest": "sha256:be54b7f3fa167bb83e4fcd936b887b708f4e57fe75911c02aebf53efaf8d938e"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "188-191"
+    },
+    {
+     "clause": "C0",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "194-198"
+    },
+    {
+     "clause": "C0",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "201-202"
+    },
+    {
+     "clause": "C0",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "159-185"
+    },
+    {
+     "clause": "C1",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "190-191"
+    },
+    {
+     "clause": "C2",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "194-198"
+    },
+    {
+     "clause": "C3",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "201-202"
+    },
+    {
+     "clause": "C4",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "164-177"
+    },
+    {
+     "clause": "C4",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "184-185"
+    },
+    {
+     "clause": "C5",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "178-183"
+    },
+    {
+     "clause": "C6",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "204-206"
+    },
+    {
+     "clause": "C7",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "206-207"
+    },
+    {
+     "clause": "C8",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "212-213"
+    },
+    {
+     "clause": "C9",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "214-215"
+    },
+    {
+     "clause": "C10",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "218-219"
+    },
+    {
+     "clause": "C11",
+     "file": "python_multipart-0.0.32/python_multipart/multipart.py",
+     "sha256": "3b3cb7649a83cc96ba7f80a0b22538c4ef4339be4f3d5c944ab4fbd9185f9fa2",
+     "lines": "220-221"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.MultipartOptionsHeader.ParsesOptionsHeader",
+  "function": "Assure.MultipartOptionsHeader.parseOptionsHeader",
+  "join": "Assure.MultipartOptionsHeader.parseOptionsHeader_iff",
+  "domain": "Assure.MultipartOptionsHeader.inDomain",
+  "entry": "Assure.MultipartOptionsHeader.parseOptionsHeaderRun",
+  "entry_sound": "Assure.MultipartOptionsHeader.parseOptionsHeaderRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "A str holding a code point above 255: the model's input type cannot hold it; there `str.lower` and `str.strip` act by the full Unicode tables (a lowering can bring a code point above 255 below 256, or make two code points of one), and the encode with \"latin-1\" raises `UnicodeEncodeError` at line 202, 220 or 221 for a code point above 255 that reaches it, while one inside an option clause 8 skips raises nothing.",
+   "work": "An input kind for such a text with `str.lower` and `str.strip` stated from the interpreter's Unicode tables, an outcome for the raise, and cases."
+  },
+  {
+   "what": "A `value` of another type: one that tests false (0, False, an empty list, an empty bytearray) returns as clause 1 says, and one that tests true and is neither bytes nor a str (an int, a bytearray, a memoryview) fails the assertion at line 198, `assert isinstance(value, str), \"Value should be a string by now\"`, which raises `AssertionError` with that message, or, where the interpreter runs with assertions taken out, goes on to line 201 with a value that is not a str. The model's `Arg` holds None, a str and bytes only.",
+   "work": "An input kind for each and cases, with the interpreter's flag named."
+  },
+  {
+   "what": "A subclass of `str` or of `bytes`: its truth test and its methods may be its own, and `isinstance` at line 194 or 198 takes it.",
+   "work": "A scope clause and cases on a subclass."
+  },
+  {
+   "what": "The interpreter's own rules, which clauses 0 to 11 lean on and no cited line carries: the truth test of None, a str and bytes; the decode and the encode with \"latin-1\"; `str.find` and `str.count` over a range, a start of minus one and a range that is empty included, which the reassignments at line 175 reach; `in`, slicing, `str.partition`, `str.replace` and `str.split`; `isinstance` and `len`; `list.append` and the starred unpacking of a list at line 204; `str.lower`, `str.strip`, `str.lstrip` and `str.rstrip` on code points below 256, whose two sets clause 0 gives as the standard library of CPython 3.14.8 computes them; a dict's assignment, which keeps the place of a key already present; the release's metadata allows Python 3.10 and later (`pyproject.toml` line 11).",
+   "work": "A cited reading of the interpreter's source for these types, or a model of them; for another interpreter release, the run repeated on it."
+  },
+  {
+   "what": "The two sets of clause 0 against the interpreter: that `isSpace` holds exactly the code points below 256 that `str.strip` with no argument removes, and `lowerByte` exactly what `str.lower` does to each code point below 256, on the pinned interpreter; both sets were computed with that interpreter's standard library and are shared by the Prop and the program, so no theorem of this node can show a wrong member, and only the cases of clause 3 that reach each of the twelve stripped code points and the whole lowered range do, with, for a code point either set wrongly leaves out, the cases of clause 3 that carry each other code point below 256 but 59, which no text of clause 3 can hold.",
+   "work": "A model of the interpreter's two functions with a theorem for each set."
+  },
+  {
+   "what": "That the call reaches no function beyond the ones its clauses state: the node has no parameter, so no row's removal can show a missing one; the run lists the functions called from the two frames, by the author's kit, and a name off the list in the Conformance paragraph would be a finding and a parameter.",
+   "work": "The conformance job's own account of what ran, the files the interpreter opened and, once the job has a trace, the lines run, which the interface ruling's fourth addendum names for this (D3); the tree's program makes no such listing, a trace of the calls made from a frame being never a place for its recorder."
+  },
+  {
+   "what": "The callers: `FormParser`'s nested `on_headers_finished` at lines 1725-1739, which hands the function a part's Content-Disposition value as bytes, or None, and for a part whose options hold no `name` raises `FormParserError` with the message that `f'Field name not found in Content-Disposition: \"{content_disp!r}\"'` builds (lines 1738-1739); `create_form_parser` at lines 1835-1870, which raises `ValueError(\"No Content-Type header given!\")` where `headers.get(\"Content-Type\")` is None (lines 1853-1856) and so never hands the function None, hands it the Content-Type value otherwise and takes the boundary from its options; and a caller outside the release, such as a web framework's form reader; this statement says nothing of what any of them does with the result.",
+   "work": "The nodes M-MULTIPART-PART-DISPOSITION and M-MULTIPART-CREATE-FORM-PARSER, each composed with this one, neither of which is in the tree at this base."
+  },
+  {
+   "what": "Which of the three returns ended a call: clauses 1, 3 and 11 return the same kind of pair, and the empty text, a text of white space alone and a text whose parts all clause 8 skips after an empty media type return the same pair, so the model's outcome is the returned pair and no case shows the exit.",
+   "work": "None for a caller, who sees only the pair; a reading of the exit would need a recorder inside the release, which the interface ruling does not admit."
+  },
+  {
+   "what": "The dict's identity: each call returns a new dict, and the model carries its items and not the object.",
+   "work": "An identity label on the returned dict under the interface ruling's identity rule, and cases that call twice."
+  },
+  {
+   "what": "The footing by the tree's program: the returned dict has keys that are bytes, which the interface ruling's closed set of values does not hold (its object has string keys), so every return with an option would be counted unencodable; the model is footed by its author's kit.",
+   "work": "A ruling that adds a mapping with keys of bytes to the closed set, which needs two nodes that return one."
+  },
+  {
+   "what": "The entry and the reading over the neutral types: the tree's Lean file of those types is not on the base, so the model's entry takes the node's own `Arg` and gives its `Outcome`, and the two definitions the interface ruling asks for, read with its six addenda, are not written: the entry, which by the second addendum's B1 is a function from a case's input to an ask tree over the outcome type, handed neither the log nor a function to apply, and which for this node, with no recorded function, is the one outcome and no question; and the reading function from the record to that same outcome type.",
+   "work": "Those two definitions beside the model, once that file lands."
+  },
+  {
+   "what": "A text of more than 4224 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed; it is the default limit the library's multipart parser sets on one header line (`DEFAULT_MAX_HEADER_SIZE` at line 147 of `python_multipart/multipart.py`, 4096 plus 128, which `FormParser.DEFAULT_CONFIG` holds as `\"MAX_HEADER_SIZE\"` at line 1556 and `FormParser.__init__` hands to its `MultipartParser` as `max_header_size` at line 1797), chosen so that a Content-Disposition value as that parser keeps it under its defaults is meant to lie inside; that the parser's count does bound the value so is not stated here, and a Content-Type value has no such bound in the release.",
+   "work": "A run and a kernel replay with longer texts."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

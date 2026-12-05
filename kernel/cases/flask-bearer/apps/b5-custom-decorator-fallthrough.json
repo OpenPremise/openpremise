@@ -1,0 +1,25 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "import functools",
+  "from flask import Flask, request",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "",
+  "def loose_token(fn):",
+  "    @functools.wraps(fn)",
+  "    def wrapper(*args, **kwargs):",
+  "        _hdr = request.headers.get(\"Authorization\")",
+  "        return fn(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "@app.route(\"/api/loose\")",
+  "@loose_token",
+  "def loose_view():",
+  "    return {\"ok\": True}",
+  ""
+ ]
+}

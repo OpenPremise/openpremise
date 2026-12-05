@@ -1,0 +1,324 @@
+[
+  {
+    "id": "go-tls13-hybrid",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "go-explicit-verify-and-max",
+    "kind": "go-tls",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n MaxVersion: tls.VersionTLS13,\n InsecureSkipVerify: false,\n}\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "go-import-alias",
+    "kind": "go",
+    "source": "package example\nimport cryptoTLS \"crypto/tls\"\nvar config = &cryptoTLS.Config{\n MinVersion: cryptoTLS.VersionTLS13,\n CurvePreferences: []cryptoTLS.CurveID{cryptoTLS.X25519MLKEM768,},\n}\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "go-value-initializer",
+    "kind": "go-tls",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "go-legacy-maximum",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n MaxVersion: tls.VersionTLS12,\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-legacy-minimum",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS12,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-ssl3-minimum",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionSSL30,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-skip-verification",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n InsecureSkipVerify: true,\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-classical-group",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.CurveP256,},\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-multiple-classical-groups",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.CurveP384,tls.X25519,},\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-hybrid-first-classical-fallback",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,tls.X25519,},\n}\n",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "go-classical-first-hybrid-fallback",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.CurveP384,tls.X25519MLKEM768,},\n}\n",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "go-rsa-keygen",
+    "kind": "go-keygen",
+    "source": "package example\nimport (\n \"crypto/rand\"\n \"crypto/rsa\"\n)\nvar _, _ = rsa.GenerateKey(rand.Reader, 3072)\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-ecdsa-keygen",
+    "kind": "go",
+    "source": "package example\nimport (\n \"crypto/ecdsa\"\n \"crypto/elliptic\"\n \"crypto/rand\"\n)\nvar _, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-ed25519-keygen",
+    "kind": "go",
+    "source": "package example\nimport (\n \"crypto/ed25519\"\n \"crypto/rand\"\n)\nvar _, _, _ = ed25519.GenerateKey(rand.Reader)\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-ecdh-keygen",
+    "kind": "go",
+    "source": "package example\nimport (\n \"crypto/ecdh\"\n \"crypto/rand\"\n)\nvar _, _ = ecdh.X25519().GenerateKey(rand.Reader)\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "go-omitted-minimum",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-omitted-curves",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-empty-curves",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-dynamic-curves",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: tunedCurves,\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-dynamic-minimum",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: configuredVersion,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-dynamic-max",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n MaxVersion: upperLimit,\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-dynamic-verification",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n InsecureSkipVerify: configuredSkip,\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-duplicate-minimum",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n MinVersion: tls.VersionTLS12,\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-duplicate-curve-policy",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n CurvePreferences: []tls.CurveID{tls.CurveP256,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-duplicate-group",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,tls.X25519MLKEM768,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-unknown-group-mixed",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,tls.FutureGroup,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-unapproved-plausible-hybrid",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.SecP256r1MLKEM768,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-numeric-group-cast",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.CurveID(4588),},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-numeric-version",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: 0x0304,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-config-callback-selection",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n GetConfigForClient: chooseConfig,\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-extra-classical-cipher-options",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n CipherSuites: []uint16{tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-wrong-import",
+    "kind": "go",
+    "source": "package example\nimport \"example/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-alias-not-bound",
+    "kind": "go",
+    "source": "package example\nimport t \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-comment-only",
+    "kind": "go",
+    "source": "/*\npackage example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n*/\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-string-decoy",
+    "kind": "go",
+    "source": "package example\nvar raw = `package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\n`\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-additional-declaration",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n}\nvar alternate = tls.Config{}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-incomplete-outer-literal",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar config = &tls.Config{\n MinVersion: tls.VersionTLS13,\n CurvePreferences: []tls.CurveID{tls.X25519MLKEM768,},\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-wrong-keygen-package",
+    "kind": "go",
+    "source": "package example\nimport (\n \"crypto/rand\"\n \"example/rsa\"\n)\nvar _, _ = rsa.GenerateKey(rand.Reader, 3072)\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-wrong-keygen-arity",
+    "kind": "go-keygen",
+    "source": "package example\nimport (\n \"crypto/ed25519\"\n \"crypto/rand\"\n)\nvar _, _ = ed25519.GenerateKey(rand.Reader)\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-inline-literals",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar cfg = tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768}}\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "go-invalid-missing-outer-comma",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar cfg = tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768}\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-invalid-missing-inner-comma",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar cfg = tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768\n}}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-invalid-init-variable",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar init = tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768}}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-false-rebound",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar false = tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768}, InsecureSkipVerify: false}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "go-invalid-newline-before-inner-comma",
+    "kind": "go",
+    "source": "package example\nimport \"crypto/tls\"\nvar cfg = tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768\n,}}\n",
+    "expected": "unknown",
+    "adversarial": true
+  }
+]

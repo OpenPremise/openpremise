@@ -1,0 +1,172 @@
+{
+ "schema": "assure-core.judge.checkers/v1",
+ "note": "The six checkers the judge runs over every export, read by ci/tools/lean_judge_run.py. Each command is a list of arguments: {bin} is the pinned release's bin directory, {export} the export, {config} the configuration written from config beside it. Each runs inside the build shape with the export read-only and one scratch directory writable, and accepts only by exit 0. limits are the time and memory past which a run refuses; measured is the largest figure read over the tree's three exports, with the export and the machine it was read on. nanoda runs with one thread (num_threads 1): with more it overflows a thread's stack; with one the work runs on the process's first thread, so its own process alone has no stack limit (stack unlimited). comparator is the release's own checker run through lake comparator against the reference export, the anchor theorem and the three axioms, started outside the sandbox in an empty directory: with both exports given it builds nothing and starts leanchecker inside its own sandbox.",
+ "checkers": [
+  {
+   "name": "leanchecker",
+   "command": [
+    "{bin}/leanchecker",
+    "--silent",
+    "--from-export",
+    "{export}"
+   ],
+   "config": null,
+   "stack": "inherit",
+   "limits": {
+    "seconds": 1800,
+    "memory_mb": 12000
+   },
+   "measured": {
+    "seconds": 219.9,
+    "memory_mb": 801.5,
+    "export": "large",
+    "machine": "a Linux x86_64 machine with 8 processors and 31 GB, Lean 4.35.0 as installed there (not yet the archive held to its sha256), three to six checkers at once"
+   }
+  },
+  {
+   "name": "leanchecker-paranoid",
+   "command": [
+    "{bin}/leanchecker-paranoid",
+    "--silent",
+    "--from-export",
+    "{export}"
+   ],
+   "config": null,
+   "stack": "inherit",
+   "limits": {
+    "seconds": 1800,
+    "memory_mb": 12000
+   },
+   "measured": {
+    "seconds": 264.6,
+    "memory_mb": 854.8,
+    "export": "large",
+    "machine": "a Linux x86_64 machine with 8 processors and 31 GB, Lean 4.35.0 as installed there (not yet the archive held to its sha256), three to six checkers at once"
+   }
+  },
+  {
+   "name": "lean4lean",
+   "command": [
+    "{bin}/lean4lean",
+    "--import",
+    "{export}"
+   ],
+   "config": null,
+   "stack": "inherit",
+   "limits": {
+    "seconds": 1800,
+    "memory_mb": 12000
+   },
+   "measured": {
+    "seconds": 248.7,
+    "memory_mb": 731.4,
+    "export": "grammar.G2EnvRun for the time, large for the memory",
+    "machine": "a Linux x86_64 machine with 8 processors and 31 GB, Lean 4.35.0 as installed there (not yet the archive held to its sha256), three to six checkers at once"
+   }
+  },
+  {
+   "name": "nanoda",
+   "command": [
+    "{bin}/nanoda_bin",
+    "{config}"
+   ],
+   "config": {
+    "use_stdin": false,
+    "export_file_path": "{export}",
+    "permitted_axioms": [
+     "propext",
+     "Quot.sound",
+     "Classical.choice"
+    ],
+    "unpermitted_axiom_hard_error": false,
+    "num_threads": 1,
+    "nat_extension": true,
+    "string_extension": true
+   },
+   "stack": "unlimited",
+   "limits": {
+    "seconds": 1800,
+    "memory_mb": 12000
+   },
+   "measured": {
+    "seconds": 683.0,
+    "memory_mb": 3061.5,
+    "export": "large",
+    "machine": "a Linux x86_64 machine with 8 processors and 31 GB, Lean 4.35.0 as installed there (not yet the archive held to its sha256), three to six checkers at once"
+   }
+  },
+  {
+   "name": "con-leche",
+   "command": [
+    "{bin}/con-leche",
+    "{export}"
+   ],
+   "config": null,
+   "stack": "inherit",
+   "limits": {
+    "seconds": 1800,
+    "memory_mb": 12000
+   },
+   "measured": {
+    "seconds": 54.1,
+    "memory_mb": 966.3,
+    "export": "grammar.G2EnvRun for the time, large for the memory",
+    "machine": "a Linux x86_64 machine with 8 processors and 31 GB, Lean 4.35.0 as installed there (not yet the archive held to its sha256), three to six checkers at once"
+   }
+  },
+  {
+   "name": "con-ron",
+   "command": [
+    "{bin}/con-ron",
+    "{export}"
+   ],
+   "config": null,
+   "stack": "inherit",
+   "limits": {
+    "seconds": 1800,
+    "memory_mb": 12000
+   },
+   "measured": {
+    "seconds": 31.2,
+    "memory_mb": 1353.9,
+    "export": "grammar.G2EnvRun for the time, large for the memory",
+    "machine": "a Linux x86_64 machine with 8 processors and 31 GB, Lean 4.35.0 as installed there (not yet the archive held to its sha256), three to six checkers at once"
+   }
+  }
+ ],
+ "comparator": {
+  "command": [
+   "{bin}/lake",
+   "comparator",
+   "--config",
+   "{config}",
+   "--challenge-from-export",
+   "{reference}",
+   "--solution-from-export",
+   "{export}"
+  ],
+  "config": {
+   "challenge_module": "Init",
+   "solution_module": "Init",
+   "theorem_names": [
+    "Nat.zero_add"
+   ],
+   "definition_names": [],
+   "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+   ]
+  },
+  "limits": {
+   "seconds": 1800,
+   "memory_mb": 12000
+  },
+  "measured": {
+   "seconds": 210.5,
+   "memory_mb": 1039.3,
+   "export": "grammar.G2EnvRun for the time, large for the memory",
+   "machine": "a Linux x86_64 machine with 8 processors and 31 GB, Lean 4.35.0 as installed there (not yet the archive held to its sha256), three to six checkers at once"
+  }
+ }
+}

@@ -1,0 +1,2 @@
+- The tree's top claim holds, resting on its parts.
+- The middle step holds.

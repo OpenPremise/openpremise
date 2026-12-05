@@ -1,0 +1,930 @@
+{
+ "profile": {
+  "no_case": {
+   "word": "no_case",
+   "work": "Nothing in what was sent falls under this requirement, so nothing was checked; what it should read in that case is not yet decided."
+  },
+  "profile_id": "pg-declared",
+  "release": {
+   "kind": "pd.server_release",
+   "operand": "release_int",
+   "where": null
+  },
+  "schema": "assure-core.claims.answer-table/v1",
+  "stack": "postgresql",
+  "stated": [
+   {
+    "kind": "pd.collector",
+    "operand": "tool_sum",
+    "subject": "collector",
+    "where": null
+   }
+  ],
+  "under": [
+   {
+    "kind": "pd.collector",
+    "operand": "tool_sum",
+    "premises": [
+     "0f4b69853a51106cca8e44156399f547c6e802d581134d3da5c47206370f3926",
+     "13d7f7c89e36d8fff85fad38eb7a610494041e1da8710d827248f2b85056869b",
+     "bd2ee27587466367e15d8dc26404f1ac961e20b4b394d54bea9817ecf6d02f3a"
+    ],
+    "subject": "collector",
+    "text": null,
+    "where": null
+   }
+  ],
+  "word_readings": {
+   "fails": "disproven",
+   "holds": "holds",
+   "missing_method": "not_established",
+   "missing_premise": "not_established",
+   "not_evaluated": "not_established",
+   "not_observed": "not_established",
+   "our_limit": "not_established",
+   "representation": "not_established",
+   "vacuous": "not_established"
+  }
+ },
+ "line": {
+  "obligation_id": "PG-FORCE-ROW-SECURITY",
+  "answer_rule": "force_row_answer",
+  "answer_kind": "pda.force_row_answer",
+  "premise_ids": [
+   "3e464a7e780a1ce1b7f4429d84124776b9dede0c3b307ab95e931163f5c793fe"
+  ],
+  "disproven_premise_ids": [
+   "3e464a7e780a1ce1b7f4429d84124776b9dede0c3b307ab95e931163f5c793fe"
+  ],
+  "disproven_rests_on_nothing": null,
+  "release": null,
+  "theorem": null,
+  "work": "For the single protected table named in the declaration, the snapshot must record row security as enabled and forced for its owner.",
+  "unproved": [
+   {
+    "what": "The catalog flags describe the named table at the time of collection.",
+    "work": "Confirm the current settings after deploying changes to the table."
+   },
+   {
+    "what": "A proof tying this reading to the published catalog definition is still open.",
+    "work": "Check the recorded flags against the catalog definition for the reported server release."
+   }
+  ],
+  "limits": [
+   {
+    "what": "This reading describes the explicit column values in the submitted catalog row. Separate collection notes can report an observation gap.",
+    "work": "Resolve conflicting collection notes and check both flags on the running server before relying on owner enforcement."
+   }
+  ]
+ },
+ "rules": [
+  {
+   "rule_id": "force_row_scope",
+   "profile": "pg-declared",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 20100,
+   "input_kind": [
+    "pd.rlsp_doc"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "pd.rlsp_doc",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "id"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "rlsp_prot_shape"
+         },
+         "value": "list"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "rlsp_prot_count"
+         },
+         "value": "1",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "rlsp_t_rows"
+         },
+         "value": "once"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 2,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "for"
+       },
+       "from_field": null,
+       "literal": "PG-FORCE-ROW-SECURITY"
+      },
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "scope"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "pda.force_row_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "force_row_switches",
+   "profile": "pg-declared",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 20101,
+   "input_kind": [
+    "pd.rls_doc"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "pd.rls_doc",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "id"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "protected"
+         },
+         "value": "true"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "enabled"
+         },
+         "value": "true"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "force"
+         },
+         "value": "true"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "protected"
+         },
+         "value": "true"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "enabled"
+         },
+         "value": "true"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "force"
+         },
+         "value": "false"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "protected"
+         },
+         "value": "true"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "enabled"
+         },
+         "value": "false"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "force"
+         },
+         "value": "true"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "protected"
+         },
+         "value": "true"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "enabled"
+         },
+         "value": "false"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "force"
+         },
+         "value": "false"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 5,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "for"
+       },
+       "from_field": null,
+       "literal": "PG-FORCE-ROW-SECURITY"
+      },
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "switches"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "pda.force_row_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "force_row_release",
+   "profile": "pg-declared",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 20102,
+   "input_kind": [
+    "pd.server_release"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "pd.server_release",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "id"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "same"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "side_major"
+         },
+         "value": "18",
+         "op": "eq"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "same"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "absent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "one_held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "absent"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "side_major"
+         },
+         "value": "18",
+         "op": "eq"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "one_held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "absent"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "absent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 5,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "missing_premise"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "for"
+       },
+       "from_field": null,
+       "literal": "PG-FORCE-ROW-SECURITY"
+      },
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "release"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "pda.force_row_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "force_row_answer",
+   "profile": "pg-declared",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 2,
+   "source_order": 20103,
+   "input_kind": [
+    "pda.force_row_part"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "pda.force_row_part",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "for"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_evaluated"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_evaluated"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_method"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_method"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "our_limit"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "our_limit"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_premise"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_premise"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "PG-FORCE-ROW-SECURITY"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "force_row_scope",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "for"
+         },
+         "from_field": null,
+         "literal": "PG-FORCE-ROW-SECURITY"
+        },
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "scope"
+        }
+       ]
+      }
+     },
+     {
+      "rule_id": "force_row_switches",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "for"
+         },
+         "from_field": null,
+         "literal": "PG-FORCE-ROW-SECURITY"
+        },
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "switches"
+        }
+       ]
+      }
+     },
+     {
+      "rule_id": "force_row_release",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "for"
+         },
+         "from_field": null,
+         "literal": "PG-FORCE-ROW-SECURITY"
+        },
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "release"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 4,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "pda.force_row_answer",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  }
+ ]
+}

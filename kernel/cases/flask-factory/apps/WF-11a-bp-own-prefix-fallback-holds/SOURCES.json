@@ -1,0 +1,45 @@
+{
+ "flaskr/__init__.py": [
+  "from flask import Flask",
+  "from .api import api_bp",
+  "",
+  "",
+  "def create_app():",
+  "    app = Flask(__name__, static_folder=None)",
+  "    app.register_blueprint(api_bp, url_prefix=None)",
+  "    return app",
+  ""
+ ],
+ "flaskr/api.py": [
+  "import functools",
+  "from flask import Blueprint, abort, session",
+  "",
+  "api_bp = Blueprint(\"api\", __name__, url_prefix=\"/v1\")",
+  "",
+  "",
+  "def members_only(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(*args, **kwargs):",
+  "        if session.get(\"member\") is None:",
+  "            abort(401)",
+  "        return view(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "",
+  "@api_bp.route(\"/ping\")",
+  "def ping():",
+  "    return \"pong\"",
+  "",
+  "",
+  "@api_bp.route(\"/secret\")",
+  "@members_only",
+  "def secret():",
+  "    return \"secret\"",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

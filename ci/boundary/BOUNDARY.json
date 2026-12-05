@@ -1,0 +1,174 @@
+{
+  "schema": "assure-core.boundary/v1",
+  "note": "The open/closed boundary of this package. ci/tools/boundary.py reads it. Every tracked file must match one entry (the longest matching path wins), so a new top-level path changes this file, and a change to this file is read before it lands. An open file that reaches a closed path through an import, a build include or a literal fails the guard. Any IP literal is refused (ip_literal). js_programs or js_runtime_modules null for either is a setup error.",
+  "entries": [
+    {
+      "path": ".github/",
+      "side": "open",
+      "why": "the CI jobs' workflow files and the forge's other files"
+    },
+    {
+      "path": "ci/",
+      "side": "open",
+      "why": "CI tools, their spec rows and their pinned data"
+    },
+    {
+      "path": "ci/tools/",
+      "side": "open",
+      "why": "a tool root: run by path from the pinned gate copy, never imported by the package"
+    },
+    {
+      "path": "tools/",
+      "side": "open",
+      "why": "a tool root: the kernel's frontend tools, run by path, never imported by the package"
+    },
+    {
+      "path": "kernel/",
+      "side": "open",
+      "why": "the kernel (a Rust crate)"
+    },
+    {
+      "path": "grammar/",
+      "side": "open",
+      "why": "the grammar"
+    },
+    {
+      "path": "packs/",
+      "side": "open",
+      "why": "profile obligation sources, their proof terms and paired spec cases"
+    },
+    {
+      "path": "profiles/",
+      "side": "open",
+      "why": "profiles"
+    },
+    {
+      "path": "contributed/",
+      "side": "open",
+      "why": "Public contribution data admitted from the protected base."
+    },
+    {
+      "path": "premises/",
+      "side": "open",
+      "why": "premises as cited axioms"
+    },
+    {
+      "path": "claims/",
+      "side": "open",
+      "why": "claims"
+    },
+    {
+      "path": "requirements/",
+      "side": "open",
+      "why": "requirements and claims.json"
+    },
+    {
+      "path": "oracle/",
+      "side": "open",
+      "why": "a tool root that a tree may hold or not: classed here so that one manifest reads both a tree that holds the folder and one that does not"
+    },
+    {
+      "path": "lakefile.lean",
+      "side": "open",
+      "why": "the Lake project"
+    },
+    {
+      "path": "lakefile.toml",
+      "side": "open",
+      "why": "the Lake project"
+    },
+    {
+      "path": "lake-manifest.json",
+      "side": "open",
+      "why": "the Lake project's pinned dependencies"
+    },
+    {
+      "path": "lean-toolchain",
+      "side": "open",
+      "why": "the pinned Lean toolchain (4.35.0)"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "side": "open",
+      "why": "the pinned Rust toolchain"
+    },
+    {
+      "path": "Cargo.toml",
+      "side": "open",
+      "why": "the Cargo workspace"
+    },
+    {
+      "path": "Cargo.lock",
+      "side": "open",
+      "why": "the Cargo workspace's pinned dependencies"
+    },
+    {
+      "path": "README.md",
+      "side": "open",
+      "why": "the package description"
+    },
+    {
+      "path": "SECURITY.md",
+      "side": "open",
+      "why": "vulnerability reporting policy"
+    },
+    {
+      "path": "LICENSE",
+      "side": "open",
+      "why": "the licence"
+    },
+    {
+      "path": ".gitignore",
+      "side": "open",
+      "why": "build outputs kept out of the tree"
+    },
+    {
+      "path": "extbridge/",
+      "side": "open",
+      "why": "a standard-library frontend tool, its pinned historical evidence and premised requirements; no native recorder or IR machine"
+    },
+    {
+      "path": "EXTRACTOR-CONTRACT.md",
+      "side": "open",
+      "why": "the extraction and observation contract"
+    },
+    {
+      "path": "requirements.md",
+      "side": "open",
+      "why": "the root requirements: the text of what this repository is for"
+    },
+    {
+      "path": "requirements.json",
+      "side": "open",
+      "why": "the manifest of the tree's top-level requirements: one claim for each line of requirements.md"
+    },
+    {
+      "path": "NOTICE",
+      "side": "open",
+      "why": "the notice file"
+    }
+  ],
+  "tool_roots": ["ci/tools/", "oracle/", "tools/", "extbridge/"],
+  "python_roots": [""],
+  "lean_roots": [""],
+  "open_python_modules": [],
+  "dynamic_import_admitted": [
+    {"path": "ci/tools/library_side.py",
+     "form": "import importlib; importlib.import_module(NAME) with NAME one bare name",
+     "why": "the tree's own program on the library's side imports the release a call description names",
+     "reads": "import sys; list(sys.modules.items())"}
+  ],
+  "lean_core_modules": ["Init", "Lean", "Std", "Lake"],
+  "open_lean_packages": [],
+  "open_crates": [],
+  "oracle_public_roots": ["oracle/public/"],
+  "oracle_public_roots_why": "data roots under a folder that a tree may hold or not: where one stands, its files are read as data, never as code, and the text rules still read whatever decodes",
+  "scan_exempt": ["ci/boundary/BOUNDARY.json"],
+  "js_programs": {
+    "tools/js_snapshot.mjs": "49fda8907c3f246e59c216194a923a2d873f4cbd3dcf63cdc84e1b585626b481"
+  },
+  "js_runtime_modules": [
+    "node:crypto",
+    "node:fs"
+  ]
+}

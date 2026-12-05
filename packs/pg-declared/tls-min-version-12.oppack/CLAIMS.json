@@ -1,0 +1,809 @@
+{
+ "profile": {
+  "no_case": {
+   "word": "no_case",
+   "work": "Nothing in what was sent falls under this requirement, so nothing was checked; what it should read in that case is not yet decided."
+  },
+  "profile_id": "pg-declared",
+  "release": {
+   "kind": "pd.server_release",
+   "operand": "release_int",
+   "where": null
+  },
+  "schema": "assure-core.claims.answer-table/v1",
+  "stack": "postgresql",
+  "stated": [
+   {
+    "kind": "pd.collector",
+    "operand": "tool_sum",
+    "subject": "collector",
+    "where": null
+   }
+  ],
+  "under": [
+   {
+    "kind": "pd.collector",
+    "operand": "tool_sum",
+    "premises": [
+     "0f4b69853a51106cca8e44156399f547c6e802d581134d3da5c47206370f3926",
+     "13d7f7c89e36d8fff85fad38eb7a610494041e1da8710d827248f2b85056869b",
+     "bd2ee27587466367e15d8dc26404f1ac961e20b4b394d54bea9817ecf6d02f3a"
+    ],
+    "subject": "collector",
+    "text": null,
+    "where": null
+   }
+  ],
+  "word_readings": {
+   "fails": "disproven",
+   "holds": "holds",
+   "missing_method": "not_established",
+   "missing_premise": "not_established",
+   "not_evaluated": "not_established",
+   "not_observed": "not_established",
+   "our_limit": "not_established",
+   "representation": "not_established",
+   "vacuous": "not_established"
+  }
+ },
+ "line": {
+  "obligation_id": "PG-TLS-MINIMUM-VERSION",
+  "answer_rule": "tls_min12_answer",
+  "answer_kind": "pda.tls_min12_answer",
+  "premise_ids": [
+   "1d6600de04e228bf5995b46c9ce983f6f62f4c2cb3bb64bbb025eead66cdceb8",
+   "83c97e22e04624b8e17607df7e6a63ca6ed54b4bd382de4ea30af779d0eb9a23"
+  ],
+  "disproven_premise_ids": [
+   "1d6600de04e228bf5995b46c9ce983f6f62f4c2cb3bb64bbb025eead66cdceb8",
+   "83c97e22e04624b8e17607df7e6a63ca6ed54b4bd382de4ea30af779d0eb9a23"
+  ],
+  "disproven_rests_on_nothing": null,
+  "release": null,
+  "theorem": null,
+  "work": "Check that the submitted server settings enable TLS and agree with a reported minimum protocol of TLS 1.2 or newer.",
+  "unproved": [
+   {
+    "what": "The setting comparison and minimum protocol interpretation depend on the named PostgreSQL documentation premises.",
+    "work": "Confirm that the observations are current for the PostgreSQL 18.7 server being examined."
+   }
+  ],
+  "limits": [
+   {
+    "what": "The claim covers the submitted settings files and the examining session's recorded settings.",
+    "work": "Observe a connection separately to establish the protocol negotiated by a particular client."
+   }
+  ]
+ },
+ "rules": [
+  {
+   "rule_id": "tls_min12_protocol",
+   "profile": "pg-declared",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 20200,
+   "input_kind": [
+    "pd.tls_server"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "pd.tls_server",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "id"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "settings_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "ssl"
+         },
+         "value": "on"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "ssl_in_effect"
+         },
+         "value": "agree"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "minp_in_effect"
+         },
+         "value": "agree"
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "min_protocol"
+         },
+         "set": [
+          "TLSv1.2",
+          "TLSv1.3"
+         ]
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "settings_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "ssl"
+         },
+         "value": "on"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "ssl_in_effect"
+         },
+         "value": "agree"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "minp_in_effect"
+         },
+         "value": "agree"
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "min_protocol"
+         },
+         "set": [
+          "TLSv1",
+          "TLSv1.1"
+         ]
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "settings_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "ssl"
+         },
+         "value": "off"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "ssl_in_effect"
+         },
+         "value": "agree"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 4,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "for"
+       },
+       "from_field": null,
+       "literal": "PG-TLS-MINIMUM-VERSION"
+      },
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "protocol"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "pda.tls_min12_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "tls_min12_release",
+   "profile": "pg-declared",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 20201,
+   "input_kind": [
+    "pd.server_release"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "pd.server_release",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "id"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "same"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "side_major"
+         },
+         "value": "18",
+         "op": "eq"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "same"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "absent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "one_held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "absent"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "side_major"
+         },
+         "value": "18",
+         "op": "eq"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "major"
+         },
+         "value": "18"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_state"
+         },
+         "value": "held"
+        },
+        {
+         "kind": "cmp",
+         "field": {
+          "name": "release_int"
+         },
+         "value": "180007",
+         "op": "eq"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "release_pair"
+         },
+         "value": "one_held"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "snap_release_state"
+         },
+         "value": "absent"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "side_major_state"
+         },
+         "value": "absent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 5,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "missing_premise"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "for"
+       },
+       "from_field": null,
+       "literal": "PG-TLS-MINIMUM-VERSION"
+      },
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "release"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "pda.tls_min12_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "tls_min12_answer",
+   "profile": "pg-declared",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 2,
+   "source_order": 20202,
+   "input_kind": [
+    "pda.tls_min12_part"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "pda.tls_min12_part",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "for"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_evaluated"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_evaluated"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_method"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_method"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "our_limit"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "our_limit"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_premise"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_premise"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "PG-TLS-MINIMUM-VERSION"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "tls_min12_protocol",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "for"
+         },
+         "from_field": null,
+         "literal": "PG-TLS-MINIMUM-VERSION"
+        },
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "protocol"
+        }
+       ]
+      }
+     },
+     {
+      "rule_id": "tls_min12_release",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "for"
+         },
+         "from_field": null,
+         "literal": "PG-TLS-MINIMUM-VERSION"
+        },
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "release"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 4,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "pda.tls_min12_answer",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  }
+ ]
+}

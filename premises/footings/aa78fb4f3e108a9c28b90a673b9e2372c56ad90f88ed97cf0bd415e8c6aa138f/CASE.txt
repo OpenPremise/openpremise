@@ -1,0 +1,93 @@
+CASE OF A RUN, written before the run, for the statement below: the steps of the page of steps that are this statement's.
+THE STATEMENT: At PostgreSQL 14.24, 15.19 and 16.15, on the vendor's own build, with its catalog as installed and changed since only by the server's own statements: a login role with no attribute, no membership and no grant of its own, that owns neither the schema nor the database, cannot create, by a statement that names the schema, a table, a view, a materialized view, a sequence, a function, a procedure, a composite type or a domain: in the schema public, while its stored access list holds exactly one item with an empty grantee, which holds U and not C; in the schema public, while its stored access list is set and holds no item with an empty grantee; in the schema public, while its stored access list holds exactly one item with an empty grantee, which holds U and not C, and the item of a role named by its own name that holds C.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19 and 16.15 (written in the footing record as 140024, 150019 and 160015), a fresh cluster for each release.
+How it is called: each statement is sent by the server's own client, in the database the cluster starts with, as the role the step names, in a session of that role's own. `owner` is the cluster's first account; `u9` is a role the steps make, a login with no attribute, no membership and no grant of its own; `PUBLIC` is a role the steps make whose own name is PUBLIC. The steps are part of one page of 105 steps run in the page's order; the steps of the page that stand between these change the schema's list and put it back, and each state these steps rest on is read back by a step shown here.
+What is kept: each statement's output as the server prints it, unaligned; a refusal's own code and words.
+A line `step PART as ROLE: TEXT` is what is sent, as the page's data had it before the run. A line `expect PART as ROLE: TEXT` is the one answer expected for that step at each release, written before the run. A line `record PART` is a step recorded with no expectation; it is not counted.
+What the steps are meant to show: the role tried holds no attribute and no membership and owns neither the schema nor the database (A1 to A5); the eight kinds are each REFUSED to it in three states of the schema public's list, each read back first: the item for every role holding U alone (B9; KP1 to KP8); a list that is set and holds no item for every role at all (H1 to H3; HP1 to HP8); and, the list put back to the item for every role holding U alone (H4, H5), that item holding U while a role named by name holds C (E1 to E5b; EP1 to EP8).
+
+run 1: the page of steps on the schema create rights, its fourth form
+step A1 as owner: CREATE ROLE u9 LOGIN;
+record A1
+step A2 as owner: SELECT rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls, (SELECT count(*) FROM pg_auth_members m WHERE m.member = r.oid) FROM pg_roles r WHERE r.rolname = 'u9';
+expect A2 as owner: f|f|f|f|f|0
+step A3 as owner: SELECT pg_get_userbyid(n.nspowner) = 'u9' FROM pg_namespace n WHERE n.nspname = 'public';
+expect A3 as owner: f
+step A4 as owner: SELECT pg_get_userbyid(d.datdba) = 'u9' FROM pg_database d WHERE d.datname = current_database();
+expect A4 as owner: f
+step A5 as owner: SELECT pg_has_role('u9', n.nspowner, 'MEMBER') FROM pg_namespace n WHERE n.nspname = 'public';
+expect A5 as owner: f
+step B9 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect B9 as owner: exactly one item beginning `=`, holding U and not C
+step KP1 as u9: CREATE TABLE public.k_t_p (a int);
+expect KP1 as u9: REFUSED, the server's words holding: permission denied for schema public
+step KP2 as u9: CREATE VIEW public.k_v_p AS SELECT 1 AS a;
+expect KP2 as u9: REFUSED, the server's words holding: permission denied for schema public
+step KP3 as u9: CREATE MATERIALIZED VIEW public.k_m_p AS SELECT 1 AS a;
+expect KP3 as u9: REFUSED, the server's words holding: permission denied for schema public
+step KP4 as u9: CREATE SEQUENCE public.k_s_p;
+expect KP4 as u9: REFUSED, the server's words holding: permission denied for schema public
+step KP5 as u9: CREATE FUNCTION public.k_f_p() RETURNS int LANGUAGE sql AS 'SELECT 1';
+expect KP5 as u9: REFUSED, the server's words holding: permission denied for schema public
+step KP6 as u9: CREATE PROCEDURE public.k_p_p() LANGUAGE sql AS 'SELECT 1';
+expect KP6 as u9: REFUSED, the server's words holding: permission denied for schema public
+step KP7 as u9: CREATE TYPE public.k_y_p AS (a int);
+expect KP7 as u9: REFUSED, the server's words holding: permission denied for schema public
+step KP8 as u9: CREATE DOMAIN public.k_d_p AS int;
+expect KP8 as u9: REFUSED, the server's words holding: permission denied for schema public
+step H1 as owner: REVOKE ALL ON SCHEMA public FROM PUBLIC;
+record H1
+step H2 as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = 0;
+expect H2 as owner: 0
+step H2b as owner: SELECT nspacl IS NULL FROM pg_namespace WHERE nspname = 'public';
+expect H2b as owner: f
+step H3 as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'u9');
+expect H3 as owner: 0
+step HP1 as u9: CREATE TABLE public.k_t_h (a int);
+expect HP1 as u9: REFUSED, the server's words holding: permission denied for schema public
+step HP2 as u9: CREATE VIEW public.k_v_h AS SELECT 1 AS a;
+expect HP2 as u9: REFUSED, the server's words holding: permission denied for schema public
+step HP3 as u9: CREATE MATERIALIZED VIEW public.k_m_h AS SELECT 1 AS a;
+expect HP3 as u9: REFUSED, the server's words holding: permission denied for schema public
+step HP4 as u9: CREATE SEQUENCE public.k_s_h;
+expect HP4 as u9: REFUSED, the server's words holding: permission denied for schema public
+step HP5 as u9: CREATE FUNCTION public.k_f_h() RETURNS int LANGUAGE sql AS 'SELECT 1';
+expect HP5 as u9: REFUSED, the server's words holding: permission denied for schema public
+step HP6 as u9: CREATE PROCEDURE public.k_p_h() LANGUAGE sql AS 'SELECT 1';
+expect HP6 as u9: REFUSED, the server's words holding: permission denied for schema public
+step HP7 as u9: CREATE TYPE public.k_y_h AS (a int);
+expect HP7 as u9: REFUSED, the server's words holding: permission denied for schema public
+step HP8 as u9: CREATE DOMAIN public.k_d_h AS int;
+expect HP8 as u9: REFUSED, the server's words holding: permission denied for schema public
+step H4 as owner: GRANT USAGE ON SCHEMA public TO PUBLIC;
+record H4
+step H5 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect H5 as owner: exactly one item beginning `=`, holding U and not C
+step E1 as owner: CREATE ROLE "PUBLIC" LOGIN;
+record E1
+step E2 as owner: GRANT CREATE ON SCHEMA public TO "PUBLIC";
+record E2
+step E3 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect E3 as owner: exactly one item beginning `=`, holding U and not C
+step E4 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect E4 as owner: exactly one item beginning `PUBLIC=`, holding C and not U
+step E5 as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'u9');
+expect E5 as owner: 0
+step E5b as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'PUBLIC');
+expect E5b as owner: 1
+step EP1 as u9: CREATE TABLE public.k_t_e (a int);
+expect EP1 as u9: REFUSED, the server's words holding: permission denied for schema public
+step EP2 as u9: CREATE VIEW public.k_v_e AS SELECT 1 AS a;
+expect EP2 as u9: REFUSED, the server's words holding: permission denied for schema public
+step EP3 as u9: CREATE MATERIALIZED VIEW public.k_m_e AS SELECT 1 AS a;
+expect EP3 as u9: REFUSED, the server's words holding: permission denied for schema public
+step EP4 as u9: CREATE SEQUENCE public.k_s_e;
+expect EP4 as u9: REFUSED, the server's words holding: permission denied for schema public
+step EP5 as u9: CREATE FUNCTION public.k_f_e() RETURNS int LANGUAGE sql AS 'SELECT 1';
+expect EP5 as u9: REFUSED, the server's words holding: permission denied for schema public
+step EP6 as u9: CREATE PROCEDURE public.k_p_e() LANGUAGE sql AS 'SELECT 1';
+expect EP6 as u9: REFUSED, the server's words holding: permission denied for schema public
+step EP7 as u9: CREATE TYPE public.k_y_e AS (a int);
+expect EP7 as u9: REFUSED, the server's words holding: permission denied for schema public
+step EP8 as u9: CREATE DOMAIN public.k_d_e AS int;
+expect EP8 as u9: REFUSED, the server's words holding: permission denied for schema public

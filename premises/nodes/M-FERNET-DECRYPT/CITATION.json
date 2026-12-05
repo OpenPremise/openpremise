@@ -1,0 +1,491 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-FERNET-DECRYPT",
+ "lean": {
+  "file": "grammar/FernetDecrypt.lean",
+  "module": "grammar.FernetDecrypt",
+  "namespace": "Assure.FernetDecrypt",
+  "sha256": "2b0dd0848b9bd21c23b44a96c5cb7867d03f5401a8fb7757cc8a62456ac0d8e4",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "cryptography"
+ },
+ "surface": "cryptography Fernet.decrypt: when it returns and what it raises otherwise, from the kind test and the decoding of the token, the version byte, the length, the one reading of the clock, the two time tests, the HMAC check, and the four calls on the decryptor and the unpadder in their order",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call of the method `Fernet.decrypt`, `decrypt(token, ttl)`, on an instance of the class `Fernet` and of no subclass, as its constructor returns it from a `key` argument of class exactly `bytes` whose RFC 4648 decoding, with `-` and `_` read as `+` and `/`, is 32 bytes, so that `self._signing_key` is the first 16 of them; `backend` is ignored. From the start of the call to its return, that instance's own dictionary holds exactly what its constructor's own lines put there, the names `_signing_key`, `_encryption_key` and `_aes`, and the class `Fernet` and the class `object` it inherits from are as the release's own lines and the language made them, so that `decrypt`, `_get_unverified_token_data`, `_verify_signature` and `_decrypt_data` are what the lines of the class `Fernet` bind to those names. `token` is an instance of `str`, an instance of `bytes`, or an object of another class, and `ttl` is None or an int of class exactly `int`, each from the start of the call to its return. What the decoder answers for `token`, the clock's one reading and what each of the four calls of clauses 10a to 10d answers are taken as given: the decoder's answer is what `base64.urlsafe_b64decode` gives when `Fernet._get_unverified_token_data` calls it with `token`, and where it returns, it returns an object of class exactly `bytes`; the clock's one reading is what `time.time` returns when `Fernet.decrypt` calls it with no argument; the answers of the four calls are what `decryptor.update`, `decryptor.finalize`, `unpadder.update` and `unpadder.finalize` give when `Fernet._decrypt_data` calls them, each `update` answering with an object of class exactly `bytes`, and each `finalize` with an object of class exactly `bytes` or with a raise of an instance of `ValueError`; the float the clock returns is neither an infinity nor a NaN; HMAC-SHA256 is the RFC 2104 construction over SHA-256 with a block of 64 bytes, as the tree's `Assure.PyHmac.hmacSha256` states it. Every exit that raises `InvalidToken` raises it with no argument, so neither its class nor its arguments tell one of them from another. From the loading of the module to the return of the call, the names the cited lines read from their own modules and from the language's built-in names are bound as the release's own lines and the language bind them, and the objects so bound, and the language's own methods those lines call on a value, are each as those lines and the language made them, but `base64.urlsafe_b64decode` and `time.time`, whose answers are taken as given above; every read those methods make of the decoded data, of `token` and of `ttl` gives what the language gives for an object of its class. Clauses 1 to 10d stand in the order the call runs them, and each of clauses 2 to 10d speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "When `token` is no instance of `str` or `bytes`, `TypeError` is raised with the message \"token must be bytes or str\" before anything else is done."
+  },
+  {
+   "clause": "C2",
+   "text": "Otherwise `token` is decoded by `base64.urlsafe_b64decode(token)`; when that call raises an instance of `TypeError` or `binascii.Error`, a subclass included, `InvalidToken` is raised, and an exception of any other class leaves `decrypt` unchanged."
+  },
+  {
+   "clause": "C3",
+   "text": "When the decoded data is empty or its first byte is not 0x80, `InvalidToken` is raised."
+  },
+  {
+   "clause": "C4",
+   "text": "When the decoded data is shorter than 9 bytes, `InvalidToken` is raised."
+  },
+  {
+   "clause": "C5",
+   "text": "Otherwise the timestamp is the unsigned big-endian integer of the data's bytes 1 to 8, `int.from_bytes(data[1:9], byteorder=\"big\")`."
+  },
+  {
+   "clause": "C6",
+   "text": "When `ttl` is None the clock is not read, and otherwise it is read once, after clauses 1 to 5 have passed, as `int(time.time())`, the float the interpreter's `time.time` returns truncated toward zero."
+  },
+  {
+   "clause": "C7",
+   "text": "When `ttl` is not None and `timestamp + ttl < current_time`, `InvalidToken` is raised, whatever the data's HMAC."
+  },
+  {
+   "clause": "C8",
+   "text": "Otherwise, when `ttl` is not None and `current_time + _MAX_CLOCK_SKEW < timestamp`, with `_MAX_CLOCK_SKEW` equal to 60, `InvalidToken` is raised, whatever the data's HMAC."
+  },
+  {
+   "clause": "C9",
+   "text": "Otherwise, unless the data's last 32 bytes, `data[-32:]` (the whole data where it is shorter), equal HMAC-SHA256 under `self._signing_key` of the data before them, `memoryview(data)[:-32]` (empty where the data is shorter than 32 bytes), `InvalidToken` is raised, `HMAC.verify` raising `InvalidSignature` for a tag that differs in length or in bytes."
+  },
+  {
+   "clause": "C10a",
+   "text": "Otherwise `decryptor.update(ciphertext)` is called once, on the object that `Cipher(self._aes, modes.CBC(iv)).decryptor()` returns, with the ciphertext `mv[25:-32]`, where `mv = memoryview(data)`, and the bytes it returns are `plaintext_padded`."
+  },
+  {
+   "clause": "C10b",
+   "text": "Then, only after that `update` has returned, `decryptor.finalize()` is called once, with no argument; when it raises an instance of `ValueError`, a subclass included, `InvalidToken` is raised, and otherwise the bytes it returns are joined after those of clause 10a, `plaintext_padded += decryptor.finalize()`."
+  },
+  {
+   "clause": "C10c",
+   "text": "Then, only after `decryptor.finalize()` has returned, `unpadder.update(plaintext_padded)` is called once, on the object that `_PKCS7_128.unpadder()` returns, with the joined bytes of clauses 10a and 10b, and the bytes it returns are `unpadded`."
+  },
+  {
+   "clause": "C10d",
+   "text": "Then, only after that `update` has returned, `unpadder.finalize()` is called once, with no argument; when it raises an instance of `ValueError`, a subclass included, `InvalidToken` is raised, and otherwise `decrypt` returns the bytes of clause 10c with the bytes it returns joined after them, `unpadded += unpadder.finalize()`."
+  }
+ ],
+ "releases": [
+  {
+   "release": "50.0.2",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/9d/af/182eb91b0df3fe75c4d9f26fe70684569566745f6ba7e5c9c73a862c5252/cryptography-50.0.2.tar.gz",
+    "sha256": "7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5",
+    "registry_digest": "sha256:7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "21-22"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "25-25"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "32-32"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "33-51"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "86-92"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "110-111"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "116-116"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "129-129"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "137-142"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "157-157"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "159-159"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "164-164"
+    },
+    {
+     "clause": "C0",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "166-166"
+    },
+    {
+     "clause": "C1",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "87-87"
+    },
+    {
+     "clause": "C1",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "111-113"
+    },
+    {
+     "clause": "C2",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "115-118"
+    },
+    {
+     "clause": "C3",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "120-121"
+    },
+    {
+     "clause": "C4",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "123-124"
+    },
+    {
+     "clause": "C5",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "126-127"
+    },
+    {
+     "clause": "C6",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "88-92"
+    },
+    {
+     "clause": "C7",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "143-146"
+    },
+    {
+     "clause": "C8",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "25-25"
+    },
+    {
+     "clause": "C8",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "148-149"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "15-15"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "18-18"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "29-29"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "49-49"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "129-135"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "151-151"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/hazmat/primitives/hmac.py",
+     "sha256": "469077cfdcf9b248ab090ae6ef341bb67a7da4b327023ae54d4bcaa85e5a0c37",
+     "lines": "12-12"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/rust/src/backend/hmac.rs",
+     "sha256": "e334f10161182f3f1ea0eff11c010a5edf46d17d55bc94527610db0983ab9328",
+     "lines": "102-111"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/rust/cryptography-crypto/src/constant_time.rs",
+     "sha256": "331ed3b261b095a2504cf3d61205cddba560a785d2a7ddedf8626f4ea8d5e9b3",
+     "lines": "6-12"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/rust/src/exceptions.rs",
+     "sha256": "42ad7c10e11dadf6f9dadc660bf530a07c9291c54c1588a0042242cd41505844",
+     "lines": "34-34"
+    },
+    {
+     "clause": "C9",
+     "file": "cryptography-50.0.2/src/cryptography/exceptions.py",
+     "sha256": "f37e445882dcd9fc31c3e83214cae27220b64aa8558844c1d742c14b2b670c87",
+     "lines": "39-40"
+    },
+    {
+     "clause": "C10a",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "153-157"
+    },
+    {
+     "clause": "C10b",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "158-161"
+    },
+    {
+     "clause": "C10c",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "28-28"
+    },
+    {
+     "clause": "C10c",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "162-164"
+    },
+    {
+     "clause": "C10d",
+     "file": "cryptography-50.0.2/src/cryptography/fernet.py",
+     "sha256": "dac2c23ce99e8e13956ee75c4b742c3353c8b876f109e45c46d5a49dc437982a",
+     "lines": "165-169"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.FernetDecrypt.Decrypts",
+  "function": "Assure.FernetDecrypt.decrypt",
+  "join": "Assure.FernetDecrypt.decrypt_iff",
+  "domain": "Assure.FernetDecrypt.inDomain",
+  "asked": "Assure.FernetDecrypt.decryptAsked",
+  "asked_sound": "Assure.FernetDecrypt.decryptAsked_sound",
+  "asked_total": "Assure.FernetDecrypt.decryptAsked_total",
+  "entry": "Assure.FernetDecrypt.decryptRun",
+  "entry_sound": "Assure.FernetDecrypt.decryptRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The decoder (parameter `dec`; its call: `src/cryptography/fernet.py` line 116, `base64.urlsafe_b64decode(token)`, defined in the interpreter's `base64` module): what `base64.urlsafe_b64decode` returns for a text or bytes, and which inputs it refuses: the interpreter's `_bytes_from_decode_data` encodes a `str` as ASCII and raises `ValueError` for a code point above 127, which the handler `except (TypeError, binascii.Error):` at line 117 does not catch, and `binascii.a2b_base64` with `strict_mode=False` drops bytes outside the alphabet and raises `binascii.Error` for bad padding.",
+   "work": "A node for the interpreter's URL-safe decoder over the tree's base64 model (M-B64), with its leniency stated, put in this parameter's place by a theorem."
+  },
+  {
+   "what": "The clock (parameter `now`; its call: `src/cryptography/fernet.py` line 91, `int(time.time())`, defined in the interpreter's `time` module): that `time.time` is the system's time as a float of seconds, and that the reading is the one the library took.",
+   "work": "None in a model; a run can only record it."
+  },
+  {
+   "what": "That the clock's reading is one the run set and not one observed, in every case that reads the clock but those of the one class run on the real clock.",
+   "work": "Further classes on the real clock whose exit is the same at any reading it gives; a reading on a threshold can be had only from a set one."
+  },
+  {
+   "what": "`decryptor.update`, the call at line 157 (parameter `decUpdate`; `src/cryptography/fernet.py`), answered by `update` of the release's class `CipherContext` (`src/rust/src/backend/ciphers.rs` 341-349; the class at 282-291, made by `create_decryption_ctx` at 674-681 through `Cipher.decryptor`, `src/cryptography/hazmat/primitives/ciphers/base.py` 78 and 128-131, for `modes.CBC`, `src/cryptography/hazmat/primitives/ciphers/modes.py` 39): that the bytes it gives are the AES-128-CBC decryption, under the instance's encryption key and the iv, of the whole blocks of the ciphertext.",
+   "work": "The node M-CRYPTOGRAPHY-CBC-DECRYPTOR, whose surface is `update` and `finalize` of the object `Cipher.decryptor` returns for AES-128 in CBC, with AES and CBC stated from FIPS 197 and SP 800-38A, put in this parameter's place by a theorem."
+  },
+  {
+   "what": "`decryptor.finalize`, the call at line 159 (parameter `decFinal`; `src/cryptography/fernet.py`), answered by `finalize` of the same class (`src/rust/src/backend/ciphers.rs` 373-380 and 231-252): that it gives bytes exactly where the ciphertext given to `update` was a whole number of blocks of 16 bytes, and raises `ValueError` otherwise.",
+   "work": "The same node, M-CRYPTOGRAPHY-CBC-DECRYPTOR."
+  },
+  {
+   "what": "`unpadder.update`, the call at line 164 (parameter `unpUpdate`; `src/cryptography/fernet.py`), answered by `update` of the release's class `PKCS7UnpaddingContext` (`src/rust/src/padding.rs` 176-191; the class at 160-164, returned by `PKCS7.unpadder`, `src/cryptography/hazmat/primitives/padding.py` 48-49): that the bytes it gives are every whole block of its argument but the last.",
+   "work": "The node M-CRYPTOGRAPHY-PKCS7-UNPADDER, whose surface is `update` and `finalize` of the object `PKCS7.unpadder` returns, with PKCS7 unpadding stated from the release's text, put in this parameter's place by a theorem."
+  },
+  {
+   "what": "`unpadder.finalize`, the call at line 166 (parameter `unpFinal`; `src/cryptography/fernet.py`), answered by `finalize` of the same class (`src/rust/src/padding.rs` 193-216): that it gives the last block with its PKCS7 padding removed, and raises `ValueError` exactly where what `update` left is not one block of 16 bytes or its padding is bad.",
+   "work": "The same node, M-CRYPTOGRAPHY-PKCS7-UNPADDER."
+  },
+  {
+   "what": "The state behind the four answers, which no question carries: the decryptor is made at line 156 from `self._aes` and `modes.CBC(iv)`, with `iv = data[9:25]` at line 154, and neither the key nor the iv is an argument of `update` or of `finalize`; each `finalize` answers for what its own object's `update` was given; so the model does not state the iv, a model that took another iv would agree in every case, and a row holds for the one object of its own call and for no other.",
+   "work": "The two nodes named above, each with a build step that takes what its object is made from, composed with this one by a theorem; or a further parameter for `Cipher.decryptor`, keyed by the iv of the mode it is called on."
+  },
+  {
+   "what": "A raise of `decryptor.update` or of `unpadder.update`, and a raise of either `finalize` that is no instance of `ValueError`: lines 157 and 164 stand outside the two `try` statements and the handlers at lines 160 and 167 catch `ValueError` alone, so such a raise leaves `decrypt` unchanged; the model has no kind of answer and no outcome for it, and no clause names one.",
+   "work": "A kind of answer for it, and an outcome that names the call and carries its argument, with cases, once an input is known that reaches one; a case of a run in which one is recorded is a disagreement, reported and kept."
+  },
+  {
+   "what": "A call in which `decryptor.finalize` or `unpadder.finalize` is called twice: the cited lines call each once, and each is an option in the model, which holds one answer for it.",
+   "work": "None in a model; a run's count of the calls shows it, and a case whose record shows two calls of one is void, stays in the list and is counted as void."
+  },
+  {
+   "what": "A table that holds one question twice: `ask` gives the first row's answer and refuses nothing, and the file holds no check of a table. The cited lines call the decoder once and each `update` once in a call, so the tables of one call hold one row for a question.",
+   "work": "A check of the tables in a run's own program, or cases."
+  },
+  {
+   "what": "The bytes `decryptor.finalize` returns: the statement joins them after those of `decryptor.update`, `plaintext_padded += decryptor.finalize()`, and says nothing of their value or of what the order of the join at line 159 changes.",
+   "work": "The node M-CRYPTOGRAPHY-CBC-DECRYPTOR, which states what `finalize` returns."
+  },
+  {
+   "what": "That the release's `HMAC`, a Rust class over OpenSSL, computes RFC 2104 HMAC-SHA256 as the tree's `Assure.PyHmac.hmacSha256` states it: the cited lines show the length test and the equality, the equality itself being OpenSSL's, `openssl::memcmp::eq`, which `bytes_eq` of `src/rust/cryptography-crypto/src/constant_time.rs` calls, and the digest itself is OpenSSL's.",
+   "work": "A cited reading of the OpenSSL release the wheel links, or a drawn case set of a stated size over keys and messages."
+  },
+  {
+   "what": "Which `InvalidToken` exit ended a call: the eight exits of clauses 2, 3, 4, 7, 8, 9, 10b and 10d raise the same class with no argument, the record of a raise cannot tell them apart, and the model's outcome is the coarser `invalid`.",
+   "work": "A recorder on the release's own functions, or a further node per exit."
+  },
+  {
+   "what": "The exception that leaves under clause 2's last half: the model says only that it is the decoder's own exception (`decodeRaised`).",
+   "work": "The decoder's node, with each class it raises as an outcome."
+  },
+  {
+   "what": "The context an `InvalidToken` carries: raised inside a handler at lines 118, 135, 161 and 168, it has the caught exception as its `__context__`, and the model has no field for it.",
+   "work": "A field on the outcome and cases."
+  },
+  {
+   "what": "A type restriction of the input: a `token` that is a `bytearray` or a `memoryview`: the test `isinstance(token, (str, bytes))` at line 112 refuses it with `TypeError`, which `Tok.other` holds; a subclass of `str` or of `bytes` whose methods are its own: the model's input type holds its code points or bytes only.",
+   "work": "An input kind for such a subclass and cases."
+  },
+  {
+   "what": "A `ttl` that is neither None nor an int of class exactly `int`: a bool, which the interpreter adds as 0 or 1, a float, or an object whose `+` or `<` is its own or raises; the model's type cannot hold it, and a cited line would run its own code; a type restriction.",
+   "work": "An input kind for it and cases."
+  },
+  {
+   "what": "A `key` argument of a class other than exactly `bytes`: a `str`, a `bytearray`, a `memoryview`, a subclass of `bytes`, or another object the interpreter's decoder takes, which the constructor decodes by the same call, `base64.urlsafe_b64decode(key)`: clause 0 leaves it out. The bytes keys the domain leaves out have their own item below, beside the domain.",
+   "work": "A scope clause and a statement for each."
+  },
+  {
+   "what": "An instance of a subclass of `Fernet`, or one whose own dictionary holds other than what its constructor's own lines put there (an instance whose `_signing_key` or `_aes` was replaced after construction, or that holds its own `_verify_signature` or `_decrypt_data`), or whose class or the class it inherits from was changed after the release's lines made it (a class whose `_get_unverified_token_data` was replaced): clause 0 leaves it out.",
+   "work": "A scope clause and a statement for each."
+  },
+  {
+   "what": "A process in which `base64`, `binascii`, `time`, `HMAC`, `InvalidSignature`, `InvalidToken`, `_MAX_CLOCK_SKEW`, `Cipher`, `modes`, `_PKCS7_128` or `_SHA256` was rebound in the module, or the object bound to one of them was changed in place, other than by the run's recorders and stand-ins.",
+   "work": "A parameter for each, or a scope clause and cases."
+  },
+  {
+   "what": "A decoder answer that is returned and is of a class other than exactly `bytes` (a subclass of `bytes`, a `bytearray` or another object): clause 0 leaves it out.",
+   "work": "A scope clause and a statement for each."
+  },
+  {
+   "what": "An answer of `decryptor.update`, `decryptor.finalize`, `unpadder.update` or `unpadder.finalize` that is returned and is of a class other than exactly `bytes`: clause 0 leaves it out.",
+   "work": "A scope clause and a statement for each."
+  },
+  {
+   "what": "`Fernet.decrypt_at_time` (94-102), `Fernet.extract_timestamp` (104-108), `MultiFernet.decrypt` (201-213, which reads the clock before it parses `token`), `MultiFernet.decrypt_at_time` (215-229), `MultiFernet.extract_timestamp` (231-240) and `MultiFernet.rotate` (187-199), each of which calls these helpers.",
+   "work": "A node for each, composed with this one."
+  },
+  {
+   "what": "Encryption: nothing here says that a `token` `Fernet.encrypt` writes is accepted.",
+   "work": "A model of `_encrypt_from_parts` and a round-trip theorem with this function."
+  },
+  {
+   "what": "That the run observes the decoder and the clock in the places it names, and the four calls of clauses 10a to 10d by recorders on methods of objects that calls of the release returned, which change nothing only if the library reads each where the run placed it and only if the wrapper handed back in a returned object's place does, in every use lines 156 to 166 make of it, what that object does.",
+   "work": "The nodes M-CRYPTOGRAPHY-CBC-DECRYPTOR and M-CRYPTOGRAPHY-PKCS7-UNPADDER, after which no recorder inside the release is needed."
+  },
+  {
+   "what": "Domain, first conjunct: a key argument whose strict decoding, with `-` and `_` read as `+` and `/`, is not 32 bytes. The constructor refuses every such key that its lenient decoder also refuses, and a key the lenient decoder takes (one with bytes outside the alphabet, or with nonzero pad bits) is outside the domain.",
+   "work": "The constructor's node, with the decoder as its parameter."
+  },
+  {
+   "what": "Domain, second conjunct: a bytes `token` above 4096 bytes. The theorems hold at every length, and the bound is where agreement with the library is claimed.",
+   "work": "A run and a kernel replay at larger sizes."
+  },
+  {
+   "what": "Domain, third conjunct: a string `token` above 4096 code points, as for bytes.",
+   "work": "A run and a kernel replay at larger sizes."
+  },
+  {
+   "what": "Domain, fourth conjunct: a code point above 0x10FFFF. No `str` holds one.",
+   "work": "None."
+  },
+  {
+   "what": "Domain, fifth conjunct: a `ttl` below minus 2 to the 63 or above 2 to the 63. The theorems hold for every integer, and the bound is where agreement with the library is claimed.",
+   "work": "A run and a kernel replay with larger integers."
+  },
+  {
+   "what": "Environment (`clockInScope`), first conjunct: a recorded clock answer of 2 to the 64 or above. The record carries a float by the sixteen hex digits of its bits, which hold no value of 2 to the 64 or above. Handed such a number, the entry point reads its low 64 bits through `secsOfBits` and gives an outcome; `clockInScope` leaves it out, and no theorem takes `clockInScope` as a hypothesis.",
+   "work": "None."
+  },
+  {
+   "what": "Environment (`clockInScope`), second conjunct: a clock answer that is an infinity or a NaN. `int()` raises `OverflowError` or `ValueError` at line 91, which leaves `decrypt`, and the model has no outcome for it; a case whose answer fails `clockInScope` is recorded as outside the environment in which agreement is claimed and not as agreement.",
+   "work": "An outcome for that raise and cases with such a stand-in answer."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

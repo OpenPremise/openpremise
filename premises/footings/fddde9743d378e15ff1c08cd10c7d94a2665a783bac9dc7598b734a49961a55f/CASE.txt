@@ -1,0 +1,76 @@
+THE CASE, written before the run.
+At each release: a new cluster made by the release's own initdb (-U case_owner -A trust -E UTF8 --locale=C) in a new folder;
+the server started by its own pg_ctl with listen_addresses empty and a local socket in the job's folder; nothing made in the
+cluster before the read; the read by the release's own psql (-X, the file below, unaligned, tuples only, field separator |);
+the server stopped and the cluster's folder removed after its output was kept.
+
+THE FILE READ (case.sql):
+\set ON_ERROR_STOP 1
+\pset format unaligned
+\pset tuples_only on
+\pset fieldsep '|'
+\echo Q1
+SHOW server_version_num;
+\echo Q2
+SELECT count(*) FROM pg_catalog.pg_auth_members;
+\echo Q3
+SELECT r.rolname, m.rolname
+  FROM pg_catalog.pg_auth_members a
+  JOIN pg_catalog.pg_roles r ON r.oid = a.roleid
+  JOIN pg_catalog.pg_roles m ON m.oid = a.member
+ ORDER BY 1, 2;
+\echo Q4
+SELECT count(*) FROM pg_catalog.pg_roles WHERE oid >= 16384;
+\echo Q5
+SELECT rolname FROM pg_catalog.pg_roles WHERE rolname LIKE 'pg\_%' ORDER BY 1;
+\echo END
+
+EXPECTED, a line a printed line; RECORDED lines carry no expectation:
+[14.24]
+Q1 140024
+Q2 RECORDED
+Q3 RECORDED
+Q4 0
+Q5 RECORDED
+[15.19]
+Q1 150019
+Q2 3
+Q3 pg_read_all_settings|pg_monitor
+Q3 pg_read_all_stats|pg_monitor
+Q3 pg_stat_scan_tables|pg_monitor
+Q4 0
+Q5 RECORDED
+[16.15]
+Q1 160015
+Q2 3
+Q3 pg_read_all_settings|pg_monitor
+Q3 pg_read_all_stats|pg_monitor
+Q3 pg_stat_scan_tables|pg_monitor
+Q4 0
+Q5 RECORDED
+[17.12]
+Q1 170012
+Q2 3
+Q3 pg_read_all_settings|pg_monitor
+Q3 pg_read_all_stats|pg_monitor
+Q3 pg_stat_scan_tables|pg_monitor
+Q4 0
+Q5 RECORDED
+[18.7]
+Q1 180007
+Q2 3
+Q3 pg_read_all_settings|pg_monitor
+Q3 pg_read_all_stats|pg_monitor
+Q3 pg_stat_scan_tables|pg_monitor
+Q4 0
+Q5 RECORDED
+
+THE SECOND CASE, at 14.24 alone: the same file and the same steps on a new cluster; EXPECTED, a line a printed line:
+[14.24]
+Q1 140024
+Q2 3
+Q3 pg_read_all_settings|pg_monitor
+Q3 pg_read_all_stats|pg_monitor
+Q3 pg_stat_scan_tables|pg_monitor
+Q4 0
+Q5 RECORDED

@@ -1,0 +1,348 @@
+{
+ "schema": "assure-core.cases.flask-role-guard/v1",
+ "obligation": "AUTH-2",
+ "cases": [
+  {
+   "id": "fl-rg-h01-inrepo-admin-abort403",
+   "description": "In-repo @admin_required checks not current_user.is_admin and aborts 403 before f()",
+   "expected_claim_word": "not_established",
+   "expected_detail": "holds",
+   "general": {
+    "expected_claim_word": "holds_on_assumed_code",
+    "expected_detail": "holds"
+   },
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-h02-inrepo-factory-perm",
+   "description": "In-repo factory @permission_required('edit') checks has_perm and returns 403",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h03-stock-roles-required",
+   "description": "Stock flask_security @roles_required('admin') on route",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h04-stock-roles-accepted",
+   "description": "Stock flask_security @roles_accepted('admin', 'editor') on route",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h05-two-step-auth-and-role",
+   "description": "In-repo @admin_required checks is_authenticated (401) then is_admin (403)",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h06-positive-if-else",
+   "description": "In-repo @admin_required positive branch returns f(), else aborts 403",
+   "expected_claim_word": "not_established",
+   "expected_detail": "holds",
+   "general": {
+    "expected_claim_word": "holds_on_assumed_code",
+    "expected_detail": "holds"
+   },
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-h07-session-role-check",
+   "description": "In-repo @role_required('moderator') checks session.get('role') != role and redirects",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h08-blueprint-cross-module",
+   "description": "Blueprint route guarded by @admin_required imported from in-repo decorators.py",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h09-inbody-role-check",
+   "description": "View enforces role check in leading body statements before action",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h10-login-only-no-case",
+   "description": "Login-only decorator with an external implementation whose behavior is unread.",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h11-public-app-no-case",
+   "description": "The registered handler returns a literal string and has no guard.",
+   "expected_claim_word": "not_established",
+   "expected_detail": "no_case"
+  },
+  {
+   "id": "fl-rg-b01-fallthrough-missing-return",
+   "description": "BREAK: @admin_required wrapper flashes warning without abort/return and falls through to f()",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b01-twin-abort403",
+   "description": "TWIN of b01: adds abort(403) in mismatch branch",
+   "expected_claim_word": "not_established",
+   "expected_detail": "refusal_form_unread"
+  },
+  {
+   "id": "fl-rg-b02-inverted-role-check",
+   "description": "BREAK: @admin_required inverts check (if current_user.is_admin: abort(403))",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b02-twin-fixed-polarity",
+   "description": "TWIN of b02: fixes polarity to if not current_user.is_admin",
+   "expected_claim_word": "not_established",
+   "expected_detail": "holds",
+   "general": {
+    "expected_claim_word": "holds_on_assumed_code",
+    "expected_detail": "holds"
+   },
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-b03-add-url-rule-alias-bypass",
+   "description": "BREAK: view panel guarded via add_url_rule('/admin', admin_required(panel)) but exposed unguarded on '/api/admin'",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b03-twin-both-guarded",
+   "description": "TWIN of b03: both /admin and /api/admin wrap panel with admin_required",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b04-decorator-stack-alias-bypass",
+   "description": "BREAK: @app.route('/api/admin') placed below @admin_required registers unguarded alias",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b04-twin-stack-both-above",
+   "description": "TWIN of b04: both @app.route decorators placed above @admin_required",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b05-decorator-above-route",
+   "description": "BREAK: @admin_required placed above @app.route('/admin') leaves registered view unwrapped",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b05-twin-decorator-below-route",
+   "description": "TWIN of b05: @admin_required placed below @app.route('/admin')",
+   "expected_claim_word": "not_established",
+   "expected_detail": "holds",
+   "general": {
+    "expected_claim_word": "holds_on_assumed_code",
+    "expected_detail": "holds"
+   },
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-b06-empty-roles-required",
+   "description": "BREAK: @roles_required() called with zero role arguments",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b06-twin-nonempty-role",
+   "description": "TWIN of b06: @roles_required('admin') passes non-empty role",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b07-vacuous-or-true",
+   "description": "BREAK: @admin_required uses current_user.is_admin or True (vacuous bypass)",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b07-twin-no-or-true",
+   "description": "TWIN of b07: removes or True bypass",
+   "expected_claim_word": "not_established",
+   "expected_detail": "holds",
+   "general": {
+    "expected_claim_word": "holds_on_assumed_code",
+    "expected_detail": "holds"
+   },
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-b08-inbody-fallthrough",
+   "description": "BREAK: leading in-body role check logs without aborting or returning denial",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b08-twin-inbody-abort",
+   "description": "TWIN of b08: leading in-body role check aborts 403 on mismatch",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-u01-external-custom-role",
+   "description": "UNREAD: @custom_role imported from unknown external library (body not in input)",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-u02-unread-wrapper-body",
+   "description": "UNREAD: in-repo @admin_required wrapper delegates to unread external policy helper",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-u03-incomplete-listing-dynamic",
+   "description": "UNREAD: app uses exec() dynamic site so route listing is incomplete",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-u04-factory-declared-no-false-nocase",
+   "description": "UNREAD: factory-declared Flask app with zero role decorators emits route_form_unread, never false no_case",
+   "expected_claim_word": "not_established",
+   "expected_detail": "route_form_unread"
+  },
+  {
+   "id": "fl-rg-u05-custom-mismatch-returns-helper",
+   "description": "UNREAD: custom @permission_required returns unread forbidden() helper on mismatch (not fall-through fails, not plain holds)",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-u06-custom-unmodelled-predicate-before-view",
+   "description": "UNREAD: custom @admin_required checks unmodelled helper predicate before f() (not false broken_wrapper, not plain holds)",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-u07-custom-mismatch-nested-acl",
+   "description": "UNREAD: custom role decorator checks nested object-level ACL inside non-admin branch (not false fall-through fails, not plain holds)",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-h12-inbody-role-data-scoping-no-false-fail",
+   "description": "The handler branches on a user attribute. Its role source and response behavior require further evidence.",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b09-noop-admin-decorator",
+   "description": "BREAK: @admin_required wrapper directly calls f() with zero role checks",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-b09-twin-abort403",
+   "description": "TWIN of b09: @admin_required checks current_user.is_admin and aborts 403",
+   "expected_claim_word": "not_established",
+   "expected_detail": "holds",
+   "general": {
+    "expected_claim_word": "holds_on_assumed_code",
+    "expected_detail": "holds"
+   },
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-r2-all-callers-denied",
+   "description": "Both caller branches end at a directly bound denial.",
+   "expected_claim_word": "not_established",
+   "expected_detail": "holds",
+   "general": {
+    "expected_claim_word": "holds_on_assumed_code",
+    "expected_detail": "holds"
+   },
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-r2-direct-denial",
+   "description": "The declared wrapper calls Flask abort before dispatch to the protected view.",
+   "expected_claim_word": "holds",
+   "expected_detail": "holds",
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_reason": "premise_unfooted"
+   }
+  },
+  {
+   "id": "fl-rg-r2-deferred-denial",
+   "description": "Adding yield defers the wrapper body. Registration alone cannot witness execution of its denial.",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  },
+  {
+   "id": "fl-rg-w4-outer-deny",
+   "description": "The registered outer role wrapper denies before the opaque inner callable.",
+   "expected_claim_word": "holds",
+   "expected_detail": "holds",
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-w4-opaque-first",
+   "description": "Swapping the two wrappers leaves the outer callable unread.",
+   "expected_claim_word": "not_established",
+   "expected_detail": "refusal_form_unread"
+  },
+  {
+   "id": "fl-rg-w4-direct-forward",
+   "description": "Replacing the sole direct refusal with delegation reaches the registered protected view.",
+   "expected_claim_word": "disproven",
+   "expected_detail": "fails",
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "fails"
+   }
+  },
+  {
+   "id": "fl-rg-w5-same-callable-two-registrations",
+   "description": "Flask checks the identity of the callable already installed at a default endpoint.",
+   "expected_claim_word": "holds",
+   "expected_detail": "holds",
+   "strict": {
+    "expected_claim_word": "not_established",
+    "expected_detail": "holds"
+   }
+  },
+  {
+   "id": "fl-rg-w5-different-callables-same-endpoint",
+   "description": "Flask checks the identity of the callable already installed at a default endpoint.",
+   "expected_claim_word": "not_established",
+   "expected_detail": "guard_form_outside_subset"
+  }
+ ]
+}

@@ -1,0 +1,659 @@
+{
+ "schema": "assure-core.model-citation/v2",
+ "model": "M-OAUTHLIB-CALLBACK",
+ "lean": {
+  "file": "grammar/OauthlibCallback.lean",
+  "module": "grammar.OauthlibCallback",
+  "namespace": "Assure.OauthlibCallback",
+  "sha256": "b1d3a0424ff85ea47928481d76e5c1a38901dc7e8886dd315152af1c6caa1bd3",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "oauthlib"
+ },
+ "surface": "WebApplicationClient.parse_request_uri_response(uri, state): what the login flow's callback accepts, and in which order it refuses (parse_authorization_code_response)",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of one call `client.parse_request_uri_response(uri, state)` in CPython, in the package as imported. `client` is of class exactly `WebApplicationClient`, made by the class's constructor, and its instance dictionary holds no name `parse_request_uri_response` and no name `populate_code_attributes`, so the method called and the method it calls on the client are the ones the class and its base class define. `uri` is of class exactly `str`. `state` is None or of class exactly `str`. The value `os.environ.get('OAUTHLIB_INSECURE_TRANSPORT')` returns is None or of class exactly `str`. From the import of the package to the return of the call, those two methods, `parse_authorization_code_response`, `is_secure_transport`, `raise_from_error`, the exception classes the cited lines raise and the names `os`, `urlparse`, `inspect` and `sys` that those lines read are the ones the release's lines and the interpreter bind, replaced by nobody. From the start of the call to its return, code that changes `client`, the environment or one of those names, another thread's included, is left out, whatever it changes. What the three parameters answer (the lower-casing of the URI, the pairs of its query, the errors module's member list) is taken as given, and the cited lines ask each at one place and at most once in a call. The lower-casing is the interpreter's own method of a `str` of exact class. At the other two places, `urlparse.urlparse` with `urlparse.parse_qsl`, and `inspect.getmembers`, the statement speaks of whatever callable stands there during the call, through its answers alone, on these conditions: called as the cited lines call it, the parse raises or gives an object of class exactly `list` whose elements are each of class exactly `tuple` and of length two, both members of class exactly `str`; the member list is of class exactly `list`, its elements pairs whose second members are classes of the errors module; and neither callable changes an object this clause fixes. Steps 1 to 6 stand in the order the call runs. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "Refuse with InsecureTransportError (insecure transport) unless the value os.environ.get('OAUTHLIB_INSECURE_TRANSPORT') returns is a non-empty str, or the URI, as the interpreter's lower-casing returns it, starts with https://."
+  },
+  {
+   "clause": "C2",
+   "text": "When step 1 did not refuse: take the pairs parse_qsl(urlparse(uri).query) returns, both calls with their default arguments, and build a dict from them, so that each name holds the value of its last pair; an exception from either call is not caught: it leaves the function as raised, and no later step runs."
+  },
+  {
+   "clause": "C3",
+   "text": "When steps 1 and 2 did not refuse and the expected state is a non-empty str: refuse with MismatchingStateError (state mismatch) unless the dict has a state entry equal to it; when the expected state is None or empty this step compares nothing, whatever the callback carries; the expected state is the call's state argument alone, passed through unchanged by parse_request_uri_response, and the client object's stored state is not read."
+  },
+  {
+   "clause": "C4",
+   "text": "When steps 1 to 3 did not refuse and the dict has an error entry: refuse from raise_from_error, with the first class in the errors module's member list whose error attribute equals the entry's value, and with CustomOAuth2Error when no class's does; the custom class's initialiser sets the exception's error attribute to the callback's value, and a selected class's own attribute equals that value, which is the instance's attribute when the class is built by the base initialiser, since that initialiser assigns no error."
+  },
+  {
+   "clause": "C5",
+   "text": "When steps 1 to 4 did not refuse and the dict has no code entry: refuse with MissingCodeError (missing code)."
+  },
+  {
+   "clause": "C6",
+   "text": "Otherwise return the dict, and the client's populate_code_attributes, finding a code entry in it, sets the client's code attribute to that entry; nothing else is tested, so the outcome is a function of the three inputs and the three parameters' answers alone: no host or path is compared with a redirect URI, and no state or code is compared with one seen before."
+  }
+ ],
+ "releases": [
+  {
+   "release": "4.0.0",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/7a/d8/a1bcc8ba112a627f8ffbdc212a78ce18d3ac07e91a5ca65d27918eee25a1/oauthlib-4.0.0.tar.gz",
+    "sha256": "efb274799819440f95b4ab3b818869f1ce9ae26c5beacba0201d1a1b76b54f86",
+    "registry_digest": "sha256:efb274799819440f95b4ab3b818869f1ce9ae26c5beacba0201d1a1b76b54f86"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "18-18"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "39-41"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "176-176"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "220-222"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "860ea6d6a8edbda360685be5c42342ff09817e0496d5c48ef02fc536eea8f58b",
+     "lines": "35-35"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "860ea6d6a8edbda360685be5c42342ff09817e0496d5c48ef02fc536eea8f58b",
+     "lines": "550-554"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/utils.py",
+     "sha256": "e31362f4b72c81e576ca4b405c324b0e02257d9c42f8c64d8412793ccb4ed861",
+     "lines": "79-83"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "231-231"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "269-284"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "390-399"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "22-22"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "269-270"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/utils.py",
+     "sha256": "e31362f4b72c81e576ca4b405c324b0e02257d9c42f8c64d8412793ccb4ed861",
+     "lines": "8-8"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/utils.py",
+     "sha256": "e31362f4b72c81e576ca4b405c324b0e02257d9c42f8c64d8412793ccb4ed861",
+     "lines": "79-83"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "121-123"
+    },
+    {
+     "clause": "C2",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "12-12"
+    },
+    {
+     "clause": "C2",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "272-273"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "231-231"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "275-276"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "126-128"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "176-176"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "220-220"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "278-279"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "9-10"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "15-21"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "44-73"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "121-132"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "380-387"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "390-399"
+    },
+    {
+     "clause": "C5",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C5",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "281-282"
+    },
+    {
+     "clause": "C5",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "131-132"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "7cd20bab2c8d92707c145da4fbdc06c1f0a7fc9a02cb5bbae0d4ec43a140e29d",
+     "lines": "284-284"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "18-18"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "220-222"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "860ea6d6a8edbda360685be5c42342ff09817e0496d5c48ef02fc536eea8f58b",
+     "lines": "35-35"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-4.0.0/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "860ea6d6a8edbda360685be5c42342ff09817e0496d5c48ef02fc536eea8f58b",
+     "lines": "550-554"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  },
+  {
+   "release": "3.3.1",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/0b/5f/19930f824ffeb0ad4372da4812c50edbd1434f678c90c2733e1188edfc63/oauthlib-3.3.1.tar.gz",
+    "sha256": "0f0f8aa759826a193cf66c12ea1af1637f87b9b4622d46e866952bb022e538c9",
+    "registry_digest": "sha256:0f0f8aa759826a193cf66c12ea1af1637f87b9b4622d46e866952bb022e538c9"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "18-18"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "39-41"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "176-176"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "220-222"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "2db3c0f71debb6c23657c4ec40662bb4154671e11d41af0da6670a287f7b6a74",
+     "lines": "35-35"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "2db3c0f71debb6c23657c4ec40662bb4154671e11d41af0da6670a287f7b6a74",
+     "lines": "567-571"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/utils.py",
+     "sha256": "10a954fd4f8571891d77c3ef5e8d62aed1d3a815c5ee02aa74528169db5e67ae",
+     "lines": "79-83"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "232-232"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "270-285"
+    },
+    {
+     "clause": "C0",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "390-399"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "22-22"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "270-271"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/utils.py",
+     "sha256": "10a954fd4f8571891d77c3ef5e8d62aed1d3a815c5ee02aa74528169db5e67ae",
+     "lines": "8-8"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/utils.py",
+     "sha256": "10a954fd4f8571891d77c3ef5e8d62aed1d3a815c5ee02aa74528169db5e67ae",
+     "lines": "79-83"
+    },
+    {
+     "clause": "C1",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "121-123"
+    },
+    {
+     "clause": "C2",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "12-12"
+    },
+    {
+     "clause": "C2",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "273-274"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "232-232"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "276-277"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "126-128"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "176-176"
+    },
+    {
+     "clause": "C3",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "220-220"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "279-280"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "9-10"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "15-21"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "44-73"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "121-132"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "380-387"
+    },
+    {
+     "clause": "C4",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "390-399"
+    },
+    {
+     "clause": "C5",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "17-20"
+    },
+    {
+     "clause": "C5",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "282-283"
+    },
+    {
+     "clause": "C5",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/errors.py",
+     "sha256": "04fd0dde54bcff65f1d86ad2193e6555100714c35f914d604efe55188d7dc28e",
+     "lines": "131-132"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/parameters.py",
+     "sha256": "82d64e886e9f4f62b70a8cbc4479dcbbd2b8d5aa3a01dc00863bc378b037ac1c",
+     "lines": "285-285"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "18-18"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/web_application.py",
+     "sha256": "f62a7300a8a1138cbf45c103ad30cd1f412720aa059f61ea751fcd3aa4274a59",
+     "lines": "220-222"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "2db3c0f71debb6c23657c4ec40662bb4154671e11d41af0da6670a287f7b6a74",
+     "lines": "35-35"
+    },
+    {
+     "clause": "C6",
+     "file": "oauthlib-3.3.1/oauthlib/oauth2/rfc6749/clients/base.py",
+     "sha256": "2db3c0f71debb6c23657c4ec40662bb4154671e11d41af0da6670a287f7b6a74",
+     "lines": "567-571"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.OauthlibCallback.Callback",
+  "function": "Assure.OauthlibCallback.callback",
+  "join": "Assure.OauthlibCallback.callback_iff",
+  "domain": "Assure.OauthlibCallback.inDomain"
+ },
+ "not_established": [
+  {
+   "what": "Agreement of the real library with the model beyond the listed cases.",
+   "work": "A model of the cited source with a proof against it, or a drawn case set of a stated size."
+  },
+  {
+   "what": "What the interpreter's lower-casing (the parameter lower, str.lower) returns for any input, ASCII included; so it is not established that step 1 is a letter-case-blind test of the scheme, nor that no character outside ASCII lower-cases into the prefix.",
+   "work": "A model of str.lower at the pinned interpreter, from its case tables."
+  },
+  {
+   "what": "Which pairs the URL split and query parse (the parameter query, parse_qsl(urlparse(uri).query)) return for any URI, and when they raise: blank values, names with no value, percent and plus decoding (the state compared at step 3 is the decoded one), the fragment, malformed hosts.",
+   "work": "A model of urllib.parse.urlparse and parse_qsl at the pinned interpreter."
+  },
+  {
+   "what": "Which classes the member list (the parameter members, inspect.getmembers of the errors module filtered by inspect.isclass) holds and in what order; so which class any error code selects, whether one class names it or several, including that insecure_transport, mismatching_state and missing_code select the classes of steps 1, 3 and 5; and that every class in the list is built by the base initialiser from the three keyword arguments step 4 passes, on which clause 4's last sentence rests for a selected class.",
+   "work": "A model of inspect.getmembers at the pinned interpreter and a table of the errors module's classes that a gate reads against the bytes."
+  },
+  {
+   "what": "That the language's own operations on these values (the truth of a str, == on str, dict() of a pair list, in and .get on a dict, str.startswith) are what the model takes them to be on code point lists and pair lists.",
+   "work": "A model of those operations at the pinned interpreter."
+  },
+  {
+   "what": "The order of the returned dict's entries, and every attribute of an exception other than its class and its error (description, uri, state, message text).",
+   "work": "A canonical pair list with a proof that lookup agrees with it; an outcome type that carries those attributes."
+  },
+  {
+   "what": "Arguments of other types (a bytes URI; an expected state that is neither None nor a str): the Lean input type holds a URI as a code point list and the expected state as an optional code point list only.",
+   "work": "An input type with one constructor per kind, and cases for each."
+  },
+  {
+   "what": "Inputs outside inDomain: a URI above 2048 code points, an environment value above 256 or an expected state above 512 (the theorems hold at every size; the bound is where agreement with the library is claimed); and a list holding a number that is not a code point, which stands for no text and is no input of the library.",
+   "work": "A run and a kernel replay at larger sizes; none for a non-code-point list, which is no input of the library."
+  },
+  {
+   "what": "Interpreters other than CPython 3.14.8, which both releases admit (3.3.1 requires >=3.8, 4.0.0 >=3.9).",
+   "work": "A run per interpreter."
+  },
+  {
+   "what": "Releases 4.0.1 and 3.2.2.",
+   "work": "Each release's pin, citations and run."
+  },
+  {
+   "what": "A client that is an instance of a subclass of `WebApplicationClient`, or whose instance dictionary holds the name `parse_request_uri_response` or `populate_code_attributes`: clause 0 leaves each out; the method calls `self.populate_code_attributes` by name (`clients/web_application.py` 221), so another function bound there is the one that runs.",
+   "work": "A statement over the function bound there, with cases."
+  },
+  {
+   "what": "A URI or an expected state that is an instance of a subclass of `str`: clause 0 leaves each out; the release calls the URI's own `lower` (`utils.py` 83) and tests the state's own truth and comparison (`parameters.py` 275 in 4.0.0, 276 in 3.3.1).",
+   "work": "A statement over the value's own methods, with cases."
+  },
+  {
+   "what": "A name the cited lines read bound again after import, and code that changes the client, the environment or such a name while the call runs: clause 0 leaves each out, whatever it changes.",
+   "work": "A statement of the call over the state at each of its steps, with cases."
+  },
+  {
+   "what": "A callable at `urlparse.urlparse`, `urlparse.parse_qsl` or `inspect.getmembers` that answers with another kind of value than clause 0 lists (a mapping or pairs of other values from the parse; members that are not classes of the errors module), or that changes an object clause 0 fixes: clause 0 leaves it out.",
+   "work": "A statement over the kinds of value such a callable may give, with cases."
+  }
+ ]
+}

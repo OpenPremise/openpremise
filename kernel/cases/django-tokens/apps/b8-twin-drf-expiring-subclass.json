@@ -1,0 +1,41 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\", \"rest_framework.authtoken\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  "REST_FRAMEWORK = {",
+  "    \"DEFAULT_AUTHENTICATION_CLASSES\": [",
+  "        \"proj.token_class.ExpiringTokenAuthentication\",",
+  "    ],",
+  "}",
+  ""
+ ],
+ "proj/token_class.py": [
+  "from datetime import timedelta",
+  "from django.utils import timezone",
+  "from rest_framework.authentication import TokenAuthentication",
+  "from rest_framework.exceptions import AuthenticationFailed",
+  "",
+  "class ExpiringTokenAuthentication(TokenAuthentication):",
+  "    def authenticate_credentials(self, key):",
+  "        user, token = super().authenticate_credentials(key)",
+  "        if timezone.now() - token.created > timedelta(hours=1):",
+  "            raise AuthenticationFailed(\"expired\")",
+  "        return (user, token)",
+  ""
+ ],
+ "proj/urls.py": [
+  "urlpatterns = []",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  "djangorestframework==3.16.1",
+  ""
+ ]
+}

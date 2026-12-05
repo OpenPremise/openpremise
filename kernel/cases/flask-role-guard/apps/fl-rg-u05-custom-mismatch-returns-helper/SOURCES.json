@@ -1,0 +1,29 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2\n"
+ ],
+ "app.py": [
+  "from functools import wraps\n",
+  "from flask import Flask, g\n",
+  "\n",
+  "app = Flask(__name__)\n",
+  "\n",
+  "def forbidden(msg):\n",
+  "    return {\"error\": msg}, 403\n",
+  "\n",
+  "def permission_required(perm):\n",
+  "    def decorator(f):\n",
+  "        @wraps(f)\n",
+  "        def wrapper(*args, **kwargs):\n",
+  "            if not g.current_user.can(perm):\n",
+  "                return forbidden(\"Insufficient permissions\")\n",
+  "            return f(*args, **kwargs)\n",
+  "        return wrapper\n",
+  "    return decorator\n",
+  "\n",
+  "@app.route(\"/posts\", methods=[\"POST\"])\n",
+  "@permission_required(\"write\")\n",
+  "def create_post():\n",
+  "    return \"created\"\n"
+ ]
+}

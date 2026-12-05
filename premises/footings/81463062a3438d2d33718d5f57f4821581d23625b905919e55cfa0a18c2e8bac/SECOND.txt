@@ -1,0 +1,43 @@
+SECOND READ of read-setting-bound-at-default-constant (CPython 3.14.8), by the second hand, made alone.
+django-5.2.7.tar.gz sha256 e0f6f12e2551b1716a95a63a1366ca91bbcd7be059862c1b18f989b1da356cdd; django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f (both equal to the values in STATEMENT.txt)
+CLAUSE C1 5.2.7: AGREED
+  django-5.2.7/django/conf/__init__.py lines 52-68 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: the first ask for a setting (LazySettings.__getattr__ 78-83) runs _setup, which reads the settings module's name from the environment and makes Settings(settings_module).
+  django-5.2.7/django/conf/__init__.py lines 157-187 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: setattr on itself of getattr(global_settings, s) for every s in dir(global_settings) with s.isupper(), then import of the settings module and setattr of getattr(mod, s) for every s in dir(mod) with s.isupper(), each such s added to self._explicit_settings (one set made at 175); for NAME the second setattr replaces the first.
+  django-5.2.7/django/conf/global_settings.py lines 17-669 sha256 955501a117323a8fd0be4eb6cd7a6744ed92a5fa3444b6ac920099bcf17362fc: 45 top-level names bound once each to True, False or None (program list); that the settings module's constant and the default's constant are one object rests on the named row P-LIB-CPYTHON-CONSTANTS-TRUE-FALSE-NONE-ONE-OBJECT-3-14-8, handed over at line 161 (getattr of the default) and line 186 (setattr of the module's value).
+CLAUSE C1 5.2.17: AGREED
+  django-5.2.17/django/conf/__init__.py lines 52-68 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: as for 5.2.7 (member byte-identical).
+  django-5.2.17/django/conf/__init__.py lines 157-187 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: as for 5.2.7; rests on the named row P-LIB-CPYTHON-CONSTANTS-TRUE-FALSE-NONE-ONE-OBJECT-3-14-8 at lines 161 and 186.
+  django-5.2.17/django/conf/global_settings.py lines 17-670 sha256 a5770312aff8a67954d5fd308d2a3fab26736e522e9430bb52b36666220fb98d: 46 top-level names bound once each to True, False or None; the one more than 5.2.7 is SIGNED_COOKIE_LEGACY_SALT_FALLBACK = True at line 558.
+CLAUSE C2 5.2.7: NOT AGREED
+  django-5.2.7/django/conf/__init__.py lines 175-208 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: the set is named only at 175 (made), 187 (added to) and 208 (is_overridden's body, the one read by name); the question is asked by literal name at 189 for FORMS_URLFIELD_ASSUME_HTTPS, inside Settings.__init__.
+  django-5.2.7/django/conf/__init__.py lines 258-264 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: UserSettingsHolder.is_overridden relays the question to the wrapped default holder by getattr of the text "is_overridden" (262); a relay, reached only where settings are configured or overridden, not a new name.
+  django-5.2.7/django/db/models/base.py lines 1747-1761 sha256 a30dd6adaa465735d6d9889c2608cca996b8c150929b4583c2b7014f2cf1dec3: the only other ask, settings.is_overridden("DEFAULT_AUTO_FIELD"), in the model check _check_default_pk.
+  part no line carries: "no other line of the release reads the set" is shown for every line that names _explicit_settings or is_overridden (program: 7 non-test hits in django/, listed above) and for every getattr on settings with a computed name that the program found (11 sites, each from a fixed list, an upper-case filtered loop or a model attribute); a reach through an alias of the holder, vars() of an alias, or a computed name the pattern does not match is not excluded by any line I read. Narrower sentence the lines carry: every line of the release that names the set or the question is one of conf/__init__.py 175, 187, 189, 208, 262 and db/models/base.py 1758, and the question is asked by a literal name only for FORMS_URLFIELD_ASSUME_HTTPS and DEFAULT_AUTO_FIELD.
+CLAUSE C2 5.2.17: NOT AGREED
+  django-5.2.17/django/conf/__init__.py lines 175-208 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: as for 5.2.7 (member byte-identical).
+  django-5.2.17/django/conf/__init__.py lines 258-264 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: as for 5.2.7.
+  django-5.2.17/django/db/models/base.py lines 1747-1761 sha256 ce0ede738855ed6477e5dd5b5d4e1d1a083271d51df7c18d8c497480f350dcfd: the same ask at line 1758 (member differs from 5.2.7 elsewhere; these lines read the same).
+  part no line carries: as for 5.2.7; same narrower sentence (same line numbers, same counts 16 and 15 with tests).
+CLAUSE C3 5.2.7: NOT AGREED
+  django-5.2.7/django/conf/__init__.py lines 78-93 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: every setting the road reads goes through LazySettings.__getattr__, which returns getattr of the holder (83), changed only for MEDIA_URL/STATIC_URL when not None and SECRET_KEY when empty (87-90); by C1 the holder's NAME is the same object either way, so the value is the same.
+  django-5.2.7/django/core/handlers/wsgi.py lines 162-163 sha256 f350c4ae0cc701a65cc36522beb2aac12ebd429a1117cb66d00484738bf7b90e and django-5.2.7/django/core/handlers/base.py lines 39-161 sha256 8fb49c21b30b2986b9d87ab01d88487cc596006ef8f676ad72c06c550b2f0637: the handlers read settings by attribute only (MIDDLEWARE, DEBUG, ROOT_URLCONF, FORCE_SCRIPT_NAME); none reads the set or the settings module.
+  part no line carries: "the same answer wherever it asks" and "changes nothing the release reads or does" stand on C2's "no other line reads the set", which is not carried (see C2); I did not walk every member the road imports (middleware, auth, sessions, urls) line by line. Narrower sentence the lines carry: binding NAME so gives the same object for every setting read through the holder, and the same answer at the two literal asks (189, 1758), NAME being neither name.
+CLAUSE C3 5.2.17: NOT AGREED
+  django-5.2.17/django/conf/__init__.py lines 78-93 sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093: as for 5.2.7.
+  django-5.2.17/django/core/handlers/wsgi.py lines 162-163 sha256 f350c4ae0cc701a65cc36522beb2aac12ebd429a1117cb66d00484738bf7b90e and django-5.2.17/django/core/handlers/base.py lines 39-161 sha256 8fb49c21b30b2986b9d87ab01d88487cc596006ef8f676ad72c06c550b2f0637: as for 5.2.7 (members byte-identical).
+  part no line carries: as for 5.2.7.
+CLAUSE 0, sentence by sentence:
+  1 condition (the archives' sums are shown by my program, line 2 above; the interpreter is a condition)
+  2 condition
+  3 condition (the default-table part is shown per release by global_settings.py, see C1; the binding in the settings module is a property of the application)
+  4 condition
+  5 condition (a premise taken as given)
+  6 condition
+  7 condition
+  8 condition
+FOUND BEYOND THE STATEMENT:
+  1. The table of names differs between releases: django-5.2.17/django/conf/global_settings.py line 558 binds SIGNED_COOKIE_LEGACY_SALT_FALLBACK = True, absent in 5.2.7; it is read by value at django-5.2.17/django/core/signing.py lines 118-130 sha256 772188f5818881a1cf8cb17e85868a48ff28f325a4411789d4c1ebab5bfcc25a (124), on the signed-cookie session engine's unsign path. The mask must read each pinned release's own table (it says it does).
+  2. Handover not in the taken-as-given list: django/conf/__init__.py lines 176-178 (both releases, sha256 cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093) find the module's names by dir(mod) and their values by getattr(mod, setting); that these list NAME and return the object the assignment bound (no module __dir__/__getattr__ or replaced module class in the settings module) is an interpreter fact the named row does not state. The mask's rule e counts bindings of NAME only, not a def of __dir__ or __getattr__ in the settings module.
+  3. django/conf/__init__.py lines 189-193 (both): is_overridden is asked during Settings.__init__ itself, so the first ask happens at the first access of any setting, before the road's request; consistent with C2's first place.
+  4. Not searched: asgiref and sqlparse (not in the archives); I hold no text of them.
+SECOND READ: not agreed: C2 5.2.7, C2 5.2.17, C3 5.2.7, C3 5.2.17

@@ -1,0 +1,212 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-EXPRESS-REQ-PROTOCOL",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "5.2.1",
+      "row": {
+        "alias": "P-LIB-EXPRESS-REQ-PROTOCOL-5-2-1",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "1773a16c02b4422653479b9c4d211268f7022bdac0d817b5698535bb485dd005"
+        },
+        "id": "593a6cdfa191ed4831b67e4f003a4e50a41092c17eaeb72183cd7149c69497b8",
+        "proof": null,
+        "scope": "library/npm/express",
+        "source": "proposed library row; the statement is written from the cited lines of this release, and it also leans on the runtime's own definitions of `Object.create`, `indexOf`, `substring` and `trim` and on ECMA-262's WhiteSpace and LineTerminator code units, which no cited line carries",
+        "statement": "C0. The statement speaks of a read of the property `protocol` on an object `r` made as `Object.create(app.request)`, where `app` is what the package's export returns when called with no argument and the caller has called `app.set('trust proxy', f)` with a function `f`, nothing has written the setting `trust proxy` or `trust proxy fn` since that call, and the caller has not mounted `app` on another application. `app.request` is as the line that makes it left it: its prototype is the request prototype of `lib/request.js`, and its one own property is the data property `app`, which holds `app`; and `app.settings` is the object the application's own lines made, which has no prototype, written by those lines alone. The own properties of `r` are exactly two data properties, `socket` and `headers`, each holding an object. The getter's one read of `encrypted` on that `socket` gives `true`, `false` or undefined, and its one read of `remoteAddress` gives a string or undefined; the one read of `x-forwarded-proto` that `req.get` makes on that `headers` gives a string or undefined; none of the three reads raises. `f` returns `true` or `false` and does not throw. From the start of the read to its return `r`, `app.request`, `app.settings` and the two settings are as this clause says; code that runs in that time and changes one of them, `f` or an accessor of `socket` or of `headers` included, is left out, whatever it changes. What `f` answers is taken as given. From the loading of the package to the return of the read, the getter, `req.get`, `app.get`, `app.set`, `compileTrust` and the string methods `toLowerCase`, `indexOf`, `substring` and `trim` are the ones the release's lines and the runtime define, replaced by nobody. A string, here and in every clause, is a primitive string, taken by its UTF-16 code units. Clauses 1 to 6 stand in the order the getter runs, each of clauses 4 to 6 speaking only of a read that clause 3 has not ended, and clause 7 says what the trim of clauses 5 and 6 removes. Each sentence of this clause that says something is so of the read, of the process the read is made in, or of an answer the read is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of reads of which each is so, and says nothing of any other read. C1. The getter's fallback value, proto, is `'https'` when `this.socket.encrypted` is truthy and `'http'` otherwise. C2. The trust function is the setting `trust proxy fn` that `this.app.get('trust proxy fn')` returns, which is `f` itself, because `app.set('trust proxy', f)` stores `compileTrust(f)` and `compileTrust` returns a function argument unchanged. C3. The trust function is called once, as `trust(this.socket.remoteAddress, 0)`, before any header is read, and when its answer is falsy the getter returns proto, whatever the `X-Forwarded-Proto` header holds. C4. Otherwise the working value is `this.get('X-Forwarded-Proto')`, which `req.get` lower-cases to the key `x-forwarded-proto` and reads from `this.headers`, and proto when that value is absent or the empty string. C5. When the working value holds a comma, whose first index `header.indexOf(',')` gives, the getter returns `header.substring(0, index).trim()`, the part before that first comma trimmed as clause 7 says, so that a value that starts with a comma gives the empty string. C6. Otherwise the getter returns `header.trim()`, the whole working value trimmed as clause 7 says, so that a value of white space alone gives the empty string. C7. The runtime's `trim` removes from both ends every code unit among U+0009 to U+000D, U+0020, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF, which are ECMA-262's WhiteSpace and LineTerminator, and keeps every other code unit, a lone surrogate included.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "30-30"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "37-37"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "284-302"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "508-514"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/express.js",
+          "sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+          "lines": "20-20"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/express.js",
+          "sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+          "lines": "27-27"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/express.js",
+          "sha256": "4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572",
+          "lines": "36-56"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "4d2f5afc192178c5b0dc418d2da5826d52a8b6998771b011aede7fdba9118140",
+          "lines": "11-11"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "351-355"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "360-360"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "370-371"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "471-476"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/utils.js",
+          "sha256": "4bd3bf9c911e086d1911954708de7a6c384ed924360e3fd1d4a43c98bd68b112",
+          "lines": "194-195"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "63-83"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "64-64"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "285-287"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "288-288"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "351-355"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "360-360"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "370-371"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/application.js",
+          "sha256": "93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7",
+          "lines": "471-476"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/utils.js",
+          "sha256": "4bd3bf9c911e086d1911954708de7a6c384ed924360e3fd1d4a43c98bd68b112",
+          "lines": "194-195"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "290-292"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "296-296"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "63-83"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "297-297"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "299-300"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "297-297"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "299-299"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "301-301"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/request.js",
+          "sha256": "c6915039cdb51527eb70c14f13a8a481e87500bdcb187e9895645c002417b887",
+          "lines": "300-301"
+        }
+      ]
+    }
+  ]
+}

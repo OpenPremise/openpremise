@@ -1,0 +1,32 @@
+{
+ "schema": "assure-core.vocab.kind-file/v1",
+ "name": "plants",
+ "prefix": "plant",
+ "lean": "PlantKind",
+ "max_id_length": 64,
+ "kinds": [
+  {"id": "plant.item", "lean": "plantItem", "writer": "fact_maker", "operands": [
+   {"name": "key", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "state", "type": "string", "nullable": true, "words": ["on", "off"], "sort": "value"},
+   {"name": "size", "type": "integer", "nullable": true, "sort": "value"},
+   {"name": "whole", "type": "boolean", "nullable": true, "sort": "value"},
+   {"name": "parent", "type": "string", "nullable": true, "sort": "identity", "names": "plant.item"}
+  ]},
+  {"id": "plant.count", "lean": "plantCount", "writer": "fact_maker", "operands": [
+   {"name": "number", "type": "integer", "nullable": true, "sort": "value"}
+  ]},
+  {"id": "plant.record", "lean": "plantRecord", "writer": "fact_maker", "operands": [
+   {"name": "key", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "counted", "type": "integer", "nullable": true, "sort": "value", "copy_of": "plant.count"}
+  ]},
+  {"id": "plant.answer", "lean": "plantAnswer", "writer": "evaluator", "operands": [
+   {"name": "key", "type": "string", "nullable": true, "sort": "identity"},
+   {"name": "word", "type": "string", "nullable": true, "words": ["holds", "fails"], "sort": "value"},
+   {"name": "missing", "type": "string", "nullable": true, "sort": "note"}
+  ]},
+  {"id": "plant.gap", "lean": "plantGap", "writer": "fact_maker", "operands": [
+   {"name": "withholds_kind", "type": "kind", "nullable": false, "sort": "identity"},
+   {"name": "withholds_fact", "type": "reference", "nullable": false, "sort": "identity", "kind_operand": "withholds_kind"}
+  ]}
+ ]
+}

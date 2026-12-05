@@ -1,0 +1,29 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2\n"
+ ],
+ "app.py": [
+  "from flask import Flask\n",
+  "from flask_login import current_user, login_required\n",
+  "\n",
+  "app = Flask(__name__)\n",
+  "\n",
+  "@app.route(\"/zones\")\n",
+  "@login_required\n",
+  "def list_zones():\n",
+  "    if not current_user.is_admin:\n",
+  "        zones = [\"own\"]\n",
+  "    else:\n",
+  "        zones = [\"all\"]\n",
+  "    return str(zones)\n",
+  "\n",
+  "@app.route(\"/reports\")\n",
+  "@login_required\n",
+  "def view_reports():\n",
+  "    if current_user.is_admin:\n",
+  "        mode = \"admin\"\n",
+  "    else:\n",
+  "        mode = \"user\"\n",
+  "    return mode\n"
+ ]
+}

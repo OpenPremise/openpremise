@@ -1,0 +1,45 @@
+{
+ "SHA256SUMS": [
+  "e72abfd891a406b54b037685cd34dd3f0a9a61aeb57176914e8b196e2ee60d33  app.py",
+  "189cd30ed178950c3e045e554c5c22ac28a20798cd35b9f598633aa97fa7f7cf  declaration.json",
+  "a351991491ab57c95516be152a8e812cd25d08120f1f461ebabb78411a18afdb  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Flask",
+  "from flask_login import LoginManager, UserMixin, login_required",
+  "",
+  "",
+  "class Member(UserMixin):",
+  "    id = \"1\"",
+  "",
+  "",
+  "MEMBERS = {\"1\": Member()}",
+  "login_manager = LoginManager()",
+  "",
+  "",
+  "@login_manager.user_loader",
+  "def load_user(user_id):",
+  "    return MEMBERS.get(user_id)",
+  "",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "login_manager.init_app(app)",
+  "other = LoginManager()",
+  "other.init_app(app)",
+  "",
+  "",
+  "@app.route(\"/inside\")",
+  "@login_required",
+  "def inside():",
+  "    return \"in\"",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  "flask_login==0.6.3",
+  ""
+ ]
+}

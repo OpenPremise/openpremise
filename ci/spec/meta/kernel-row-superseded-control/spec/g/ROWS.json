@@ -1,0 +1,65 @@
+[
+ {
+  "id": "meta/refused",
+  "plant": "selftest_meta.py#a",
+  "tool": "boundary",
+  "fixture": {
+   "kind": "git-tree",
+   "manifest": "manifest-v1",
+   "overlay": {
+    "kernel/case.txt": "{{v:DIAL}}\n"
+   }
+  },
+  "args": [],
+  "expect": {
+   "exit": 1,
+   "refused": [
+    [
+     "ip_literal",
+     "kernel/case.txt"
+    ]
+   ]
+  },
+  "formal": "none yet",
+  "fixture_sha256": "4ea8d2311711c97a8e1f0efce9914aaea352faa43135ed8bfedd255583daa603"
+ },
+ {
+  "id": "meta/kernel-row",
+  "plant": "selftest_meta.py#b",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "README.md": "a kernel row\n"
+   },
+   "aux": {
+    "bus.json": {
+     "text": "{}\n"
+    },
+    "producer.json": {
+     "text": "{\"producer_user\": \"spec-kernel\"}\n"
+    },
+    "gate.txt": {
+     "text": "{{gate}}/ci/tools/spec_run.py\n",
+     "filled": true
+    }
+   }
+  },
+  "args": [
+   "k2",
+   "--snapshot",
+   "{{aux:gate.txt}}",
+   "--kernel=stand-in",
+   "{{kernel}}",
+   "x\u0007y"
+  ],
+  "expect": {
+   "exit": 2,
+   "mentions": [
+    "x"
+   ]
+  },
+  "formal": "none yet",
+  "fixture_sha256": "5adfe8890174cb486eafa95d74f378d8d6ccf1178f9a8c7d97d83ff030478283"
+ }
+]

@@ -1,0 +1,839 @@
+alias | release | clause | verdict | lines read | note
+FIRST-PATTERN-ANSWERS | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | Scope clause. Its one statement of the code holds: the release defines get_wsgi_application and get_asgi_application, each returning a handler object (WSGIHandler(), ASGIHandler()). Sets aside, in its own words: a process where the handler is not the one those functions return; a thing the release defines, binds or has made that was 'changed' other than 'only by the release's own code'; code that 'sets or deletes a setting of django.conf.settings after its set-up returns'; more than 'one thread at a time' for a request; and, for a 'where' clause, 'a path that does not reach it'. It does not set aside: what a setting names before set-up returns, objects of the standard library or of other packages, or faults raised on a path. What is left claims nothing more of the code by itself; it conditions the clause read with it.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C1 | AGREES | django/urls/resolvers.py:34-74, 461-475, 660-706 | Every part is what the code does. resolve returns only at 689-703, inside the loop at 666, in the else-branch of the try at 667-668 and under the truth test at 672; every other exit is a raise (705, 706, or a fault). So where it returns, each earlier entry's resolve raised Resolver404 (669-670) or returned a false value (704), and the entry at hand is the first whose resolve returned a true value. The returned ResolverMatch is built with sub_match.func as first argument (690) and ResolverMatch.__init__ stores it unchanged as func (48). URLPattern.resolve passes its own callback (467-468); a URLResolver's resolve is this same method, so its func is that of the match beneath. The return leaves the loop, so no later entry is read. Sets aside, in the clause's words: only the case outside 'runs for a path and returns'. What is left claims order of trial, which func, and nothing from a later entry - all of the code.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | Scope clause. Its one statement of the code holds: the release defines get_wsgi_application and get_asgi_application, each returning a handler object (WSGIHandler(), ASGIHandler()). Sets aside, in its own words: a process where the handler is not the one those functions return; a thing the release defines, binds or has made that was 'changed' other than 'only by the release's own code'; code that 'sets or deletes a setting of django.conf.settings after its set-up returns'; more than 'one thread at a time' for a request; and, for a 'where' clause, 'a path that does not reach it'. It does not set aside: what a setting names before set-up returns, objects of the standard library or of other packages, or faults raised on a path. What is left claims nothing more of the code by itself; it conditions the clause read with it.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C2 | DISAGREES | django/core/handlers/base.py:20-172; django/core/handlers/exception.py:24-60; django/core/handlers/wsgi.py:113-118; django/core/handlers/asgi.py:143-152; django/contrib/staticfiles/handlers.py:15-27, 73-76, 90; django/test/client.py:172, 223; whole-archive search for the name _middleware_chain | One part fails as written: 'no line of the release outside django/test calls _middleware_chain'. base.py:140 and base.py:162 are lines of the release outside django/test and they call it - the clause names them itself half a line earlier. Qualifier lacking: 'other' (no other line). With that word the part holds: the whole-archive search finds the name at base.py:24, 102, 140, 162, django/test/client.py:172 and 223 (both only compare it with None) and two test members that do not call it. All the rest agrees: entry lines 140 and 162; with no used entry the chain is convert_exception_to_response(self._get_response) or (..._get_response_async) (36-37, 62-68 leave handler unchanged, 99 returns it unchanged, 102 binds it); wsgi.py:118 runs it with is_async false, asgi.py:152 with is_async true. See notes.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | Scope clause. Its one statement of the code holds: the release defines get_wsgi_application and get_asgi_application, each returning a handler object (WSGIHandler(), ASGIHandler()). Sets aside, in its own words: a process where the handler is not the one those functions return; a thing the release defines, binds or has made that was 'changed' other than 'only by the release's own code'; code that 'sets or deletes a setting of django.conf.settings after its set-up returns'; more than 'one thread at a time' for a request; and, for a 'where' clause, 'a path that does not reach it'. It does not set aside: what a setting names before set-up returns, objects of the standard library or of other packages, or faults raised on a path. What is left claims nothing more of the code by itself; it conditions the clause read with it.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C3 | DISAGREES | django/conf/project_template/project_name/settings.py-tpl:42-50; django/contrib/auth/middleware.py:18-41; django/contrib/auth/__init__.py:243-258; django/middleware/csrf.py:222-251, 401-425; django/contrib/messages/middleware.py:1-26; django/contrib/messages/storage/__init__.py:1-12; storage/base.py:57-62; storage/cookie.py:90-92; storage/session.py:15-22; storage/fallback.py:14-19; django/contrib/sessions/middleware.py:12-20; django/middleware/common.py:34-98; django/middleware/security.py:22-31; django/utils/module_loading.py:8-35; django/utils/functional.py:248, 287; word search for 'user' over the members the clause cites whole | Two parts fail as written. (1) 'AuthenticationMiddleware's process_request binds it without evaluating it': true only where the request has a session attribute; where it has none, lines 32-39 raise ImproperlyConfigured and line 40 never binds. Qualifier lacking: 'where the request has a session attribute' (the clause does not say MIDDLEWARE is the template's list in the template's order). (2) 'no line of the release reached from such a hook by following the calls written in the release's own files to the release's own definitions, evaluates request.user': MessageMiddleware.process_request (middleware.py:12) calls default_storage, whose line 12 calls whatever settings.MESSAGE_STORAGE names; where the setting names the release's own function django.contrib.auth.logout, that call reaches django/contrib/auth/__init__.py:250-251, which reads request.user and evaluates it, on a GET. That function is not 'code outside the release' and is not one of 'the release's own storage classes', so nothing in the clause sets it aside. Qualifier lacking: what MESSAGE_STORAGE may name. The other parts agree. See notes.
+LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | Scope clause. Its one statement of the code holds: the release defines get_wsgi_application and get_asgi_application, each returning a handler object (WSGIHandler(), ASGIHandler()). Sets aside, in its own words: a process where the handler is not the one those functions return; a thing the release defines, binds or has made that was 'changed' other than 'only by the release's own code'; code that 'sets or deletes a setting of django.conf.settings after its set-up returns'; more than 'one thread at a time' for a request; and, for a 'where' clause, 'a path that does not reach it'. It does not set aside: what a setting names before set-up returns, objects of the standard library or of other packages, or faults raised on a path. What is left claims nothing more of the code by itself; it conditions the clause read with it.
+LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED | 5.2.17 | C1 | DISAGREES | django/contrib/auth/decorators.py:1-85 | One part is true only with a qualifier the sentence lacks: 'it returns the synchronous wrapper that user_passes_test builds'. Line 66 returns the value of wraps(view_func)(_view_wrapper); wraps is the standard library's functools.wraps (line 1), not a thing the release defines. That the value is the wrapper itself is a fact of that library function, which the clause does not name and C0 does not cover (C0 fixes only what the release defines, binds or has made). Qualifier lacking: 'with functools.wraps as the interpreter's library gives it, which hands back the wrapper it was given'. Every release line agrees: 78-82 build the decorator with the lambda as test; 83-84 call it for a true-valued function; 37 and 50-60 choose the synchronous wrapper where asgiref's iscoroutinefunction is false; 63-64 set two attributes on it. See notes.
+LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | Scope clause. Its one statement of the code holds: the release defines get_wsgi_application and get_asgi_application, each returning a handler object (WSGIHandler(), ASGIHandler()). Sets aside, in its own words: a process where the handler is not the one those functions return; a thing the release defines, binds or has made that was 'changed' other than 'only by the release's own code'; code that 'sets or deletes a setting of django.conf.settings after its set-up returns'; more than 'one thread at a time' for a request; and, for a 'where' clause, 'a path that does not reach it'. It does not set aside: what a setting names before set-up returns, objects of the standard library or of other packages, or faults raised on a path. What is left claims nothing more of the code by itself; it conditions the clause read with it.
+LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST | 5.2.17 | C1 | DISAGREES | django/__init__.py:1-24 | 'before it calls set_script_prefix (where set_prefix is true) and apps.populate' says that it calls them; it does so only where configure_logging returns (and, for apps.populate, where the read of settings.FORCE_SCRIPT_NAME and set_script_prefix return when set_prefix is true, and the read of settings.INSTALLED_APPS returns). A fault raised by configure_logging at line 19 - outside any guarded block, there is no try in the function - ends setup with neither later call made. Qualifier lacking: 'where configure_logging returns'. The first part agrees: where both reads at line 19 return, the call to configure_logging with those two values is made, and no call to set_script_prefix (21) or apps.populate (24) comes before it. If the words are read as order only, claiming nothing of whether the later calls happen, the clause agrees. See notes.
+STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | Scope clause. Its one statement of the code holds: the release defines get_wsgi_application and get_asgi_application, each returning a handler object (WSGIHandler(), ASGIHandler()). Sets aside, in its own words: a process where the handler is not the one those functions return; a thing the release defines, binds or has made that was 'changed' other than 'only by the release's own code'; code that 'sets or deletes a setting of django.conf.settings after its set-up returns'; more than 'one thread at a time' for a request; and, for a 'where' clause, 'a path that does not reach it'. It does not set aside: what a setting names before set-up returns, objects of the standard library or of other packages, or faults raised on a path. What is left claims nothing more of the code by itself; it conditions the clause read with it.
+STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER | 5.2.17 | C3 | DISAGREES | django/contrib/auth/__init__.py:185-275; django/contrib/auth/middleware.py:1-291; django/contrib/messages/middleware.py:1-26; django/contrib/messages/storage/__init__.py:1-12; storage/base.py:57-62; storage/cookie.py:90-102; storage/session.py:15-40; storage/fallback.py:14-19; django/utils/module_loading.py:8-35; django/middleware/csrf.py:160-262, 340-483; django/views/csrf.py:22, 60-80; django/contrib/sessions/middleware.py:1-24; django/middleware/common.py:1-115; django/middleware/security.py:1-36; django/middleware/clickjacking.py imports; django/utils/deprecation.py:100-142 | A reached line is one of the listed lines. MessageMiddleware.process_request (django/contrib/messages/middleware.py:12) calls default_storage; django/contrib/messages/storage/__init__.py:12 calls whatever settings.MESSAGE_STORAGE names, with the request. Where that setting names the release's own django.contrib.auth.logout and the request has a user attribute and a session, the call runs django/contrib/auth/__init__.py:243-258 and line 258 binds request.user. Both calls are written in the release's files and both callees are the release's definitions; the clause sets aside only 'code outside the release', and this function is inside it. Qualifier lacking: what the settings that name a callable (MESSAGE_STORAGE here) may name. With MESSAGE_STORAGE naming one of the release's storage classes or code outside the release I found no reached line among the seven. The seven listed lines are each a binding of request.user, as cited. See notes.
+The lines above this line and below the last such line are a read file (sha256 a3999ea4da7ce9796990e9b6a5c1434e6f596b897fe314be8c29943069487a06), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/a3999ea4da7ce9796990e9b6a5c1434e6f596b897fe314be8c29943069487a06.tsv with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+# STRICT-NOTES-R6B: six Django premise sentences at 5.2.17, round 6, strict split
+
+## Ground
+
+- Archive read: `django-5.2.17.tar.gz`, sha256 `9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f`, checked before it was opened. All paths below are members of that archive, under `django-5.2.17/`.
+- The members under `django/contrib/auth/` were read as text on this ground: the archive is a published library's release archive held by the sha256 above (never-read narrowing 9, 2026-11-11T23:59:48Z).
+- Nothing from the archive was run or imported. No program of my own was run against a clause: no clause in this round says a fact of the interpreter is shown by a run.
+- Each clause was read alone with C0, word for word. Nothing was set aside that the sentence does not set aside.
+
+## Counts
+
+\u{007C} sentence \u{007C} AGREES \u{007C} DISAGREES \u{007C} UNSURE \u{007C}
+\u{007C}---\u{007C}---\u{007C}---\u{007C}---\u{007C}
+\u{007C} FIRST-PATTERN-ANSWERS (C0, C1) \u{007C} 2 \u{007C} 0 \u{007C} 0 \u{007C}
+\u{007C} MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL (C0, C2) \u{007C} 1 \u{007C} 1 \u{007C} 0 \u{007C}
+\u{007C} PLAIN-VIEW-CALLED-FOR-ANY-REQUEST (C0, C3) \u{007C} 1 \u{007C} 1 \u{007C} 0 \u{007C}
+\u{007C} LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED (C0, C1) \u{007C} 1 \u{007C} 1 \u{007C} 0 \u{007C}
+\u{007C} LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST (C0, C1) \u{007C} 1 \u{007C} 1 \u{007C} 0 \u{007C}
+\u{007C} STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER (C0, C3) \u{007C} 1 \u{007C} 1 \u{007C} 0 \u{007C}
+\u{007C} all 12 clauses \u{007C} 7 \u{007C} 5 \u{007C} 0 \u{007C}
+
+The five DISAGREES are of two weights. Two name a path of the release's own code that the clause's words do not cover (PLAIN-VIEW C3, STOCK C3). Three name a word or qualifier the clause lacks while every line it cites does what it says (MIDDLEWARE C2, LOGIN-REQUIRED C1, LOGGER C1). Each is marked below.
+
+## C0 (the same text in all six sentences): what it sets aside
+
+In its own words C0 sets aside:
+
+- a process where the application is not "served through the handler that the release's own get_wsgi_application or get_asgi_application returns";
+- any thing the release's code "runs or reads on that path (a function, method, class or module the release defines, a value it binds in a class body or at module level, an object its own code has made)" that has been changed other than "only by the release's own code";
+- code that "sets or deletes a setting of django.conf.settings after its set-up returns";
+- more than "one thread at a time" running the release's code for a given request;
+- for a clause that begins with "where", "a path that does not reach it".
+
+C0 does not set aside, and so no clause read with it sets aside unless it says so itself:
+
+- what a setting names before set-up returns (a setting that names a callable may name any importable callable, the release's own included);
+- objects of the interpreter's standard library and of other packages that the release's code calls (C0's list is of things "the release defines", "binds" or "has made");
+- a fault raised on the path.
+
+What is left of C0 after its set-asides claims one thing of the code, and it holds: `django/core/wsgi.py:5-13` and `django/core/asgi.py:5-13` define the two functions, each returning a handler (`WSGIHandler()`, `ASGIHandler()`) after calling `django.setup(set_prefix=False)`.
+
+## DISAGREES 1: STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER C3 (a path the words do not cover)
+
+Words that fail: "neither its own lines nor any line reached from it by following the calls written in the release's own files to the release's own definitions is one of django/contrib/auth/__init__.py:195, 238, 258 and 275".
+
+Why:
+
+1. `django/contrib/messages/middleware.py:11-12`: MessageMiddleware's process_request calls `default_storage` with the request. The call is written in the release's file; the callee is the release's definition.
+2. `django/contrib/messages/storage/__init__.py:5-12`: `default_storage` imports the dotted name in `settings.MESSAGE_STORAGE` and calls the result with the request as its one argument. `django/utils/module_loading.py:8-35` shows the import takes any module attribute; nothing checks that it is a storage class.
+3. `django/contrib/auth/__init__.py:243`: the release defines `logout`, importable as `django.contrib.auth.logout`, taking the request as its one argument.
+4. Where `settings.MESSAGE_STORAGE` names that function, the call at step 2 is a call written in the release's file to the release's own definition, and it runs lines 250-258. Where the request has a `user` attribute (line 255) and lines 253-254 return (the send of the signal, the flush of the session), line 258 binds `request.user`. Line 258 is one of the listed lines.
+5. In the project template's order, AuthenticationMiddleware's process_request has run before MessageMiddleware's (`django/conf/project_template/project_name/settings.py-tpl:42-50`), so the request has a `user` attribute and a session at that point.
+
+What the clause sets aside, in its words: "code outside the release that such a hook calls, whoever wrote it and however it was named or registered (a failure view, a message storage, a session engine, a template, a path converter, a handler on a logger), and what that code calls". The function at step 3 is inside the release, so this does not reach it. The setting was set before set-up returned, so C0 does not reach it either.
+
+Qualifier lacking: a limit on what a setting that names a callable may name, for example "where settings.MESSAGE_STORAGE names one of the release's storage classes or code outside the release".
+
+What is left after the set-aside still claims something of the code, and apart from the path above I found it to hold:
+
+- the seven listed lines are each a binding of `request.user` (`django/contrib/auth/__init__.py:195, 238, 258, 275`; `django/contrib/auth/middleware.py:40, 171, 231`);
+- the hooks of the six classes (`django/middleware/security.py`, `django/contrib/sessions/middleware.py`, `django/middleware/common.py`, `django/middleware/csrf.py`, `django/contrib/messages/middleware.py`, `django/middleware/clickjacking.py`) import nothing from `django.contrib.auth` and call none of its functions by name;
+- the release's storage classes hold the request and read its cookies and its session only (`storage/base.py:57-62`, `storage/cookie.py:90-102`, `storage/session.py:15-40`, `storage/fallback.py:14-19`).
+
+Not settled, and not needed for the verdict: whether another setting gives a second such path. `settings.CSRF_FAILURE_VIEW` is called with the request and a `reason` keyword (`django/middleware/csrf.py:52, 209-219`); I found no release callable other than the default view that takes that call and reaches a listed line, but I did not check every definition. `settings.SESSION_ENGINE` must name a module with a `SessionStore` attribute (`django/contrib/sessions/middleware.py:15-16`).
+
+## DISAGREES 2: PLAIN-VIEW-CALLED-FOR-ANY-REQUEST C3 (one path the words do not cover; one qualifier lacking)
+
+### Part (1), a qualifier lacking
+
+Words that fail: "AuthenticationMiddleware's process_request binds it without evaluating it".
+
+Why: `django/contrib/auth/middleware.py:31-41`. Line 32 tests whether the request has a `session` attribute; where it has none, lines 33-39 raise ImproperlyConfigured and line 40, the binding, is never run. The statement is unqualified. The clause identifies the seven classes ("Of the seven entries of the project template's MIDDLEWARE") but does not say that a project's MIDDLEWARE is that list in that order, and a read may name no default the sentence does not name.
+
+Qualifier lacking: "where the request has a session attribute".
+
+Where the request has one, the part holds: line 40 binds a lazy object around a function and does not call it.
+
+### Part (2), a path the words do not cover
+
+Words that fail: "no line of a process_request or process_view hook of the seven, and no line of the release reached from such a hook by following the calls written in the release's own files to the release's own definitions, evaluates request.user".
+
+Why: the same path as DISAGREES 1, steps 1 to 3. Where `settings.MESSAGE_STORAGE` names `django.contrib.auth.logout`, MessageMiddleware's process_request reaches `django/contrib/auth/__init__.py:250-251` on any method, GET included. Line 250 reads `request.user`; line 251 reads an attribute of it, and an attribute read of the lazy object evaluates it (`django/utils/functional.py:248, 287`; the wrapped function is `django/contrib/auth/middleware.py:18-21`).
+
+What the clause sets aside, in its words: "code outside the release that such a hook calls (the class that settings.MESSAGE_STORAGE names, whoever wrote it) and what that code calls, this clause claims nothing of". Read as written, the bracket gives an example of code outside the release; the function above is inside the release, is not a class, and is not one of "the release's own storage classes" that the last part of the clause speaks of. If the bracket were read as setting aside whatever the setting names, inside the release or not, part (2) would fall away and part (1) alone would stand.
+
+Qualifier lacking: what `settings.MESSAGE_STORAGE` may name.
+
+### What agrees
+
+- Seven entries at `settings.py-tpl:42-50` (the list opens at 42, the entries are 43-49, it closes at 50).
+- CsrfViewMiddleware's process_view on a GET returns at 416, 421 or 425 (`django/middleware/csrf.py:414-425`); none of the three calls the failure view. The first two return None without the accept step; the third is the accept step.
+- MessageMiddleware's process_request passes the request to what the setting names (`middleware.py:11-12`, `storage/__init__.py:5-12`).
+- No line that the construction of the release's storage classes runs reads `request.user` (`storage/base.py:57-62`, `storage/cookie.py:90-92`, `storage/session.py:15-22`, `storage/fallback.py:14-19`).
+- A word search for "user" over the members the clause cites whole finds only the user-agent check in `django/middleware/common.py:40-45` and three comment or message lines; no read of `request.user`. The process_request hooks of SecurityMiddleware, SessionMiddleware, CommonMiddleware and CsrfViewMiddleware pass the request to the request's own methods only; the session store and the URL resolver are not handed the request (`django/contrib/sessions/middleware.py:18-20`, `django/middleware/common.py:62-74`).
+
+What is left after the set-aside still claims something of the code: yes, all of the above.
+
+## DISAGREES 3: MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL C2 (a word lacking; every cited line does what the clause says)
+
+Words that fail: "no line of the release outside django/test calls _middleware_chain".
+
+Why: `django/core/handlers/base.py:140` and `django/core/handlers/base.py:162` are lines of the release, outside `django/test`, and each calls it. The clause names both lines itself in the words just before. As written, word for word, the part denies them.
+
+Qualifier lacking: "other" ("no other line of the release outside django/test").
+
+With that word the part holds. A search of the whole archive for the name finds: `base.py:24` (class-level None), `base.py:102` (the binding), `base.py:140` and `162` (the two calls), `django/test/client.py:172` and `223` (each compares it with None and calls nothing), and two members under `tests/` (a test's name; a not-None check). So no line inside `django/test` calls it either; the words "outside django/test" take out nothing that needed taking out.
+
+All other parts agree:
+
+- one entry line in each path: `base.py:140` in get_response (136-150), `base.py:162` in get_response_async (152-172);
+- where load_middleware ran and returned and no entry was used: line 36 picks `_get_response` or `_get_response_async` by is_async; line 37 wraps it with convert_exception_to_response (`django/core/handlers/exception.py:24-60`); an entry whose factory raises MiddlewareNotUsed leaves `handler` and `handler_is_async` as they were (52-68); line 99 hands back the same object because the two modes are equal (121-134); line 102 binds it;
+- `django/core/handlers/wsgi.py:116-118` runs load_middleware with no argument, so is_async is false; `django/core/handlers/asgi.py:150-152` runs it with is_async true;
+- "a handler whose class takes load_middleware from BaseHandler" is a real limit: `django/contrib/staticfiles/handlers.py:24-27` defines a load_middleware that does nothing, and the WSGI static-files handler reaches WSGIHandler.__init__ through it (73-76).
+
+Sets aside, in the clause's words: lines inside "django/test"; a load_middleware run that did not return; a MIDDLEWARE that names an entry "that is used"; a handler whose class does not take "load_middleware from BaseHandler". What is left still claims something of the code: yes.
+
+## DISAGREES 4: LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED C1 (a qualifier lacking; every release line does what the clause says)
+
+Words that fail: "it returns the synchronous wrapper that user_passes_test builds for that function".
+
+Why: `django/contrib/auth/decorators.py:66` returns the value of `wraps(view_func)(_view_wrapper)`. `wraps` is `functools.wraps` of the interpreter's standard library (line 1). Whether that value is the wrapper object itself is a fact of that library function, not of the release's source. The clause does not name it. C0 fixes only things "the release defines", "binds in a class body or at module level" or "has made"; the name `wraps` in the module is such a binding and is unchanged, but the library function it points to reads other objects of its own module that C0 does not fix. The clause does name the other outside fact it rests on ("asgiref's iscoroutinefunction is false of it"), so the lack here is a lack in the clause, not a reading custom.
+
+Qualifier lacking: "with functools.wraps as the interpreter's library gives it, which returns the wrapper it is given after copying attributes onto it".
+
+With that qualifier every part holds:
+
+- 78-82: login_required builds the decorator from user_passes_test with the lambda on is_authenticated as its test, and the default login URL and redirect field name where the function is the only argument;
+- 83-84: where the function's truth value is true it calls that decorator with the function and returns the result;
+- 37 and 50-60: where asgiref's iscoroutinefunction is false of the function, the synchronous `_view_wrapper` is the one defined;
+- 63-64: two attributes are set on it; 66 hands it to wraps.
+
+I did not run a program for this: the clause does not say a fact of the interpreter is shown by a run, so the read rule gave no leave to run one. What would close it: the sentence naming the fact and showing it by a run on python3.14.
+
+Sets aside, in the clause's words: a call with more than the one argument; a function whose truth value is false; a coroutine function; a call that does not return. What is left still claims something of the code: yes.
+
+## DISAGREES 5: LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST C1 (a qualifier lacking; turns on how "before it calls" is read)
+
+Words that fail: "before it calls set_script_prefix (where set_prefix is true) and apps.populate".
+
+Why: `django/__init__.py:8-24`. The words say that setup calls set_script_prefix (under the stated condition) and apps.populate. It does so only on the path where what comes earlier returns:
+
+- configure_logging at line 19 may raise (it imports and calls what settings.LOGGING_CONFIG names with settings.LOGGING); the function has no try block, so the fault ends setup and lines 20-24 are not run;
+- with set_prefix true, the read of settings.FORCE_SCRIPT_NAME (22) or set_script_prefix itself (21) may raise before line 24;
+- the read of settings.INSTALLED_APPS (24) may raise before apps.populate is called.
+
+The clause guards the first call with "its reads of settings.LOGGING_CONFIG and settings.LOGGING return" and guards set_script_prefix with "(where set_prefix is true)"; it gives no such guard for the later calls being reached at all.
+
+Qualifier lacking: "where configure_logging returns" (and, for apps.populate, where lines 20-23 and the read at 24 return).
+
+On the other reading - that "before" states order only and claims nothing of whether the later calls are made - the clause agrees in full: where both reads at line 19 return, configure_logging is called with those two values, and no call of set_script_prefix or apps.populate comes earlier in the function. I took the stricter reading because the clause's own bracket treats the making of the set_script_prefix call as something it speaks of.
+
+Sets aside, in the clause's words: a run where the two reads do not return; for set_script_prefix, a run where set_prefix is not true. What is left still claims something of the code: yes.
+
+## AGREES with a note
+
+- FIRST-PATTERN-ANSWERS C1: cited lines 660-706 are right for resolve. The two facts in its bracket rest on lines outside the cited range: `django/urls/resolvers.py:48` (ResolverMatch stores func unchanged) and `django/urls/resolvers.py:461-475` (URLPattern.resolve passes its own callback).
+The lines above this line and below the last such line are a read file (sha256 a2f5cb2eee308295feab1751adec39e6f2d4a5a66967fd4290f4b7bee4af69a6), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/a2f5cb2eee308295feab1751adec39e6f2d4a5a66967fd4290f4b7bee4af69a6.md with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+alias | release | clause | verdict | lines read | note
+FIRST-PATTERN-ANSWERS | 5.2.17 | C0 | AGREES | read as the set-aside and path rule of C1 | C0 is the shared premise: it names the served handler, no change by code outside the release to what the path runs or reads, no settings change after set-up, one thread per request. It is part of C1 and judged through it.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C1 | AGREES | django/urls/resolvers.py:34-74, 461-475, 660-706 | Lines 665-689: entries tried in url_patterns order; a Resolver404 entry is added to tried; the first true sub_match returns at once with ResolverMatch(sub_match.func, ...), and ResolverMatch.__init__ stores func unchanged at line 48. URLPattern.resolve passes self.callback (468); a nested URLResolver passes the func it found beneath it. No later entry is read. Cited lines are right. The clause sets nothing aside of its own; it claims something of the code.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C0 | AGREES | read as the set-aside and path rule of C2 | Shared premise, judged through C2.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C2 | AGREES | django/core/handlers/base.py:20-102, 104-134, 136-172; django/core/handlers/exception.py:24-60; django/core/handlers/wsgi.py:113-118; django/core/handlers/asgi.py:143-152; django/contrib/staticfiles/handlers.py:24; django/test/client.py:165-230; grep of _middleware_chain over django/ | Calls of _middleware_chain in the release: base.py:140 and :162 only; django/test/client.py:172 and :223 only test it for None. With no used entry (empty MIDDLEWARE or each raising MiddlewareNotUsed at line 61), handler stays convert_exception_to_response(get_response) and the line 99 adapt_method_mode returns it unchanged, since handler_is_async equals is_async; line 102 binds it. WSGIHandler.__init__ calls load_middleware() (is_async false) and ASGIHandler.__init__ calls load_middleware(is_async=True). The qualifier on the class inheriting load_middleware from BaseHandler covers the staticfiles override at staticfiles/handlers.py:24. The clause sets nothing aside of its own.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C0 | AGREES | read as the set-aside and path rule of C3 | Shared premise, judged through C3.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C3 | DISAGREES | django/conf/project_template/project_name/settings.py-tpl:42-50; django/contrib/auth/middleware.py:30-41; django/middleware/csrf.py:222-251, 401-425; django/contrib/messages/middleware.py:11-12; django/contrib/messages/storage/__init__.py:5-12; django/contrib/messages/storage/ (base.py:57-62, cookie.py:90-92, session.py:15-22, fallback.py:14-19); django/utils/module_loading.py:19-35; django/contrib/auth/__init__.py:243-258; django/middleware/security.py, django/contrib/sessions/middleware.py, django/middleware/common.py:34-74, django/middleware/clickjacking.py | Words 'no line of the release reached from such a hook ... evaluates request.user'. The set-aside is only code outside the release. settings.MESSAGE_STORAGE may name a release callable that is not a storage class: with the dotted path of django.contrib.auth.logout, storage/__init__.py:12 calls that release function with the request on a GET, and auth/__init__.py:250-251 reads request.user and forces it. The named hooks and storage classes themselves agree. See notes.
+LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED | 5.2.17 | C0 | AGREES | read as the set-aside and path rule of C1 | Shared premise, judged through C1.
+LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED | 5.2.17 | C1 | AGREES | django/contrib/auth/decorators.py:1-85 | login_required (71-85) builds user_passes_test with the lambda the clause names (79) and, for a true function, returns actual_decorator(function) (83-84). decorator (21-66) takes the else branch at 50-60 when asgiref's iscoroutinefunction (imported line 4) is false, and returns wraps(view_func)(_view_wrapper): functools.update_wrapper returns that same sync wrapper object. Cited lines are right. The clause sets nothing aside of its own.
+LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST | 5.2.17 | C0 | AGREES | read as the set-aside and path rule of C1 | Shared premise, judged through C1.
+LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST | 5.2.17 | C1 | DISAGREES | django/__init__.py:8-24; django/utils/log.py:67-76; django/utils/module_loading.py:19-35 | The call and its arguments agree (line 19), and so does the order (19 before 20-24). But the words 'before it calls set_script_prefix (where set_prefix is true) and apps.populate' say those calls happen, and the clause's only condition is that the two settings reads return. It lacks the qualifier 'and configure_logging returns': a fault raised in configure_logging (import_string at log.py:70, dictConfig at :72, the named function at :76), outside any guarded block in setup, stops setup before line 20. See notes.
+STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER | 5.2.17 | C0 | AGREES | read as the set-aside and path rule of C3 | Shared premise, judged through C3.
+STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER | 5.2.17 | C3 | DISAGREES | django/contrib/auth/__init__.py:195, 238, 243-258, 261-275; django/contrib/auth/middleware.py:40, 171, 231; django/contrib/messages/middleware.py:11-12; django/contrib/messages/storage/__init__.py:5-12; django/utils/module_loading.py:19-35; django/middleware/csrf.py (_reject, failure view); django/urls/utils.py:9-49 | The set-aside covers code outside the release, however named or registered. A release function named by a setting is not set aside. With settings.MESSAGE_STORAGE naming django.contrib.auth.logout, MessageMiddleware.process_request (messages/middleware.py:12) calls storage/__init__.py:12, which calls the release's logout(request), which reaches django/contrib/auth/__init__.py:258 when the request has session and user (template order). See notes.
+The lines above this line and below the last such line are a read file (sha256 235043aa7e5b23ffa743c2582bd9d29b958da352d49b5390b4ca08f54fa52089), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/235043aa7e5b23ffa743c2582bd9d29b958da352d49b5390b4ca08f54fa52089.tsv with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+# STRICT-NOTES-R6A: strict read, round 6, six Django premise sentences at 5.2.17
+
+Ground: the published release archive `django-5.2.17.tar.gz`, sha256 `9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f`. Its sha256 matched before it was opened. It was extracted into a new empty folder inside the work folder and read as text only; nothing from it was run or imported. Its members under `django/contrib/auth/` were read as text because of never-read narrowing 9, which allows reading a published library's release archive held by its sha256. That lifts that one word, inside this archive only.
+
+How each clause was read: as written, word for word. The shared C0 premise is part of every clause. A clause beginning with "where" claims nothing of a path that does not reach it. Nothing is set aside that the sentence itself does not set aside.
+
+Totals: 12 clauses, 9 AGREES, 3 DISAGREES, 0 UNSURE.
+
+## Set-asides, in each clause's own words
+
+- FIRST-PATTERN-ANSWERS C1: sets nothing aside beyond C0. It still claims something of the code.
+- MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL C2: "outside django/test". This narrows only the "no line calls _middleware_chain" part; the rest still claims something.
+- PLAIN-VIEW-CALLED-FOR-ANY-REQUEST C3: "code outside the release that such a hook calls (the class that settings.MESSAGE_STORAGE names, whoever wrote it) and what that code calls, this clause claims nothing of". What is left still claims something: every line of the release reached from the hooks.
+- LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED C1: sets nothing aside beyond C0.
+- LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST C1: sets nothing aside beyond C0. Its only condition is "its reads of settings.LOGGING_CONFIG and settings.LOGGING return".
+- STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER C3: "code outside the release that such a hook calls, whoever wrote it and however it was named or registered (a failure view, a message storage, a session engine, a template, a path converter, a handler on a logger), and what that code calls, this clause claims nothing of". What is left still claims something: every line of the release reached from the six hooks.
+
+## DISAGREES: PLAIN-VIEW-CALLED-FOR-ANY-REQUEST C3
+
+Words that fail: "no line of the release reached from such a hook by following the calls written in the release's own files to the release's own definitions, evaluates request.user".
+
+Why:
+1. MessageMiddleware.process_request (`django/contrib/messages/middleware.py:11-12`) calls `default_storage(request)`.
+2. That runs `import_string(settings.MESSAGE_STORAGE)(request)` at `django/contrib/messages/storage/__init__.py:12`. `import_string` (`django/utils/module_loading.py:19-35`) returns any attribute the dotted path names; nothing checks that it is a storage class.
+3. A project may set MESSAGE_STORAGE at set-up to the dotted path of a release function that takes a request and is not a storage class: `django.contrib.auth.logout`. C0 does not forbid this, because the setting is fixed at set-up.
+4. On a GET, the call written at `storage/__init__.py:12` then reaches the release's own definition `logout` (`django/contrib/auth/__init__.py:243`).
+5. Line 250 reads `request.user`. Line 251, `getattr(user, "is_authenticated", True)` on the SimpleLazyObject bound at `django/contrib/auth/middleware.py:40`, forces it through `get_user`. So request.user is evaluated in either sense of "evaluate".
+
+The sentence sets aside only "code outside the release" that the hook calls. `logout` is release code, and it is not one of "the release's own storage classes" either. The parenthetical "(the class that settings.MESSAGE_STORAGE names, whoever wrote it)" is a gloss on "code outside the release". It does not set aside a release function named by that setting. So this is a way the outcome fails that the clause does not cover.
+
+What would make the clause agree: a qualifier such as "where settings.MESSAGE_STORAGE names one of the release's storage classes", or a set-aside of whatever MESSAGE_STORAGE names, whoever wrote it.
+
+What does agree:
+- AuthenticationMiddleware.process_request binds a SimpleLazyObject without forcing it (`auth/middleware.py:30-41`).
+- CsrfViewMiddleware.process_view returns `self._accept(request)` for GET at `csrf.py:424-425`, before any reject path.
+- CsrfViewMiddleware.process_request reads only cookies or the session (`csrf.py:222-251, 401-412`).
+- SecurityMiddleware, SessionMiddleware and CommonMiddleware process_request do not touch request.user (security.py:21-31; sessions/middleware.py; common.py:34-74).
+- XFrameOptionsMiddleware has no process_request or process_view.
+- The construction of the release storage classes (base.py:57-62, cookie.py:90-92, session.py:15-22, fallback.py:14-19) does not touch request.user.
+
+Cited lines: messages/middleware.py 10-13 brackets process_request at 11-12. The others are right.
+
+## DISAGREES: LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST C1
+
+Words that fail: "before it calls set_script_prefix (where set_prefix is true) and apps.populate". Read as written, this says setup goes on to make those calls. Its own parenthetical "(where set_prefix is true)" conditions the set_script_prefix call, so the call is part of the claim.
+
+The clause's only condition is "its reads of settings.LOGGING_CONFIG and settings.LOGGING return". In `django/__init__.py:19`, `configure_logging(...)` is called outside any guarded block. Inside it (`django/utils/log.py:67-76`), each of these can raise:
+- `import_string(logging_config)` at line 70: an ImportError for a path that does not import or names no attribute;
+- `logging.config.dictConfig(DEFAULT_LOGGING)` at line 72;
+- the named function called on settings.LOGGING at line 76, for example dictConfig on a malformed LOGGING dict.
+
+When any of these raises, setup never reaches `set_script_prefix` (lines 20-23) or `apps.populate` (line 24).
+
+Missing qualifier: "and configure_logging returns".
+
+What agrees: configure_logging is called with settings.LOGGING_CONFIG and settings.LOGGING at line 19, and that line comes before lines 20-24. Cited lines 8-24 are right.
+
+## DISAGREES: STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER C3
+
+Words that fail: "neither its own lines nor any line reached from it by following the calls written in the release's own files to the release's own definitions is one of django/contrib/auth/__init__.py:195, 238, 258 and 275 ...".
+
+Why:
+1. The set-aside covers only "code outside the release ..., however it was named or registered (... a message storage ...)". A release function named by a setting is still claimed.
+2. With settings.MESSAGE_STORAGE set at set-up to the dotted path of `django.contrib.auth.logout`, MessageMiddleware.process_request (`messages/middleware.py:12`) calls `storage/__init__.py:12`, which calls the release's `logout(request)`.
+3. `logout` runs lines 250-254 and then reaches `django/contrib/auth/__init__.py:258` (`request.user = AnonymousUser()`). This happens when the request has `session` (SessionMiddleware) and `user` (AuthenticationMiddleware), which is the project template's order.
+4. That is one of the listed lines, reached from a process_request hook of MessageMiddleware.
+
+What would make the clause agree: "where settings.MESSAGE_STORAGE names one of the release's storage classes", or a set-aside of what that setting names, whoever wrote it.
+
+Other ways that were checked and do not reach a listed line:
+- CSRF_FAILURE_VIEW naming `django.contrib.auth.logout`: `_reject` calls it with `reason=`, so it raises TypeError before line 250.
+- SESSION_ENGINE: it must name a module with `SessionStore`, and only the release session backends define one.
+
+What agrees: the listed lines are the request.user bindings in login, alogin, logout, alogout, AuthenticationMiddleware and the two RemoteUser middlewares, and none of the six hooks writes them directly.
+
+## UNSURE
+
+None.
+The lines above this line and below the last such line are a read file (sha256 862e432dd26d4bb29586a824a692570b144c7d3241902f50b253df4e717c9f88), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/862e432dd26d4bb29586a824a692570b144c7d3241902f50b253df4e717c9f88.md with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+alias | release | clause | verdict | lines read | note
+FIRST-PATTERN-ANSWERS | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13; django/core/handlers/base.py:20-24 | C0 is the frame, read as the set-aside of every clause; it makes no claim of the code beyond naming the two entry functions, which exist and return the two handler classes. Its set-asides are written out in the notes file.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C2 | AGREES | django/core/handlers/base.py:174-197, 228-255, 300-315, 345-354; django/urls/resolvers.py:34-77; django/core/handlers/wsgi.py and asgi.py searched for overriding definitions (none) | The name called at 197 and at 253 is the local the lines 192-195 / 246-251 bind last; those lines use one name from the unpacking, the first of three; nothing between 181 and 192 (235 and 246) rebinds it. The clause says which object is called, not that the line completes a call, so the gap named under C3 does not touch it. Cited lines are right.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C3 | DISAGREES | django/core/handlers/base.py:174-262, 345-354; django/urls/resolvers.py:461-475; django/urls/conf.py:62-96 | Words 'it calls': a run can reach 197 (or 253-255) and make no call, because the star-unpacking of the two argument names on that same line can raise first (keyword names that are not strings, which the release's own path() accepts in its extra mapping at conf.py:65 and merges at resolvers.py:466; or a positional value that cannot be iterated, from a resolver object of the project's). Missing qualifier: 'where the unpacking of callback_args and callback_kwargs at that line does not raise'. Lesser: 'the function' - what resolution returns need only be callable (resolvers.py:68-75 treats the other case). Everything else in the clause is what the code does.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C4 | DISAGREES | django/core/handlers/base.py:191-197, 345-354; django/db/transaction.py:142, 316-323; django/urls/resolvers.py:461-475; django/urls/conf.py:62-96 | First sentence, words 'it calls, with the request and the arguments in callback_args and callback_kwargs as they stand': same gap as C3 - the line can be reached and raise in unpacking those two before any call. Same missing qualifier; same lesser point on 'the function'. Second sentence (what make_view_atomic returns where no alias is callable) is what the code does.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13; django/core/handlers/base.py:20-24 | Same words as the other sentence's C0; same reading.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C1 | DISAGREES | django/core/handlers/base.py:191-197, 245-255, 345-354; django/db/transaction.py:142-323; django/urls/resolvers.py:461-475; django/urls/conf.py:62-96 | Second sentence, words 'that object is called with the request as the first argument' and 'the adapter that returns is called ... and that call is awaited': the line at 197 (253-255) can be reached and raise while unpacking callback_args / callback_kwargs, before any call. Missing qualifier as in FIRST-PATTERN C3. First sentence and the last sentence (no read of request.user by the release between the call and the function's first statement) are what the code does.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C3 | AGREES | django/conf/project_template/project_name/settings.py-tpl:42-50; django/contrib/auth/middleware.py:18-41; django/middleware/csrf.py:202-207, 221-251, 401-425; django/contrib/messages/middleware.py:10-13; django/contrib/messages/storage/__init__.py:5-12, base.py:49-62, cookie.py:76-92, session.py:8-22, fallback.py:6-19; django/middleware/security.py, common.py, clickjacking.py, django/contrib/sessions/middleware.py whole; django/core/signing.py:133-139; django/utils/deprecation.py:85-142; attribute search over django/http, django/urls, django/middleware, django/contrib/sessions, django/contrib/messages, django/core/handlers, django/core/cache, django/utils, django/dispatch | Seven entries counted. No hook line and no release definition reached by written calls reads the attribute; the search for an attribute read of that name over the reachable packages finds none. The three named sub-claims hold at the cited lines. Members under django/contrib/auth/ were read as text on the ground of the public archive named in the notes. One wording remark in the notes (no part false).
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C4 | AGREES | django/core/handlers/base.py:197-226, 253-298, 317-341 | With the three stated conditions, check_response returns at 322, the test at 208 / 269 is false, 296 is false, and the same object is returned at 226 / 298. Cited lines are right.
+The lines above this line and below the last such line are a read file (sha256 a067623b27dd601ed331642c05288b1835e50810df147ed0428d0028d796a2dc), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/a067623b27dd601ed331642c05288b1835e50810df147ed0428d0028d796a2dc.tsv with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+# STRICT-NOTES-R10B: two premise sentences at Django 5.2.17, every clause read alone against the code
+
+## Ground
+
+- Archive read: `django-5.2.17.tar.gz`, sha256 `9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f`, checked before it was opened; it matched the sum given with it. It was unpacked into its own new empty folder and its members were read as text. Nothing from it was run or imported.
+- Members under `django/contrib/auth/` were read as text. The ground is that this is a published library's public release archive held by the sha256 above (never-read narrowing 9); only `django/contrib/auth/middleware.py` lines 1-60 were read there.
+- No clause says that a fact of the interpreter is shown by a run, so no program was run to show one. Where a note below rests on how the interpreter treats a call statement, it says so, and says which run would show it.
+- All paths below are archive members, relative to `django-5.2.17/`. `base.py` means `django/core/handlers/base.py`.
+- Counts: FIRST-PATTERN-ANSWERS 2 AGREES / 2 DISAGREES / 0 UNSURE; PLAIN-VIEW-CALLED-FOR-ANY-REQUEST 3 AGREES / 1 DISAGREES / 0 UNSURE. C0 is counted in each (as AGREES: it is the frame and its two named entry functions are as it says).
+
+## What each clause sets aside, in its own words, and what is left
+
+**C0 (both sentences; part of every clause).** Set aside, in its words: "of a function of the project's or of another package that the release's code calls on that path this sentence says nothing"; code that has "replaced, rebound or altered" a function, method, class, module, built-in name, entry of the table of modules, import finder (and the object that loads) ; a "hook that other code sets" that "alters the line the release's code runs next or a local variable of a frame in which it runs, or raises into that code"; a value or object of the release's changed "by an assignment, a deletion or a call that other code makes on it"; a change by other code to "the state of every other object that code reads on that path"; code other than the release's that "sets or deletes a setting"; an interpreter library not "as the interpreter's release ships" it; a second "thread or task" that "changes what that request's run reads". Also: "claims nothing of a path that does not reach it"; "a call or read that is made and returns"; "a run that reaches that line". What is left still claims something of the code in every clause below: which object each named line calls, with what arguments, and what the named hooks read.
+
+**FIRST-PATTERN C2.** Sets aside nothing further beyond the two "where the line ... is reached" paths. Left: the identity of the object called and of the one value taken from the match.
+
+**FIRST-PATTERN C3.** Sets aside nothing further. It names asgiref's three functions only by what they return or by a value being passed through them; it says nothing of what they do inside. Left: that the line calls, the first argument, and how the called object was built.
+
+**FIRST-PATTERN C4.** Sets aside, in its words: the case other than "Where no alias that the loop at base.py:347 takes is callable" (second sentence only). Left: the call and its arguments at 197; the shape of what make_view_atomic returns.
+
+**PLAIN-VIEW C1.** Sets aside: a function other than one "that has no decorator and is not a coroutine function"; the case other than "no alias that the loop at base.py:347 takes is callable"; the paths other than "where asgiref's iscoroutinefunction was false of that object at base.py:194" and "at base.py:248". Left: what is built, that it is called with the request first, that the adapter's call is awaited, and that no code of the release between the call and the function's first statement reads the named attribute.
+
+**PLAIN-VIEW C3.** Sets aside, in its words: "a call of an object that the release's code got by importing a dotted name a setting holds"; "anything else that a call of such an object runs, whoever wrote the object (the object that settings.MESSAGE_STORAGE names, a function of the release's own among them)"; "code outside the release that such a hook, or a line of the release reached from it, calls"; "what either calls"; a request whose method is not GET. Left: the lines of the process_request and process_view hooks of the seven entries, the release's own definitions reached from them by written calls, the construction of the release's own message storage classes, and three named sub-claims.
+
+**PLAIN-VIEW C4.** Sets aside the paths other than its four stated conditions (object not None; each asyncio.iscoroutine call returns False; the hasattr test returns False). Left: that the same object is returned.
+
+## DISAGREES, in full
+
+### FIRST-PATTERN-ANSWERS C3 - DISAGREES
+
+**Which words:** "Where the line at base.py:197 is reached in _get_response, and where the line at base.py:253-255 is reached in _get_response_async, it calls, with the request as its first argument, the object ...".
+
+**Why.** The clause says what the line does on any run that reaches it (C0: "A clause that says what a line does says it of a run that reaches that line"). The line at base.py:197 (and the expression at base.py:253-255) does two things in order: it unpacks the positional value and the keyword mapping that the unpacking at base.py:181 (base.py:235) bound, and only then calls. If either unpacking raises, the line has been reached, no call of the object is made, and control goes to the handler at base.py:198 (base.py:256). The clause has no words for this path, and C0 does not set it aside: nothing has been replaced, no hook is involved, no object is changed by other code.
+
+Two ways to get there:
+
+1. With the release's own resolver and no code of the project's beyond a URL list. `django/urls/conf.py:62-96`: the function behind path() and re_path() checks only that the extra mapping is a dict (conf.py:65-68); it does not look at the keys. `django/urls/resolvers.py:461-475`: the pattern's resolve merges that mapping into the keyword mapping of the match (resolvers.py:466) unchanged. A key that is not a string therefore reaches base.py:197 inside the keyword mapping. For a callee that is a plain Python function, the interpreter refuses keyword names that are not strings with a TypeError before the callee's first statement runs. This last step is a fact of the interpreter's call statement stated from the language's rules, not shown by a run here; a three-line program of one's own on python3.14 (a function called with a first argument and a double-starred mapping holding one integer key) would show it, and would show whether the fault is raised before or after the callee is entered. If a reader counts a refused call as "it calls", way 1 falls and way 2 stands alone.
+2. With a resolver or pattern object of the project's, whose match gives a second value that cannot be iterated, or a third that is not a mapping. C0 says of such a function that "a clause that leans on one says what it needs of it"; this clause leans on the match's second and third values being unpackable and does not say so. Here no call is begun at all.
+
+**Qualifier the clause lacks:** "where the unpacking of callback_args and callback_kwargs at that line does not raise" (or: "the call that line makes, where it is made, is of ...").
+
+**Lesser point, same clause - the words "the function resolution returned".** What resolution returns need only be callable: conf.py:80 tests callable, and the release's own match constructor has a branch for a callable with no `__name__` (resolvers.py:68-72), as does base.py:324-330. Every other part of the clause holds of such an object too, so nothing the code does is misdescribed; the word is narrower than the code. Qualifier: "the callable".
+
+**What does hold.** Where the call is made: the first argument is the request parameter of the method (base.py:197, 253-254); the object is what make_view_atomic returned (base.py:192, 246), passed through async_to_sync at base.py:194-195 where iscoroutinefunction is true of it and left as it is otherwise; passed through sync_to_async at base.py:248-251 where it is false and left as it is otherwise. Neither handler class of the release overrides _get_response, _get_response_async, resolve_request or make_view_atomic. Cited lines are right.
+
+### FIRST-PATTERN-ANSWERS C4 - DISAGREES
+
+**Which words:** first sentence, "Where the line at base.py:197 is reached, it calls, with the request and the arguments in callback_args and callback_kwargs as they stand when that line runs, the object ...".
+
+**Why.** The same gap as C3, and here the clause names the two values whose unpacking can raise. "As they stand when that line runs" covers a change made to them before the line (for example by a process_view hook that alters the keyword mapping in place); it does not cover their being un-unpackable. The two ways and the qualifier are those given under C3 (base.py:197-198; conf.py:65-68; resolvers.py:466). The lesser point on "the function" applies as under C3.
+
+**What does hold.** The rest of the first sentence, where the call is made (base.py:192-197). The whole second sentence: `django/db/transaction.py:316-323` - the decorator function tests whether its first argument is callable; where the alias is not, it returns an instance of the class at transaction.py:142, a context decorator of the interpreter's library, and the call of that instance on the view at base.py:353 wraps it once; base.py:347-353 rebinds the same name each time, so each wrap is applied to the result of the one before, in the order of the loop; where base.py:353 never runs, base.py:354 returns the function itself. Where base.py:349 is true the method raises and base.py:197 is not reached, so the clause claims nothing there. Cited lines are right.
+
+### PLAIN-VIEW-CALLED-FOR-ANY-REQUEST C1 - DISAGREES
+
+**Which words:** second sentence, "At base.py:197, where asgiref's iscoroutinefunction was false of that object at base.py:194, that object is called with the request as the first argument; at base.py:248-255, ... the adapter that returns is called with the request as the first argument, and that call is awaited."
+
+**Why.** The same gap as FIRST-PATTERN C3. The path the clause names is "Where the line at django/core/handlers/base.py:197 ..., or the line at base.py:253-255 ..., is reached"; on a run that reaches it and raises while unpacking callback_args or callback_kwargs, the object is not called, and in the second method the adapter is not called and nothing is awaited. The clause's conditions (no decorator, not a coroutine function, no callable alias, iscoroutinefunction false) do not exclude it. The two ways and the qualifier are those given under C3. The word "function" is not a ground here: this clause makes it a stated condition of its path.
+
+**What does hold.**
+- First sentence: base.py:192 and 246 bind what make_view_atomic returns; its shape is as under C4's second sentence (base.py:345-354; transaction.py:316-323).
+- Where the call is made: request is the first argument at base.py:197; at base.py:249-251 the object is passed to sync_to_async, and base.py:253-255 calls what came back with the request first and awaits it.
+- Last sentence ("No code of Django's between that call and the function's first statement reads request.user"): where the object is the function itself, no line of the release runs in between in the first method; in the second, what runs in between is asgiref's, of which the clause claims nothing. Where it is wrapped, what runs in between is the wrapper of the interpreter's library and the enter method of the class at transaction.py:142, with the database layer it reaches; none of these is handed the request, and transaction.py names a request only in the helper at transaction.py:326 onward that marks a view, not in any line that runs here. Cited lines are right.
+
+## UNSURE
+
+None. One step is flagged as not shown by a run (way 1 under C3); it does not leave the verdict unsettled, since way 2 does not depend on it.
+
+## AGREES - short grounds, and remarks that make no part false
+
+**FIRST-PATTERN C2.** base.py:181 / 235 unpack three names from what resolve_request returns (base.py:300-315, returned at 315); the match class gives its first of three by index (resolvers.py:76-77). base.py:192 / 246 pass the first name to make_view_atomic; base.py:194-195 / 248-251 use only the name they are rebinding. The loop at base.py:184-189 / 238-243 hands the first name to hooks as an argument and cannot rebind it. The name called at 197 / 253 is the one those lines bound last. The clause speaks of "the object called there", not of the line completing a call, so the C3 gap is not a ground against it.
+
+**PLAIN-VIEW C3.**
+- Seven entries: settings.py-tpl:43-49.
+- Hooks of the seven: process_request in security.py:21-31, sessions/middleware.py:18-20, common.py:34-60, csrf.py:401-412, auth/middleware.py:31-41, messages/middleware.py:11-12; process_view only at csrf.py:414-469; clickjacking.py has neither. They are entered from deprecation.py:113-136.
+- No line of these reads the attribute. The line at auth/middleware.py:40 is an assignment to it: it binds a lazy object around a function that is not called there; the function at auth/middleware.py:18-21 is not reached by a call from the hook.
+- A search for any attribute read of that name over django/http, django/urls, django/middleware, django/contrib/sessions, django/contrib/messages, django/core/handlers, django/core/cache, django/utils, django/dispatch and django/core/signing.py returns no line. These hold every release definition the hooks reach by written calls (request methods, URL resolution from common.py:62-74, session stores, the signing helper at signing.py:133-139 whose imported class is a set-aside call).
+- Storage construction: base.py:57-62, cookie.py:90-92, session.py:15-22, fallback.py:14-19 of django/contrib/messages/storage/; none reads the attribute.
+- csrf.py:414-425: returns None at 416 or at 421, or at 425 returns what the method at 202-207 returns, which is None; none of those lines calls the method at csrf.py:209.
+- storage/__init__.py:12 calls what the import returned with the request.
+- Wording remark, no part false: the phrase "for a request whose method reads GET at csrf.py:424" is laid over all three returns, though a run that returns at 416 or 421 never reaches 424. Read as a list of where the hook can return for such a request, every member is right; on a run where 424 is in fact read, the return is at 425, which the list includes.
+- Outside what the clause claims (it speaks of lines reached "by following the calls"): a hook that raises instead of returning (for example common.py:45) leaves by an exception, and what the release runs to turn that into a response is not reached by a call from the hook. The clause does not claim anything of it, and this is not counted for or against.
+
+**PLAIN-VIEW C4.** base.py:204 / 265 call check_response; with the object not None and asyncio.iscoroutine returning False, base.py:321-322 return. base.py:208 / 269: the test is false where hasattr returns False, so 209-224 / 270-293 are skipped. base.py:296 is false under the clause's condition. base.py:226 / 298 return the same object. In the first method the only asyncio.iscoroutine call is at base.py:321; the clause's bracket fits that.
+The lines above this line and below the last such line are a read file (sha256 ffa65260dadc44a2f255e5d5d43146badc18f9f3fb7a9939c84152d738ff0206), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/ffa65260dadc44a2f255e5d5d43146badc18f9f3fb7a9939c84152d738ff0206.md with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+alias | release | clause | verdict | lines read | note
+FIRST-PATTERN-ANSWERS | 5.2.17 | C0 | AGREES | django/core/wsgi.py:1-13; django/core/asgi.py:1-13; django/core/handlers/base.py:20-373 | Premise clause. What it names of the code exists as named: get_wsgi_application returns WSGIHandler() (core/wsgi.py:5-13), get_asgi_application returns ASGIHandler() (core/asgi.py:5-13). Its set-asides (functions of the project or another package; other code changing state; settings after set-up; other threads/tasks) are premises, and its three reading rules are applied to every clause below. Nothing in it is contrary to the code.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C2 | AGREES | django/core/handlers/base.py:174-197; django/core/handlers/base.py:228-255; django/core/handlers/base.py:300-315; django/core/handlers/base.py:345-354; django/urls/resolvers.py:76-77; django/urls/resolvers.py:660-706 | The call at 197 / 253-255 is of the local wrapped_callback as bound at 192 (and rebound at 195 when the test at 194 holds) / 246 (and 249-251 when the test at 248 holds). Those lines read only callback from the match. callback is the first value of the unpacking at 181/235; ResolverMatch has no __iter__, so the unpacking uses __getitem__ (resolvers.py:76-77), whose index 0 is func. URLResolver.resolve always builds a new ResolverMatch (resolvers.py:689-703). Sets aside nothing in its own words beyond C0; it claims the binding fully.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C3 | AGREES | django/core/handlers/base.py:174-262; django/core/handlers/base.py:345-354 | At 197 the first positional argument is request; the callee is what make_view_atomic returned (192), passed through async_to_sync (195) only where iscoroutinefunction is true at 194. At 253-255 the callee is that object, passed through sync_to_async with thread_sensitive=True (249-251) only where iscoroutinefunction is false at 248, and that call is awaited. The phrase "the function resolution returned" is read as the func of the match (callback), as in C2. Sets aside nothing in its own words beyond C0.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C4 | AGREES | django/core/handlers/base.py:191-197; django/core/handlers/base.py:345-354; django/db/transaction.py:142-235; django/db/transaction.py:316-323 | First sentence: 197 calls with request, *callback_args, **callback_kwargs read at that line, the callee being make_view_atomic s result, through async_to_sync where true at 194. Second sentence: view is rebound at 353 each time the test at 348 holds, in the order of connections.settings.items() at 347. The qualifier "no alias ... is callable" is needed and present: transaction.atomic (transaction.py:319-320) treats a callable using as the decorated function. With a non-callable alias atomic returns an Atomic instance (323), which has no __call__ of its own, so the wrap is the interpreter library s ContextDecorator wrapper (checked by reading transaction.py, not by a run). A coroutine view with an atomic alias raises at 350 and 197 is never reached. Sets aside nothing in its own words beyond C0.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C0 | AGREES | django/core/wsgi.py:1-13; django/core/asgi.py:1-13; django/core/handlers/base.py:20-373 | Same text as the FIRST-PATTERN-ANSWERS C0; same reading and verdict.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C1 | DISAGREES | django/core/handlers/base.py:191-197; django/core/handlers/base.py:245-255; django/core/handlers/base.py:345-354; django/db/transaction.py:182-221; django/db/transaction.py:316-323; django/db/backends/base/base.py:237-261; django/db/backends/base/base.py:452-455; django/contrib/auth/context_processors.py:49-58 | The first two sentences agree. The last sentence ("No code of Django s between that call and the function s first statement reads request.user") is true only with a set-aside it does not make: it claims nothing of code outside the release that runs in that window, and of the Django code that such code calls. In that window, with an atomic alias, Atomic.__enter__ (transaction.py:182-221) reaches get_autocommit, then ensure_connection, then connect (base/base.py:452-455, 237-261). connect runs the database driver (another package) and sends connection_created (base/base.py:259) to receivers the project may connect. On the async path the sync_to_async adapter (another package) runs before the function. Django code that such code calls is "code of Django s" and is not bounded by the release. C0 says nothing of such code, and C1 does not say what it needs of it. See notes.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C3 | AGREES | django/conf/project_template/project_name/settings.py-tpl:42-50; django/contrib/auth/middleware.py:18-41; django/middleware/csrf.py:202-251; django/middleware/csrf.py:401-425; django/contrib/messages/middleware.py:10-13; django/contrib/messages/storage/__init__.py:5-12; django/contrib/messages/storage/base.py:57-62; django/contrib/messages/storage/cookie.py:90-92; django/contrib/messages/storage/session.py:15-22; django/contrib/messages/storage/fallback.py:14-19; django/middleware/security.py:21-31; django/contrib/sessions/middleware.py:18-20; django/middleware/common.py:34-end; django/middleware/clickjacking.py whole; django/urls/resolvers.py:660-720; django/db/backends/base/base.py:237-261 | The template lists the seven at 43-49. Read in full, no process_request or process_view of the seven (clickjacking has neither), and no release definition reached by following calls from them, reads request.user. A search for a .user read over security, sessions, common, csrf, clickjacking, messages and request.py finds none. On the csrf path the session is read only when CSRF_USE_SESSIONS is set (csrf.py:231), and session and ORM code holds no request. Line 40 of contrib/auth/middleware.py binds a lazy object and does not call its lambda. The csrf process_view for GET returns only at 416, 421 or 425, and _accept returns None at 207; _reject is not called. The messages hook passes request to the imported object (storage/__init__.py:12). Constructing the four storage classes reads no .user. Sets aside, in its words: "anything else that a call of such an object runs, whoever wrote the object"; "code outside the release that such a hook, or a line of the release reached from it, calls"; "what either calls". What is left still claims something of the code: the hook lines, the release lines reached by written calls, and the storage constructors.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C4 | AGREES | django/core/handlers/base.py:197-226; django/core/handlers/base.py:253-298; django/core/handlers/base.py:317-341 | Given its conditions, check_response returns at 321-322 (short-circuit; 336 not reached). The test at 208/269 is false, so 209-224 / 270-293 are skipped and the local response is unchanged. In async, 296 is false. So 226 / 298 return the same object. A fault inside the try at 197/253 means the call did not return, which is outside the clause by C0 s rule on calls. Sets aside nothing in its own words beyond C0.
+The lines above this line and below the last such line are a read file (sha256 ee24d497ac99c72ec110cb0ed55ab42864bac4b6c49497bdd36323f9dfbc630f), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/ee24d497ac99c72ec110cb0ed55ab42864bac4b6c49497bdd36323f9dfbc630f.tsv with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+# STRICT-NOTES-R10A: Django 5.2.17, FIRST-PATTERN-ANSWERS and PLAIN-VIEW-CALLED-FOR-ANY-REQUEST
+
+Ground for reading the members under `django/contrib/auth/`: the published release archive `django-5.2.17.tar.gz`, sha256 `9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f`. I checked this sum before opening the archive, and it matches `given/ARCHIVES.tsv`. Under never-read narrowing 9, members of this archive at a path with that folder name may be read as text. I extracted only the members I needed, into a new empty folder in the work folder. They were read as text and nothing from them was run or imported. No program of my own was run: no clause names a fact of the interpreter that has to be shown by a run.
+
+Verdicts: 7 AGREES, 1 DISAGREES, 0 UNSURE. Code lines are described here, not quoted.
+
+## PLAIN-VIEW-CALLED-FOR-ANY-REQUEST C1: DISAGREES
+
+**What agrees.** The first two sentences agree:
+- The object built is what make_view_atomic returned: the function, or the function rewrapped once each time base.py:353 runs, in the order of base.py:347.
+- At base.py:197 it is called with the request first.
+- At base.py:248-255 it is passed to sync_to_async, the adapter is called with the request first, and that call is awaited.
+
+**The words that disagree.** "No code of Django's between that call and the function's first statement reads request.user."
+
+**Why.** The clause sets nothing aside. C0 sets aside only claims about functions of the project or of another package: "of a function of the project's or of another package that the release's code calls on that path this sentence says nothing, and a clause that leans on one says what it needs of it". The last sentence of C1 leans on such functions and does not say what it needs of them. Code outside the release runs in the window between the call and the function's first statement:
+
+1. **Sync path, at least one atomic alias.** The wrapper enters Atomic.__enter__ (django/db/transaction.py:182-221). That calls get_autocommit (django/db/backends/base/base.py:452-455), which calls ensure_connection and then connect (base/base.py:237-261). connect:
+   - calls the database driver through get_new_connection (base/base.py:256), and the driver is another package;
+   - sends the connection_created signal (base/base.py:259) to every connected receiver, and the project may connect any function there.
+2. **Async path.** The adapter that sync_to_async returns belongs to another package, and its code runs before the function's first statement.
+
+Any of that outside code may call Django's own code with a request it holds, for example one kept by the project's own middleware. Some Django code reads request.user when given a request: the context processor at django/contrib/auth/context_processors.py:49-58 reads it at line 58, and django/contrib/auth/__init__.py:164 is another. Such a read is still "code of Django's ... between that call and the function's first statement". The release does not bound it, and neither C0 nor C1 sets it aside.
+
+**The missing set-aside.** C1 needs wording like the one PLAIN-VIEW C3 uses: "of code outside the release that [that window] calls, and of what it calls, this clause claims nothing". It also needs to say what it needs of the adapter on the async path: that the adapter calls the function with the request and runs no Django code that reads request.user before doing so.
+
+**Narrower cases.** With that set-aside added, the release's own lines in the window read no request.user. Those lines are the ContextDecorator wrapper from the interpreter's library, Atomic.__enter__ and the connection set-up, and none of them holds the request. On the sync path with no atomic alias, nothing runs between the call and the function's first statement, so the sentence holds there as written.
+
+**What C1 sets aside in its own words.** Nothing beyond C0. Its "where" conditions (no decorator, not a coroutine function, no callable alias) limit the path; they are not set-asides.
+
+## Set-asides recorded for the other clauses
+
+- **FIRST-PATTERN C2, C3, C4 and PLAIN-VIEW C4:** nothing beyond C0. Each claims only what lines of base.py do with locals the release binds, so what is left is the whole claim.
+- **FIRST-PATTERN C4:** "Where no alias that the loop at base.py:347 takes is callable" is a path condition, and a needed one. transaction.atomic treats a callable `using` as the decorated function (transaction.py:319-320).
+- **PLAIN-VIEW C3** sets aside, in its words:
+  - "other than a call of an object that the release's code got by importing a dotted name a setting holds";
+  - "anything else that a call of such an object runs, whoever wrote the object";
+  - "code outside the release that such a hook, or a line of the release reached from it, calls";
+  - "what either calls".
+
+  It brings back "any line that the construction of one of the release's own message storage classes runs". What is left still claims something of the code: the lines of the six hooks present, the release definitions reached from them by written calls, and the four storage constructors. I read all of these and none reads request.user.
+- **PLAIN-VIEW C3 citation:** the template's seven entries are at settings.py-tpl:43-49, inside the cited 42-50.
+- **FIRST-PATTERN C2:** the unpacking at base.py:181/235 works through ResolverMatch.__getitem__ (django/urls/resolvers.py:76-77). This range is not among the lines the clause cites.
+The lines above this line and below the last such line are a read file (sha256 13e704e11a8c21d91c86df946a8f3da3a945e63c79c1d087de647eda97c31e9d), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/13e704e11a8c21d91c86df946a8f3da3a945e63c79c1d087de647eda97c31e9d.md with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+alias | release | clause | verdict | lines read | note
+FIRST-PATTERN-ANSWERS | 5.2.7 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13; django/conf/__init__.py:52-91; django/core/handlers/base.py:174-262,345-354 | A frame of stated conditions; what it says of the code (the two application getters each return a handler; a settings set-up exists) is what the code has. Its set-asides are listed in its own words in the notes, section 3; what is left still claims something of the code.
+FIRST-PATTERN-ANSWERS | 5.2.7 | C3 | AGREES | django/core/handlers/base.py:5,174-262,300-315,345-354; django/urls/resolvers.py:48,76-77; django/db/transaction.py:142,316-323 | Lines cited are the right ones. :192-195 and :246-251 build the object as stated; :197 and :253-255 call it with the request first. Rests on reading 'function' as the clause's own word (notes 5.1): on the looser reading 'whatever resolution returned' it would DISAGREE for a non-callable, lacking qualifier 'where what resolution returned is callable'.
+FIRST-PATTERN-ANSWERS | 5.2.7 | C4 | AGREES | django/core/handlers/base.py:5,181-197,300-315,345-354; django/urls/resolvers.py:48,76-77; django/db/transaction.py:142,176-180,316-323; own run on python3.14 (notes 2) | Lines cited are the right ones; the wrap itself is at django/db/transaction.py:316-323 with the interpreter's contextlib. Arguments at :197 as stated; make_view_atomic returns the function or one wrap per run of :353, nested in loop order. The clause states what it needs of asgiref and sets aside a callable alias. Same reading of 'function' as C3 (notes 5.1).
+FIRST-PATTERN-ANSWERS | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13; django/conf/__init__.py:52-91; django/core/handlers/base.py:174-262,345-354 | A frame of stated conditions; what it says of the code (the two application getters each return a handler; a settings set-up exists) is what the code has. Its set-asides are listed in its own words in the notes, section 3; what is left still claims something of the code.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C3 | AGREES | django/core/handlers/base.py:5,174-262,300-315,345-354; django/urls/resolvers.py:48,76-77; django/db/transaction.py:142,316-323 | Lines cited are the right ones. :192-195 and :246-251 build the object as stated; :197 and :253-255 call it with the request first. Rests on reading 'function' as the clause's own word (notes 5.1): on the looser reading 'whatever resolution returned' it would DISAGREE for a non-callable, lacking qualifier 'where what resolution returned is callable'.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C4 | AGREES | django/core/handlers/base.py:5,181-197,300-315,345-354; django/urls/resolvers.py:48,76-77; django/db/transaction.py:142,176-180,316-323; own run on python3.14 (notes 2) | Lines cited are the right ones; the wrap itself is at django/db/transaction.py:316-323 with the interpreter's contextlib. Arguments at :197 as stated; make_view_atomic returns the function or one wrap per run of :353, nested in loop order. The clause states what it needs of asgiref and sets aside a callable alias. Same reading of 'function' as C3 (notes 5.1).
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.7 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13; django/conf/__init__.py:52-91; django/core/handlers/base.py:174-262,345-354 | A frame of stated conditions; what it says of the code (the two application getters each return a handler; a settings set-up exists) is what the code has. Its set-asides are listed in its own words in the notes, section 3; what is left still claims something of the code.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.7 | C1 | AGREES | django/core/handlers/base.py:5,181-197,235-255,345-354; django/db/transaction.py:18-25,142,176-222,316-323; django/utils/connection.py:56-64; django/db/utils.py:53-135,191-194; django/db/backends/base/base.py:53-119,169-171,190-298,317-320,365-402,452-492,512-517,578-590,620-650,661-682; django/db/backends/utils.py:17-192; django/utils/asyncio.py:8-39; django/dispatch/dispatcher.py:159-205,416; django/contrib/postgres/apps.py:72; django/contrib/postgres/signals.py:36,54; django/views/debug.py:377-383; django/utils/log.py:94-110; django/core/handlers/asgi.py two-task lines; text search of every .py member | Object and both calls as stated. Last sentence read line by line on three roads (notes 4): road A no release lines; roads B and C the block-entry lines of django/db/transaction.py:182-222 and what they reach; none reads the request's user attribute, and no file on those roads has such a read in any spelling. Backend connect methods covered by text search, not line by line. Two things stated in notes 5.2-5.3: 'request.user' read as this request's; the clause's own closing set-aside, to the letter, covers every release line on roads B and C.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C0 | AGREES | django/core/wsgi.py:5-13; django/core/asgi.py:5-13; django/conf/__init__.py:52-91; django/core/handlers/base.py:174-262,345-354 | A frame of stated conditions; what it says of the code (the two application getters each return a handler; a settings set-up exists) is what the code has. Its set-asides are listed in its own words in the notes, section 3; what is left still claims something of the code.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C1 | AGREES | django/core/handlers/base.py:5,181-197,235-255,345-354; django/db/transaction.py:18-25,142,176-222,316-323; django/utils/connection.py:56-64; django/db/utils.py:53-135,191-194; django/db/backends/base/base.py:53-119,169-171,190-298,317-320,365-402,452-492,512-517,578-590,620-650,661-682; django/db/backends/utils.py:17-192; django/utils/asyncio.py:8-39; django/dispatch/dispatcher.py:159-205,416; django/contrib/postgres/apps.py:72; django/contrib/postgres/signals.py:36,54; django/views/debug.py:377-383; django/utils/log.py:94-110; django/core/handlers/asgi.py two-task lines; text search of every .py member | Object and both calls as stated. Last sentence read line by line on three roads (notes 4): road A no release lines; roads B and C the block-entry lines of django/db/transaction.py:182-222 and what they reach; none reads the request's user attribute, and no file on those roads has such a read in any spelling. Backend connect methods covered by text search, not line by line. Two things stated in notes 5.2-5.3: 'request.user' read as this request's; the clause's own closing set-aside, to the letter, covers every release line on roads B and C.
+The lines above this line and below the last such line are a read file (sha256 83fe216ae6d6e2229b2ffa4deeddcfc947d8854dd23b6db495319cd19e875659), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/83fe216ae6d6e2229b2ffa4deeddcfc947d8854dd23b6db495319cd19e875659.tsv with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+# STRICT-NOTES-R111
+
+Strict one-hand read of two premise sentences against Django 5.2.17 and 5.2.7: 10 clause rows, each read alone against the archive of its own release.
+
+Result: 10 AGREES, 0 DISAGREES, 0 UNSURE. There is no DISAGREES or UNSURE to give in full. Three reading choices carry that result and are stated in section 5; a different choice on 5.1 or 5.3 would change rows, so they are not buried.
+
+## 1. Ground
+
+\u{007C} archive \u{007C} sha256 (checked before opening; both matched) \u{007C}
+\u{007C}---\u{007C}---\u{007C}
+\u{007C} django-5.2.17.tar.gz \u{007C} 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f \u{007C}
+\u{007C} django-5.2.7.tar.gz \u{007C} e0f6f12e2551b1716a95a63a1366ca91bbcd7be059862c1b18f989b1da356cdd \u{007C}
+
+- Only `*.py` members were unpacked, each archive into its own new empty folder; nothing from either was run or imported.
+- Members under `django/contrib/auth/` were read as text (searched; file names and line numbers only) on the ground of the two archives named above, each a public release archive held by the sha256 in the table.
+- No member text is reproduced here; members are cited by file:line.
+- asgiref is not a member of either archive and was not read. Every statement below about asgiref's three functions is a statement about where the release's lines call them, not about what they do inside.
+
+### The two releases compared
+
+These members are byte-identical in 5.2.17 and 5.2.7, so every file:line below holds for both:
+
+`django/core/handlers/base.py`, `django/db/transaction.py`, `django/db/utils.py`, `django/db/__init__.py`, `django/utils/connection.py`, `django/db/backends/base/base.py`, `django/db/backends/utils.py`, `django/db/backends/signals.py`, `django/utils/asyncio.py`, `django/dispatch/dispatcher.py`, `django/urls/resolvers.py`, `django/views/debug.py`, `django/utils/log.py`, `django/contrib/postgres/apps.py`, `django/contrib/postgres/signals.py`, `django/db/backends/sqlite3/base.py`, `django/db/backends/postgresql/base.py`, `django/db/backends/dummy/base.py`.
+
+These differ between the releases and were looked at for the difference only:
+
+- `django/core/handlers/asgi.py`: header handling in the request class; the two-task lines cited in 5.2 are present in both.
+- `django/db/backends/mysql/base.py`, `django/db/backends/oracle/base.py`: layout of a statement and one type test; neither touches an attribute named user.
+
+## 2. Facts of the interpreter shown by a run (python3.14, 3.14.8)
+
+The words "wrapped by transaction.atomic" rest on the interpreter's own `contextlib.ContextDecorator.__call__`, because `Atomic` (django/db/transaction.py:142) defines no `__call__` of its own. The program, my own, run with `-I`:
+
+```python
+import sys
+from contextlib import ContextDecorator
+order = []
+class CM(ContextDecorator):
+    def __enter__(self): order.append("enter")
+    def __exit__(self, *exc): order.append("exit")
+def f(request, *a, **k):
+    order.append("body")
+    return "ran"
+w1 = CM()(f)
+w2 = CM()(w1)
+print(sys.version.split()[0])
+print("wrapper is a new function:", w1 is not f, type(w1).__name__, "defined in module", w1.__code__.co_filename.rsplit("/", 1)[-1].removesuffix(".py"))
+print("each wrap applied to the one before:", w2.__wrapped__ is w1, w1.__wrapped__ is f)
+print("call result:", w2("req"), "order:", order)
+try:
+    obj = "not callable"
+    obj("req", *(), **{})
+except TypeError as e:
+    print("a call of a non-callable object makes no call:", type(e).__name__)
+print("callable of a function / of a str:", callable(f), callable("x"))
+```
+
+Its print:
+
+```
+3.14.8
+wrapper is a new function: True function defined in module contextlib
+each wrap applied to the one before: True True
+call result: ran order: ['enter', 'enter', 'body', 'exit', 'exit']
+a call of a non-callable object makes no call: TypeError
+callable of a function / of a str: True False
+```
+
+So: each wrap gives a new function whose frame is the interpreter's (the contextlib module), not the release's; a call of it enters the context manager first and the wrapped function second; wraps nest in the order applied.
+
+## 3. What each clause sets aside, in its own words, and what is left
+
+### C0 (both sentences, both releases; the text differs only in the release number)
+
+C0 is the frame, not a description of one line. What it says of the code itself is small and is what the code has:
+
+- "the handler that the release's own get_wsgi_application or get_asgi_application returns": django/core/wsgi.py:5-13 and django/core/asgi.py:5-13 each run the set-up and return a handler instance.
+- "the settings' set-up": django/conf/__init__.py:52.
+
+Set aside by C0, in its words (each is "part of every clause"):
+
+- processes not served through that handler;
+- any name, function, method, class, module, module-table entry or import machinery that "other code has rebound, replaced or altered";
+- "of a function that the project's code or another package made and handed to the release's code, or bound in a module of its own, this sentence says nothing";
+- a "hook that other code sets" that alters the next line or a local variable, "or raises into that code";
+- an "assignment, a deletion or a call that other code makes" on a value or object the release made;
+- a change by other code to "the state of every other object that code reads on that path" between first read and response;
+- a setting set, deleted or changed in place by other code "after its set-up returns";
+- an interpreter library not "as the interpreter's release ships" it;
+- more than "one thread or task at a time" running the release's code for a request;
+- for a "where" clause, every "path that does not reach it";
+- a call or read that is not "made and returns";
+- a run that does not reach the line.
+
+What is left still claims something of the code: on an unaltered process it leaves C3, C4 and C1 as plain statements of what base.py:192-197, 246-255 and 345-354 do.
+
+### FIRST-PATTERN-ANSWERS C3
+
+Set aside in its words: paths where neither line "is reached"; where "the unpacking of callback_args and callback_kwargs at that line" raises; and, by the noun it uses, what resolution returns that is not a "function" (see 5.1). What is left claims: which object each line calls and that the request is its first argument.
+
+Read against the code:
+
+- base.py:181 and :235 unpack the match that resolve_request (:300-315) returns; django/urls/resolvers.py:48 and :76-77 make the first item the callback the pattern holds.
+- The loops at :184-189 and :238-243 cannot rebind that local; a non-empty answer from one skips :191 / :245, so the line is not reached.
+- :192 / :246 bind make_view_atomic's return; :194-195 replace it by async_to_sync's result only where iscoroutinefunction (the asgiref name imported at :5) gives true; :248-251 replace it by sync_to_async's result only where it gives false.
+- :197 and :253-255 call that object with `request` first.
+
+Every part is what the code does.
+
+### FIRST-PATTERN-ANSWERS C4
+
+Set aside in its words: paths that do not reach :197; unpacking that raises; in its second sentence, any run in which an alias the loop takes "is callable"; and what resolution returns that is not a "function" (5.1). It leans on asgiref and says what it needs: "where the wrapper async_to_sync returns calls the object it was given, with the arguments it is called with". What is left claims: the arguments of the call at :197, and the exact shape of what make_view_atomic returns.
+
+Read against the code:
+
+- :197 passes `request`, then the items of callback_args and callback_kwargs as those two objects stand at that moment (the loop at :184-189 hands both to project code first, which is why "as they stand when that line runs" is the right wording).
+- :345-354: the return is the argument itself when :353 never runs, else the result of :353 applied once per pass, each pass to the previous result, in the order `.items()` at :347 yields.
+- django/db/transaction.py:316-323: with a non-callable alias the first branch at :319-320 is not taken and :323 returns an Atomic instance, which :353 then calls on the view (section 2). With a callable alias :320 would wrap the alias instead; the clause's "where" keeps that out.
+- A pass that raises at :350-352 never returns, so :197 is not reached.
+
+Every part is what the code does.
+
+### PLAIN-VIEW-CALLED-FOR-ANY-REQUEST C1
+
+Set aside in its words: paths reaching neither line; unpacking that raises; a function that has a "decorator"; a "coroutine function"; an alias that "is callable"; at :197 a run where iscoroutinefunction was not false "of that object at base.py:194", and likewise at :248; and "of code outside the release that runs between that call and the function's first statement, and of what that code calls, this clause claims nothing".
+
+What is left: the first two sentences still claim the shape of the object and of the two calls, and the code agrees (same lines as C3 and C4). For the last sentence see 4 and 5.3: its claim is true as written, but its own set-aside, read to the letter, covers every release line the claim could be about.
+
+## 4. C1's last sentence: every release line between the call and the function's first statement
+
+All line numbers hold for both releases (section 1).
+
+### Road A: base.py:197, no alias whose ATOMIC_REQUESTS is true
+
+- base.py:353 never runs, so :192 binds the function itself, and :194 is false of it by the clause's own condition.
+- base.py:197 calls the function directly.
+- **Release lines between the call and the function's first statement: none.**
+
+### Road B: base.py:197, one such alias
+
+The object called at :197 is the interpreter's wrapper (frame in the contextlib module, section 2). It enters the Atomic instance, then calls the function. Release lines that can run in between:
+
+1. `django/db/transaction.py:182-222` (entering the block): :183, :185-193, :194-203, :205-214 or :216-219, :221-222.
+2. `django/db/transaction.py:23-25` (fetching the connection), called from :183.
+3. `django/utils/connection.py:56-64` (lookup by alias). On a thread's first use it goes on to:
+   - `django/db/utils.py:191-194` (make the connection object);
+   - `django/db/utils.py:103-135` (import the backend module), and so the module-level lines of the configured backend's `base.py` and of what it imports;
+   - `django/db/backends/base/base.py:53-119` (the wrapper's constructor) and the backend's own constructor lines.
+4. `django/db/backends/base/base.py:452-455` (autocommit state), called from transaction.py:198. Where no connection is open yet it goes on to:
+   - `django/utils/asyncio.py:16-26` (the guard around each guarded method);
+   - `base.py:271-279` (ensure a connection), `base.py:661-667` and `django/db/utils.py:59-91` (error wrapper: constructor, enter, exit);
+   - `base.py:237-261` (connect), `base.py:263-268` (settings check, reading through `django/conf/__init__.py:78-91`);
+   - the backend's connection parameters, new connection, autocommit setter and state set-up. Their definitions start at: sqlite3 `base.py` :155, :201, :205, :218, :238, :319, :322; postgresql :230, :237, :305, :397, :407, :472, :485; mysql :212, :215, :255, :265, :286, :296, :379; oracle :285, :288, :300, :310, :354, :373, :386; the dummy backend's stand-ins from :74, which raise;
+   - `base.py:222-226` and `:190-204` (version check);
+   - `base.py:259` into `django/dispatch/dispatcher.py:159-205` and `:416` on (send to receivers). The release's own receiver of that signal is `django/contrib/postgres/signals.py:36` / `:54`, connected at `django/contrib/postgres/apps.py:72`. Any other receiver is project code.
+5. From transaction.py:211, `base.py:383-402` (savepoint), reaching `:377-379`, `:637-650`, `:620-623`, `:365-367`, `:317-320`, `:294-298`, `:283-292`, `:578-590`, `:169-171`, `:676-682`, and `django/db/backends/utils.py:17-54`, `:78-115`, `:117-164`.
+6. From transaction.py:216-218, `base.py:457-492`, reaching `:512-517`, `:578-590`, `:271-279`, `django/db/backends/utils.py:166-192`, and the backend's setter (for sqlite3 the method at its `base.py:322`).
+
+None of these lines reads the user attribute of the request. Two grounds, each enough alone:
+
+- **No reference.** The block-entry method receives only the Atomic instance (transaction.py:182); the request is passed to nothing on this road before the function is called, and the release keeps it in no module-level or per-thread place that these lines read.
+- **Text search of every `.py` member of both releases.** An attribute read spelled as a name followed by `.user` occurs only in 17 files: `django/views/debug.py` (:380), `django/test/client.py` (two lines, both assignments), and files under `django/contrib/admin/`, `django/contrib/admindocs/`, `django/contrib/auth/` and `django/contrib/flatpages/`. The `hasattr`/`getattr` spellings with that name (and its async twin) occur only in `django/contrib/admin/options.py`, `django/contrib/admindocs/middleware.py`, and three files under `django/contrib/auth/`. No file under `django/db/`, `django/dispatch/`, `django/utils/`, `django/conf/`, `django/core/`, `django/urls/`, `django/http/`, `django/middleware/`, `django/contrib/postgres/` or `django/contrib/gis/` has either spelling. None of the files listed in items 1-6 names any of the 17 files or the report class in `django/views/debug.py`.
+
+The one route from this road toward `django/views/debug.py:380` passes through code outside the release: a log record written by `django/db/backends/utils.py:129-164` goes to the interpreter's logging, which may call `django/utils/log.py:94` on; that handler takes the request from the record (:103), these records carry none, and debug.py:377-378 then skips :380.
+
+### Road C: base.py:253-255
+
+- base.py:248 false, so :249-251 hand make_view_atomic's return to sync_to_async, and :253 calls the adapter and awaits the result.
+- With no alias whose ATOMIC_REQUESTS is true: **release lines between the call and the function's first statement: none**; only asgiref's adapter and the interpreter's own machinery run, of which the clause claims nothing.
+- With one such alias: the same lines as road B items 1-6, from transaction.py:182 on, run in the thread the adapter uses; the guard at django/utils/asyncio.py:16-26 runs there too.
+- In the event-loop thread the release's second task for the same request (`django/core/handlers/asgi.py:204` and `:237-241` in 5.2.17; the same statements a few lines earlier in 5.2.7) may run meanwhile; no file under `django/core/handlers/` reads that attribute. Where that task's lines run at the same moment as the worker thread's, C0's "one thread or task at a time" no longer holds and the sentence is silent.
+
+### Limit of this read
+
+The backends' own connect, set-up and cursor methods (and the gis backends that subclass them) were not read line by line; they were covered by the text search, which found no such read anywhere under `django/db/` or `django/contrib/gis/`. A full static call closure was not built; the search over every `.py` member stands in for it. Third-party backends, project receivers, execute wrappers and log handlers are code outside the release.
+
+## 5. Reading choices that carry the result
+
+### 5.1 "the function resolution returned" (C3, C4, both releases)
+
+Resolution can return a callable that is not a function. base.py:324-330 itself tells the two apart, and the release ships view classes whose instances are routed directly. It can even return a non-callable held by a hand-built pattern (django/urls/resolvers.py:48 stores whatever it is given); then base.py:197 is reached, the unpacking does not raise, and no call is made (section 2, TypeError).
+
+I read "function" as the sentence's own word for what it speaks of, so:
+
+- a non-function is outside both clauses, which are then true but silent on it;
+- for a callable instance the lines do exactly what the clauses say of a function, so nothing false follows on a looser reading of the word either;
+- only on the reading "whatever resolution returned, callable or not" would "it calls" fail, and the lacking qualifier would be "where what resolution returned is callable". On that reading C3 and C4 would be DISAGREES at both releases (4 rows).
+
+I did not take that reading because the clause names a function and every function is callable. PLAIN-VIEW C1 says "for a function" outright and is not touched.
+
+### 5.2 "reads request.user" (C1, both releases)
+
+Read as: reads the user attribute of the request this clause speaks of. Lines of the release that run at the same wall-clock time for another request (another thread or task) read another object's attribute and are not what the clause denies. On the reading "any line of the release that runs in the process in that interval, for any request", the sentence would be false on any server handling two requests at once; C0 limits threads and tasks per request only, not across requests.
+
+### 5.3 C1's set-aside against its own claim
+
+On roads B and C every release line between the call and the function's first statement is called by code outside the release (the interpreter's wrapper; asgiref's adapter). The closing words "of code outside the release that runs between that call and the function's first statement, and of what that code calls, this clause claims nothing", taken to the letter, therefore set aside every line listed in section 4; on road A there are no lines at all. Taken so, the first half of the last sentence claims nothing of the code on any of the three roads.
+
+The verdict does not rest on that: the first half was read as if nothing were set aside (section 4) and is what the code does. The overlap is reported so that "agrees" is not taken to say more than the sentence's own words leave it saying.
+The lines above this line and below the last such line are a read file (sha256 850f218e5617e83d118107d1dc46ae099e2ed3feafd7e277aad7d89dd1ec77c6), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/850f218e5617e83d118107d1dc46ae099e2ed3feafd7e277aad7d89dd1ec77c6.md with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+alias | release | clause | verdict | lines read | note
+ANONYMOUS-USER-FLAGS | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+ANONYMOUS-USER-FLAGS | 5.2.17 | C1 | AGREES | django/contrib/auth/models.py:529-635 | FOUND: django/contrib/auth/models.py:529 'class AnonymousUser:'; :625-627 '@property' / 'def is_anonymous(self):' / 'return True'; :629-631 the second property of the class, whose body is 'return False' (:631). Both are properties defined in that class body, so a read on an instance whose class is AnonymousUser itself returns True and False; a property is a data descriptor, so an instance attribute cannot shadow it, and a change to the class body is set aside by C0. Sets aside: 'where the read returns'; subclasses ('whose class is ... AnonymousUser itself'). What is left claims the two values; it holds. Cited lines are right.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C3 | AGREES | django/core/handlers/base.py:174-262, 345-354; django/urls/resolvers.py:76-77 | FOUND: django/core/handlers/base.py:181 'callback, callback_args, callback_kwargs = self.resolve_request(request)'; :192 'wrapped_callback = self.make_view_atomic(callback)'; :194-195 'if iscoroutinefunction(wrapped_callback):' / 'wrapped_callback = async_to_sync(wrapped_callback)'; :197 'response = wrapped_callback(request, *callback_args, **callback_kwargs)'; :248-251 'if not iscoroutinefunction(wrapped_callback):' / 'wrapped_callback = sync_to_async(' ; :253-255 'response = await wrapped_callback(' / 'request, *callback_args, **callback_kwargs' ; :345 'def make_view_atomic(self, view):'; :354 'return view'. django/urls/resolvers.py:77 'return (self.func, self.args, self.kwargs)[index]' gives the function the unpacking at :181 takes. The request is the first positional argument on both paths, and the object called is the make_view_atomic result, adapted exactly as the clause says on each path. Sets aside: paths that do not reach :197 or :253-255; an unpacking that raises. The 'and where' joins two paths, each read on its own. What is left claims the call; it holds.
+FIRST-PATTERN-ANSWERS | 5.2.17 | C4 | AGREES | django/core/handlers/base.py:184-197, 345-354; django/db/transaction.py:316-323 | FOUND: django/core/handlers/base.py:191 'if response is None:'; :194-195 'if iscoroutinefunction(wrapped_callback):' / 'wrapped_callback = async_to_sync(wrapped_callback)'; :197 'response = wrapped_callback(request, *callback_args, **callback_kwargs)'; :347 'for alias, settings_dict in connections.settings.items():'; :353 'view = transaction.atomic(using=alias)(view)'; :354 'return view'. django/db/transaction.py:319 'if callable(using):' is why the clause needs a non-callable alias. Arguments are those bound at :197 when it runs (a view hook at :185 may have changed the list or dict in place; 'as they stand when that line runs' covers this). make_view_atomic returns the view itself or one atomic wrap per run of :353, each applied to the previous result in the loop's order; :350 raises before :197 for a coroutine view, so that path does not reach :197. Sets aside: paths not reaching :197; an unpacking that raises; asgiref's wrapper is claimed of only 'where the wrapper async_to_sync returns calls the object it was given' (the clause says what it needs of another package); callable aliases. What is left holds.
+LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST | 5.2.17 | C1 | AGREES | django/__init__.py:8-24 | FOUND: django/__init__.py:8 'def setup(set_prefix=True):'; :17 'from django.utils.log import configure_logging'; :19 'configure_logging(settings.LOGGING_CONFIG, settings.LOGGING)'. Line 19 reads both settings, then calls configure_logging with them; the name is bound at :17 to django.utils.log.configure_logging (django/utils/log.py:67 'def configure_logging(logging_config, logging_settings):'). Sets aside: runs where setup does not run or either read does not return. What is left claims the call and its arguments; it holds.
+LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST | 5.2.17 | C4 | UNSURE | django/utils/log.py:18-76; django/conf/global_settings.py:596, 599 | FOUND: django/utils/log.py:18 'DEFAULT_LOGGING = {'; :54-63 the 'loggers' key names only 'django' and 'django.server'; :67-76 configure_logging calls 'logging.config.dictConfig(DEFAULT_LOGGING)' (:72) and then 'logging_config_func(logging_settings)' (:76); django/conf/global_settings.py:596 'LOGGING_CONFIG = "logging.config.dictConfig"', :599 'LOGGING = {}'. The clause says 'given that dictionary' and the clause set handed to this read binds no dictionary before it (the clauses between C1 and C4 are not in the set). If it is DEFAULT_LOGGING, a run on python3.14 3.14.8 (program and print in the notes) shows dictConfig attaches no handler and no filter to a logger outside 'django'/'django.*': it would AGREE. If it is settings.LOGGING (the only dictionary C1 names), it is the project's dictionary, and dictConfig attaches whatever handlers and filters it names, to the root logger or any other name: it would DISAGREE. Settled by the clause that binds 'that dictionary'. Sets aside: a logger class other than the library's own Logger.
+LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED | 5.2.17 | C1 | AGREES | django/contrib/auth/decorators.py:12-85 | FOUND: django/contrib/auth/decorators.py:37 'if iscoroutinefunction(view_func):'; :52 'def _view_wrapper(request, *args, **kwargs):'; :66 'return wraps(view_func)(_view_wrapper)'; :78 'actual_decorator = user_passes_test('; :83-84 'if function:' / 'return actual_decorator(function)'. :79 passes the lambda that reads the user's sign-in property as the test. A true, non-coroutine function by position goes :83 -> :84 -> decorator :21 -> :50 branch -> :66. The interpreter fact holds: on python3.14 3.14.8, functools.wraps(f) returns a functools.partial, and calling it on a def-made function returns that same function with __wrapped__, __name__ and __doc__ set (program and print in the notes). Sets aside: calls that do not return; coroutine functions; keyword or false arguments. What is left holds.
+LOGIN-REQUIRED-CALLS-VIEW-FOR-AUTHENTICATED | 5.2.17 | C2 | AGREES | django/contrib/auth/decorators.py:52-60, 78-80 | FOUND: django/contrib/auth/decorators.py:53 'if iscoroutinefunction(test_func):'; :56 'test_pass = test_func(request.user)'; :58 'if test_pass:'; :59 'return view_func(request, *args, **kwargs)'; :60 'return _redirect_to_login(request)'. The wrapper's own lines name view_func at :59 only; the lambda is not a coroutine function, so test_pass comes from :56, and :59 is reached only when its value is true at :58. _redirect_to_login (:22-35) calls redirect_to_login, never the function. Sets aside, in its words: 'code outside the release that the wrapper, or a line of the release reached from it, calls or runs (a handler on a logger; a method or a property of an object the project handed it)'. The LOGIN_URL condition is not needed for the claim but makes it no less true. What is left holds.
+METHOD-DECORATORS-CALL-VIEW-OR-405 | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+METHOD-DECORATORS-CALL-VIEW-OR-405 | 5.2.17 | C1 | AGREES | django/views/decorators/http.py:21-80 | FOUND: django/views/decorators/http.py:34 'if iscoroutinefunction(func):'; :52 '@wraps(func)'; :53 'def inner(request, *args, **kwargs):'; :66 'return inner'; :71 'require_GET = require_http_methods(["GET"])'; :74 'require_POST = require_http_methods(["POST"])'; :77 'require_safe = require_http_methods(["GET", "HEAD"])'. Lines 72, 75, 78 set __doc__ on those same objects, which leaves them the objects require_http_methods returned. The decorator form at :52-53 calls wraps(func)(inner); the interpreter fact holds on python3.14 3.14.8 (program and print in the notes). Sets aside: coroutine functions; applications that do not return. What is left holds.
+METHOD-DECORATORS-CALL-VIEW-OR-405 | 5.2.17 | C2 | AGREES | django/views/decorators/http.py:52-64 | FOUND: django/views/decorators/http.py:54 'if request.method not in request_method_list:'; :63 'return response'; :64 'return func(request, *args, **kwargs)'. func is named at :64 only; :64 follows the if-block, whose every path returns at :63, so :64 is reached only when :54's test was false. The 405 path calls HttpResponseNotAllowed and log_response, never func. Sets aside, in its words: 'code outside the release that the wrapper, or a line of the release reached from it, calls or runs (a handler on a logger; a method or a property of an object the project handed it)'. What is left holds.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C1 | AGREES | django/core/handlers/base.py:26-102; django/core/handlers/exception.py:24-60 | FOUND: django/core/handlers/base.py:39 'for middleware_path in reversed(settings.MIDDLEWARE):'; :52 'try:'; :61 'mw_instance = middleware(adapted_handler)'; :62 'except MiddlewareNotUsed as exc:'; :68 'continue'; :70 'handler = adapted_handler'; :95 'handler = convert_exception_to_response(mw_instance)'; :102 'self._middleware_chain = handler'. Built in reverse, so the first entry is outermost; each factory gets the adapted handler built so far; only MiddlewareNotUsed raised in :52-61 skips an entry (:68). Any other fault, or MiddlewareNotUsed raised outside :52-61 (for example by the import at :40 or the reads at :41-42), or the raises at :44 and :73, ends the run without a return, so no other entry is left out on a run that returns. Each used entry sits in the chain wrapped by convert_exception_to_response (:95) and the top is adapted at :99; the clause's 'built its chain from the entries' is consistent with this. Sets aside: runs that do not return; MIDDLEWARE of another type. What is left holds.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C2 | AGREES | django/core/handlers/base.py:26-102, 136-165; django/core/handlers/exception.py:37-60; django/test/client.py:172, 223 | FOUND: django/core/handlers/base.py:140 'response = self._middleware_chain(request)'; :162 'response = await self._middleware_chain(request)'; :36 'get_response = self._get_response_async if is_async else self._get_response'; :37 'handler = convert_exception_to_response(get_response)'; :99 'handler = self.adapt_method_mode(is_async, handler, handler_is_async)'; :102 'self._middleware_chain = handler'. A search of the release's .py files finds _middleware_chain called only at :140 and :162; django/test/client.py:172 and :223 only test it against None. With no used entry, handler_is_async stays is_async, so :99 returns the handler as is (:134 'return method'): convert_exception_to_response of _get_response or _get_response_async. Sets aside: a last run that did not return; MIDDLEWARE of another type; django/test. A write by other code to the handler's private attribute is set aside by C0 (the handler is an object the release's code made). What is left holds.
+MIDDLEWARE-CHAIN-ORDER-ONE-VIEW-CALL | 5.2.17 | C4 | AGREES | django/core/handlers/base.py:36-37, 52-61, 77-102; django/core/handlers/exception.py:37-60; django/utils/deprecation.py:86-140; django/contrib/auth/middleware.py:133, 188-190 | FOUND: django/core/handlers/base.py:54 'adapted_handler = self.adapt_method_mode('; :61 'mw_instance = middleware(adapted_handler)'; :95 'handler = convert_exception_to_response(mw_instance)'; django/core/handlers/exception.py:55 'response = get_response(request)'; django/utils/deprecation.py:93 'self.get_response = get_response'; :120 'response = response or self.get_response(request)'; :136 'response = response or await self.get_response(request)'. A search of the release for get_response( and _get_response finds no other call of an entry's instance or of the innermost method: the handler passed to the outer factory (exception.py:55 inside it, possibly behind an asgiref adapter) is the only path; release entries call self.get_response (deprecation.py:120, 136; auth/middleware.py:133, 188, 190), which is that handler. Sets aside, in its words: the entries' 'process_view, process_template_response and process_exception hooks' and 'what an entry's own code outside the release calls'; conditions: no shared factory result, no outside write to an entry's get_response. What is left holds.
+MIDDLEWARE-ENTRY-IS-IMPORTED-DOTTED-PATH | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+MIDDLEWARE-ENTRY-IS-IMPORTED-DOTTED-PATH | 5.2.17 | C2 | AGREES | django/utils/module_loading.py:1-35 | FOUND: django/utils/module_loading.py:4 'from importlib import import_module'; :11 '(module := sys.modules.get(module_path))'; :12 'and (spec := getattr(module, "__spec__", None))'; :13 'and getattr(spec, "_initializing", False) is False'; :15 'module = import_module(module_path)'; :16 'return getattr(module, class_name)'; :25 'module_path, class_name = dotted_path.rsplit(".", 1)'. Split at the last dot; the sys.modules value is used when it is true, its __spec__ (default None) is true and _initializing (default False) is False; otherwise import_module's result; the attribute after the dot is returned. Sets aside: calls that do not return; str subclasses. What is left holds.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C1 | AGREES | django/core/handlers/base.py:191-197, 245-255, 345-354; django/db/transaction.py:142-224, 316-323 | FOUND: django/core/handlers/base.py:194 'if iscoroutinefunction(wrapped_callback):'; :197 'response = wrapped_callback(request, *callback_args, **callback_kwargs)'; :248 'if not iscoroutinefunction(wrapped_callback):'; :249-250 'wrapped_callback = sync_to_async(' / 'wrapped_callback, thread_sensitive=True'; :253 'response = await wrapped_callback('; :347 'for alias, settings_dict in connections.settings.items():'; :353 'view = transaction.atomic(using=alias)(view)'. The object, call and await are as the clause says. The release lines that can run between the call and the function's first statement are the atomic wrapper's Atomic.__enter__ (django/db/transaction.py:182 'def __enter__(self):') and the connection code it reaches; none of them is given the request, and none reads request.user. Sets aside, in its words: 'code outside the release that runs between that call and the function's first statement, and ... what that code calls' (asgiref's adapter, signal receivers of other code); paths not reaching :197 or :253; callable aliases; decorated or coroutine functions. What is left holds.
+PLAIN-VIEW-CALLED-FOR-ANY-REQUEST | 5.2.17 | C2 | AGREES | django/db/transaction.py:1, 142-323; django/core/handlers/base.py:345-353 | FOUND: django/db/transaction.py:1 'from contextlib import ContextDecorator, contextmanager'; :142 'class Atomic(ContextDecorator):'; :176 'def __init__(self, using, savepoint, durable):'; :182 'def __enter__(self):'; :224 'def __exit__(self, exc_type, exc_value, traceback):'; :319 'if callable(using):'; :323 'return Atomic(using, savepoint, durable)'; django/core/handlers/base.py:353 'view = transaction.atomic(using=alias)(view)'. Atomic's body defines __init__, __enter__ and __exit__ and neither __call__ nor _recreate_cm. The interpreter fact holds on python3.14 3.14.8: with a stand-in subclass of ContextDecorator defining neither, __call__ and _recreate_cm are ContextDecorator's, _recreate_cm returns the instance, and the returned function enters, runs the body, then exits (program and print in the notes). Sets aside: callable using; a block whose entry does not return. What is left holds.
+ROOT-URLCONF-AND-MIDDLEWARE-CONSTANT-IS-VALUE-READ | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+ROOT-URLCONF-AND-MIDDLEWARE-CONSTANT-IS-VALUE-READ | 5.2.17 | C1 | AGREES | django/conf/__init__.py:156-205 | FOUND: django/conf/__init__.py:166 'mod = importlib.import_module(self.SETTINGS_MODULE)'; :176 'for setting in dir(mod):'; :177 'if setting.isupper():'; :178 'setting_value = getattr(mod, setting)'; :186 'setattr(self, setting, setting_value)'. dir(mod) is called once; every name it gives that is upper-case is set to what getattr gave; no later line of __init__ (:189-205) sets an attribute of the object, and Settings defines no attribute that would intercept the set. The raise at :183 ends the call without a return. Sets aside: set-ups that do not return; set-up other than from DJANGO_SETTINGS_MODULE. What is left holds.
+ROOT-URLCONF-NAMES-ROOT | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+ROOT-URLCONF-NAMES-ROOT | 5.2.17 | C1 | AGREES | django/core/handlers/base.py:300-315; django/urls/resolvers.py:108-116 | FOUND: django/core/handlers/base.py:306 'if hasattr(request, "urlconf"):'; :307 'urlconf = request.urlconf'; :309 'resolver = get_resolver(urlconf)'; :311 'resolver = get_resolver()'; :313 'resolver_match = resolver.resolve(request.path_info)'; django/urls/resolvers.py:109-111 'if urlconf is None:' / 'urlconf = settings.ROOT_URLCONF' / 'return _get_cached_resolver(urlconf)'. No attribute, or None, gives the resolver for settings.ROOT_URLCONF; any other value gives the resolver for that value. A search of the release outside django/test finds no line that sets request.urlconf. A request whose attribute another package set falls under neither branch, and the clause claims nothing of it. Sets aside: runs that do not return. What is left holds.
+STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+STOCK-MIDDLEWARE-ONLY-AUTH-BINDS-USER | 5.2.17 | C3 | AGREES | django/middleware/security.py; django/middleware/common.py; django/middleware/csrf.py; django/middleware/clickjacking.py; django/contrib/sessions/middleware.py; django/contrib/messages/middleware.py; django/contrib/messages/storage/ (whole); django/contrib/auth/__init__.py:195, 238, 258, 275; django/contrib/auth/middleware.py:40, 171, 231 | FOUND: django/contrib/messages/storage/__init__.py:12 'return import_string(settings.MESSAGE_STORAGE)(request)'; django/contrib/messages/storage/base.py:58 'self.request = request'; django/contrib/messages/storage/fallback.py:16-17 'self.storages = [' / 'storage_class(*args, **kwargs) for storage_class in self.storage_classes'; django/contrib/messages/storage/session.py:16 'if not hasattr(request, "session"):'; django/contrib/messages/storage/cookie.py:92 'self.signer = signing.get_cookie_signer(salt=self.key_salt)'; django/contrib/auth/__init__.py:195 'request.user = user'; django/contrib/auth/middleware.py:40 'request.user = SimpleLazyObject(lambda: get_user(request))'. The listed lines are every assignment to request.user in the release outside django/test. The six classes' modules import nothing from django.contrib.auth and call no login, logout or the auth middleware; their hooks reach settings reads, response and header helpers, is_valid_path, log_response, request.POST, the session store, the message storage's update and the failure view; the storage constructors only store the request, check for a session, build sub-storages and get a signer. Sets aside, in its words: 'a call of an object that the release's code got by importing a dotted name a setting holds'; 'anything else that a call of such an object runs'; 'code outside the release ... however that code was named or registered, whoever wrote either (a failure view, a message storage, a session engine, a template, a path converter, a handler on a logger, a function of the release's own that a setting names)'. What is left still claims the hooks' own reach; it holds.
+USER-IS-SIGNED-IN-ONLY-WITH-SESSION-KEY | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+USER-IS-SIGNED-IN-ONLY-WITH-SESSION-KEY | 5.2.17 | C2 | AGREES | django/contrib/auth/__init__.py:16-23, 92-95, 295-336; django/utils/crypto.py:65-67 | FOUND: django/contrib/auth/__init__.py:16 'SESSION_KEY = "_auth_user_id"'; :95 'return get_user_model()._meta.pk.to_python(request.session[SESSION_KEY])'; :305 'backend_path = request.session[BACKEND_SESSION_KEY]'; :306 'except KeyError:'; :311 'user = backend.get_user(user_id)'; :313 'if hasattr(user, "get_session_auth_hash"):'; :326-327 'if session_hash and any(' / 'constant_time_compare(session_hash, fallback_auth_hash)'; :334 'user = None'; :336 'return user or AnonymousUser()'; django/utils/crypto.py:65 'def constant_time_compare(val1, val2):'. A non-AnonymousUser return needs both session reads to return (a KeyError, including one from to_python, goes to :307 and :336), the backend path in the backends setting (:309), a true object at :336, and either no get_session_auth_hash or a true compare (:319-321 current, :326-328 fallback); on every other returning path :336 returns AnonymousUser(). Sets aside: runs that do not return. The clause claims only necessary conditions, and they hold; a backend returning an AnonymousUser instance is not a 'user other than an AnonymousUser'. What is left holds.
+VIEW-RETURN-IS-THE-RESPONSE-AND-ENDS-THE-VIEW | 5.2.17 | C0 | AGREES | django/__init__.py:3; django/core/wsgi.py:5-13; django/core/asgi.py:5-13 | FOUND: django/__init__.py:3 'VERSION = (5, 2, 17, "final", 0)'; django/core/wsgi.py:13 'return WSGIHandler()'; django/core/asgi.py:13 'return ASGIHandler()'. C0 is the frame of the sentence: of the code it claims only that the archive is release 5.2.17 and that get_wsgi_application and get_asgi_application return a handler; both hold. It sets aside, in its own words: names, functions, modules and import machinery 'rebound, replaced or altered' by other code; 'a function that the project's code or another package made and handed to the release's code' (a clause that leans on one 'says what it needs of it'); hooks that alter 'the line the release's code runs next or a local variable'; changes to release-made objects 'by an assignment, a deletion or a call that other code makes on it' (but for 'a change that a clause says the project's code makes'); changes by other code to interpreter state and handed objects during the request; settings changed after set-up; more than one thread or task per request. Its last three sentences limit 'where' clauses to the path named, call claims to calls 'made and returns', and line claims to runs 'that reaches that line'. It does not set aside a fault of the environment as such; such a fault only ends a call without a return, which the 'made and returns' sentence already leaves unclaimed. What is left still claims something of the code in every other clause. Ground for reading members under django/contrib/auth/: django-5.2.17.tar.gz sha256 9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f, a public release archive held by its sha256.
+VIEW-RETURN-IS-THE-RESPONSE-AND-ENDS-THE-VIEW | 5.2.17 | C2 | AGREES | django/core/handlers/base.py:191-226, 245-298, 317-341 | FOUND: django/core/handlers/base.py:197 'response = wrapped_callback(request, *callback_args, **callback_kwargs)'; :204 'self.check_response(response, callback)'; :208 'if hasattr(response, "render") and callable(response.render):'; :226 'return response'; :265 'self.check_response(response, callback)'; :269 'if hasattr(response, "render") and callable(response.render):'; :296 'if asyncio.iscoroutine(response):'; :298 'return response'; :321-322 'if not (response is None or asyncio.iscoroutine(response)):' / 'return'. After the call returns, response is rebound only inside the render block (:209-224, :270-293), which the hasattr condition skips; check_response returns at :322 without change. Sets aside: calls that raise or do not return; classes not defined in django/http/response.py. What is left holds. Cited 197-226 and 253-298 are right; 191-196 and 245-252 also read.
+The lines above this line and below the last such line are a read file (sha256 8645c8dc30ee7670af95a7f2747705b2048472ce1f0dd5a0ab48cde02bb8b14c), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/8645c8dc30ee7670af95a7f2747705b2048472ce1f0dd5a0ab48cde02bb8b14c.tsv with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.
+# STRICT-NOTES-RL5217A: strict split read of thirteen premise sentences at Django 5.2.17
+
+Ground for reading: the public release archive `django-5.2.17.tar.gz`, sha256 `9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f`. I checked this sum before opening the archive and it matched. The archive was unpacked as text into its own new folder, and nothing from it was run or imported. Its members under `django/contrib/auth/` were read as text, on the ground that it is a published library's release archive held by its sha256 (never-read narrowing 9, 2026-11-11T23:59:48Z). That narrowing lifts that one word only, inside this archive only.
+
+Counts over the 33 clause rows: AGREES 32, DISAGREES 0, UNSURE 1 (LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST C4).
+
+The clause texts are kept in scratch only, one file per text, named by sha256. All thirteen C0 texts are the same single text.
+
+## Observations on the inputs (not verdicts)
+
+- `BYTE-PRINT.txt`: on every one of its 152 lines, both sides are "5.2.17" at the same place, and every line says EQUAL. So it compares this archive with itself, and it says nothing about where another release differs. I used it as a map of cited places only. Every clause was read fully at this archive.
+- The byte print cites clauses that are not in `CLAUSES.tsv`. Among them are C1 and C2 of FIRST-PATTERN-ANSWERS, C2 and C3 of LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST, and the whole of three other families: PERMISSION-DENIED-ANSWERS-403-WITHOUT-REST-OF-VIEW, REDIRECT-SHORTCUTS-RETURN-REDIRECT and RESPONSE-STATUS-LITERAL. The byte print does not list any of the C0 rows, and it does not list LOGGER C4. This read judges only the 33 rows in `CLAUSES.tsv`.
+
+## The one UNSURE in full
+
+### LOGGER-CALL-HANDS-NOTHING-OF-THE-REQUEST C4: UNSURE
+
+- What the code holds:
+  - `django/utils/log.py:18` `DEFAULT_LOGGING = {`. Its `"loggers"` key (`:53-63`) names only `"django"` (`:54`) and `"django.server"`.
+  - `django/utils/log.py:67-76`: configure_logging calls `logging.config.dictConfig(DEFAULT_LOGGING)` at `:72`, and then `logging_config_func(logging_settings)` at `:76`.
+  - `django/conf/global_settings.py:596` `LOGGING_CONFIG = "logging.config.dictConfig"` and `:599` `LOGGING = {}`. So the default path calls the interpreter's dictConfig twice: once with DEFAULT_LOGGING and once with the project's settings.LOGGING.
+- What could not be settled: the clause says "given that dictionary", but no clause in this set binds a dictionary before it. C2 and C3 of this sentence are not in the clause set. C1, the only other clause of this sentence that is given, names settings.LOGGING and no other dictionary.
+  - If "that dictionary" is DEFAULT_LOGGING, the run below shows that on python3.14 3.14.8, dictConfig attaches no handler and no filter to any logger outside `django` and `django.*`. The clause would then AGREE.
+  - If it is settings.LOGGING, it is the project's dictionary. dictConfig attaches whatever handlers and filters that dictionary names, to the root logger or to any other name, so the clause would DISAGREE. A run is not needed for that; it is what the dictionary-driven configuration does by design.
+- What would settle it: the text of the clause (C2 or C3 of this sentence) that binds "that dictionary". The byte print cites C3 at `django/utils/log.py:18-64`, which suggests DEFAULT_LOGGING. A byte print is not a clause, though, and this read does not lean on it.
+- What the clause sets aside, in its own words: "where the logger class the logging library makes loggers of is its own Logger". What is left still claims something of the interpreter.
+
+## Interpreter facts: programs and prints (python3.14, 3.14.8)
+
+Every program was written in this job and run as `python3.14 -I <file>` from a scratch folder outside the unpacked archive. None of them imports anything from the archive.
+
+The DEFAULT_LOGGING run uses a copy of the dictionary's structure, read as text from `django/utils/log.py:18-64`. Its three `"()"` factories and its one Django handler class are replaced by stand-ins defined in the program, because nothing from the archive may be imported. Its loggers, handlers, filters, levels and propagate keys are as the archive has them.
+
+The ContextDecorator run uses a stand-in subclass that, like `Atomic` (`django/db/transaction.py:142-224`), defines neither `__call__` nor `_recreate_cm`.
+
+### wraps_run.py
+
+```python
+import sys, functools
+print(sys.version.split()[0])
+def view(request, *a, **k):
+    "doc of view"
+    return "view-result"
+w = functools.wraps(view)
+def wrapper(request, *a, **k):
+    return view(request, *a, **k)
+r = w(wrapper)
+print("wraps(view) returns:", type(w).__name__)
+print("result is wrapper itself:", r is wrapper)
+print("attributes set: __wrapped__ is view:", r.__wrapped__ is view, "__name__:", r.__name__, "__doc__:", r.__doc__)
+```
+
+Print:
+
+```
+3.14.8
+wraps(view) returns: partial
+result is wrapper itself: True
+attributes set: __wrapped__ is view: True __name__: view __doc__: doc of view
+```
+
+### ctxdec_run.py
+
+```python
+import sys
+from contextlib import ContextDecorator
+print(sys.version.split()[0])
+log = []
+class Atomic(ContextDecorator):  # stand-in: defines neither __call__ nor _recreate_cm
+    def __init__(self, using): self.using = using
+    def __enter__(self): log.append(("enter", self.using)); return self
+    def __exit__(self, *e): log.append(("exit", self.using)); return False
+print("Atomic defines __call__:", "__call__" in Atomic.__dict__, "_recreate_cm:", "_recreate_cm" in Atomic.__dict__)
+print("__call__ from ContextDecorator:", Atomic.__call__ is ContextDecorator.__call__, "_recreate_cm from ContextDecorator:", Atomic._recreate_cm is ContextDecorator._recreate_cm)
+a = Atomic("default")
+print("_recreate_cm returns the Atomic itself:", a._recreate_cm() is a)
+def f(x):
+    log.append(("body", x)); return x * 2
+g = a(f)
+print("a(f) is a function:", type(g).__name__, "is not f:", g is not f)
+print("call result:", g(21))
+print("order:", log)
+```
+
+Print:
+
+```
+3.14.8
+Atomic defines __call__: False _recreate_cm: False
+__call__ from ContextDecorator: True _recreate_cm from ContextDecorator: True
+_recreate_cm returns the Atomic itself: True
+a(f) is a function: function is not f: True
+call result: 42
+order: [('enter', 'default'), ('body', 21), ('exit', 'default')]
+```
+
+### dictconfig_run.py
+
+```python
+# Copy of the structure of DEFAULT_LOGGING (django/utils/log.py:18-64 of django-5.2.17.tar.gz,
+# sha256 9d4d93be...3251f), read as text; the three "()" factories and the one django handler
+# class are replaced by stand-ins defined here, because nothing from the archive may be imported.
+import sys, logging, logging.config
+print(sys.version.split()[0])
+class RequireDebugFalse(logging.Filter): pass
+class RequireDebugTrue(logging.Filter): pass
+class ServerFormatter(logging.Formatter):
+    def __init__(self, *a, **k): super().__init__(*a, **k)
+class AdminEmailHandler(logging.Handler):
+    def emit(self, record): pass
+M = __name__
+D = {
+    "version": 1, "disable_existing_loggers": False,
+    "filters": {"require_debug_false": {"()": M + ".RequireDebugFalse"},
+                "require_debug_true": {"()": M + ".RequireDebugTrue"}},
+    "formatters": {"django.server": {"()": M + ".ServerFormatter", "format": "[{server_time}] {message}", "style": "{"}},
+    "handlers": {"console": {"level": "INFO", "filters": ["require_debug_true"], "class": "logging.StreamHandler"},
+                 "django.server": {"level": "INFO", "class": "logging.StreamHandler", "formatter": "django.server"},
+                 "mail_admins": {"level": "ERROR", "filters": ["require_debug_false"], "class": M + ".AdminEmailHandler"}},
+    "loggers": {"django": {"handlers": ["console", "mail_admins"], "level": "INFO"},
+                "django.server": {"handlers": ["django.server"], "level": "INFO", "propagate": False}},
+}
+print("logger class is logging.Logger:", logging.getLoggerClass() is logging.Logger)
+names = ["", "app", "app.views", "djangox", "django_extra", "py.warnings", "django", "django.request", "django.server"]
+pre = {n: logging.getLogger(n) for n in names}
+before = {n: (list(l.handlers), list(l.filters)) for n, l in pre.items()}
+logging.config.dictConfig(D)
+allnames = sorted(set(logging.root.manager.loggerDict) \u{007C} set(names))
+for n in allnames:
+    l = logging.getLogger(n) if n else logging.root
+    if isinstance(l, logging.PlaceHolder): continue
+    changed = (list(l.handlers), list(l.filters)) != before.get(n, ([], []))
+    print(repr(n or "root"), "handlers:", len(l.handlers), "filters:", len(l.filters), "changed:", changed)
+bad = [n for n in allnames if not (n == "django" or n.startswith("django.")) and (logging.getLogger(n).handlers or logging.getLogger(n).filters)]
+print("non-django loggers with a handler or filter after dictConfig:", bad)
+```
+
+Print:
+
+```
+3.14.8
+logger class is logging.Logger: True
+'root' handlers: 0 filters: 0 changed: False
+'app' handlers: 0 filters: 0 changed: False
+'app.views' handlers: 0 filters: 0 changed: False
+'django' handlers: 2 filters: 0 changed: True
+'django.request' handlers: 0 filters: 0 changed: False
+'django.server' handlers: 1 filters: 0 changed: True
+'django_extra' handlers: 0 filters: 0 changed: False
+'djangox' handlers: 0 filters: 0 changed: False
+'py' handlers: 0 filters: 0 changed: False
+'py.warnings' handlers: 0 filters: 0 changed: False
+non-django loggers with a handler or filter after dictConfig: []
+```
+
+What these prints settle:
+
+- `wraps_run.py` settles LOGIN-REQUIRED C1 and METHOD-DECORATORS C1. `functools.wraps(f)` returns an object (a `functools.partial`). Called with a def-made function, that object returns the same function, with attributes set on it.
+- `ctxdec_run.py` settles PLAIN-VIEW C2. `__call__` and `_recreate_cm` come from ContextDecorator, `_recreate_cm` returns the instance, and the returned function enters the block, runs the body inside it, then exits.
+- `dictconfig_run.py` serves LOGGER C4 on its DEFAULT_LOGGING reading.
+
+## What each clause sets aside (summary; the full words are in each row's note)
+
+- C0 (every sentence) sets aside:
+  - rebinding or replacement of names, modules and import machinery by other code;
+  - functions handed to the release by the project or another package (a clause leaning on one says what it needs of it);
+  - hooks that alter the next line or a local;
+  - changes by other code to objects the release made (but for a change that a clause says the project's code makes);
+  - changes by other code to the interpreter's state and to handed objects during the request;
+  - settings changed after set-up;
+  - more than one thread or task per request.
+
+  C0 limits "where" clauses to the path they name, call claims to calls "made and returns", and line claims to runs "that reaches that line". It names no environment fault as such: such a fault only ends a call without a return. In every clause, what is left still claims something of the code.
+- LOGIN C2 and METHOD C2 set aside code outside the release that the wrapper calls or runs ("a handler on a logger; a method or a property of an object the project handed it").
+- CHAIN C4 sets aside the process_view, process_template_response and process_exception hooks, and what an entry's own outside code calls.
+- PLAIN C1 sets aside outside code run between the call and the function's first statement.
+- STOCK C3 sets aside calls of objects imported by a dotted name a setting holds, what such a call runs, and outside code however named (a failure view, a message storage, a session engine, a template, a path converter, a handler on a logger, a function of the release's own that a setting names).
+- No clause read here sets aside anything its own words do not name. No verdict here leans on a set-aside that the sentence does not make.
+The lines above this line and below the last such line are a read file (sha256 2e3ca937b144e151f9ab8b624ce22c078dc738f1ea293b9be592d4d1809dd67a), rendered reversibly by a program (sha256 7acea6297f2bff111c24f8807c8ffb737a7985e6a4e7ea430d8ea7de0506383f), to stand at premises/evidence/django-restatement-1/2e3ca937b144e151f9ab8b624ce22c078dc738f1ea293b9be592d4d1809dd67a.md with the program beside it in a later unit: each " | " is a tab and each \u{XXXX} (\u{002F} among them, a slash) is the character with that code point.

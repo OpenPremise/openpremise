@@ -1,0 +1,17 @@
+CASE OF A RUN, written before the run, for the statement below: the steps of the page of steps that are this statement's.
+THE STATEMENT: At PostgreSQL 14.24, 15.19 and 16.15, on the vendor's own build, with its catalog as installed and changed since only by the server's own statements: where a role whose own name is PUBLIC has been granted CREATE on the schema public by name, the text the catalog gives for that schema's access list, read as `nspacl::text[]`, holds exactly one item that begins with `PUBLIC=`, which holds C and not U; the catalog's own expansion of the list gives exactly one item whose grantee is that named role.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19 and 16.15 (written in the footing record as 140024, 150019 and 160015), a fresh cluster for each release.
+How it is called: each statement is sent by the server's own client, in the database the cluster starts with, as the role the step names, in a session of that role's own. `owner` is the cluster's first account; `u9` is a role the steps make, a login with no attribute, no membership and no grant of its own; `PUBLIC` is a role the steps make whose own name is PUBLIC. The steps are part of one page of 105 steps run in the page's order; the steps of the page that stand between these change the schema's list and put it back, and each state these steps rest on is read back by a step shown here.
+What is kept: each statement's output as the server prints it, unaligned; a refusal's own code and words.
+A line `step PART as ROLE: TEXT` is what is sent, as the page's data had it before the run. A line `expect PART as ROLE: TEXT` is the one answer expected for that step at each release, written before the run. A line `record PART` is a step recorded with no expectation; it is not counted.
+What the steps are meant to show: a role whose own name is PUBLIC is made and granted CREATE on the schema public by name (E1, E2); the list's text then holds exactly one item that begins with that role's name, which holds C and not U (E4), and the catalog's expansion of the list gives one item whose grantee is that role (E5b).
+
+run 1: the page of steps on the schema create rights, its fourth form
+step E1 as owner: CREATE ROLE "PUBLIC" LOGIN;
+record E1
+step E2 as owner: GRANT CREATE ON SCHEMA public TO "PUBLIC";
+record E2
+step E4 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect E4 as owner: exactly one item beginning `PUBLIC=`, holding C and not U
+step E5b as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'PUBLIC');
+expect E5b as owner: 1

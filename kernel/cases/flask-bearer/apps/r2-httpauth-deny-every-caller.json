@@ -1,0 +1,26 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  "flask_httpauth==4.0.0",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "import hmac",
+  "from flask import Flask",
+  "from flask_httpauth import HTTPTokenAuth",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "token_auth = HTTPTokenAuth(scheme=\"Bearer\")",
+  "VALID_TOKENS = {\"sample\": \"alice\"}",
+  "",
+  "@token_auth.verify_token",
+  "def verify_bearer(tok):",
+  "    return None",
+  "",
+  "@app.route(\"/api/profile\")",
+  "@token_auth.login_required",
+  "def profile():",
+  "    return {\"user\": token_auth.current_user()}",
+  ""
+ ]
+}

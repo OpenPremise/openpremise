@@ -1,0 +1,2179 @@
+{
+ "schema": "assure-core.vocab.kind-file/v1",
+ "name": "pd_kinds_sd",
+ "prefix": "pd",
+ "lean": "PdKindsSd",
+ "max_id_length": 96,
+ "kinds": [
+  {
+   "id": "pd.server_release",
+   "lean": "pdServerRelease",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "doc",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "server"
+     ],
+     "sort": "identity"
+    },
+    {
+     "name": "major",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "outside",
+      "not_a_major",
+      "not_integer",
+      "absent",
+      "unread"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "side_major",
+     "type": "integer",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "release_int",
+     "type": "integer",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "snap_release_int",
+     "type": "integer",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "release_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "side_major_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "snap_release_held",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "release_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "unreadable",
+      "absent"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "side_major_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "unreadable",
+      "absent"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "snap_release_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "unreadable",
+      "absent"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "release_pair",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "same",
+      "differ",
+      "one_held",
+      "none_held"
+     ],
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "pd.untrusted_role",
+   "lean": "pdUntrustedRole",
+   "writer": "fact_maker",
+   "listing": "declared",
+   "omit": "may",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    }
+   ]
+  },
+  {
+   "id": "pd.sd_role",
+   "lean": "pdSdRole",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "superuser",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "createrole",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "bypassrls",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "untr_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent",
+      "not_of_type",
+      "item_empty",
+      "item_over_length",
+      "name_twice"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "edges_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "superuser_sent",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "createrole_sent",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "bypassrls_sent",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "sd1_vacuous",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "is_untr",
+     "way": "member",
+     "in": "pd.untrusted_role",
+     "key": [
+      {
+       "asker": "name",
+       "in": "name"
+      }
+     ],
+     "some": "listed",
+     "none": "unlisted",
+     "whole": {
+      "operand": "untr_state",
+      "at": "declared"
+     }
+    },
+    {
+     "name": "granted",
+     "way": "member",
+     "in": "pd.membership",
+     "key": [
+      {
+       "asker": "name",
+       "in": "role"
+      }
+     ],
+     "some": "granted",
+     "none": "not_granted",
+     "whole": {
+      "operand": "edges_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "su_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "name",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "superuser"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "cr_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "name",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "createrole"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    }
+   ],
+   "empty": {
+    "kind": "pd.function",
+    "operand": "roles_read",
+    "word": "no_role",
+    "none": "reader_construct"
+   }
+  },
+  {
+   "id": "pd.membership",
+   "lean": "pdMembership",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "row",
+     "type": "integer",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "role",
+     "type": "string",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "role_held",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "absent",
+      "not_known"
+     ],
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "pd.function",
+   "lean": "pdFunction",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "function",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared_function"
+     ],
+     "sort": "identity"
+    },
+    {
+     "name": "fn_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "one_definer",
+      "no_definer",
+      "several_definers",
+      "list_absent",
+      "row_unreadable"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fn_owner",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "fn_path_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "set",
+      "not_set",
+      "not_known",
+      "no_function"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fn_path_last_temp",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "fn_acl_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "listed",
+      "null",
+      "unreadable",
+      "no_function"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "auth_given",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "true",
+      "false",
+      "absent",
+      "not_bool"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "ool_given",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "true",
+      "false",
+      "absent",
+      "not_bool"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "sp_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "no_caller",
+      "not_known",
+      "caller_setting",
+      "all_roles_setting",
+      "auto_file",
+      "conf_file",
+      "not_found"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "sp_names_temp",
+     "type": "boolean",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "pubacl_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "listed",
+      "null",
+      "unreadable",
+      "no_schema"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value",
+     "work": {
+      "complete": "reader_construct",
+      "unread": "input",
+      "row_no_name": "reader_construct",
+      "name_twice": "reader_construct"
+     }
+    },
+    {
+     "name": "schemas_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable",
+      "name_twice"
+     ],
+     "sort": "value",
+     "work": {
+      "unread": "input",
+      "row_unreadable": "reader_construct",
+      "name_twice": "reader_construct"
+     }
+    },
+    {
+     "name": "untr_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent",
+      "not_of_type",
+      "item_empty",
+      "item_over_length",
+      "name_twice"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "untr_listed",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "empty",
+      "nonempty",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fpath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "spath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "edges_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable"
+     ],
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "own_super_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "superuser"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "superuser"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "bypassrls"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "bypassrls"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "createrole"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "createrole"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "superuser_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "bypassrls_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "createrole_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "role_absent",
+     "way": "member",
+     "in": "pd.membership",
+     "key": [
+      {
+       "literal": "absent",
+       "in": "role_held"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "edges_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "pub_exec",
+     "way": "member",
+     "in": "pd.function_acl",
+     "key": [
+      {
+       "literal": true,
+       "in": "to_all"
+      },
+      {
+       "literal": true,
+       "in": "execute"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "fn_acl_state",
+      "at": "listed"
+     }
+    },
+    {
+     "name": "pub_create",
+     "way": "member",
+     "in": "pd.schema_acl_item",
+     "key": [
+      {
+       "literal": "public",
+       "in": "schema"
+      },
+      {
+       "literal": true,
+       "in": "to_all"
+      },
+      {
+       "literal": true,
+       "in": "create"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "pubacl_state",
+      "at": "listed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pd.function_acl",
+   "lean": "pdFunctionAcl",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "index",
+     "type": "integer",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "grantee",
+     "type": "string",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "execute",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "to_all",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "pd.schema",
+   "lean": "pdSchema",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "name",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "owner",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "acl_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "listed",
+      "null",
+      "unreadable"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "owner_held",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "absent",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fn_owner",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "untr_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent",
+      "not_of_type",
+      "item_empty",
+      "item_over_length",
+      "name_twice"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "edges_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fpath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "spath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "schemas_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable",
+      "name_twice"
+     ],
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "on_fpath",
+     "way": "member",
+     "in": "pd.path_entry",
+     "key": [
+      {
+       "asker": "name",
+       "in": "schema"
+      },
+      {
+       "literal": "function",
+       "in": "path"
+      }
+     ],
+     "some": "on",
+     "none": "off",
+     "whole": {
+      "operand": "fpath_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "on_spath",
+     "way": "member",
+     "in": "pd.path_entry",
+     "key": [
+      {
+       "asker": "name",
+       "in": "schema"
+      },
+      {
+       "literal": "session",
+       "in": "path"
+      }
+     ],
+     "some": "on",
+     "none": "off",
+     "whole": {
+      "operand": "spath_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "owner_untr",
+     "way": "member",
+     "in": "pd.untrusted_role",
+     "key": [
+      {
+       "asker": "owner",
+       "in": "name"
+      }
+     ],
+     "some": "listed",
+     "none": "unlisted",
+     "whole": {
+      "operand": "untr_state",
+      "at": "declared"
+     }
+    },
+    {
+     "name": "owner_granted",
+     "way": "member",
+     "in": "pd.membership",
+     "key": [
+      {
+       "asker": "owner",
+       "in": "role"
+      }
+     ],
+     "some": "granted",
+     "none": "not_granted",
+     "whole": {
+      "operand": "edges_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "superuser"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "superuser"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "bypassrls"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "bypassrls"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "createrole"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "createrole"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "superuser_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "bypassrls_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "createrole_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_usage",
+     "way": "member",
+     "in": "pd.schema_acl_item",
+     "key": [
+      {
+       "asker": "name",
+       "in": "schema"
+      },
+      {
+       "asker": "fn_owner",
+       "in": "grantee"
+      },
+      {
+       "literal": false,
+       "in": "to_all"
+      },
+      {
+       "literal": true,
+       "in": "usage"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "acl_state",
+      "at": "listed"
+     }
+    },
+    {
+     "name": "pub_usage",
+     "way": "member",
+     "in": "pd.schema_acl_item",
+     "key": [
+      {
+       "asker": "name",
+       "in": "schema"
+      },
+      {
+       "literal": true,
+       "in": "to_all"
+      },
+      {
+       "literal": true,
+       "in": "usage"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "acl_state",
+      "at": "listed"
+     }
+    },
+    {
+     "name": "owner_is_fn",
+     "way": "member",
+     "in": "pd.schema",
+     "key": [
+      {
+       "asker": "name",
+       "in": "name"
+      },
+      {
+       "asker": "fn_owner",
+       "in": "owner"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "schemas_read",
+      "at": "complete"
+     }
+    }
+   ],
+   "empty": {
+    "kind": "pd.function",
+    "operand": "schemas_read",
+    "word": "complete",
+    "none": "reader_construct"
+   }
+  },
+  {
+   "id": "pd.schema_acl_item",
+   "lean": "pdSchemaAclItem",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "schema",
+     "type": "string",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "index",
+     "type": "integer",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "grantee",
+     "type": "string",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "create",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "usage",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "to_all",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "grantee_held",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "absent",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fn_owner",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "untr_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent",
+      "not_of_type",
+      "item_empty",
+      "item_over_length",
+      "name_twice"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "untr_listed",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "empty",
+      "nonempty",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "edges_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fpath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "spath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "schemas_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable",
+      "name_twice"
+     ],
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "on_fpath",
+     "way": "member",
+     "in": "pd.path_entry",
+     "key": [
+      {
+       "asker": "schema",
+       "in": "schema"
+      },
+      {
+       "literal": "function",
+       "in": "path"
+      }
+     ],
+     "some": "on",
+     "none": "off",
+     "whole": {
+      "operand": "fpath_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "on_spath",
+     "way": "member",
+     "in": "pd.path_entry",
+     "key": [
+      {
+       "asker": "schema",
+       "in": "schema"
+      },
+      {
+       "literal": "session",
+       "in": "path"
+      }
+     ],
+     "some": "on",
+     "none": "off",
+     "whole": {
+      "operand": "spath_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "g_untr",
+     "way": "member",
+     "in": "pd.untrusted_role",
+     "key": [
+      {
+       "asker": "grantee",
+       "in": "name"
+      }
+     ],
+     "some": "listed",
+     "none": "unlisted",
+     "whole": {
+      "operand": "untr_state",
+      "at": "declared"
+     }
+    },
+    {
+     "name": "g_granted",
+     "way": "member",
+     "in": "pd.membership",
+     "key": [
+      {
+       "asker": "grantee",
+       "in": "role"
+      }
+     ],
+     "some": "granted",
+     "none": "not_granted",
+     "whole": {
+      "operand": "edges_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "superuser"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "superuser"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "bypassrls"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "bypassrls"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_t",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "createrole"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_f",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": false,
+       "in": "createrole"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_super_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "superuser_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_bypass_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "bypassrls_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_cr_sent",
+     "way": "member",
+     "in": "pd.sd_role",
+     "key": [
+      {
+       "asker": "fn_owner",
+       "in": "name"
+      },
+      {
+       "literal": true,
+       "in": "createrole_sent"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "roles_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "own_usage",
+     "way": "member",
+     "in": "pd.schema_acl_item",
+     "key": [
+      {
+       "asker": "schema",
+       "in": "schema"
+      },
+      {
+       "asker": "fn_owner",
+       "in": "grantee"
+      },
+      {
+       "literal": false,
+       "in": "to_all"
+      },
+      {
+       "literal": true,
+       "in": "usage"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "schemas_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "pub_usage",
+     "way": "member",
+     "in": "pd.schema_acl_item",
+     "key": [
+      {
+       "asker": "schema",
+       "in": "schema"
+      },
+      {
+       "literal": true,
+       "in": "to_all"
+      },
+      {
+       "literal": true,
+       "in": "usage"
+      }
+     ],
+     "some": "yes",
+     "none": "no",
+     "whole": {
+      "operand": "schemas_read",
+      "at": "complete"
+     }
+    }
+   ],
+   "empty": {
+    "kind": "pd.function",
+    "operand": "schemas_read",
+    "word": "complete",
+    "none": "reader_construct"
+   }
+  },
+  {
+   "id": "pd.path_entry",
+   "lean": "pdPathEntry",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "path",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "function",
+      "session"
+     ],
+     "sort": "identity"
+    },
+    {
+     "name": "pos",
+     "type": "integer",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "schema",
+     "type": "string",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "schema_held",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "absent",
+      "temp",
+      "not_known"
+     ],
+     "sort": "value"
+    }
+   ]
+  },
+  {
+   "id": "pd.sd_database",
+   "lean": "pdSdDatabase",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "db",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "current"
+     ],
+     "sort": "identity"
+    },
+    {
+     "name": "db_current",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "one",
+      "none",
+      "several",
+      "unread"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "db_owner",
+     "type": "string",
+     "nullable": true,
+     "sort": "value"
+    },
+    {
+     "name": "db_owner_held",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "absent",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "db_acl_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "given",
+      "null",
+      "not_of_type",
+      "unreadable",
+      "no_database"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "holders_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value",
+     "work": {
+      "not_known": "reader_construct"
+     }
+    },
+    {
+     "name": "roles_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_no_name",
+      "name_twice",
+      "no_role"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "edges_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "unread",
+      "row_unreadable"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "untr_state",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "declared",
+      "absent",
+      "not_of_type",
+      "item_empty",
+      "item_over_length",
+      "name_twice"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "untr_listed",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "empty",
+      "nonempty",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "fpath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "spath_read",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "complete",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "sd1_vacuous",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    }
+   ],
+   "lookups": [
+    {
+     "name": "owner_untr",
+     "way": "member",
+     "in": "pd.untrusted_role",
+     "key": [
+      {
+       "asker": "db_owner",
+       "in": "name"
+      }
+     ],
+     "some": "listed",
+     "none": "unlisted",
+     "whole": {
+      "operand": "untr_state",
+      "at": "declared"
+     }
+    },
+    {
+     "name": "owner_granted",
+     "way": "member",
+     "in": "pd.membership",
+     "key": [
+      {
+       "asker": "db_owner",
+       "in": "role"
+      }
+     ],
+     "some": "granted",
+     "none": "not_granted",
+     "whole": {
+      "operand": "edges_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "fpath_absent",
+     "way": "member",
+     "in": "pd.path_entry",
+     "key": [
+      {
+       "literal": "function",
+       "in": "path"
+      },
+      {
+       "literal": "absent",
+       "in": "schema_held"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "fpath_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "spath_absent",
+     "way": "member",
+     "in": "pd.path_entry",
+     "key": [
+      {
+       "literal": "session",
+       "in": "path"
+      },
+      {
+       "literal": "absent",
+       "in": "schema_held"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "spath_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "create_all",
+     "way": "member",
+     "in": "pd.sd_db_create",
+     "key": [
+      {
+       "literal": true,
+       "in": "to_all"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "holders_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "create_untr",
+     "way": "member",
+     "in": "pd.sd_db_create",
+     "key": [
+      {
+       "literal": "listed",
+       "in": "grantee_untr"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "holders_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "create_granted",
+     "way": "member",
+     "in": "pd.sd_db_create",
+     "key": [
+      {
+       "literal": "granted",
+       "in": "grantee_granted"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "holders_read",
+      "at": "complete"
+     }
+    },
+    {
+     "name": "create_ghost",
+     "way": "member",
+     "in": "pd.sd_db_create",
+     "key": [
+      {
+       "literal": "absent",
+       "in": "grantee_held"
+      }
+     ],
+     "some": "found",
+     "none": "none_found",
+     "whole": {
+      "operand": "holders_read",
+      "at": "complete"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pd.sd_db_create",
+   "lean": "pdSdDbCreate",
+   "writer": "fact_maker",
+   "listing": "document",
+   "operands": [
+    {
+     "name": "index",
+     "type": "integer",
+     "nullable": false,
+     "sort": "identity"
+    },
+    {
+     "name": "to_all",
+     "type": "boolean",
+     "nullable": false,
+     "sort": "value"
+    },
+    {
+     "name": "grantee_held",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "held",
+      "absent",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "grantee_untr",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "listed",
+      "unlisted",
+      "not_known"
+     ],
+     "sort": "value"
+    },
+    {
+     "name": "grantee_granted",
+     "type": "string",
+     "nullable": false,
+     "words": [
+      "granted",
+      "not_granted",
+      "not_known"
+     ],
+     "sort": "value"
+    }
+   ],
+   "empty": {
+    "kind": "pd.sd_database",
+    "operand": "holders_read",
+    "word": "complete",
+    "none": "reader_construct"
+   }
+  }
+ ]
+}

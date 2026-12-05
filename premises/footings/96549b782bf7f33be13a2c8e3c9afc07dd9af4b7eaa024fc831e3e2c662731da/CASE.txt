@@ -1,0 +1,32 @@
+CASE OF A RUN, written before the run, for the premise PG-SU-OWN-ROW: the parts of its page that are this premise's.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19, 16.15, 17.12 and 18.7 (written in the footing record as 140024, 150019, 160015, 170012 and 180007), a fresh cluster for each release in each run, the server run in its ordinary multi-user mode.
+How it is called: each statement is sent by the server's own client, in the database the cluster starts with, as the role the page names, in a session of that role's own.
+What the page asks to keep, its own words: "Each statement's output as the server prints it, unaligned, the refusals' own words, for each release built."
+Two runs, run 1 and run 3, their page the first superuser group's case for a fresh server: its parts C and D are this premise's; its parts A, B and E are other statements'. Run 1 was made at 14.24, 15.19 and 16.15, run 3 at 17.12 and 18.7; run 3 is held to the lines written below for run 1. (No run 2 stands in this record: the number is another page's run in the record of the premise of alias P-PG-SU-ROLE-VIEW, and a run's number names the same job in both.)
+Lines that begin "page: " are the page's own words as written before the run; a line cut where its reason begins ends in "(...)".
+A line "expect PART: TEXT" or "expect PART as ROLE: TEXT" is one line the server is expected to print for that part, in order, at each release: TEXT the answer as the server prints it; REFUSED a refusal, whatever its words; "= F5" the same answer F5 printed at that release in that run.
+A line "record PART" is a part recorded with no expectation written; it is not counted.
+
+run 1
+page: ## The state, made once on a fresh cluster by its owner (the first superuser), in the database the cluster starts with
+page: 1. `CREATE ROLE s1 SUPERUSER LOGIN;`
+page: 2. `CREATE ROLE n1 LOGIN;`
+page: 3. `CREATE ROLE m1 LOGIN;` then `GRANT s1 TO m1;`
+page: 4. `CREATE ROLE o1 LOGIN;` `CREATE ROLE o2 LOGIN;` `CREATE ROLE mo LOGIN;` then `GRANT o1 TO mo;`
+page: 5. `CREATE DATABASE db1 OWNER o1;` `CREATE DATABASE db2 OWNER o2;`
+
+page: ## C. The roles view's superuser field (after the state)
+page: `SELECT rolname, rolsuper FROM pg_roles WHERE rolname IN ('s1', 'n1', 'm1') ORDER BY rolname;`
+page: EXPECTED at every release: `m1|f`, `n1|f`, `s1|t`.
+expect C: m1|f
+expect C: n1|f
+expect C: s1|t
+
+page: ## D. The attribute is not inherited (as `m1`, in a session of its own)
+page: D1. `SHOW is_superuser;` EXPECTED: `off`.
+expect D1 as m1: off
+page: D2. `CREATE ROLE x1 SUPERUSER;` EXPECTED: REFUSED, with the server's own words kept (...)
+expect D2 as m1: REFUSED
+page: D3. RECORDED, NO EXPECTATION WRITTEN, AND A PREMISE OF NO ROW: `SET ROLE s1;` then `SHOW is_superuser;`. (...)
+record D3-set as m1
+record D3-show as m1

@@ -1,0 +1,199 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing load-getattribute-hook ==
+CALL Box.__getattribute__('_Box__key')
+RETURNED 7
+== end of listing ==
+== expected load-getattribute-hook ==
+stood | CALL Box.__getattribute__('_Box__key')
+stood | RETURNED 7
+== end of expected ==
+== listing load-getattr-hook ==
+CALL Box.__getattr__('_Box__key')
+RETURNED 'fallback'
+== end of listing ==
+== expected load-getattr-hook ==
+stood | CALL Box.__getattr__('_Box__key')
+stood | RETURNED 'fallback'
+== end of expected ==
+== listing load-after-store-in-init-and-contrast-outside ==
+RETURNED 3
+CALL Box.__getattr__('__key')
+RETURNED 'fallback'
+== end of listing ==
+== expected load-after-store-in-init-and-contrast-outside ==
+stood | RETURNED 3
+stood | CALL Box.__getattr__('__key')
+stood | RETURNED 'fallback'
+== end of expected ==
+== listing contrast-load-outside-with-getattribute-hook ==
+CALL Box.__getattribute__('__key')
+RETURNED 7
+CALL Box.__getattribute__('_Box__key')
+RETURNED 7
+== end of listing ==
+== expected contrast-load-outside-with-getattribute-hook ==
+stood | CALL Box.__getattribute__('__key')
+stood | RETURNED 7
+stood | CALL Box.__getattribute__('_Box__key')
+stood | RETURNED 7
+== end of expected ==
+== listing store-setattr-hook-and-mapping ==
+RETURNED []
+CALL Box.__setattr__('_Box__key', 5)
+RETURNED None
+RETURNED ['_Box__key']
+== end of listing ==
+== expected store-setattr-hook-and-mapping ==
+stood | RETURNED []
+stood | CALL Box.__setattr__('_Box__key', 5)
+stood | RETURNED None
+stood | RETURNED ['_Box__key']
+== end of expected ==
+== listing class-name-one-leading-underscore ==
+CALL _Vault.__setattr__('_Vault__key', 'v')
+RETURNED None
+CALL _Vault.__getattribute__('_Vault__key')
+RETURNED 'v'
+RETURNED ['_Vault__key']
+== end of listing ==
+== expected class-name-one-leading-underscore ==
+stood | CALL _Vault.__setattr__('_Vault__key', 'v')
+stood | RETURNED None
+stood | CALL _Vault.__getattribute__('_Vault__key')
+stood | RETURNED 'v'
+stood | RETURNED ['_Vault__key']
+== end of expected ==
+== listing class-name-two-leading-underscores ==
+CALL __Vault.__getattr__('_Vault__missing')
+RETURNED None
+RETURNED None
+RETURNED ['_Vault__key']
+== end of listing ==
+== expected class-name-two-leading-underscores ==
+stood | CALL __Vault.__getattr__('_Vault__missing')
+stood | RETURNED None
+stood | RETURNED None
+stood | RETURNED ['_Vault__key']
+== end of expected ==
+== listing no-hook-store-load-and-outside-names ==
+RAISED AttributeError
+RETURNED None
+RETURNED ['_Box__key']
+RETURNED 'inside'
+RAISED AttributeError
+RETURNED 'inside'
+RETURNED None
+RETURNED ['_Box__key', '__key']
+RETURNED 'inside'
+RETURNED 'outside'
+== end of listing ==
+== expected no-hook-store-load-and-outside-names ==
+stood | RAISED AttributeError
+stood | RETURNED None
+stood | RETURNED ['_Box__key']
+stood | RETURNED 'inside'
+stood | RAISED AttributeError
+stood | RETURNED 'inside'
+stood | RETURNED None
+stood | RETURNED ['_Box__key', '__key']
+stood | RETURNED 'inside'
+stood | RETURNED 'outside'
+== end of expected ==
+== listing def-of-base-run-on-derived-instance ==
+RETURNED None
+RETURNED ['_Base__k']
+RAISED AttributeError
+RETURNED None
+RETURNED ['_Base__k', '_Derived__k']
+RETURNED 'base'
+RETURNED 'derived'
+== end of listing ==
+== expected def-of-base-run-on-derived-instance ==
+stood | RETURNED None
+stood | RETURNED ['_Base__k']
+stood | RAISED AttributeError
+stood | RETURNED None
+stood | RETURNED ['_Base__k', '_Derived__k']
+stood | RETURNED 'base'
+stood | RETURNED 'derived'
+== end of expected ==
+== listing def-of-one-class-run-on-instance-of-another ==
+CALL Jar.__getattribute__('_Box__key')
+RETURNED 'from jar'
+CALL Jar.__setattr__('_Box__key', 2)
+RETURNED None
+== end of listing ==
+== expected def-of-one-class-run-on-instance-of-another ==
+stood | CALL Jar.__getattribute__('_Box__key')
+stood | RETURNED 'from jar'
+stood | CALL Jar.__setattr__('_Box__key', 2)
+stood | RETURNED None
+== end of expected ==
+== listing hooks-in-base-store-in-init-of-derived ==
+CALL Base.__setattr__('_Derived__n', 1)
+CALL Base.__getattribute__('_Derived__n')
+RETURNED 1
+== end of listing ==
+== expected hooks-in-base-store-in-init-of-derived ==
+stood | CALL Base.__setattr__('_Derived__n', 1)
+stood | CALL Base.__getattribute__('_Derived__n')
+stood | RETURNED 1
+== end of expected ==
+== listing names-with-three-leading-or-one-trailing-underscore ==
+CALL Box.__getattribute__('_Box___deep')
+RETURNED 0
+CALL Box.__getattribute__('_Box__tail_')
+RETURNED 0
+CALL Box.__setattr__('_Box__tail_', 9)
+RETURNED None
+== end of listing ==
+== expected names-with-three-leading-or-one-trailing-underscore ==
+stood | CALL Box.__getattribute__('_Box___deep')
+stood | RETURNED 0
+stood | CALL Box.__getattribute__('_Box__tail_')
+stood | RETURNED 0
+stood | CALL Box.__setattr__('_Box__tail_', 9)
+stood | RETURNED None
+== end of expected ==
+== listing contrast-names-outside-the-form ==
+CALL Box.__getattribute__('__key__')
+RETURNED 0
+CALL Box.__getattribute__('_key')
+RETURNED 0
+CALL Box.__setattr__('__key__', 4)
+RETURNED None
+== end of listing ==
+== expected contrast-names-outside-the-form ==
+stood | CALL Box.__getattribute__('__key__')
+stood | RETURNED 0
+stood | CALL Box.__getattribute__('_key')
+stood | RETURNED 0
+stood | CALL Box.__setattr__('__key__', 4)
+stood | RETURNED None
+== end of expected ==
+== listing contrast-class-name-of-underscores-only ==
+CALL __.__getattribute__('__key')
+RETURNED 0
+CALL __.__setattr__('__key', 6)
+RETURNED None
+== end of listing ==
+== expected contrast-class-name-of-underscores-only ==
+stood | CALL __.__getattribute__('__key')
+stood | RETURNED 0
+stood | CALL __.__setattr__('__key', 6)
+stood | RETURNED None
+== end of expected ==
+== listing load-on-a-runner-object ==
+READ self._Box__key
+RETURNED 'held'
+READ self._Box__key
+RAISED AttributeError
+== end of listing ==
+== expected load-on-a-runner-object ==
+stood | READ self._Box__key
+stood | RETURNED 'held'
+stood | READ self._Box__key
+stood | RAISED AttributeError
+== end of expected ==
+cases 15 expected 68 as_expected 68 lines_more 0

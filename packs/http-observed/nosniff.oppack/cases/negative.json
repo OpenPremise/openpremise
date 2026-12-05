@@ -1,0 +1,37 @@
+{
+ "id": "oppack/http-observed/nosniff/negative",
+ "plant": "oppack/http-observed/nosniff/negative",
+ "tool": "kernel_oppack",
+ "fixture": {
+  "kind": "git-tree",
+  "overlay": {
+   "COLLECTION-SIDECAR.json": "{\"redaction_withheld\":[]}\n",
+   "HTTP-FACTS.json": "{\"selected_scope\":{\"endpoint_tokens\":{\"endpoint-001\":\"t\"}},\"endpoints\":[{\"endpoint_id\":\"endpoint-001\",\"capture_status\":\"observed\",\"policy_status\":\"observed\",\"metadata\":{\"complete_head\":true},\"fields\":[],\"facts\":{\"header_coverage\":\"complete\",\"status_code\":200,\"nosniff\":[]}}]}\n",
+   "INTAKE.json": "{\"word\": \"accepts\", \"intake_sha256\": \"429f34b09de70c7622e66929d77b8e34842809e98e279f3d70fa969f3fd34f23\", \"helper_sha256\": \"64889563b2b974c736dab5f45f66c9cf1be464a9a16e81cb17e3508f2220be8c\"}\n"
+  }
+ },
+ "args": [
+  "check",
+  "--profile",
+  "http-observed",
+  "--pinned",
+  "{{laid}}/http-observed",
+  "--out",
+  "{{state}}/claims.json",
+  "--sidecar",
+  "{{tree}}/COLLECTION-SIDECAR.json",
+  "--facts-file",
+  "{{tree}}/HTTP-FACTS.json",
+  "--intake",
+  "{{tree}}/INTAKE.json"
+ ],
+ "expect": {
+  "exit": 0,
+  "state_count": 4,
+  "claim_words": {
+   "HTTP-NOSNIFF-PRESENT": "disproven"
+  }
+ },
+ "formal": "none yet",
+ "fixture_sha256": "acb1665158b909ade1f0f343da342553d1aeaeb60cfba9ddb28a4138a5dc0748"
+}

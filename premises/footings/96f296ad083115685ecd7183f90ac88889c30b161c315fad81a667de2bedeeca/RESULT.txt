@@ -1,0 +1,181 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing pad-for-lengths-0-to-5 ==
+RETURNED (b'', True, 0)
+RETURNED (b'===', True, 4)
+RETURNED (b'==', True, 4)
+RETURNED (b'=', True, 4)
+RETURNED (b'', True, 4)
+RETURNED (b'===', True, 8)
+== end of listing ==
+== expected pad-for-lengths-0-to-5 ==
+stood | RETURNED (b'', True, 0)
+stood | RETURNED (b'===', True, 4)
+stood | RETURNED (b'==', True, 4)
+stood | RETURNED (b'=', True, 4)
+stood | RETURNED (b'', True, 4)
+stood | RETURNED (b'===', True, 8)
+== end of expected ==
+== listing encode-strip-and-back-lengths-0-to-4 ==
+RETURNED (b'', b'', '', True, b'', True)
+RETURNED (b'QQ==', b'QQ', 'QQ', True, b'A', True)
+RETURNED (b'QUI=', b'QUI', 'QUI', True, b'AB', True)
+RETURNED (b'QUJD', b'QUJD', 'QUJD', True, b'ABC', True)
+RETURNED (b'QUJDRA==', b'QUJDRA', 'QUJDRA', True, b'ABCD', True)
+== end of listing ==
+== expected encode-strip-and-back-lengths-0-to-4 ==
+stood | RETURNED (b'', b'', '', True, b'', True)
+stood | RETURNED (b'QQ==', b'QQ', 'QQ', True, b'A', True)
+stood | RETURNED (b'QUI=', b'QUI', 'QUI', True, b'AB', True)
+stood | RETURNED (b'QUJD', b'QUJD', 'QUJD', True, b'ABC', True)
+stood | RETURNED (b'QUJDRA==', b'QUJDRA', 'QUJDRA', True, b'ABCD', True)
+== end of expected ==
+== listing encode-gives-hyphen-and-underscore ==
+RETURNED (b'-_8=', b'-_8', '-_8', True, b'\xfb\xff', True)
+RETURNED (b'-_-_', b'-_-_', '-_-_', True, b'\xfb\xff\xbf', True)
+== end of listing ==
+== expected encode-gives-hyphen-and-underscore ==
+stood | RETURNED (b'-_8=', b'-_8', '-_8', True, b'\xfb\xff', True)
+stood | RETURNED (b'-_-_', b'-_-_', '-_-_', True, b'\xfb\xff\xbf', True)
+== end of expected ==
+== listing decode-alphabet-lengths-0-2-3-4-6-8 ==
+RETURNED (b'', True)
+RETURNED (b'A', True)
+RETURNED (b'AB', True)
+RETURNED (b'ABC', True)
+RETURNED (b'ABCD', True)
+RETURNED (b'ABCDEF', True)
+== end of listing ==
+== expected decode-alphabet-lengths-0-2-3-4-6-8 ==
+stood | RETURNED (b'', True)
+stood | RETURNED (b'A', True)
+stood | RETURNED (b'AB', True)
+stood | RETURNED (b'ABC', True)
+stood | RETURNED (b'ABCD', True)
+stood | RETURNED (b'ABCDEF', True)
+== end of expected ==
+== listing decode-drops-the-bits-left-over ==
+RETURNED b'A'
+RETURNED b'AB'
+== end of listing ==
+== expected decode-drops-the-bits-left-over ==
+stood | RETURNED b'A'
+stood | RETURNED b'AB'
+== end of expected ==
+== listing decode-one-hyphen ==
+RETURNED b'\xf8'
+== end of listing ==
+== expected decode-one-hyphen ==
+stood | RETURNED b'\xf8'
+== end of expected ==
+== listing decode-one-underscore ==
+RETURNED b'\xff'
+== end of listing ==
+== expected decode-one-underscore ==
+stood | RETURNED b'\xff'
+== end of expected ==
+== listing decode-hyphen-and-underscore-together ==
+RETURNED b'\xfb\xff'
+RETURNED b'\xfb\xff\xbf'
+== end of listing ==
+== expected decode-hyphen-and-underscore-together ==
+stood | RETURNED b'\xfb\xff'
+stood | RETURNED b'\xfb\xff\xbf'
+== end of expected ==
+== listing alphabet-text-of-length-1-raises-and-handler-takes-it ==
+CALL handler()
+RAISED Error
+== end of listing ==
+== expected alphabet-text-of-length-1-raises-and-handler-takes-it ==
+stood | CALL handler()
+stood | RAISED Error
+== end of expected ==
+== listing alphabet-text-of-length-5-raises-and-handler-takes-it ==
+CALL handler()
+RAISED Error
+CALL quiet handler()
+RETURNED None
+== end of listing ==
+== expected alphabet-text-of-length-5-raises-and-handler-takes-it ==
+stood | CALL handler()
+stood | RAISED Error
+stood | CALL quiet handler()
+stood | RETURNED None
+== end of expected ==
+== listing full-stop-and-space-passed-over ==
+RETURNED b'ABC'
+RETURNED b'ABC'
+RETURNED b'ABC'
+RETURNED b'A'
+== end of listing ==
+== expected full-stop-and-space-passed-over ==
+stood | RETURNED b'ABC'
+stood | RETURNED b'ABC'
+stood | RETURNED b'ABC'
+stood | RETURNED b'A'
+== end of expected ==
+== listing full-stop-passed-over-leaves-too-little-padding ==
+CALL handler()
+RAISED Error
+CALL handler()
+RAISED Error
+CALL handler()
+RAISED Error
+== end of listing ==
+== expected full-stop-passed-over-leaves-too-little-padding ==
+stood | CALL handler()
+stood | RAISED Error
+stood | CALL handler()
+stood | RAISED Error
+stood | CALL handler()
+stood | RAISED Error
+== end of expected ==
+== listing plus-and-slash-are-decoded-not-passed-over ==
+RETURNED b'\xfb\xff\xbf'
+RETURNED b'\xfb\xff'
+== end of listing ==
+== expected plus-and-slash-are-decoded-not-passed-over ==
+stood | RETURNED b'\xfb\xff\xbf'
+stood | RETURNED b'\xfb\xff'
+== end of expected ==
+== listing b64decode-of-empty-and-padded-texts ==
+RETURNED (b'', True)
+RETURNED (b'A', True)
+RETURNED (b'AB', True)
+RETURNED (b'ABC', True)
+RETURNED (b'ABCD', True)
+RETURNED (b'\xfb\xff\xbf', True)
+== end of listing ==
+== expected b64decode-of-empty-and-padded-texts ==
+stood | RETURNED (b'', True)
+stood | RETURNED (b'A', True)
+stood | RETURNED (b'AB', True)
+stood | RETURNED (b'ABC', True)
+stood | RETURNED (b'ABCD', True)
+stood | RETURNED (b'\xfb\xff\xbf', True)
+== end of expected ==
+== listing b64decode-of-text-with-a-character-outside-ascii ==
+RAISED ValueError
+RAISED ValueError
+RAISED ValueError
+== end of listing ==
+== expected b64decode-of-text-with-a-character-outside-ascii ==
+stood | RAISED ValueError
+stood | RAISED ValueError
+stood | RAISED ValueError
+== end of expected ==
+== listing begins-with-a-full-stop ==
+RETURNED True
+RETURNED False
+RETURNED False
+RETURNED True
+RETURNED False
+== end of listing ==
+== expected begins-with-a-full-stop ==
+stood | RETURNED True
+stood | RETURNED False
+stood | RETURNED False
+stood | RETURNED True
+stood | RETURNED False
+== end of expected ==
+cases 16 expected 57 as_expected 57 lines_more 0

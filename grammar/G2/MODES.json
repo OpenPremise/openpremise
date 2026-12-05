@@ -1,0 +1,714 @@
+{
+ "schema": "assure-core.g2.modes/v1",
+ "about": "The envelope builder's four modes as recipes over grammar/G2/SCHEDULE.json: per mode the steps it runs in run order (a schedule id, or a mode's own step id prefixed with the mode), where each reads (the live profile, or the stored envelope alone), the fields it may write (dirty) and the fields it must carry unchanged (preserved; `within` names the unchanged parts of a partly dirty field). step_reads and step_cites give a schedule step's reads and lines in that mode; reads use the schedule's legend.",
+ "modes": [
+  {
+   "mode": "build",
+   "entry": "build(*, check_id, profile, result, manifest, engine, fail_on, allow_partial=False, not_observed=(), collected_at=None, loaded=None, confirm_leaves=(), machine_leaves=None, settings=None)",
+   "source": "live_profile",
+   "own_steps": [],
+   "steps": [
+    "bind_readings",
+    "fail_on_words",
+    "machines",
+    "rows",
+    "outcome",
+    "scope_observed",
+    "frame",
+    "bounds",
+    "not_established",
+    "bias",
+    "strict_unobservable",
+    "http_actions",
+    "pg_observed_needs",
+    "without_provider_managed",
+    "with_because",
+    "undecided",
+    "warnings",
+    "decide",
+    "completion",
+    "why_consequences",
+    "words",
+    "flags"
+   ],
+   "dirty": [
+    "schema",
+    "check_id",
+    "profile",
+    "profile_version",
+    "profile_sha256",
+    "checker",
+    "engine",
+    "input",
+    "outcome",
+    "charged",
+    "readings",
+    "rows",
+    "counts",
+    "machines_refused",
+    "a0",
+    "machines",
+    "vocabulary",
+    "policy",
+    "scope_notes",
+    "not_observed_lines",
+    "observed_facts",
+    "declaration",
+    "scope_observed",
+    "bounds",
+    "not_established",
+    "bias",
+    "undecided_by_cause",
+    "warnings",
+    "colour",
+    "completion",
+    "why",
+    "consequences",
+    "obligation_words",
+    "machine_words",
+    "flags"
+   ],
+   "preserved": [],
+   "note": "a fresh envelope: every field it carries is written here (requirements is attach_requirements' own)",
+   "cites": [
+    "serve/envelope.py:1679-1680 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1679-1772 (build) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "mode": "attach_requirements",
+   "entry": "attach_requirements(env, rows)",
+   "source": "stored_envelope",
+   "own_steps": [
+    {
+     "id": "attach_requirements.requirements",
+     "writes": [
+      "requirements"
+     ],
+     "reads": [
+      "arg:rows",
+      "rows",
+      "envelope.profile"
+     ],
+     "cites": [
+      "serve/envelope.py:1845-1847 (attach_requirements) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+      "serve/envelope.py:954-971 (requirement_leaves) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "when": "the matcher's rows are not None; requirement_leaves on a declared profile, else the rows as given"
+    },
+    {
+     "id": "attach_requirements.policy_passes",
+     "writes": [
+      "completion.policy_passes"
+     ],
+     "reads": [
+      "completion",
+      "policy.exit"
+     ],
+     "cites": [
+      "serve/envelope.py:1850-1851 (attach_requirements) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "when": "completion is a dict"
+    }
+   ],
+   "steps": [
+    "attach_requirements.requirements",
+    "decide",
+    "attach_requirements.policy_passes"
+   ],
+   "step_reads": {
+    "decide": [
+     "rows",
+     "machines",
+     "scope_observed",
+     "policy",
+     "bias"
+    ]
+   },
+   "guard": {
+    "steps": [
+     "decide",
+     "attach_requirements.policy_passes"
+    ],
+    "when": "colour is already one of COLOURS and policy is a dict",
+    "cites": [
+     "serve/envelope.py:1848 (attach_requirements) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ]
+   },
+   "dirty": [
+    "requirements",
+    "colour",
+    "policy.exit",
+    "policy.reason",
+    "completion.policy_passes"
+   ],
+   "preserved": [
+    "schema",
+    "check_id",
+    "profile",
+    "profile_version",
+    "profile_sha256",
+    "checker",
+    "engine",
+    "input",
+    "outcome",
+    "charged",
+    "readings",
+    "rows",
+    "counts",
+    "machines_refused",
+    "a0",
+    "machines",
+    "vocabulary",
+    "scope_notes",
+    "not_observed_lines",
+    "observed_facts",
+    "declaration",
+    "scope_observed",
+    "bounds",
+    "not_established",
+    "bias",
+    "undecided_by_cause",
+    "warnings",
+    "why",
+    "consequences",
+    "obligation_words",
+    "machine_words",
+    "flags"
+   ],
+   "within": {
+    "policy": "every subkey but exit and reason",
+    "completion": "every subkey but policy_passes"
+   },
+   "note": "the envelope is changed in place and returned (1852); decide is the schedule's step over the stored envelope (1849)",
+   "cites": [
+    "serve/envelope.py:1840-1852 (attach_requirements) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "serve/envelope.py:1849 (attach_requirements) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "mode": "replay",
+   "entry": "apply_fail_on(env, fail_on)",
+   "source": "stored_envelope",
+   "own_steps": [
+    {
+     "id": "replay.unchanged",
+     "writes": [],
+     "reads": [
+      "schema",
+      "policy.fail_on",
+      "arg:fail_on"
+     ],
+     "cites": [
+      "serve/envelope.py:1937-1939 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "note": "returns the stored envelope itself when it is not a verdict or its policy already is this fail-on"
+    },
+    {
+     "id": "replay.policy_fail_on",
+     "writes": [
+      "policy.fail_on"
+     ],
+     "reads": [
+      "policy",
+      "arg:fail_on"
+     ],
+     "cites": [
+      "serve/envelope.py:1941 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "note": "a copy of the stored envelope (1940) whose policy carries the requested fail-on"
+    }
+   ],
+   "steps": [
+    "replay.unchanged",
+    "replay.policy_fail_on",
+    "not_established",
+    "strict_unobservable",
+    "http_actions",
+    "pg_observed_needs",
+    "without_provider_managed",
+    "with_because",
+    "undecided",
+    "decide",
+    "completion"
+   ],
+   "step_reads": {
+    "not_established": [
+     "rows",
+     "readings",
+     "vocabulary",
+     "machines",
+     "envelope.profile",
+     "input.files",
+     "obligation_words",
+     "not_established"
+    ],
+    "strict_unobservable": [
+     "not_established",
+     "bias",
+     "rows",
+     "machines",
+     "vocabulary",
+     "arg:fail_on"
+    ],
+    "http_actions": [
+     "not_established",
+     "envelope.profile"
+    ],
+    "pg_observed_needs": [
+     "not_established",
+     "envelope.profile"
+    ],
+    "without_provider_managed": [
+     "not_established",
+     "readings",
+     "envelope.profile"
+    ],
+    "with_because": [
+     "not_established",
+     "rows",
+     "readings",
+     "envelope.profile",
+     "machines"
+    ],
+    "undecided": [
+     "not_established",
+     "envelope.profile"
+    ],
+    "decide": [
+     "rows",
+     "machines",
+     "scope_observed",
+     "policy",
+     "bias"
+    ],
+    "completion": [
+     "vocabulary",
+     "machines",
+     "rows",
+     "scope_observed",
+     "not_established",
+     "policy.exit",
+     "completion.snapshot"
+    ]
+   },
+   "step_cites": {
+    "not_established": [
+     "serve/envelope.py:1948-1950 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+     "serve/envelope.py:1919-1926 (listed_refused_obligations) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "strict_unobservable": [
+     "serve/envelope.py:1951 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "http_actions": [
+     "serve/envelope.py:1952-1956 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "pg_observed_needs": [
+     "serve/envelope.py:1952-1956 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "without_provider_managed": [
+     "serve/envelope.py:1952-1956 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "with_because": [
+     "serve/envelope.py:1952-1956 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "undecided": [
+     "serve/envelope.py:1957 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "decide": [
+     "serve/envelope.py:1958 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "completion": [
+     "serve/envelope.py:1959-1961 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ]
+   },
+   "in_place_of": {
+    "profile's obligation list": "listed_refused_obligations(env), the stored not_established entries no stored row backs (1950)",
+    "profile_words(profile)": "the stored obligation_words (1949)",
+    "the profile's verdict statuses": "the stored vocabulary.verdict_statuses (1943-1944)",
+    "arg:collected_at, arg:loaded": "the stored completion.snapshot's collected_at and loaded_state (1960-1961)"
+   },
+   "guard": {
+    "steps": [
+     "not_established",
+     "strict_unobservable",
+     "http_actions",
+     "pg_observed_needs",
+     "without_provider_managed",
+     "with_because",
+     "undecided"
+    ],
+    "when": "bias is a dict and not_established a list",
+    "cites": [
+     "serve/envelope.py:1942 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ]
+   },
+   "reads": [
+    "vocabulary",
+    "machines",
+    "rows",
+    "readings",
+    "envelope.profile",
+    "input.files",
+    "obligation_words",
+    "bias",
+    "completion.snapshot"
+   ],
+   "reads_note": "envelope.profile is the stored profile id string, never a profile object",
+   "dirty": [
+    "policy.fail_on",
+    "not_established",
+    "undecided_by_cause",
+    "colour",
+    "policy.exit",
+    "policy.reason",
+    "completion"
+   ],
+   "preserved": [
+    "schema",
+    "check_id",
+    "profile",
+    "profile_version",
+    "profile_sha256",
+    "checker",
+    "engine",
+    "input",
+    "outcome",
+    "charged",
+    "readings",
+    "rows",
+    "counts",
+    "machines_refused",
+    "a0",
+    "machines",
+    "vocabulary",
+    "scope_notes",
+    "not_observed_lines",
+    "observed_facts",
+    "declaration",
+    "scope_observed",
+    "bounds",
+    "bias",
+    "warnings",
+    "why",
+    "consequences",
+    "obligation_words",
+    "machine_words",
+    "flags",
+    "requirements"
+   ],
+   "within": {
+    "policy": "allow_partial (fail_on, exit and reason are dirty)"
+   },
+   "never": [
+    "live profile load",
+    "checker rerun",
+    "fill of absent historical fields"
+   ],
+   "never_names": "P16",
+   "cites": [
+    "serve/envelope.py:1929-1962 (apply_fail_on) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  },
+  {
+   "mode": "degrade",
+   "entry": "refuse_machines(env, extra)",
+   "source": "stored_envelope",
+   "own_steps": [
+    {
+     "id": "degrade.rows",
+     "writes": [
+      "rows"
+     ],
+     "reads": [
+      "rows",
+      "readings",
+      "arg:extra"
+     ],
+     "cites": [
+      "serve/envelope.py:1873-1874 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+      "serve/envelope.py:396-405 (mark_machine_refusals) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "note": "the rows of the machines in extra dropped, the rest re-marked"
+    },
+    {
+     "id": "degrade.counts",
+     "writes": [
+      "counts"
+     ],
+     "reads": [
+      "rows",
+      "counts"
+     ],
+     "cites": [
+      "serve/envelope.py:1875 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+      "serve/envelope.py:408-415 (obligation_counts) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ]
+    },
+    {
+     "id": "degrade.readings",
+     "writes": [
+      "readings"
+     ],
+     "reads": [
+      "readings",
+      "arg:extra"
+     ],
+     "cites": [
+      "serve/envelope.py:1876-1878 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "note": "each machine key of extra present in readings is set to null; every other key is carried"
+    },
+    {
+     "id": "degrade.machines_refused",
+     "writes": [
+      "machines_refused"
+     ],
+     "reads": [
+      "rows",
+      "machines",
+      "policy"
+     ],
+     "cites": [
+      "serve/envelope.py:1890-1892 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+      "serve/envelope.py:418-432 (machines_refused) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "note": "places rows, counts, readings, machines and outcome; policy is a copy, its content unchanged"
+    },
+    {
+     "id": "degrade.bias",
+     "writes": [
+      "bias.prove_unproven"
+     ],
+     "reads": [
+      "bias",
+      "rows",
+      "machines"
+     ],
+     "cites": [
+      "serve/envelope.py:1893-1897 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "note": "computed at 1894-1897, placed by the env.update at 1898"
+    },
+    {
+     "id": "degrade.not_established",
+     "writes": [
+      "not_established"
+     ],
+     "reads": [
+      "not_established",
+      "arg:extra"
+     ],
+     "cites": [
+      "serve/envelope.py:1898-1899 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "note": "the entries of the machines in extra dropped"
+    },
+    {
+     "id": "degrade.warnings",
+     "writes": [
+      "warnings"
+     ],
+     "reads": [
+      "envelope.profile",
+      "rows",
+      "readings",
+      "warnings",
+      "arg:extra"
+     ],
+     "cites": [
+      "serve/envelope.py:1901-1905 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+      "serve/envelope.py:1519 (endpoint_warnings) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+      "serve/envelope.py:1574 (limit_warnings) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+      "serve/envelope.py:1643 (kept_declared_ignored) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "when": "warnings is a list",
+     "note": "endpoint_warnings + limit_warnings over the rows that remain + every stored declared_ignored entry + the stored dynamic_registration entries of machines not in extra"
+    },
+    {
+     "id": "degrade.bounds",
+     "writes": [
+      "bounds.coverage"
+     ],
+     "reads": [
+      "bounds",
+      "machines"
+     ],
+     "cites": [
+      "serve/envelope.py:1906-1909 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "when": "bounds is a dict",
+     "note": "coverage.machines_read and coverage.machines_total"
+    },
+    {
+     "id": "degrade.why",
+     "writes": [
+      "why"
+     ],
+     "reads": [
+      "why",
+      "arg:extra"
+     ],
+     "cites": [
+      "serve/envelope.py:1914-1915 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+     ],
+     "when": "why is a list",
+     "note": "the entries of the machines in extra dropped"
+    }
+   ],
+   "steps": [
+    "degrade.rows",
+    "degrade.counts",
+    "degrade.readings",
+    "machines",
+    "outcome",
+    "degrade.machines_refused",
+    "degrade.bias",
+    "degrade.not_established",
+    "undecided",
+    "degrade.warnings",
+    "degrade.bounds",
+    "decide",
+    "completion",
+    "degrade.why"
+   ],
+   "step_reads": {
+    "machines": [
+     "machines",
+     "vocabulary",
+     "rows",
+     "a0",
+     "arg:extra"
+    ],
+    "outcome": [
+     "vocabulary",
+     "rows",
+     "machines"
+    ],
+    "undecided": [
+     "not_established",
+     "envelope.profile"
+    ],
+    "decide": [
+     "rows",
+     "machines",
+     "scope_observed",
+     "policy",
+     "bias"
+    ],
+    "completion": [
+     "vocabulary",
+     "machines",
+     "rows",
+     "scope_observed",
+     "not_established",
+     "policy.exit",
+     "completion.snapshot"
+    ]
+   },
+   "step_cites": {
+    "machines": [
+     "serve/envelope.py:1879-1886 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+     "serve/envelope.py:545-550 (machines_block) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+     "serve/envelope.py:589-595 (with_refusal_statuses) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "outcome": [
+     "serve/envelope.py:1887-1889 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "undecided": [
+     "serve/envelope.py:1900 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "decide": [
+     "serve/envelope.py:1910 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ],
+    "completion": [
+     "serve/envelope.py:1911-1913 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ]
+   },
+   "in_place_of": {
+    "the profile's statuses and verdict statuses": "the stored vocabulary (1884-1887)",
+    "arg:collected_at, arg:loaded": "the stored completion.snapshot's collected_at and loaded_state (1912-1913)"
+   },
+   "guard": {
+    "steps": [
+     "degrade.bias",
+     "degrade.not_established",
+     "undecided",
+     "degrade.warnings",
+     "degrade.bounds"
+    ],
+    "when": "bias is a dict",
+    "cites": [
+     "serve/envelope.py:1893 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ]
+   },
+   "dirty": [
+    "rows",
+    "counts",
+    "readings",
+    "machines",
+    "outcome",
+    "machines_refused",
+    "bias.prove_unproven",
+    "not_established",
+    "undecided_by_cause",
+    "warnings",
+    "bounds.coverage",
+    "colour",
+    "policy.exit",
+    "policy.reason",
+    "completion",
+    "why"
+   ],
+   "preserved": [
+    "schema",
+    "check_id",
+    "profile",
+    "profile_version",
+    "profile_sha256",
+    "checker",
+    "engine",
+    "input",
+    "charged",
+    "a0",
+    "vocabulary",
+    "scope_notes",
+    "not_observed_lines",
+    "observed_facts",
+    "declaration",
+    "scope_observed",
+    "consequences",
+    "obligation_words",
+    "machine_words",
+    "flags",
+    "requirements"
+   ],
+   "within": {
+    "readings": "every machine key not in extra",
+    "warnings": "every declared_ignored entry, and every dynamic_registration entry of a machine not in extra",
+    "completion.snapshot": "collected_at and loaded_state",
+    "bias": "every key but prove_unproven",
+    "bounds": "every key but coverage.machines_read and coverage.machines_total",
+    "policy": "fail_on and allow_partial"
+   },
+   "never": [
+    "a reading of an unaffected machine",
+    "a declared_ignored warning",
+    "a snapshot field"
+   ],
+   "never_names": "P17",
+   "caller": {
+    "function": "dumps_or_degrade",
+    "role": "a caller, not a step: chooses the machines whose rows or reading block cannot be serialised and the reason",
+    "reason": "server_fault: the server could not serialise the readings of this machine",
+    "cites": [
+     "serve/envelope.py:1965-1984 (dumps_or_degrade) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+    ]
+   },
+   "note": "the result is a copy of the stored envelope (1872)",
+   "cites": [
+    "serve/envelope.py:1867-1916 (refuse_machines) at 668d7a3e3b6b06436abfd831dba606ce0061f5c2"
+   ]
+  }
+ ]
+}

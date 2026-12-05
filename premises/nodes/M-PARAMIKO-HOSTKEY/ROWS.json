@@ -1,0 +1,200 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-PARAMIKO-HOSTKEY",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "5.1.0",
+   "row": {
+    "alias": "P-LIB-PARAMIKO-HOSTKEY-5-1-0",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "239b5f9b2a53006cd54f83cf8495ee742083708ead947882c8dd2786de79f39b"
+    },
+    "id": "1b8fad4a5b7f5ce92dbcb09d3b6a6621a06765d222d00601b6a343a50b0bd2eb",
+    "proof": null,
+    "scope": "library/pypi/paramiko",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call `connect(hostname, port, ...)` on an `SSHClient` that reaches the host-key block: the call passes a `sock` that counts as true, so no socket is opened, a `username`, and an `auth_strategy` object; it leaves `timeout` at None; and the statements that build and set up the transport returned. `hostname` is a str of class exactly `str`, taken as its code points, and `port` is an int of class exactly `int`, not below zero. Each store's answer for the lookup name (it returned, or it raised), the transport's preferred host-key types, the transport's answers to the assignment of those types, to the key exchange and to the call for the server's key, the answer of the comparison of a stored key with the server's, and the policy's answer are taken as given. The call of `get_security_options`, each read of `key_types`, each call of `get_name` on a stored key or on the server's key, and the comparison return: the statement speaks of no call in which one of them raises. The statement speaks of no call in which two of the reads of `key_types` that the block makes give different values. A store's `get` returns None or a view over its matched entries, which is never empty and each of whose entries holds a key, or it raises; every stored key and the server's key is an instance of `PKey` whose class defines neither `__eq__` nor `__ne__` of its own, and whose `get_name` returns a str and gives the same answer each time it is called. `BadHostKeyException` is the library's class of that name, a subclass of `SSHException`, which is a subclass of `Exception`. Clauses 1 to 13 stand in the order the call runs them; each of clauses 2 to 13 speaks only of a call that no earlier clause has ended; a call the block does not end goes on to the statements after it, and the statement says nothing of what the call does there. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The lookup name is `hostname` itself when `port` equals 22, the value of `SSH_PORT`, and otherwise the text made of `[`, `hostname`, `]:` and the port in decimal. C2. The system store is asked first, as `self._system_host_keys.get` on the lookup name, and an exception from that call leaves the call unchanged. C3. The local store is asked, as `self._host_keys.get` on the same name, only when the system store's answer is None, and an exception from that call leaves the call unchanged. C4. The view the call goes on with is the system store's answer when that is not None, else the local store's, and there is none when both are None. C5. With a view, its first key type is the name of the key of its first matched entry, and the transport's preferred host-key types are read through `t.get_security_options().key_types` before the assignment, the key exchange and the call for the server's key are asked: the block reads that property once, in building the new list, where the first type is not `ssh-rsa`, and where it is `ssh-rsa` twice, in the test for `rsa-sha2-512` and in building the new list where `rsa-sha2-512` is among the types read, twice, in the tests for `rsa-sha2-512` and for `rsa-sha2-256`, where neither replacement is, or three times, in the two tests and in building the new list, where only `rsa-sha2-256` is, and nothing in the block changes it between the reads, the assignment coming after the last. C6. When that first type is `ssh-rsa` it is replaced by `rsa-sha2-512` when that is among the preferred types, else by `rsa-sha2-256` when that is, and when neither is, a bare `Exception` is raised with the block's own message, before the key exchange. C7. The transport is then given as its preferred types the list made of that type followed by every preferred type not equal to it, in their order, and an exception from that assignment leaves the call unchanged. C8. With no view, or with a view after clause 7, the key exchange `t.start_client(timeout=timeout)` is asked, its one argument being None, as clause 0 leaves `timeout`, and an exception from it leaves the call unchanged. C9. The call for the server's key `t.get_remote_server_key()` is asked next, and an exception from it leaves the call unchanged. C10. With no view, the policy's `missing_host_key` is asked with the client, the lookup name and the server's key, an exception from it leaves the call unchanged, and when it returns the call goes on past the block. C11. With a view, the stored key the call compares is the key of the first matched entry whose key's name equals the name `get_name` gives for the server's key, and there is none when no matched entry's key has that name. C12. When there is no such stored key, `BadHostKeyException` is raised with `hostname`, the server's key and, as the expected key, the key of the first matched entry, since `None != server_key` is true for a server's key that is a `PKey`. C13. Otherwise `our_key != server_key` is asked of the stored key and the server's key: when it is true `BadHostKeyException` is raised with `hostname`, the server's key and the stored key as the expected key, and when it is false the call goes on past the block, the policy not being asked.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "216-236"
+    },
+    {
+     "clause": "C0",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "352-352"
+    },
+    {
+     "clause": "C0",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "389-403"
+    },
+    {
+     "clause": "C0",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "462-467"
+    },
+    {
+     "clause": "C0",
+     "file": "paramiko-5.1.0/paramiko/hostkeys.py",
+     "sha256": "fbba647086a7a77af3621b5f9e0f3804deb670fc6ce2f14cc15b4f03f0072cc7",
+     "lines": "186-188"
+    },
+    {
+     "clause": "C0",
+     "file": "paramiko-5.1.0/paramiko/ssh_exception.py",
+     "sha256": "0246352ab0e7c142109bef70f29622eb7423f63b95285e6db1ba21a09571eab0",
+     "lines": "22-27"
+    },
+    {
+     "clause": "C0",
+     "file": "paramiko-5.1.0/paramiko/ssh_exception.py",
+     "sha256": "0246352ab0e7c142109bef70f29622eb7423f63b95285e6db1ba21a09571eab0",
+     "lines": "115-130"
+    },
+    {
+     "clause": "C1",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "405-408"
+    },
+    {
+     "clause": "C1",
+     "file": "paramiko-5.1.0/paramiko/config.py",
+     "sha256": "f6e215032a5e0b91338a656bd518ac9a5533bbcb2d8991382128199e882bf975",
+     "lines": "42-42"
+    },
+    {
+     "clause": "C2",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "409-411"
+    },
+    {
+     "clause": "C3",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "412-418"
+    },
+    {
+     "clause": "C4",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "409-419"
+    },
+    {
+     "clause": "C5",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "419-441"
+    },
+    {
+     "clause": "C5",
+     "file": "paramiko-5.1.0/paramiko/hostkeys.py",
+     "sha256": "fbba647086a7a77af3621b5f9e0f3804deb670fc6ce2f14cc15b4f03f0072cc7",
+     "lines": "175-180"
+    },
+    {
+     "clause": "C6",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "430-439"
+    },
+    {
+     "clause": "C7",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "440-441"
+    },
+    {
+     "clause": "C8",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "443-443"
+    },
+    {
+     "clause": "C9",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "445-445"
+    },
+    {
+     "clause": "C10",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "446-450"
+    },
+    {
+     "clause": "C11",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "451-456"
+    },
+    {
+     "clause": "C11",
+     "file": "paramiko-5.1.0/paramiko/hostkeys.py",
+     "sha256": "fbba647086a7a77af3621b5f9e0f3804deb670fc6ce2f14cc15b4f03f0072cc7",
+     "lines": "155-159"
+    },
+    {
+     "clause": "C12",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "457-460"
+    },
+    {
+     "clause": "C12",
+     "file": "paramiko-5.1.0/paramiko/pkey.py",
+     "sha256": "e4fab624de858065ce25a8f85337c44cd84a8af3c2149775b11159eda7736df7",
+     "lines": "322-323"
+    },
+    {
+     "clause": "C12",
+     "file": "paramiko-5.1.0/paramiko/hostkeys.py",
+     "sha256": "fbba647086a7a77af3621b5f9e0f3804deb670fc6ce2f14cc15b4f03f0072cc7",
+     "lines": "140-142"
+    },
+    {
+     "clause": "C12",
+     "file": "paramiko-5.1.0/paramiko/hostkeys.py",
+     "sha256": "fbba647086a7a77af3621b5f9e0f3804deb670fc6ce2f14cc15b4f03f0072cc7",
+     "lines": "155-159"
+    },
+    {
+     "clause": "C12",
+     "file": "paramiko-5.1.0/paramiko/hostkeys.py",
+     "sha256": "fbba647086a7a77af3621b5f9e0f3804deb670fc6ce2f14cc15b4f03f0072cc7",
+     "lines": "175-180"
+    },
+    {
+     "clause": "C12",
+     "file": "paramiko-5.1.0/paramiko/ssh_exception.py",
+     "sha256": "0246352ab0e7c142109bef70f29622eb7423f63b95285e6db1ba21a09571eab0",
+     "lines": "115-130"
+    },
+    {
+     "clause": "C13",
+     "file": "paramiko-5.1.0/paramiko/client.py",
+     "sha256": "d2ec094ad635ad2c8d0274afa02c3e913ef199d60fef3dab1eb2187b3c034cc7",
+     "lines": "457-460"
+    },
+    {
+     "clause": "C13",
+     "file": "paramiko-5.1.0/paramiko/ssh_exception.py",
+     "sha256": "0246352ab0e7c142109bef70f29622eb7423f63b95285e6db1ba21a09571eab0",
+     "lines": "115-130"
+    }
+   ]
+  }
+ ]
+}

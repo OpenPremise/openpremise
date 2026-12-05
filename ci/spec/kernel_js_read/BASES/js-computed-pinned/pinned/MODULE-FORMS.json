@@ -1,0 +1,88 @@
+{
+ "table": "MODULE-FORMS",
+ "about": "The finders' kinds for a .js file's module form, read on the file's SCRIPT record (its first record), each kind by its NAME and turned into its number at setup through the pinned copy's own kinds table (a name that table does not hold is a setup fault), with the node member that carries the distinction. A sure form counts only at the top level: a node with no function-like node (FunctionDeclaration, FunctionExpression, ArrowFunction, MethodDeclaration, Constructor, GetAccessor, SetAccessor) between it and the SourceFile; an export modifier counts on ANY statement directly under the SourceFile, whatever its kind; an import MetaProperty is a RETRY form at ANY depth, the top level included, until a read of the engine shows its refusal is at parse; a wrapper name counts where it is ANY binding identifier of a top-level declaration's name, at any depth of an object or array pattern (ObjectBindingPattern, ArrayBindingPattern, each BindingElement's own name, never its property name or its initializer). SURE forms are refused outright as a script by Node; RETRY forms are found by Node's second compile, whose outcome is the engine's at that release. The unsafe direction is a kind wrongly SURE: a retry form read as sure decides module where Node may run a script. Evidence: the frozen program's documents of planted files at compiler 6.0.3. THE NAME ESCAPE, ONCE FOR EVERY NAME ANY FINDER COMPARES (the wrapper names below and await among them): the compiler keeps an identifier's name in its member escapedText, and it adds ONE underscore in front of any name that begins with two underscores, so __dirname stands in a document as ___dirname and __filename as ___filename. The name a finder compares is that member's text with the added underscore removed: a text of three or more leading underscores loses exactly one; any other text is compared as written. A source that writes ___dirname (three underscores) stands as ____dirname and reads back ___dirname, which is no wrapper name. The five wrapper names require, module, exports, __dirname and __filename are compared with the closed list below only after this.",
+ "source": {
+  "file": "v24.22.3-packages.md",
+  "tag": "v24.22.3",
+  "sha256": "570b57686b4b1fcf196f178478da5102979ed1b3dd22abf00540dd2f05231cac",
+  "section": "Syntax detection: ES module syntax is import statements (not import() expressions), export statements, import.meta references, await at the top level of a module, lexical redeclarations of the CommonJS wrapper variables"
+ },
+ "sure": [
+  {
+   "name": "ImportDeclaration",
+   "carrier": "kind alone (a type-only import is the ImportClause's isTypeOnly true; in a .js file the parser keeps it, and the form counts whatever the flag)",
+   "why": "an import statement: Node's first form, refused outright as CommonJS; an import() call is a CallExpression and is not this kind"
+  },
+  {
+   "name": "ImportEqualsDeclaration",
+   "carrier": "kind alone (its own isTypeOnly)",
+   "why": "import x = require(...) is not script text: it is TypeScript's import statement form, and a .js file holding it is refused as CommonJS as an import statement is; read only on .js files Node detects"
+  },
+  {
+   "name": "ExportDeclaration",
+   "carrier": "kind alone (its own isTypeOnly)",
+   "why": "an export statement (export { }, export * from): Node's second form"
+  },
+  {
+   "name": "ExportAssignment",
+   "carrier": "kind alone (isExportEquals true for export =, absent for export default)",
+   "why": "export default and export = are export statements: Node's second form"
+  },
+  {
+   "name": "ExportKeyword",
+   "carrier": "an ExportKeyword in the modifiers of ANY statement directly under the SourceFile, whatever the statement's kind (a VariableStatement, a ClassDeclaration, a FunctionDeclaration, and every other kind)",
+   "why": "an export modifier on a top-level statement is an export statement: Node's second form; the form is named by this kind"
+  }
+ ],
+ "retry": [
+  {
+   "name": "MetaProperty",
+   "carrier": "the extra keywordToken equal to the ImportKeyword kind; new.target is the same kind with NewKeyword and is no form",
+   "why": "an import.meta reference at ANY depth, a function body included, is never neither: it is a retry form until a read of the engine shows its refusal is at parse (then sure)"
+  },
+  {
+   "name": "AwaitExpression",
+   "carrier": "kind alone, at the top level",
+   "why": "await at the top level, read WIDE: the script record holds an AwaitExpression with no diagnostic, and Node finds it only by a second compile"
+  },
+  {
+   "name": "ForOfStatement",
+   "carrier": "its member awaitModifier (an AwaitKeyword node) present, at the top level",
+   "why": "for await at the top level: a top-level await"
+  },
+  {
+   "name": "VariableDeclarationList",
+   "carrier": "its flags holding AwaitUsing (the node flag value 6: Const and Using), at the top level",
+   "why": "await using at the top level: a top-level await; the script record parses it with no diagnostic"
+  },
+  {
+   "name": "Identifier",
+   "carrier": "its name (its escapedText, the escape undone) equal to await, at the top level, wherever it stands (a binding name, a callee, an operand)",
+   "why": "await used as a plain name is valid script text (var await = 1; await(1) is a VariableDeclaration named await and a CallExpression whose callee is that Identifier): Node's retry compiles it as a module, where it is not valid, and what the engine does then is the release's; read wide, so it is a retry form, never sure and never neither"
+  },
+  {
+   "name": "VariableDeclarationList",
+   "carrier": "its flags' block-scoped bits not zero (Let 1, Const 2, Using 4, AwaitUsing 6: a let, const, using or await using list), at the top level, ANY binding identifier of a declaration's name, at any depth of an object or array pattern, whose name (after the escape is undone) is require, module, exports, __dirname or __filename",
+   "why": "a top-level let or const binding a CommonJS wrapper name: Node's fifth form, found by the retry"
+  },
+  {
+   "name": "ClassDeclaration",
+   "carrier": "its member name an Identifier whose name (after the escape is undone) is require, module, exports, __dirname or __filename, at the top level",
+   "why": "a top-level class binding a CommonJS wrapper name: Node's fifth form"
+  }
+ ],
+ "wrapper_names": [
+  "require",
+  "module",
+  "exports",
+  "__dirname",
+  "__filename"
+ ],
+ "annex_b": [
+  {
+   "name": "BinaryExpression",
+   "carrier": "BY POSITIONS ALONE, wherever the nodes hang in the record: a LessThanToken node (kind 30) that is a BinaryExpression's operatorToken, starting at offset o, and ANY PrefixUnaryExpression whose extra operator is ExclamationToken (54) starting at o+1 whose operand is a PrefixUnaryExpression with operator MinusMinusToken (47) starting at o+2: the bytes <!-- at o. An operator binding tighter than less-than hides the ! under it (1 <!--y * 2), so the ! is not asked to be the less-than's right; a shift (<<) is another token and never fires",
+   "why": "under a script goal Annex B reads <!-- as the start of a comment to the end of the line; the compiler's record reads a less-than, a not and a decrement, so the two trees differ"
+  }
+ ]
+}

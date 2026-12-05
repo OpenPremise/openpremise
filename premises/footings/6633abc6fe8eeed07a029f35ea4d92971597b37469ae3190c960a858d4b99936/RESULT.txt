@@ -1,0 +1,181 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing loads-empty-object ==
+RETURNED ('dict', [], {})
+RETURNED ('dict', [], {})
+== end of listing ==
+== expected loads-empty-object ==
+stood | RETURNED ('dict', [], {})
+stood | RETURNED ('dict', [], {})
+== end of expected ==
+== listing loads-nested-objects-and-arrays ==
+RETURNED ('dict', ['str'], {'a': {'b': [1, {'c': []}]}, 'd': [[2, 's']]})
+RETURNED ['dict', 'int', 'key:str', 'list', 'str']
+== end of listing ==
+== expected loads-nested-objects-and-arrays ==
+stood | RETURNED ('dict', ['str'], {'a': {'b': [1, {'c': []}]}, 'd': [[2, 's']]})
+stood | RETURNED ['dict', 'int', 'key:str', 'list', 'str']
+== end of expected ==
+== listing loads-each-kind-of-value ==
+RETURNED ('dict', ['str'], {'o': {}, 'a': [], 's': 'x', 'i': 12, 'f': 2.5, 'e': 100.0, 'p': 15.0, 'z': 0.0, 't': True, 'g': False, 'n': None})
+RETURNED ['dict', 'list', 'str', 'int', 'float', 'float', 'float', 'float', 'bool', 'bool', 'NoneType']
+RETURNED (True, True, True)
+== end of listing ==
+== expected loads-each-kind-of-value ==
+stood | RETURNED ('dict', ['str'], {'o': {}, 'a': [], 's': 'x', 'i': 12, 'f': 2.5, 'e': 100.0, 'p': 15.0, 'z': 0.0, 't': True, 'g': False, 'n': None})
+stood | RETURNED ['dict', 'list', 'str', 'int', 'float', 'float', 'float', 'float', 'bool', 'bool', 'NoneType']
+stood | RETURNED (True, True, True)
+== end of expected ==
+== listing loads-name-written-twice ==
+RETURNED ('dict', ['str'], {'k': 2})
+RETURNED ('dict', ['str'], {'k': 'last', 'j': 3})
+RETURNED ('dict', ['str'], {'m': {'k': None}})
+== end of listing ==
+== expected loads-name-written-twice ==
+stood | RETURNED ('dict', ['str'], {'k': 2})
+stood | RETURNED ('dict', ['str'], {'k': 'last', 'j': 3})
+stood | RETURNED ('dict', ['str'], {'m': {'k': None}})
+== end of expected ==
+== listing loads-top-level-array-string-number ==
+RETURNED ('list', [1, 'a'])
+RETURNED ('list', [])
+RETURNED ('str', 'abc')
+RETURNED ('int', 12)
+RETURNED ('int', 0)
+RETURNED ('float', 2.5)
+RETURNED ('float', 0.0)
+RETURNED ('bool', True)
+RETURNED ('bool', False)
+RETURNED ('NoneType', None)
+== end of listing ==
+== expected loads-top-level-array-string-number ==
+stood | RETURNED ('list', [1, 'a'])
+stood | RETURNED ('list', [])
+stood | RETURNED ('str', 'abc')
+stood | RETURNED ('int', 12)
+stood | RETURNED ('int', 0)
+stood | RETURNED ('float', 2.5)
+stood | RETURNED ('float', 0.0)
+stood | RETURNED ('bool', True)
+stood | RETURNED ('bool', False)
+stood | RETURNED ('NoneType', None)
+== end of expected ==
+== listing loads-not-json-empty-text ==
+RAISED JSONDecodeError
+RETURNED ('under ValueError', 'JSONDecodeError')
+== end of listing ==
+== expected loads-not-json-empty-text ==
+stood | RAISED JSONDecodeError
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+== end of expected ==
+== listing loads-not-json-cut-off-object ==
+RAISED JSONDecodeError
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+== end of listing ==
+== expected loads-not-json-cut-off-object ==
+stood | RAISED JSONDecodeError
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+== end of expected ==
+== listing loads-not-json-single-quote ==
+RAISED JSONDecodeError
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+== end of listing ==
+== expected loads-not-json-single-quote ==
+stood | RAISED JSONDecodeError
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+stood | RETURNED ('under ValueError', 'JSONDecodeError')
+== end of expected ==
+== listing dumps-empty-dict ==
+RETURNED ('str', 2, '{}')
+RETURNED ('str', 2, '{}')
+RETURNED '{}'
+== end of listing ==
+== expected dumps-empty-dict ==
+stood | RETURNED ('str', 2, '{}')
+stood | RETURNED ('str', 2, '{}')
+stood | RETURNED '{}'
+== end of expected ==
+== listing dumps-str-keys-out-of-order ==
+RETURNED '{"b":1,"a":"p, q: r","c":[1,2,null],"B":true}'
+RETURNED '{"B":true,"a":"p, q: r","b":1,"c":[1,2,null]}'
+RETURNED '{"a10":0,"a2":0,"b":false}'
+== end of listing ==
+== expected dumps-str-keys-out-of-order ==
+stood | RETURNED '{"b":1,"a":"p, q: r","c":[1,2,null],"B":true}'
+stood | RETURNED '{"B":true,"a":"p, q: r","b":1,"c":[1,2,null]}'
+stood | RETURNED '{"a10":0,"a2":0,"b":false}'
+== end of expected ==
+== listing dumps-nested-dict ==
+RETURNED '{"z":{"y":1,"x":{"b":2,"a":3}},"m":[{"q":1,"p":2}],"e":{}}'
+RETURNED '{"e":{},"m":[{"p":2,"q":1}],"z":{"x":{"a":3,"b":2},"y":1}}'
+== end of listing ==
+== expected dumps-nested-dict ==
+stood | RETURNED '{"z":{"y":1,"x":{"b":2,"a":3}},"m":[{"q":1,"p":2}],"e":{}}'
+stood | RETURNED '{"e":{},"m":[{"p":2,"q":1}],"z":{"x":{"a":3,"b":2},"y":1}}'
+== end of expected ==
+== listing dumps-character-outside-ascii-in-a-value ==
+RETURNED '{"j":"a\\u4e2db","k":"\\u00e9"}'
+RETURNED (True, 29)
+RETURNED '{"k":"\\u00e9","j":"a\\u4e2db"}'
+RETURNED (True, 29)
+== end of listing ==
+== expected dumps-character-outside-ascii-in-a-value ==
+stood | RETURNED '{"j":"a\\u4e2db","k":"\\u00e9"}'
+stood | RETURNED (True, 29)
+stood | RETURNED '{"k":"\\u00e9","j":"a\\u4e2db"}'
+stood | RETURNED (True, 29)
+== end of expected ==
+== listing dumps-tuple-key-and-bytes-key ==
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+== end of listing ==
+== expected dumps-tuple-key-and-bytes-key ==
+stood | RAISED TypeError
+stood | RAISED TypeError
+stood | RAISED TypeError
+stood | RAISED TypeError
+stood | RAISED TypeError
+stood | RAISED TypeError
+== end of expected ==
+== listing dumps-str-and-int-keys-together ==
+RAISED TypeError
+RAISED TypeError
+RETURNED '{"a":1,"2":"b"}'
+== end of listing ==
+== expected dumps-str-and-int-keys-together ==
+stood | RAISED TypeError
+stood | RAISED TypeError
+stood | RETURNED '{"a":1,"2":"b"}'
+== end of expected ==
+== listing dumps-int-keys-alone-sorted ==
+RETURNED '{"1":"c","2":"b","10":"a"}'
+== end of listing ==
+== expected dumps-int-keys-alone-sorted ==
+stood | RETURNED '{"1":"c","2":"b","10":"a"}'
+== end of expected ==
+== listing dumps-keys-int-bool-none-float ==
+RETURNED '{"7":"a","true":"b","false":"c","null":"d","-3":"e"}'
+RETURNED '{"0":"z"}'
+RETURNED '{"2.5":"x"}'
+== end of listing ==
+== expected dumps-keys-int-bool-none-float ==
+stood | RETURNED '{"7":"a","true":"b","false":"c","null":"d","-3":"e"}'
+stood | RETURNED '{"0":"z"}'
+stood | RETURNED '{"2.5":"x"}'
+== end of expected ==
+cases 16 expected 57 as_expected 57 lines_more 0

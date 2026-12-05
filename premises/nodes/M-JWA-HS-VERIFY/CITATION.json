@@ -1,0 +1,696 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-JWA-HS-VERIFY",
+ "lean": {
+  "file": "grammar/JwaHsVerify.lean",
+  "module": "grammar.JwaHsVerify",
+  "namespace": "Assure.JwaHsVerify",
+  "sha256": "27b1ade900dbe361ffa694e5c422168bfab99e3032c9ab135d3df4f679cdc9e3",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "npm",
+  "package": "jwa"
+ },
+ "surface": "the `verify` function of the object that the package's exported function `jwa(algorithm)` returns for a name of its HS family: the HMAC verifier that `createHmacVerifier(bits)` builds",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `verify(thing, signature, key)` of the function that `createHmacVerifier(bits)` returns, where `key` stands for the third parameter, which the source names `secret`, and `bits` is one of the texts `256`, `384` and `512`. Two facts of the environment are fixed when the file is loaded: whether `typeof crypto.createPublicKey` is `'function'`, which is the key-object flag and an input of the statement, and that the `crypto` module has a property named `timingSafeEqual`, which the statement assumes. `thing` is bytes (a value for which `Buffer.isBuffer` is true), a text (a primitive string, read as its UTF-16 code units) or any other value. `signature` is a text. The key is of one of five kinds, told apart in this order: bytes; a text; a value that is neither and whose `typeof` is not `'object'`; null; or another object, of which two facts are read, whether its `type` property is strictly equal to the text `secret`, and whether the `typeof` of its `export` property is `'function'`. Which kind a value is, is what `Buffer.isBuffer` and `typeof` answer for it, and the statement takes it that `Buffer.isBuffer` returns for the key and for `thing` and that each of the two property reads of another object returns. What `JSON.stringify` returns, a text or the value undefined, or throws, what the HMAC chain returns or throws, the bytes `Buffer.from` builds for a text and what `crypto.timingSafeEqual` returns are taken as given, as is that `util.format` returns a template that holds no percent sign unchanged. No cited line holds a `try` statement, so whatever one of these calls throws leaves `verify`. `Buffer.from` gives one text one answer at both of its calls. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "`verify` first builds the HMAC signer for `bits` and calls it with `thing` and the key, and the signer first runs the key check `checkIsSecretKey`, which a key that is bytes or a text passes whatever its content and whatever the flag."
+  },
+  {
+   "clause": "C2",
+   "text": "For a key of any other kind with the flag false, the key check throws a `TypeError` whose message is the template as first set, `secret must be a string or buffer`, to which nothing is appended while the flag is false, whatever `thing` and `signature` are."
+  },
+  {
+   "clause": "C3",
+   "text": "With the flag true, a key that is neither bytes nor a text and whose `typeof` is not `'object'` makes the key check throw a `TypeError` whose message is the template `secret must be a string or buffer` with the text `or a KeyObject` appended directly after it, an append made once when the file is loaded and only when the flag is true."
+  },
+  {
+   "clause": "C4",
+   "text": "With the flag true, a null key passes the `typeof` test, and the read of its `type` property then throws the engine's own `TypeError`, whose message is not in the release file."
+  },
+  {
+   "clause": "C5",
+   "text": "With the flag true, another object whose `type` property is not strictly equal to the text `secret` makes the key check throw the `TypeError` of clause 3."
+  },
+  {
+   "clause": "C6",
+   "text": "With the flag true, another object whose `type` is strictly equal to the text `secret` makes the key check throw the `TypeError` of clause 3 when the `typeof` of its `export` property is not `'function'`, and passes the key check otherwise."
+  },
+  {
+   "clause": "C7",
+   "text": "After the key check has passed, `thing` is kept as it is when it is bytes or a text, and is otherwise replaced by what `JSON.stringify` returns for it."
+  },
+  {
+   "clause": "C8",
+   "text": "When `JSON.stringify` throws, what it threw leaves `verify` and the HMAC chain is not called."
+  },
+  {
+   "clause": "C9",
+   "text": "The HMAC chain is then called as `crypto.createHmac('sha' + bits, secret)` with the key exactly as given, then `update` with the value of clause 7, the value undefined included, then `digest('base64')`, in that order, and what the first of the three to throw throws leaves `verify` with the later ones not called."
+  },
+  {
+   "clause": "C10",
+   "text": "When the chain returns a text, the computed text is that text with every code unit 61 (`=`) removed, then every code unit 43 (`+`) replaced by 45 (`-`), then every code unit 47 (`/`) replaced by 95 (`_`), every other code unit kept and the order unchanged."
+  },
+  {
+   "clause": "C11",
+   "text": "`verify` then builds `Buffer.from(signature)` and after it `Buffer.from` of the computed text, each with no encoding argument, and returns false without calling `crypto.timingSafeEqual` when the byte counts of the two differ."
+  },
+  {
+   "clause": "C12",
+   "text": "When the two byte counts are equal, `verify` returns what `crypto.timingSafeEqual` returns for the two byte sequences, the signature's first."
+  }
+ ],
+ "releases": [
+  {
+   "release": "2.0.1",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/jwa/-/jwa-2.0.1.tgz",
+    "sha256": "c8bc0cf9fbbdc9d2f1b6f3f97ab9c1f70130eec6b153f29fd69baa5a6aa8341d",
+    "registry_digest": "sha512-hRF04fqJIP8Abbkq5NKGN0Bbr3JxlQ+qhZufXVr0DvujKy93ZCbXZMHDL4EOtodSbCWxOqR8MS1tXA5hwqCXDg=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "152-157"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-11"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "138-138"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "1-4"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "154-154"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "127-129"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "63-70"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "72-74"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "76-78"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "76-76"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "80-82"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "84-87"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "117-125"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "123-123"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C9",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "131-132"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "133-133"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "89-94"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "155-155"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "138-141"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "143-143"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "44700c7211635c48bafc0048c080d5c3d44eb3186a57db987e5f00370b3f68b4",
+     "lines": "155-155"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  },
+  {
+   "release": "1.4.2",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/jwa/-/jwa-1.4.2.tgz",
+    "sha256": "231abed0583cc9a78a7184a61af4cee86bade0d0a6ac4d70718c815a91ef5c3c",
+    "registry_digest": "sha512-eeH5JO+21J78qMvTIDdBXidBd6nG2kZjg5Ohz/1fpa28Z4CcsWUzJ1ZZyFq/3z3N17aZy+ZuBoHljASbL1WfOw=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "152-157"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-11"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "138-138"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "1-4"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "154-154"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "127-129"
+    },
+    {
+     "clause": "C1",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "63-70"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "72-74"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C2",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "76-78"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C3",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "76-76"
+    },
+    {
+     "clause": "C4",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "80-82"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C5",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "84-87"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "7-7"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "11-15"
+    },
+    {
+     "clause": "C6",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C7",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "117-125"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "123-123"
+    },
+    {
+     "clause": "C8",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "130-130"
+    },
+    {
+     "clause": "C9",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "131-132"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "133-133"
+    },
+    {
+     "clause": "C10",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "89-94"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "155-155"
+    },
+    {
+     "clause": "C11",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "138-141"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "143-143"
+    },
+    {
+     "clause": "C12",
+     "file": "package/index.js",
+     "sha256": "8b51949114a92cdc8fac5b3cd14c7d6ade0c4a676791c2cffd922e7739933b82",
+     "lines": "155-155"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.JwaHsVerify.Verifies",
+  "function": "Assure.JwaHsVerify.verify",
+  "join": "Assure.JwaHsVerify.verify_iff",
+  "domain": "Assure.JwaHsVerify.inDomain",
+  "asked": "Assure.JwaHsVerify.verifyAsked",
+  "asked_sound": "Assure.JwaHsVerify.verifyAsked_sound",
+  "asked_total": "Assure.JwaHsVerify.verifyAsked_total",
+  "entry": "Assure.JwaHsVerify.verifyRun",
+  "entry_sound": "Assure.JwaHsVerify.verifyRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "`JSON.stringify` (the parameter `stringify`): for which values it returns a text, for which the value undefined and for which it throws, and what the text is; the kind of the value does not fix the answer, since an object's own `toJSON` is called first.",
+   "work": "A node for the engine's JSON serialisation over a model of JavaScript values, or a drawn case set by kind of value."
+  },
+  {
+   "what": "The HMAC chain (the parameter `hmac`): that the text it returns is the standard base64 text, with padding, of the HMAC of the value's bytes under the key with SHA-256, SHA-384 or SHA-512; how a text key and a text value become bytes; and for which keys and values one of its three calls throws, the value undefined and an object that passes the key check and is no key object of Node.js's among them.",
+   "work": "An HMAC node over the tree's M-SHA256, with nodes for SHA-384 and SHA-512 and the tree's base64 model for the text, composed with this one by a theorem that puts its function in this parameter's place; a cited reading of a pinned Node.js release for the conversions and the refusals."
+  },
+  {
+   "what": "Which of the chain's three calls threw: `chainThrew` is one outcome for all three, though a caller can tell them apart by the value thrown, and the statement names no input for which `digest` throws, so that part of clause 9 is read from the text alone.",
+   "work": "An answer of the chain for each of its calls, with a case for each throw a pinned Node.js release can produce."
+  },
+  {
+   "what": "`Buffer.isBuffer`: for which values it answers true, and that it returns for every key and every `thing`; the kind of a key and of a `thing` is an input of the model, so the test's answer is no parameter, and a value for which the call itself throws (a proxy that refuses to give its prototype is a candidate) has no kind and no place in the model's input types: for such a key the throw leaves `verify` at the key check's first test (`index.js` line 64), before the flag is read, and for such a `thing` at the normalisation (line 118), after the key check has passed and before `JSON.stringify` is called, and the outcome type has no constructor for either.",
+   "work": "A cited reading of a pinned safe-buffer release and of a pinned Node.js release; an input kind and an outcome for the throw, with cases."
+  },
+  {
+   "what": "`Buffer.from` on a text (the parameter `bufText`): that the bytes are the text's UTF-8 encoding, what is written for a surrogate with no partner, and that the call does not throw for a text.",
+   "work": "The tree's M-UTF8 composed here, with a cited reading of a pinned safe-buffer release and of a pinned Node.js release for an unpaired surrogate; `true_only_on_urlForm` writes the one property it needs as a hypothesis."
+  },
+  {
+   "what": "Which `Buffer` the first line of the file binds: the package declares the range `^5.0.1` for the safe-buffer package (`package.json` line 12, the same text in both releases), and no release of that package is among the inputs, so whether `Buffer.isBuffer` and `Buffer.from` are Node.js's own functions or that package's is not read here; the statement takes each as the one the loaded release hands back, and a run speaks for the one safe-buffer release it loads.",
+   "work": "A cited reading of a pinned safe-buffer release beside a pinned Node.js release; a run at another release of the range."
+  },
+  {
+   "what": "`crypto.timingSafeEqual` (the parameter `equal`): that it returns true exactly when the two sequences are equal, that it does not throw for two sequences of equal count, and that its running time does not depend on their content.",
+   "work": "A cited reading of a pinned Node.js release; the timing is outside what a model of the returned value states."
+  },
+  {
+   "what": "The message of each `TypeError` the package builds: the statement gives the template and takes as given that `util.format` returns it unchanged.",
+   "work": "A cited reading of a pinned Node.js release's formatter."
+  },
+  {
+   "what": "The engine's `TypeError` of clause 4: its message is the engine's and the model carries none.",
+   "work": "None in a model; a run can only record it."
+  },
+  {
+   "what": "The engine: `typeof`, strict comparison with a text literal, the read of a property of null, the append to the template when the file is loaded, the building of each error the package throws (`slice` on the arguments, `bind` and `apply` on the formatter, and the global `TypeError` constructor), the joining of the text `sha` with `bits`, the comma expression that orders `update` and `digest`, `replace` with each of the three global patterns, the `in` test for `timingSafeEqual`, the order in which the two arguments of the comparison call are evaluated and the `byteLength` of what `Buffer.from` built are read as the language's definition gives them, and that definition is not among the inputs; so the kinds of clause 0, the class and the message of the errors of clauses 2, 3, 5 and 6, the throw of clause 4, the order of clause 9, the rewriting of clause 10 and the two counts of clause 11 are a reading of the definition and not of the package's text, and a host program that replaces one of these built-ins or its prototype is outside the statement.",
+   "work": "A cited reading of the definition for each."
+  },
+  {
+   "what": "The Node.js release: no file of any Node.js release is among the inputs; what each parameter answers, whether the flag is true and whether the `crypto` module has `timingSafeEqual` belong to the release a run is made on, and no theorem speaks of any release.",
+   "work": "That release pinned by the digest of its publisher's file, with a cited reading of it, and a run on each release line of interest."
+  },
+  {
+   "what": "A `signature` that is not a text (a Buffer, a typed array, an array, another object, a number, null, or the value undefined, which is also what the call gets when the argument is left out): the package makes no test of its kind and first reads it at `index.js` line 155, where it hands it as it is to `Buffer.from`, after the signer's call of line 154 has returned, so the exits of clauses 2 to 6, 8 and 9 are as stated whatever the signature is, and whether `verify` then returns or throws is that call's; the model's signature is a `List Nat`, which holds a text only, so no theorem speaks of such a call; the M-JWS-VERIFY node, proposed beside this one and not in the tree at this base, states that its function hands on the value undefined for a text with fewer than two full stops.",
+   "work": "An input kind for the signature, a parameter for what `Buffer.from` does with a value that is not a text, whose answer is bytes or a throw, an outcome for that throw, and cases, the value undefined among them."
+  },
+  {
+   "what": "The content of a key, and of a `thing` that is neither bytes nor a text: the model names each by an index, so no theorem relates two keys by their bytes.",
+   "work": "Bytes and code units in the key kinds once an HMAC node needs them; the model of JavaScript values named above."
+  },
+  {
+   "what": "An object key whose read of `type` or of `export` throws, or gives another answer at another read (a getter or a proxy that does so): the package reads each at most once (`type` only with the flag true, `export` only after the test of clause 5 has passed), and the model holds two fixed facts; a getter that gives the same answer at every read, as the `type` of a key object that Node.js builds is expected to be, is inside the scope.",
+   "work": "An input kind that carries what each read did."
+  },
+  {
+   "what": "Answers a parameter's type cannot hold: a `JSON.stringify` that returns a value that is neither a text nor undefined, a `digest` call that returns a value that is not a text, a `Buffer.from` that throws for a text, a comparison that returns a value that is not a boolean.",
+   "work": "A cited reading of a pinned Node.js release showing that none occurs, or wider answer types."
+  },
+  {
+   "what": "Clause 10 on a chain text of another shape than standard base64 gives a digest of 32, 48 or 64 bytes (44, 64 or 88 code units of its 64 characters, with one, no or two code units 61 at the end): the theorems cover every text, and a case can hold only a text the real chain gave.",
+   "work": "The HMAC node named above, which would show that the chain gives no other text."
+  },
+  {
+   "what": "An environment whose `crypto` module has no `timingSafeEqual` property: the comparison is then the other function of the conditional (lines 144-150), which loads the buffer-equal-constant-time package at its first call, an exit of `verify` if that fails, and makes no byte-count test of its own.",
+   "work": "A second environment flag, that exit, and that package's function as a parameter or as a node of its own."
+  },
+  {
+   "what": "Which algorithm names reach this verifier and with which `bits`, and that the factory is called with one of the three texts and no other: both are the exported function's name pattern, the one line in which the two releases differ.",
+   "work": "The node for the exported function's choice by name, composed with this one."
+  },
+  {
+   "what": "The signer as an entry point of its own, and the RS, PS, ES and none verifiers of the same file: clauses 1 to 10 are the signer's own steps, read here only as `verify` runs them.",
+   "work": "A model of the signer's entry point and of each other verifier of the file, each with its own statement and run."
+  },
+  {
+   "what": "Callers of this function in other packages.",
+   "work": "A model of each calling function, with its own statement and run, composed with this one on the inputs both domains hold."
+  },
+  {
+   "what": "A `thing` that is bytes above 4096 bytes: the theorems hold at every size, and the bound is where agreement with the library is claimed; it bounds the cost of the kernel's replay of one case, in which the bytes stand in a row of the chain's table, and it is the same figure as for a text.",
+   "work": "A run and a kernel replay at larger sizes."
+  },
+  {
+   "what": "A `thing` that is a text above 4096 code units: the theorems hold at every length, and the bound is where agreement with the library is claimed; 4096 code units is the longest secured input that the M-JWS-VERIFY node, proposed beside this one and not in the tree at this base, hands this function inside its own domain.",
+   "work": "A run and a kernel replay at larger sizes."
+  },
+  {
+   "what": "A `thing` that is a text holding a natural of 65536 or more: it is the code units of no JavaScript string.",
+   "work": "None: the Lean type is wider than the texts."
+  },
+  {
+   "what": "A `thing` of another kind with an index of 256 or more: the index is a label inside its case and carries no content, so the bound leaves out no value.",
+   "work": "None: a larger index names no other kind of value."
+  },
+  {
+   "what": "A signature above 4094 code units: the theorems hold at every length, and the bound is where agreement with the library is claimed; 4094 code units is the longest signature that the M-JWS-VERIFY node, proposed beside this one and not in the tree at this base, hands this function inside its own domain, a text of 4096 code units less its two full stops.",
+   "work": "A run and a kernel replay at larger sizes."
+  },
+  {
+   "what": "A signature holding a natural of 65536 or more: it is the code units of no JavaScript string.",
+   "work": "None: the Lean type is wider than the texts."
+  },
+  {
+   "what": "A key that is bytes, a text or another object with an index of 256 or more: the index only says which key of its kind it is inside its case, so the bound leaves out no kind of key.",
+   "work": "None: a larger index names no other kind of key."
+  },
+  {
+   "what": "A `Buffer.from` that gives one text two answers at its two calls: clause 0 leaves it out, the model's parameter being one function of the text, which the entry point reads from one table.",
+   "work": "A parameter for each of the two calls, or a scope clause and cases."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

@@ -1,0 +1,399 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-AIOHTTP-POST-URLENCODED",
+  "lean": {
+    "file": "grammar/AiohttpPostUrlencoded.lean",
+    "module": "grammar.AiohttpPostUrlencoded",
+    "namespace": "Assure.AiohttpPostUrlencoded",
+    "sha256": "765dc524a73000e16a8a183034a065759dc854bb4154c430089f8e30c7bdd26a",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "aiohttp"
+  },
+  "surface": "aiohttp.web.Request.post, defined as BaseRequest.post in aiohttp/web_request.py and inherited unchanged: what its first call returns or raises for a request whose content type is not multipart/form-data, through the method test against POST_METHODS, the content-type test, the read of the body by BaseRequest.read with its client_max_size test, the empty body, the charset and the decode, the call of yarl's query_to_pairs with client_max_fields, and the return",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of the first call `await request.post()` on a `Request` as its constructor returns it, with no earlier call of `post`, `read`, `text` or `json`, from a message whose method is of class exactly `str` and which has no `Content-Type` header or one whose first value is of class exactly `str`, with `client_max_size` and `client_max_fields` of class exactly `int`, and with a payload that is an instance of the release's `StreamReader`, so that its `set_read_chunk_size`, which `read` calls once with `client_max_size` where that is not zero, returns, and whose `readany` gives bytes of class exactly `bytes` and never raises. What `parse_content_type` answers for the header's value, the chunks the payload gives, the interpreter's `bytes.decode` and yarl's `query_to_pairs` are taken as given; `query_to_pairs`, where it returns, is taken to return a list of pairs of texts, complete when it returns, from which `MultiDict` is built with no raise; a call in which `parse_content_type` raises is outside the statement, its exception leaving `post` from the read of `content_type` with no clause here, and a call in which `parse_content_type` gives `multipart/form-data` is outside the statement, since its branch is a later node. Clauses 1 to 11 stand in the order the call runs them, and each of clauses 2 to 11 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When the method is none of the five texts of `POST_METHODS` (`PATCH`, `POST`, `PUT`, `TRACE` and `DELETE`, compared exactly), `post` returns an empty `MultiDictProxy` and reads neither the header nor the body."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise the content type is `application/octet-stream` with no charset when the request has no `Content-Type` header, and is otherwise the first member of what `parse_content_type` returns for the header's first value, the charset then being that answer's member \"charset\" where it has one, and `parse_content_type` is called at most once in the call."
+    },
+    {
+      "clause": "C3",
+      "text": "When the content type is none of the empty text, `application/x-www-form-urlencoded` and `multipart/form-data`, `post` returns an empty `MultiDictProxy` without reading the body."
+    },
+    {
+      "clause": "C4",
+      "text": "When the content type is `multipart/form-data`, `post` takes the multipart branch, which this statement does not state."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise `post` reads the body by `read`, which takes the payload's chunks in order and joins them until a chunk is empty, and which, when `client_max_size` is not zero and the joined length after a chunk is greater than `client_max_size`, raises `HTTPRequestEntityTooLarge` whose text is \"Maximum request body size {client_max_size} exceeded.\" (so a negative `client_max_size` refuses at the first chunk, an empty one included, and zero sets no limit)."
+    },
+    {
+      "clause": "C6",
+      "text": "When the body read is empty, `post` returns an empty `MultiDictProxy`."
+    },
+    {
+      "clause": "C7",
+      "text": "Otherwise the charset used is the parsed charset where it is a text that is not empty and \"utf-8\" where it is absent or empty, and the query is the body with its trailing bytes 9, 10, 11, 12, 13 and 32 removed (the interpreter's `bytes.rstrip()` with no argument), decoded with that charset by `bytes.decode`."
+    },
+    {
+      "clause": "C8",
+      "text": "When that decode raises, its exception leaves `post` unchanged."
+    },
+    {
+      "clause": "C9",
+      "text": "Otherwise `query_to_pairs` is called with the query, `max_fields` equal to `client_max_fields` where it is above zero and None otherwise, and `encoding` equal to the charset, and when it raises an instance of `ValueError`, a subclass included, `post` raises `HTTPRequestEntityTooLarge` whose text is \"Maximum number of form fields {client_max_fields} exceeded.\", with no cause and its context suppressed."
+    },
+    {
+      "clause": "C10",
+      "text": "When `query_to_pairs` raises an exception that is no instance of `ValueError`, that exception leaves `post` unchanged."
+    },
+    {
+      "clause": "C11",
+      "text": "When `query_to_pairs` returns its list of pairs, `post` returns a `MultiDictProxy` of a `MultiDict` built from those pairs, holding them in their order."
+    }
+  ],
+  "releases": [
+    {
+      "release": "3.14.5",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/6c/4c/bdccd81e9ee225b69c60e7766c9a5b05364f118f4d383713b89a682d772d/aiohttp-3.14.5.tar.gz",
+        "sha256": "5558a7f5a05af9ecf744af91e5baefc436f93c9333e656c27ec253f9a6bbe178",
+        "registry_digest": "sha256:5558a7f5a05af9ecf744af91e5baefc436f93c9333e656c27ec253f9a6bbe178"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "144-150"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "179-194"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "199-201"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "231-232"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "787-788"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "14-14"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "16-19"
+        },
+        {
+          "clause": "C0",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "60-60"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "144-150"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "791-793"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "14-14"
+        },
+        {
+          "clause": "C1",
+          "file": "aiohttp-3.14.5/aiohttp/hdrs.py",
+          "sha256": "e841e8cf3985671a53b28fe892ffb62c2ff5bf832ad3fa4f1fbadeaa8ad022e1",
+          "lines": "16-19"
+        },
+        {
+          "clause": "C2",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "795-795"
+        },
+        {
+          "clause": "C2",
+          "file": "aiohttp-3.14.5/aiohttp/helpers.py",
+          "sha256": "587ef64942a5e4de725dc6ab95c91e39093312935bf7c0d619dc4517ba8c0448",
+          "lines": "794-822"
+        },
+        {
+          "clause": "C3",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "795-802"
+        },
+        {
+          "clause": "C4",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "806-894"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "742-763"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "895-895"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "80-120"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "236-237"
+        },
+        {
+          "clause": "C5",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "315-320"
+        },
+        {
+          "clause": "C6",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "895-896"
+        },
+        {
+          "clause": "C6",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "912-913"
+        },
+        {
+          "clause": "C7",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "897-899"
+        },
+        {
+          "clause": "C8",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "899-899"
+        },
+        {
+          "clause": "C9",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "137-140"
+        },
+        {
+          "clause": "C9",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "900-910"
+        },
+        {
+          "clause": "C9",
+          "file": "aiohttp-3.14.5/aiohttp/web_exceptions.py",
+          "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14",
+          "lines": "315-320"
+        },
+        {
+          "clause": "C10",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "901-910"
+        },
+        {
+          "clause": "C11",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "901-908"
+        },
+        {
+          "clause": "C11",
+          "file": "aiohttp-3.14.5/aiohttp/web_request.py",
+          "sha256": "00f9eddf058f708617a0bc3456b548124f8d57b99c6ab7c5aa162267f942713d",
+          "lines": "912-913"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.AiohttpPostUrlencoded.Posts",
+    "function": "Assure.AiohttpPostUrlencoded.post",
+    "join": "Assure.AiohttpPostUrlencoded.post_iff",
+    "domain": "Assure.AiohttpPostUrlencoded.inDomain",
+    "asked": "Assure.AiohttpPostUrlencoded.postAsked",
+    "asked_sound": "Assure.AiohttpPostUrlencoded.postAsked_sound",
+    "asked_total": "Assure.AiohttpPostUrlencoded.postAsked_total",
+    "entry": "Assure.AiohttpPostUrlencoded.postRun",
+    "entry_sound": "Assure.AiohttpPostUrlencoded.postRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "the content-type parse: what `parse_content_type` (`aiohttp/helpers.py` 411-423) returns for a header value, through the standard library's `HeaderParser` under its `HTTP` policy and the release's own `EnsureOctetStream.get_content_type` (386-408), lower-casing and defaults included, that its `functools.lru_cache` answers a value asked before as it answered then, whether it can return the empty text, which clause 3 lets through and no case is known to reach, and whether it can raise, which would leave `post` from the read of `content_type` (795): `Parsed` holds no raise, so a case in which it raised has no row for the model to read, its equation does not close, and it is reported as a disagreement and never as agreement. Read in the release, the body of `parse_content_type` (`aiohttp/helpers.py` sha256 `587ef64942a5e4de725dc6ab95c91e39093312935bf7c0d619dc4517ba8c0448`, 411-423) holds no `raise` statement, and neither do the two functions of the release that run in its call, `EnsureOctetStream.__init__` (387-390) and `EnsureOctetStream.get_content_type` (392-408), so no `raise` statement of the release can be reached from it for any argument that is a str; whether a function of the standard library or a built-in that runs in that call (`HeaderParser.parsestr`, `get_params`, `set_default_type`, `get_default_type`, `dict` and `MappingProxyType` among them) can raise for some str is not read here",
+      "work": "a constructor for a raise in `Parsed` and in `Outcome` with its clause, and the node M-AIOHTTP-PARSE-CONTENT-TYPE (not in the tree at this base), whose surface is that function, composed with this one by a theorem that puts its function in this parameter's place"
+    },
+    {
+      "what": "yarl's `query_to_pairs` (imported at `aiohttp/web_request.py` 22; its body is not in this release): how it splits and decodes the query, how it counts fields against `max_fields`, and every cause for which it raises `ValueError`; clause 9 turns every such raise, whatever its cause, into the field-count refusal, so a `ValueError` raised for another cause reaches the caller as \"Maximum number of form fields ... exceeded.\"",
+      "work": "a node of yarl's `query_to_pairs` at the release the run records, composed with this one"
+    },
+    {
+      "what": "the build of the `MultiDict`: the call of `query_to_pairs` and the call of `MultiDict` on its answer are one expression inside the `try` (902-908), so an instance of `ValueError` raised while the `MultiDict` is built (from an answer that is not a finished list of pairs of texts, or from an iterator that raises as it is read) is turned by the same handler into the refusal of clause 9, and any other raise there leaves `post`; clause 0 takes the answer as a list of pairs of texts from which the build raises nothing, and no case sets an answer of another form, the function being recorded and never set",
+      "work": "a node of yarl's `query_to_pairs` that states the type it returns, and a model of multidict's `MultiDict` constructor on a list of pairs"
+    },
+    {
+      "what": "the decode: which charsets the interpreter knows and which byte runs each refuses, and the class of the exception (`LookupError` for an unknown name, `UnicodeDecodeError` for a refused run); the run cannot record a method of a built-in type, so the row is the driver's own call with the same arguments",
+      "work": "a model of the interpreter's codecs for the charsets the cases use, or a cited reading of the interpreter's source"
+    },
+    {
+      "what": "the chunks: the payload's answers are set by the run, through a stand-in in the place of `readany` (`aiohttp/streams.py` sha256 14c7f018cea18a4b83bc0336a07c16e5d3e4b07479a6192893c9b3bddf43ecb7, 463-473, in the class whose statement is at 71 and whose `__slots__` are at 85-106; `set_read_chunk_size` at 179-183 changes no outcome), and are not a real peer's; the model takes the list of answers as one answer where the library made one read per chunk; a payload whose `readany` raises (a stream given an exception), waits, or gives a value that is not of class exactly `bytes` (a `bytearray`, a `memoryview`, or an instance of a subclass of `bytes`, whose own truth test line 760 of `aiohttp/web_request.py` would call), is outside the statement; so is a payload that is no instance of the release's `StreamReader`, whose `set_read_chunk_size` line 751 of that file calls before the first chunk where `client_max_size` is not zero",
+      "work": "a model of `StreamReader` fed by the release's own HTTP parser, and cases with an exception set on the stream"
+    },
+    {
+      "what": "a method or a first `Content-Type` value that is an instance of a subclass of `str`: line 791 of `aiohttp/web_request.py` tests the method for membership in `POST_METHODS`, which calls the value's own hash and comparison, and lines 810 and 819 of `aiohttp/helpers.py` compare the header's value with the stored one by the value's own `!=`, so such a value is outside the statement, and the model's text cannot hold it (a type restriction)",
+      "work": "an input kind for the class of each, and cases"
+    },
+    {
+      "what": "the multipart branch, 806-894, with its own size and field tests, its file spooling and its refusal of a nested multipart: `envInScope` puts a case whose recorded parse gives `multipart/form-data` outside the environment, so no case can reach clause 4",
+      "work": "the node M-AIOHTTP-POST-MULTIPART (not in the tree at this base)"
+    },
+    {
+      "what": "a second call, which returns the stored proxy (789-790), and a call after `read`, `text` or `json`, in which `read` returns the stored bytes with no size test (747)",
+      "work": "a scope clause for a request's history, with cases of call sequences"
+    },
+    {
+      "what": "a `Request` made by `clone` with a new `client_max_size` or `client_max_fields`, a subclass that changes `POST_METHODS` or `post`, and a request whose `_headers` or `_payload` was replaced after construction",
+      "work": "a scope clause and cases"
+    },
+    {
+      "what": "several `Content-Type` values: the properties read the first, and the model's input holds one value",
+      "work": "an input kind for the header list and cases"
+    },
+    {
+      "what": "a method or a header value that is not a text, and a `client_max_size` or `client_max_fields` whose class is not exactly `int` (a bool, a float): the model's input types hold texts and integers",
+      "work": "an input kind for each and cases"
+    },
+    {
+      "what": "the state the call leaves: `_post` and `_read_bytes` are stored, and the payload's `set_read_chunk_size` is called with `client_max_size` where it is not zero; the model's outcome carries neither",
+      "work": "an outcome field for the stored state and cases that call again"
+    },
+    {
+      "what": "the returned object itself: the model carries the pairs a caller reads from the proxy in order, and not its class or its identity; the empty proxies of clauses 1, 3 and 6 and an empty list of pairs under clause 11 are one outcome",
+      "work": "an outcome field for the object's class, read from the record"
+    },
+    {
+      "what": "the interpreter's own rules, which clauses 1, 5, 7 and 9 lean on and no cited line carries: set membership of a text by equality, the length of a bytearray, `bytes.rstrip()` with no argument removing the six bytes of clause 7 (recomputed with the standard library of python3.14), the truth value of an int, and an int written in decimal in the two messages",
+      "work": "a cited reading of that interpreter's source for these types"
+    },
+    {
+      "what": "that `HTTPRequestEntityTooLarge`'s text is read through `text`, a property that the release's `Response` defines (`aiohttp/web_response.py` sha256 `78aa643c57d0c94b7f41b5e8b4d2e68f63aaae80d02fb2dd01278384eaf92e74`, 912 lines, 755-762: it decodes the stored `_body` with the response's charset, or with \"utf-8\" where there is none), read once on the raised object after the call ends, and that the two refusals of clauses 5 and 9 are told apart by that text alone, being of one class with one status; the text is the answer of that property's lines, which no clause here states, and is no instance attribute of the raised object",
+      "work": "a statement of that property's lines, or a reading of the text from the stored `_body` among the raised object's own instance attributes"
+    },
+    {
+      "what": "that a raise read as `decodeRaised` came from the decode: the record of a raise gives the place in the log of the recorded call that raised that object, or none, and never a line, and `bytes.decode` is no recorded call, so a raise from any other step that no recorded call raised (the build of the `MultiDict` among them) reads the same; and the exits of clauses 8 and 10 are told apart by the call record of `query_to_pairs` and not by the public raise, so agreement on either exit is agreement with that reading of the library's inside at this release",
+      "work": "none in the record's form; a recorded row for the decode when a place for a method of a built-in type is ruled"
+    },
+    {
+      "what": "a method above 64 code points, or a header value above 1024: the theorems hold at every length, and the bound is where agreement with the library is claimed",
+      "work": "a run and a kernel replay with longer texts"
+    },
+    {
+      "what": "a code point above 1114111 in the header's value: no Python text holds one, so no case can",
+      "work": "none"
+    },
+    {
+      "what": "a method holding a code point above 127 or one from 97 to 122 (a lower-case ASCII letter): `make_mocked_request` hands the message the method upper-cased by `str.upper` (`aiohttp/test_utils.py` sha256 2d44fcf9eb425841cc9c8aba4200e69573e09280bfcd34d9e32669d8e6cf3d98, 742), so the request built from such a case could hold another text than the case gives, and that it holds the same text for a code point above 127 would rest on the interpreter's upper-casing of every code point, which no cited line carries; the theorems hold for every text, and under clause 1 the method `post` in lower case gives the empty mapping",
+      "work": "a build step that makes the `RawRequestMessage` and the `Request` by their own constructors, so that the request holds the case's method as given, and cases with such methods"
+    },
+    {
+      "what": "a header value holding a code point from 55296 to 57343 (a surrogate): `make_mocked_request` encodes each header value to UTF-8 (`aiohttp/test_utils.py` 729-731), which raises for such a value, so the build makes no request for it; the release's own parser gives such values, decoding a header's bytes with `surrogateescape` (`aiohttp/http_parser.py` sha256 0f8ff5637605c4ec879330a9785744fc1d50e621e8c36d38d2539d3c0bf97da6, 249); the theorems hold for every text",
+      "work": "the build step of the item before, which hands the `Request` a header value as the release's own parser gives it, a text decoded with `surrogateescape`, and cases with such values"
+    },
+    {
+      "what": "a `client_max_size` below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement is claimed; it keeps the integer the message of clause 5 writes far inside the interpreter's limit for writing an int as text",
+      "work": "a run and a kernel replay with larger integers"
+    },
+    {
+      "what": "a `client_max_fields` below minus 2 to the 63 or above 2 to the 63: as the item before, for the message of clause 9",
+      "work": "a run and a kernel replay with larger integers"
+    },
+    {
+      "what": "a recorded parse that gives `multipart/form-data`: the branch is the node M-AIOHTTP-POST-MULTIPART's (not in the tree at this base), and such a case is outside the environment",
+      "work": "that node"
+    },
+    {
+      "what": "more than 64 chunks, or more than 65536 bytes in all: the theorems hold at every size, and the bound is the kernel replay's",
+      "work": "a run and a kernel replay with larger bodies"
+    },
+    {
+      "what": "agreement beyond the listed cases",
+      "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+    }
+  ]
+}

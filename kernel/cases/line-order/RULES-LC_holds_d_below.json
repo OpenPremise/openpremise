@@ -1,0 +1,444 @@
+[
+ {
+  "rule_id": "lr",
+  "profile": "line-order-cases",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 0,
+  "input_kind": [
+   "pl.la"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pl.la",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [
+    {
+     "field": {
+      "name": "name"
+     },
+     "key_type": "string"
+    }
+   ],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "c"
+        },
+        "value": "p"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "c_read"
+        },
+        "value": "complete"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "flavor"
+        },
+        "value": "a"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "c_read"
+        },
+        "set": [
+         "unread",
+         "partial"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 4,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "area"
+      },
+      "from_field": null,
+      "literal": "m1"
+     },
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "L1"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 64,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pla.lans",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "fold.l1.lans",
+  "profile": "line-order-cases",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 1,
+  "source_order": 1,
+  "input_kind": [
+   "pla.lans"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pla.lans",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "breached"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "breached"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "not_observed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "sound"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "sound"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "part"
+      },
+      "from_field": null,
+      "literal": "lans"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "lr",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "area"
+        },
+        "from_field": null,
+        "literal": "m1"
+       },
+       {
+        "out": {
+         "name": "obligation"
+        },
+        "from_field": null,
+        "literal": "L1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 64,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pla.fold_part_l1",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "fold.l1",
+  "profile": "line-order-cases",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 2,
+  "source_order": 2,
+  "input_kind": [
+   "pla.fold_part_l1"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pla.fold_part_l1",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "breached"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "breached"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "not_observed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "sound"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "sound"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "L1"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "fold.l1.lans",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "part"
+        },
+        "from_field": null,
+        "literal": "lans"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 64,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pla.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

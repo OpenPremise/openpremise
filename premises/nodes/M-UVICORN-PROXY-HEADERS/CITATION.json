@@ -1,0 +1,373 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-UVICORN-PROXY-HEADERS",
+  "lean": {
+    "file": "grammar/UvicornProxyHeaders.lean",
+    "module": "grammar.UvicornProxyHeaders",
+    "namespace": "Assure.UvicornProxyHeaders",
+    "sha256": "b8a68a676f0dcf091db77dd18576f743925e1b6de2a666fa81833d28ecdf17b2",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "uvicorn"
+  },
+  "surface": "uvicorn.middleware.proxy_headers.ProxyHeadersMiddleware.__call__: what the public class's call writes into the scope's \"scheme\" and \"client\" before it hands the scope to the application, from the lifespan test, the trust test on the connected peer's host, the scan of the headers, the last `x-forwarded-proto` value and the client address `get_trusted_client_address` picks from the joined `x-forwarded-for` values; the trust test and that pick are the two parameters.",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call `await middleware(scope, receive, send)` on a `ProxyHeadersMiddleware` whose attribute `app` is an application, an object which, when called with the scope, `receive` and `send`, does not change the scope and gives back an awaitable, and whose attribute `trusted_hosts` is the object the call asks its two questions of; the call reads that attribute anew at each of the two uses, and the constructor sets `app` to its first argument and `trusted_hosts` to a `_TrustedHosts` made from its `trusted_hosts` argument. The scope is a dict whose \"type\" is a text; whose \"scheme\" is absent or a text; whose \"client\" is absent, None, or a tuple of a text (the host) and an int (the port); and whose \"headers\" is a list of tuples of two bytes, a name and a value. The `scope`, `receive` and `send` are handed to the application as they are, on both exits, the `scope` being the caller's own dict with whatever writes of clauses 6, 7 and 11 the call made into it, since each exit reads `return await self.app(scope, receive, send)` with the call's own three arguments and the call binds none of the three names anew; the middleware calls neither `receive` nor `send`. Whether `client_host in self.trusted_hosts` holds for the client's host, and what `self.trusted_hosts.get_trusted_client_address(x_forwarded_for)` returns for the joined text, a pair of a text and an int, are taken as given, and `trusted_hosts` reaches the statement only through those two answers. On every exit the application is called once with the scope, `receive` and `send`, what that call gives back is awaited once, and the call returns what that await returns if it returns and raises what it raises if it raises, which is outside the statement; the outcome is whether the scope's \"type\" is \"lifespan\", the scope's \"scheme\" and \"client\" as the application received them at its call, and, for each of the `scope`, `receive` and `send`, whether the one the application received is the one the call was given. The method the call runs is `ProxyHeadersMiddleware.__call__`, and `middleware` is an instance of the class `ProxyHeadersMiddleware` and of no subclass, whose own dictionary holds exactly what its constructor's own lines put there under the two names `app` and `trusted_hosts`, the class being as the release's own lines made it and the class `object`, the one class it inherits from, as the language made it, so that `__call__` is what the lines of the class bind to that name; the object its attribute `trusted_hosts` holds at the call is the one that constructor put there, an instance of the class `_TrustedHosts` and of no subclass, whose own dictionary holds exactly what the constructor of `_TrustedHosts` put there under the five names `always_trust`, `trusted_literals`, `trusted_hosts`, `trusted_networks` and `_trusts` when it was called with the `trusted_hosts` argument, each of the five values in the state the release's own lines have left it, that argument being of class exactly `str`, or of class exactly `list` with each member of class exactly `str`, the class being as the release's own lines made it and the class `object`, the one class it inherits from, as the language made it, so that `__contains__` and `get_trusted_client_address` are what the lines of the class bind to those names. Bytes are a value of class exactly `bytes`, by its bytes, and a text is a value of class exactly `str`, by its code points; the scope is of class exactly `dict` and each of its keys of class exactly `str`; its \"type\", and its \"scheme\" where present, are of class exactly `str`; its \"client\", where present and not None, is of class exactly `tuple`, its host of class exactly `str` and its port of class exactly `int`; its \"headers\" is of class exactly `list`, each member of it of class exactly `tuple` and each name and value of class exactly `bytes`; what `__contains__` gives back to the trust test is of class exactly `bool`; and the answer of the address is of class exactly `tuple`, its host of class exactly `str` and its port of class exactly `int`. The trust test is the membership test `client_host in self.trusted_hosts` that `__call__` makes, the client's host being the value `__call__` binds to `client_host`; the trust test is asked, or read, when that test is made, and it holds when that test gives True; the address is what `self.trusted_hosts.get_trusted_client_address(x_forwarded_for)` returns when `__call__` calls it with the joined text, which is the value `__call__` binds to `x_forwarded_for`, and the host it returns and the port it returned are the first and the second member of that answer, which `__call__` binds to `host` and `port`. The address is asked when that call is made; the call's two questions of `trusted_hosts` are that test and that call, and the two answers are what they give. The names the cited lines read from their own modules and from the language's built-in names are bound as the release's own lines and the language bind them, and the objects so bound are as those lines and the language made them. Clauses 1 to 4 and 9 to 11 stand in the order the call runs; clauses 5 to 8 say what is written to \"scheme\" between clause 4 and clause 9; each clause speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When the scope's \"type\" is the text \"lifespan\", the application is called with the scope untouched, and neither the client, the trust test nor the headers is read."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise the client's host is the first member of the scope's \"client\" when that entry is present and not None, and is None when the entry is absent or None, and the trust test is asked of that host once."
+    },
+    {
+      "clause": "C3",
+      "text": "When the trust test does not hold, the application is called with the scope untouched and no header is read."
+    },
+    {
+      "clause": "C4",
+      "text": "When it holds, the headers are read in order: the value of the last header whose name is exactly the bytes `b\"x-forwarded-proto\"` is the `x-forwarded-proto` value, every value whose name is exactly `b\"x-forwarded-for\"` is collected in order, and a header of any other name, a name that differs only in the case of its letters included, is passed over."
+    },
+    {
+      "clause": "C5",
+      "text": "When no header is named `b\"x-forwarded-proto\"`, the scope's \"scheme\" is left as it is."
+    },
+    {
+      "clause": "C6",
+      "text": "When there is an `x-forwarded-proto` value, it is decoded as Latin-1, each byte to the code point of the same value, and stripped by `str.strip` of the leading and trailing code points 9 to 13, 28 to 32, 133 and 160, and when the result is one of \"http\", \"https\", \"ws\" and \"wss\" and the scope's \"type\" is \"websocket\", \"scheme\" is set to the result with \"http\" replaced by \"ws\", which takes \"http\" to \"ws\", \"https\" to \"wss\" and leaves \"ws\" and \"wss\" as they are."
+    },
+    {
+      "clause": "C7",
+      "text": "When the stripped value is one of those four and the scope's \"type\" is not \"websocket\", \"scheme\" is set to the stripped value itself, so that an \"http\" scope can be given \"ws\" or \"wss\"."
+    },
+    {
+      "clause": "C8",
+      "text": "When the stripped value is none of the four, a value that differs from one of them in the case of a letter included, \"scheme\" is left as it is."
+    },
+    {
+      "clause": "C9",
+      "text": "When no header is named `b\"x-forwarded-for\"`, the scope's \"client\" is left as it is."
+    },
+    {
+      "clause": "C10",
+      "text": "When at least one is, the collected values are joined with the two bytes `b\", \"` between them and decoded as Latin-1, `get_trusted_client_address` is asked once of that text, and when the host it returns is the empty text, \"client\" is left as it is."
+    },
+    {
+      "clause": "C11",
+      "text": "When the host it returns is not empty, \"client\" is set to the tuple of that host and the port it returned."
+    }
+  ],
+  "releases": [
+    {
+      "release": "0.54.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/da/34/30e9280707135d2cfc589dfff3cb796bd07a3aeb1a3e415ba09dd89d7bb4/uvicorn-0.54.0.tar.gz",
+        "sha256": "a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620",
+        "registry_digest": "sha256:a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "24-26"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "28-28"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "30-30"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "33-33"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "35-35"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "54-54"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "55-55"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "63-63"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "105-105"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "108-147"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "149-149"
+        },
+        {
+          "clause": "C0",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "169-169"
+        },
+        {
+          "clause": "C1",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "29-30"
+        },
+        {
+          "clause": "C2",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "32-35"
+        },
+        {
+          "clause": "C3",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "35-35"
+        },
+        {
+          "clause": "C3",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "63-63"
+        },
+        {
+          "clause": "C4",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "36-42"
+        },
+        {
+          "clause": "C5",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "44-44"
+        },
+        {
+          "clause": "C6",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "44-49"
+        },
+        {
+          "clause": "C7",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "47-48"
+        },
+        {
+          "clause": "C7",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "50-51"
+        },
+        {
+          "clause": "C8",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "47-47"
+        },
+        {
+          "clause": "C9",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "53-53"
+        },
+        {
+          "clause": "C10",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "53-57"
+        },
+        {
+          "clause": "C11",
+          "file": "uvicorn-0.54.0/uvicorn/middleware/proxy_headers.py",
+          "sha256": "a4d664f3434db1c2c4c22f291a7e9c21b685d1b49f26108a9f7a478eaa9f5bdd",
+          "lines": "57-61"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.UvicornProxyHeaders.ProxyHeaders",
+    "function": "Assure.UvicornProxyHeaders.proxyHeaders",
+    "join": "Assure.UvicornProxyHeaders.proxyHeaders_iff",
+    "domain": "Assure.UvicornProxyHeaders.inDomain",
+    "asked": "Assure.UvicornProxyHeaders.proxyHeadersAsked",
+    "asked_sound": "Assure.UvicornProxyHeaders.proxyHeadersAsked_sound",
+    "asked_total": "Assure.UvicornProxyHeaders.proxyHeadersAsked_total",
+    "entry": "Assure.UvicornProxyHeaders.proxyHeadersRun",
+    "entry_sound": "Assure.UvicornProxyHeaders.proxyHeadersRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The trust test, the parameter `trusts`: that `_TrustedHosts.__contains__` holds for a host exactly as the trust list given to the constructor says, a trust list that is exactly the text `\"*\"` or exactly the list `[\"*\"]` trusting every host and None among them (`self.always_trust`, set at line 109), and a `\"*\"` that stands beside other members being kept as a literal like any other text that is no address; neither its body, nor `_compute_trust`, nor the constructor's sorting of the list into the sets `self.trusted_literals`, `self.trusted_hosts` and `self.trusted_networks` of the `_TrustedHosts` object (lines 111-113) is modelled, nor the interpreter's `ipaddress` parse below them. The class `_TrustedHosts` is at lines 105-187 of `uvicorn/middleware/proxy_headers.py`, its `__contains__` at 149-160, `_compute_trust` at 162-167 and its constructor at 108-147.",
+      "work": "A node M-UVICORN-TRUSTED-HOSTS, whose surface is the constructor of `_TrustedHosts` and its `__contains__`, with the interpreter's address parse as its parameter, composed with this one by a theorem that puts its function in this parameter's place."
+    },
+    {
+      "what": "The address, the parameter `address`: which member of the comma-separated `x-forwarded-for` list `get_trusted_client_address` picks: the first member under a trust list that is exactly `\"*\"` or `[\"*\"]` (`if self.always_trust:`, lines 176-177); otherwise the rightmost member whose host, as `_parse_host_port` splits it from its port, the trust test refuses (lines 180-183), and the first member when it refuses none (line 187); and how `_parse_host_port` splits a host from a port. `get_trusted_client_address` is at lines 169-187 of `uvicorn/middleware/proxy_headers.py`, inside the class `_TrustedHosts` at 105-187, with `_parse_raw_hosts` at 66-67 and `_parse_host_port` at 70-102.",
+      "work": "A node M-UVICORN-FORWARDED-CLIENT, whose surface is `get_trusted_client_address` with `_parse_raw_hosts` and `_parse_host_port`, and whose parameter is the trust test of the node above, composed with this one by a theorem that puts its function in this parameter's place, the two parameters then answering from one trust list."
+    },
+    {
+      "what": "That the two parameters answer from one object: the model takes them as two independent functions, and the library's `get_trusted_client_address` asks the same `_TrustedHosts` the trust test asks.",
+      "work": "The composition named in the item above."
+    },
+    {
+      "what": "A scope of another form: a mapping that is not a dict; a \"type\" or \"scheme\" that is not a text; a \"client\" that is a list, or a sequence of another length, or whose host is not a text or whose port is not an int; headers that are not a list of pairs of bytes (a bytearray, or a pair given as a list); each of these the call may take, and the model's type cannot hold it; a type restriction. For a mapping, a \"type\", a \"client\", its host, the headers, their members and each name and value, a cited line would also run the value's own code; no cited line reads the \"scheme\" or runs code of the port.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A value of a subclass of `dict`, `str`, `tuple`, `int`, `list` or `bytes` where clause 0 names that class, a key of the scope that is not of class exactly `str`, an instance of a subclass of `ProxyHeadersMiddleware` or of `_TrustedHosts`, an instance of either whose own dictionary is not what its constructor's own lines left (a name added, removed or assigned anew, or one of the five values changed by other than the release's own lines), and a `trusted_hosts` argument of the constructor that is not of class exactly `str` or of class exactly `list` with members of class exactly `str`: clause 0 leaves it out.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "The application under `app`: clause 0 takes an object of any class and says only what it does when it is called; lines 30 and 63 call it and await what the call gives back, which runs the application's own code, and what that code does beyond clause 0's words (an application that changes the scope at its call, whose call raises, or whose call gives back what cannot be awaited) is not stated.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "An answer of `get_trusted_client_address` that is not of class exactly `tuple` with a host of class exactly `str` and a port of class exactly `int`, an answer of `__contains__` that is not of class exactly `bool`, and a call of either of the two that raises: clause 0 leaves it out.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "A process in which a name the cited lines read from their own module or from the language's built-in names was rebound, or in which the object bound to such a name was changed in place.",
+      "work": "A parameter for each, or a scope clause and cases."
+    },
+    {
+      "what": "A scope with no \"type\" or, for a trusted peer, no \"headers\", for which the call raises `KeyError`, and, for a trusted peer, a value of the last `x-forwarded-proto` header that has no `decode` method (a text raises `AttributeError` at line 45, `x_forwarded_proto_value.decode(\"latin1\")`) or a value of an `x-forwarded-for` header that `bytes.join` refuses (a text raises `TypeError` at line 54, `b\", \".join(x_forwarded_for_values)`): the model has no outcome for a raise of the middleware's own.",
+      "work": "Outcomes for those raises and cases."
+    },
+    {
+      "what": "The names of the headers as a server builds them: the middleware compares each name with the exact lower-case bytes, and one server protocol of the release is cited here as lower-casing the names it reads (`uvicorn/protocols/http/h11_impl.py` line 203, `self.headers = [(key.lower(), value) for key, value in event.headers]`); this statement is of the middleware alone, so it says nothing of a request whose name a server did not lower-case.",
+      "work": "A model of each protocol's scope building at this release."
+    },
+    {
+      "what": "When the middleware is called and with which trust list: `uvicorn/config.py` (sha256 `cf91c6ffae283a2b2020da954b4cc4ed47d3246cb062afd09fb77d98e4c5ca87`) lines 362-365 (the trust list is the caller's `forwarded_allow_ips`, or else the environment's `FORWARDED_ALLOW_IPS`, or else `\"127.0.0.1,::1\"`) and 543-544 (the middleware wraps the application only when `self.proxy_headers` counts as true), and the default of the constructor itself, `\"127.0.0.1\"` (line 24 of `uvicorn/middleware/proxy_headers.py`), which differs from the configuration's.",
+      "work": "A model of the configuration's loading at this release."
+    },
+    {
+      "what": "The trust test's answer where no header changes the scope: the outcome of a trusted peer with no `x-forwarded-proto` and no `x-forwarded-for` header is that of a refused one, so the outcome carries the trust test's answer only where such a header is present.",
+      "work": "None in this model."
+    },
+    {
+      "what": "The interpreter's own rules, which clauses 1 to 11 state or lean on and no cited line carries: that `==` between two texts and between two bytes is equality of their code points and bytes, that `in` on a set of texts is that equality, that `bytes.decode(\"latin1\")` takes each byte to the code point of the same value, that `str.strip` with no argument removes the code points the statement lists from the ends of a text all of whose code points are below 256, that `str.replace` replaces every occurrence, that `bytes.join` puts its separator between members, that the truth value of a list, a tuple and a text is false exactly when it is empty and that of None is false, that `dict.get` with one argument gives None for a key that is absent, and that `is not None` holds of every bytes value; the cited lines carry the operators and the calls, and the library's own metadata allows Python 3.10 and later (`requires-python = \">=3.10\"`, `pyproject.toml` line 12).",
+      "work": "A cited reading of that interpreter's source for these types, or a model of them; for another interpreter release, the run repeated on it."
+    },
+    {
+      "what": "That the recorder changes nothing: the run observes the two parameters by putting a recorder in the place of the made middleware's `trusted_hosts` attribute after construction; lines 35 and 55 read `self.trusted_hosts` at each use, so both questions pass through it, but that it hands each on to the real `_TrustedHosts` and returns its answer unchanged is shown only by the second run with no recorder placed, in which the stand-in application's recorded call must equal the recorded run's (the two records, each a return of None, are equal whatever the recorder did), and the recorder is an object of a class from outside the release.",
+      "work": "The two nodes named above, which make the two parameters statements of the library's own, or recording from the interpreter's own call events."
+    },
+    {
+      "what": "The entries of the scope that the outcome does not carry: the text of a \"type\" that is not \"lifespan\", the \"headers\" and every other key, which the cited lines never write and the application receives as they were; the outcome carries \"scheme\" and \"client\" and the three Booleans for the `scope`, `receive` and `send` on both exits, and of \"type\" only whether it is \"lifespan\", so the outcome does not show that the others are unchanged.",
+      "work": "An outcome that carries the whole scope, by a value encoding of the scope."
+    },
+    {
+      "what": "The application: what the await of its call gives or raises, which the call passes on (`return await self.app(scope, receive, send)`, lines 30 and 63), and an application that changes the scope it is handed; clause 0 speaks of an application that, when called, does not change the scope and gives back an awaitable, and the outcome does not carry the call's own return or raise.",
+      "work": "Cases whose stand-in application returns another value and cases in which it raises, with an outcome for the call's own return and raise."
+    },
+    {
+      "what": "Where the outcome is read: the public return is what the await of the application's call gives, on every exit, and tells no two exits apart, so the outcome is read from the stand-in application's recorded call, the stand-in going in as the `app` argument of the constructor `ProxyHeadersMiddleware`; agreement on an outcome is agreement with what that stand-in was handed at its call at this release, and the outcome is not read from the caller's own dict after the call returns.",
+      "work": "A ruling on an outcome read from where the record of the return cannot carry it."
+    },
+    {
+      "what": "The other value of the three Booleans: lines 30 and 63 hand on the call's own `scope`, `receive` and `send`, so the model gives `true` for all three on every exit and no outcome of the model holds `false`; that a reading gives `false` for a `scope`, a `receive` or a `send` that is not the call's own is not shown here.",
+      "work": "A planted disagreement made on one of the three fields, a record in which the identity label of the application's `receive` is changed, reported as a disagreement and kept outside the counts."
+    },
+    {
+      "what": "A scope with no \"headers\" entry that the call takes without a raise: the entry is read only for a trusted peer whose type is not \"lifespan\", so a lifespan scope and a refused peer's scope may lack it, and the model's input always holds a list of headers.",
+      "work": "An input kind for an absent \"headers\" entry and cases."
+    },
+    {
+      "what": "That the tree's program can count a case of this node: a case's log holds the stand-in application's recorded call, whose arguments `receive` and `send` are function values outside the closed set of values the log holds, so such a case is counted unencodable, which is no agreement; the three Booleans are read from the identity labels by a driver outside the tree.",
+      "work": "A ruling that takes an identity label as a value of the log for an object outside that closed set."
+    },
+    {
+      "what": "A type holding a code point above 1114111 (the domain's first conjunct): a Python text holds none, so no input of the call holds one.",
+      "work": "None."
+    },
+    {
+      "what": "A scheme holding a code point above 1114111 (the domain's second conjunct): a Python text holds none, so no input of the call holds one.",
+      "work": "None."
+    },
+    {
+      "what": "A client whose host holds a code point above 1114111 (the domain's third conjunct): a Python text holds none, so no input of the call holds one.",
+      "work": "None."
+    },
+    {
+      "what": "A scope of more than 64 headers (the domain's fourth conjunct): the theorems hold at every length, and the bound is where agreement with the library is claimed: at most 64 headers.",
+      "work": "A run and a kernel replay with more headers."
+    },
+    {
+      "what": "A header whose name or whose value is more than 8192 bytes (the domain's fifth conjunct, which bounds both): the theorems hold at every length, and the bound is where agreement with the library is claimed: at most 8192 bytes for each name and for each value.",
+      "work": "A run and a kernel replay with longer headers."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

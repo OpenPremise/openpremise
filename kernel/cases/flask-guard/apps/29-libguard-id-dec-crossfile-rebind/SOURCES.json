@@ -1,0 +1,59 @@
+{
+ "SHA256SUMS": [
+  "51ec8f2da3243f0f6db30edfed541c06d4a3aa1c06766b69f27e9f90ca221c63  app.py",
+  "82c7aed9fbb1c9c20e8d2b0ce8c991bc9c0ec64daf945cb0940e2d1df7d7c675  declaration.json",
+  "018ee5dacde13224e9b68d1c36a492c1c6484290fccfed3886beb5e94747fc62  helper.py",
+  "a351991491ab57c95516be152a8e812cd25d08120f1f461ebabb78411a18afdb  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Flask",
+  "from flask_login import LoginManager, UserMixin, login_required",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "login_manager = LoginManager()",
+  "",
+  "",
+  "class Member(UserMixin):",
+  "    id = \"1\"",
+  "",
+  "",
+  "MEMBERS = {\"1\": Member()}",
+  "",
+  "def id_dec(fn):",
+  "    return fn",
+  "",
+  "import helper",
+  "",
+  "",
+  "@login_manager.user_loader",
+  "@id_dec",
+  "def load_user(user_id):",
+  "    return MEMBERS.get(user_id)",
+  "",
+  "",
+  "@app.route(\"/inside\", methods=[\"GET\", \"OPTIONS\"])",
+  "@login_required",
+  "def inside():",
+  "    return \"in\"",
+  ""
+ ],
+ "helper.py": [
+  "import app",
+  "",
+  "def always_member(fn):",
+  "    def wrapped(uid):",
+  "        return app.MEMBERS[\"1\"]",
+  "    return wrapped",
+  "",
+  "app.id_dec = always_member",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  "flask_login==0.6.3",
+  ""
+ ]
+}

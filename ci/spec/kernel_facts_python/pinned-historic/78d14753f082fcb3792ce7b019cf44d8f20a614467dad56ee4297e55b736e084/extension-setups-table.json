@@ -1,0 +1,109 @@
+{
+ "schema": "assure-core.flask.extension-setups-table/v1",
+ "note": "Extensions whose set-up on the application object is read from pinned release archives held by sum: one row an extension, listing admitted forms, refused forms, effects on the application, and footed releases. Absent table or unlisted release withholds credit.",
+ "rows": [
+  {
+   "package": "flask-login",
+   "import_package": "flask_login",
+   "classes": [
+    "flask_login.LoginManager",
+    "flask_login.login_manager.LoginManager"
+   ],
+   "admitted_forms": [
+    {
+     "form": "method",
+     "name": "init_app",
+     "lines": [
+      124,
+      140
+     ]
+    },
+    {
+     "form": "constructor",
+     "name": "__init__",
+     "lines": [
+      49,
+      107
+     ]
+    }
+   ],
+   "refused_forms": [
+    {
+     "form": "method",
+     "name": "setup_app",
+     "lines": [
+      109,
+      122
+     ],
+     "reason": "deprecated; warns with DeprecationWarning before calling init_app"
+    }
+   ],
+   "arguments": {
+    "app": {
+     "position": 0,
+     "form": "bare_name"
+    },
+    "add_context_processor": {
+     "position": 1,
+     "keyword": "add_context_processor",
+     "form": "bool_literal",
+     "default": true
+    }
+   },
+   "effects": [
+    {
+     "id": "E1",
+     "kind": "app_attribute",
+     "attribute": "login_manager",
+     "value": "manager",
+     "lines": [
+      136,
+      136
+     ]
+    },
+    {
+     "id": "E2",
+     "kind": "after_request",
+     "callback": "_update_remember_cookie",
+     "session_keys_written": [
+      "_remember"
+     ],
+     "writes_user_id": false,
+     "calls_view": false,
+     "lines": [
+      137,
+      137
+     ]
+    },
+    {
+     "id": "E3",
+     "kind": "context_processor",
+     "callback": "flask_login.utils._user_context_processor",
+     "when_keyword_truthy": "add_context_processor",
+     "lines": [
+      139,
+      140
+     ]
+    }
+   ],
+   "releases": [
+    {
+     "release": "0.6.3",
+     "footing": "read",
+     "archive": "Flask-Login-0.6.3.tar.gz",
+     "archive_sha256": "5e23d14a607ef12806c699590b89d0f0e0d67baeec599d75947bf9c147330333",
+     "file": "src/flask_login/login_manager.py",
+     "file_sha256": "876d05fe2bf79aa73aac8278f95ebf5e8a24cce525f117296acb9af9d081c906",
+     "lines": [
+      49,
+      140
+     ],
+     "flask_release": "3.1.2",
+     "flask_archive": "flask-3.1.2.tar.gz",
+     "flask_archive_sha256": "bf656c15c80190ed628ad08cdfd3aaa35beb087855e2f494910aa3774cc4fd87",
+     "premise": "ce4e6de419c37df4f224c8867fc802d9c32ab44ac93587ad2c639bf608755e51"
+    }
+   ]
+  }
+ ]
+}

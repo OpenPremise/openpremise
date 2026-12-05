@@ -1,0 +1,39 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "import os",
+  "SECRET_KEY = os.environ[\"DJANGO_SECRET_KEY\"]",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\", \"django.contrib.sessions.middleware.SessionMiddleware\"]",
+  ""
+ ],
+ "proj/urls.py": [
+  "from django.urls import path",
+  "from proj import views",
+  "urlpatterns = [path(\"api/token/\", views.issue_jwt)]",
+  ""
+ ],
+ "proj/views.py": [
+  "from django.conf import settings",
+  "from django.contrib.auth import authenticate",
+  "from django.http import HttpResponse, JsonResponse",
+  "import jwt",
+  "",
+  "def issue_jwt(request):",
+  "    user = authenticate(request, username=request.POST.get(\"u\"), password=request.POST.get(\"p\"))",
+  "    if user == False:",
+  "        return HttpResponse(status=401)",
+  "    tok = jwt.encode({\"sub\": request.POST.get(\"u\")}, settings.SECRET_KEY, algorithm=\"HS256\")",
+  "    return JsonResponse({\"token\": tok})",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  "PyJWT==2.15.1",
+  ""
+ ]
+}

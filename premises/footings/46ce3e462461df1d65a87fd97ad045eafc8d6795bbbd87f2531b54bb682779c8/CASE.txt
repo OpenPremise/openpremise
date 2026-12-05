@@ -1,0 +1,62 @@
+CASE OF A RUN, written before the run, for the statement below: the steps of the pages of steps that are this statement's.
+THE STATEMENT: At PostgreSQL 14.24, 15.19 and 16.15, on the vendor's own build, with its catalog as installed and changed since only by the server's own statements: a login role with no attribute, no membership and no grant of its own, that owns neither the schema nor the database, cannot create a table, a view, a materialized view, a sequence, a function, a procedure, a composite type or a domain in a schema whose stored access list is not set.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19 and 16.15 (written in the footing record as 140024, 150019 and 160015), a fresh cluster for each release and each run.
+How it is called: each statement is sent by the server's own client, in the database the cluster starts with, as the role the step names, in a session of that role's own. `owner` is the cluster's first account; `u9` is a role the steps make, a login with no attribute, no membership and no grant of its own; `PUBLIC` in run 2 is a role the steps make whose own name is PUBLIC.
+What is kept: each statement's output as the server prints it, unaligned; a refusal's own code and words.
+A line `step PART as ROLE: TEXT` is what is sent, as the page's data had it before the run. A line `expect PART as ROLE: TEXT` is the one answer expected for that step at each release, written before the run. A line `record PART` is a step recorded with no expectation; it is not counted.
+What the steps are meant to show: a schema is made whose list is not set (X6, X7) and the eight kinds are each REFUSED in it (N1 to N8); the same role creates each kind in another schema once CREATE is granted to every role there (C1 to C8), so the kinds are ones this role can create where the right is held.
+
+run 1: the page of steps on the kinds of object a role that holds nothing can create
+
+step X1 as owner: CREATE ROLE u9 LOGIN;
+record X1
+step X2 as owner: SELECT rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls, (SELECT count(*) FROM pg_auth_members m WHERE m.member = r.oid) FROM pg_roles r WHERE r.rolname = 'u9';
+expect X2 as owner: f|f|f|f|f|0
+step X3 as owner: REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO PUBLIC;
+record X3
+step X4 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect X4 as owner: ONE ITEM beginning with `=` (the item for every role), its privilege letters holding U and not C
+step X5 as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'u9');
+expect X5 as owner: 0
+step X6 as owner: CREATE SCHEMA s_null;
+record X6
+step X7 as owner: SELECT nspacl IS NULL FROM pg_namespace WHERE nspname = 's_null';
+expect X7 as owner: t
+step N1 as u9: CREATE TABLE s_null.o_t_n (a int);
+expect N1 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step N2 as u9: CREATE VIEW s_null.o_v_n AS SELECT 1 AS a;
+expect N2 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step N3 as u9: CREATE MATERIALIZED VIEW s_null.o_m_n AS SELECT 1 AS a;
+expect N3 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step N4 as u9: CREATE SEQUENCE s_null.o_s_n;
+expect N4 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step N5 as u9: CREATE FUNCTION s_null.o_f_n() RETURNS int LANGUAGE sql AS 'SELECT 1';
+expect N5 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step N6 as u9: CREATE PROCEDURE s_null.o_p_n() LANGUAGE sql AS 'SELECT 1';
+expect N6 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step N7 as u9: CREATE TYPE s_null.o_y_n AS (a int);
+expect N7 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step N8 as u9: CREATE DOMAIN s_null.o_d_n AS int;
+expect N8 as u9: REFUSED, the server's words holding: permission denied for schema s_null
+step C0 as owner: GRANT CREATE ON SCHEMA public TO PUBLIC;
+record C0
+step C0b as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect C0b as owner: ONE ITEM beginning with `=` (the item for every role), its privilege letters holding U and C
+step C1 as u9: CREATE TABLE public.o_t_c (a int);
+expect C1 as u9: CREATE TABLE
+step C2 as u9: CREATE VIEW public.o_v_c AS SELECT 1 AS a;
+expect C2 as u9: CREATE VIEW
+step C3 as u9: CREATE MATERIALIZED VIEW public.o_m_c AS SELECT 1 AS a;
+record C3
+step C3b as owner: SELECT count(*) FROM pg_matviews WHERE schemaname = 'public' AND matviewname = 'o_m_c';
+expect C3b as owner: 1
+step C4 as u9: CREATE SEQUENCE public.o_s_c;
+expect C4 as u9: CREATE SEQUENCE
+step C5 as u9: CREATE FUNCTION public.o_f_c() RETURNS int LANGUAGE sql AS 'SELECT 1';
+expect C5 as u9: CREATE FUNCTION
+step C6 as u9: CREATE PROCEDURE public.o_p_c() LANGUAGE sql AS 'SELECT 1';
+expect C6 as u9: CREATE PROCEDURE
+step C7 as u9: CREATE TYPE public.o_y_c AS (a int);
+expect C7 as u9: CREATE TYPE
+step C8 as u9: CREATE DOMAIN public.o_d_c AS int;
+expect C8 as u9: CREATE DOMAIN

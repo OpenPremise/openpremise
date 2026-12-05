@@ -1,0 +1,269 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-FASTAPI-OAUTH2-BEARER",
+  "lean": {
+    "file": "grammar/FastapiOAuth2Bearer.lean",
+    "module": "grammar.FastapiOAuth2Bearer",
+    "namespace": "Assure.FastapiOAuth2Bearer",
+    "sha256": "5a27bb5450d6ba45fcb72a5cbdc453f57d057d5c20d067dfe89d6f08e6eedcde",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "fastapi"
+  },
+  "surface": "fastapi.security.OAuth2PasswordBearer, its own __call__ awaited: the one read of the request's Authorization header, the split of its value by get_authorization_scheme_param, the test of the part before the first space, lower-cased by str.lower, against \"bearer\", and, where that test or the presence test fails, the choice by auto_error between raising the exception make_not_authenticated_error builds and returning None; where both tests pass, the call returns the text after the first space with white space removed from both ends, and it checks nothing about that text",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of the result of awaiting bearer(request), where bearer is an OAuth2PasswordBearer as its constructor returns it, OAuth2PasswordBearer(tokenUrl=t, auto_error=a) with t a str and a a bool or left out (then True), and request is a starlette HTTPConnection, of which only the header read is used. The constructor's tokenUrl, scheme_name, scopes, description and refreshUrl are read by no line of __call__. The header read, request.headers.get(\"Authorization\"), is taken as given: it returns None or a str. str.partition, str.strip, str.lower and the comparison of two str are the interpreter's, CPython 3.14.8, whose tables are those of Unicode 16.0.0. HTTPException is the library's class of that name, a subclass of starlette's HTTPException, and its constructor hands its three arguments on unchanged; HTTP_401_UNAUTHORIZED is starlette's constant. The class defines only __init__ and __call__, so the make_not_authenticated_error an instance reaches is OAuth2's. Clause 1 comes first; clause 2 says what get_authorization_scheme_param gives for the value read and clause 3 when its scheme passes; clauses 4 to 6 are the three exits, in the order the source writes them, and each speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "The first action of the call is one read of the header, request.headers.get(\"Authorization\"), with that one constant key and no default, before auto_error is looked at, and its value is used unchanged by the split and by the test."
+    },
+    {
+      "clause": "C2",
+      "text": "get_authorization_scheme_param gives the pair of empty texts for a value that is None or the empty str, and otherwise the part of the value before its first U+0020 space as the scheme and the part after that space, with every leading and trailing code point for which str.isspace is true removed, as the param, so that a value holding no U+0020 space is all scheme with an empty param."
+    },
+    {
+      "clause": "C3",
+      "text": "scheme.lower() != \"bearer\" is false exactly when the scheme is six code points that are, in order, \"b\" or \"B\", \"e\" or \"E\", \"a\" or \"A\", \"r\" or \"R\", \"e\" or \"E\", and \"r\" or \"R\", since no other code point lowers to one of those letters or to a longer text holding one."
+    },
+    {
+      "clause": "C4",
+      "text": "When the value read is None or the empty str, or its scheme fails clause 3's test, and auto_error is true, the call raises the object make_not_authenticated_error() returns, an HTTPException made with status_code=HTTP_401_UNAUTHORIZED, detail=\"Not authenticated\" and headers={\"WWW-Authenticate\": \"Bearer\"}."
+    },
+    {
+      "clause": "C5",
+      "text": "When the value read is None or the empty str, or its scheme fails clause 3's test, and auto_error is false, the call returns None."
+    },
+    {
+      "clause": "C6",
+      "text": "Otherwise the call returns the param of clause 2 as it is, which is the empty str where the value is the scheme alone or the scheme, a space and only white space, and of which the call asks nothing else."
+    }
+  ],
+  "releases": [
+    {
+      "release": "0.162.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/e9/eb/2cf8c80abf09b2800aef0a83b41066fbfda8ee5495b7a08b9d1af40f7046/fastapi-0.162.0.tar.gz",
+        "sha256": "6a22c1e2e6e32e0633ee7e170f00009a29b8228b16feb219ee42f32fd8d88a8f",
+        "registry_digest": "sha256:6a22c1e2e6e32e0633ee7e170f00009a29b8228b16feb219ee42f32fd8d88a8f"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "4-4"
+        },
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "11-11"
+        },
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "330-330"
+        },
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "343-399"
+        },
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "433-544"
+        },
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/exceptions.py",
+          "sha256": "7d434e051748b142d4d139cef1a3418371e825ec89c57a7d515e83f3062ef652",
+          "lines": "6-6"
+        },
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/exceptions.py",
+          "sha256": "7d434e051748b142d4d139cef1a3418371e825ec89c57a7d515e83f3062ef652",
+          "lines": "17-17"
+        },
+        {
+          "clause": "C0",
+          "file": "fastapi-0.162.0/fastapi/exceptions.py",
+          "sha256": "7d434e051748b142d4d139cef1a3418371e825ec89c57a7d515e83f3062ef652",
+          "lines": "45-83"
+        },
+        {
+          "clause": "C1",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "537-539"
+        },
+        {
+          "clause": "C2",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C2",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "538-538"
+        },
+        {
+          "clause": "C2",
+          "file": "fastapi-0.162.0/fastapi/security/utils.py",
+          "sha256": "13d608a1ecfe1f6935a012c4771a89122f2c575ba6ba72582a3407bd91b71516",
+          "lines": "1-7"
+        },
+        {
+          "clause": "C3",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "539-539"
+        },
+        {
+          "clause": "C4",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "539-541"
+        },
+        {
+          "clause": "C4",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "401-421"
+        },
+        {
+          "clause": "C4",
+          "file": "fastapi-0.162.0/fastapi/exceptions.py",
+          "sha256": "7d434e051748b142d4d139cef1a3418371e825ec89c57a7d515e83f3062ef652",
+          "lines": "83-83"
+        },
+        {
+          "clause": "C5",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "539-543"
+        },
+        {
+          "clause": "C6",
+          "file": "fastapi-0.162.0/fastapi/security/oauth2.py",
+          "sha256": "4398f05b909baa6519c67cf03c17d7db3930f314432ba96ffd76634dd20a0171",
+          "lines": "544-544"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.FastapiOAuth2Bearer.CallsBearer",
+    "function": "Assure.FastapiOAuth2Bearer.bearerCall",
+    "join": "Assure.FastapiOAuth2Bearer.bearerCall_iff",
+    "domain": "Assure.FastapiOAuth2Bearer.inDomain",
+    "asked": "Assure.FastapiOAuth2Bearer.bearerCallAsked",
+    "asked_sound": "Assure.FastapiOAuth2Bearer.bearerCallAsked_sound",
+    "asked_total": "Assure.FastapiOAuth2Bearer.bearerCallAsked_total",
+    "entry": "Assure.FastapiOAuth2Bearer.bearerCallRun",
+    "entry_sound": "Assure.FastapiOAuth2Bearer.bearerCallRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The header read: what request.headers.get(\"Authorization\") returns for a request's raw header list (which of several headers of one name, how the name is matched, how the bytes become a str), which class defines the get that answers (starlette's Headers, or a class it inherits from), and that what it returns is the value a client sent; neither starlette's source nor the request's construction is modelled, and the run records the answer. The model's parameter is the answer of the item lookup that an inherited get calls, a text or a raise of KeyError, and the model's own file states the step get makes from that answer (the item on a function outside the release).",
+      "work": "A model of the get of starlette's Headers over a raw header list at the starlette release the run pins, a further node, composed with this one by a theorem that puts its function in this parameter's place."
+    },
+    {
+      "what": "An auto_error that is not a bool: the constructor stores it unchanged (399) and the test of self.auto_error at line 540 reads only its truth value; the model's input is a Bool.",
+      "work": "An input kind for an object's truth value, a truth test that raises included, and cases."
+    },
+    {
+      "what": "An instance made with any other argument of the constructor, scheme_name, scopes, description or refreshUrl, or with a tokenUrl that is not a str: clause 0 speaks of an instance made with a str tokenUrl and auto_error alone, the model's input has no place for the others, and no case passes one, though no line of __call__ reads them.",
+      "work": "A scope clause on the constructor's other arguments and cases that pass each."
+    },
+    {
+      "what": "A request that is not a starlette Request of an HTTP scope: a WebSocket, another HTTPConnection, or any other object whose headers.get answers; line 537 asks only for request.headers.get, the cases build the one kind, and the model's input has no place for the request's class.",
+      "work": "An input kind for the request's class, and cases of each."
+    },
+    {
+      "what": "A header read that returns neither None nor a str: the model's answer type, the item lookup's, holds a text or a raise of KeyError and nothing else, and the file's own statement of the step of get makes None of the raise, and what lines 538-544 and get_authorization_scheme_param do with an answer of another type is not stated.",
+      "work": "An answer kind for another type, a clause for what the partition and strip of get_authorization_scheme_param then do, and cases whose request is an object of the case's own making."
+    },
+    {
+      "what": "An instance whose auto_error or make_not_authenticated_error was replaced after construction, or a subclass that overrides __call__ or make_not_authenticated_error: the call reads each by name at every call.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "The interpreter's own rules, which clauses 1 to 6 state or lean on and no cited line carries: the truth value of None and of a str, str.partition at the first U+0020, the set of code points str.strip() removes (the 29 for which str.isspace is true, listed in spaceCodes), and which texts str.lower() makes \"bearer\" (clause 3); the 29 code points and clause 3's fact were computed by program over every code point with CPython 3.14.8's own str, at Unicode 16.0.0, and are a table transcribed by program, not read against the interpreter's source; the library's own metadata allows Python 3.10 and later (requires-python = \">=3.10\", pyproject.toml line 16).",
+      "work": "A cited reading of that interpreter's str methods and Unicode tables, or a model of them; for another interpreter release, the run repeated on it."
+    },
+    {
+      "what": "Code points the run cannot reach: starlette makes a header value from bytes (as latin-1, by its own source, which is not read here), so every recorded value is of code points below 256, and the white-space code points above 255 in spaceCodes (5760 and above) and a scheme or param holding a code point above 255 are reached by no case.",
+      "work": "A node of get_authorization_scheme_param alone, called with any str, whose cases reach them."
+    },
+    {
+      "what": "The raised object beyond what its record shows: HTTP_401_UNAUTHORIZED is starlette's constant, and the attributes status_code, detail and headers are set by starlette's constructor; neither is in the release, and the outcome is read from the recorded attributes.",
+      "work": "A model of starlette's HTTPException constructor and of its status constant at the pinned starlette release."
+    },
+    {
+      "what": "What a route receives: FastAPI's dependency resolution, which awaits this call for a route that names the instance in Depends or Security, the SecurityScopes beside it, the scheme it writes into OpenAPI, and how the raised HTTPException becomes a response with its status and its WWW-Authenticate header, for an HTTP request and for a websocket. The statement is of this release's text and of a direct, awaited call of the instance, not of a route.",
+      "work": "A node for the resolution of a security dependency at this release."
+    },
+    {
+      "what": "The other security classes of fastapi/security/: OAuth2.__call__, OAuth2AuthorizationCodeBearer.__call__, HTTPBase, HTTPBearer, HTTPDigest and HTTPBasic (with its b64decode and its handler), APIKeyHeader, APIKeyQuery, APIKeyCookie and OpenIdConnect, at these lines: OAuth2.__call__ at 423-430 and OAuth2AuthorizationCodeBearer.__call__ at 642-650 of fastapi/security/oauth2.py; HTTPBase.__call__ at 94-104, HTTPBasic.__call__ at 204-221, HTTPBearer.__call__ at 305-320 and HTTPDigest.__call__ at 408-423 of fastapi/security/http.py; APIKeyQuery.__call__ at 142-144, APIKeyHeader.__call__ at 230-232 and APIKeyCookie.__call__ at 318-320 of fastapi/security/api_key.py; OpenIdConnect.__call__ at 87-94 of fastapi/security/open_id_connect_url.py; no clause is written from them.",
+      "work": "One node for each, the next being HTTPBearer.__call__, whose test not (authorization and scheme and credentials) (fastapi/security/http.py 310) also asks for a non-empty credentials, its name for the part this node calls the param, which this one does not."
+    },
+    {
+      "what": "The await: the coroutine is awaited once, to its end, with no cancellation, and nothing about its scheduling is stated.",
+      "work": "None planned; a ruling on an awaited call shape for CPython."
+    },
+    {
+      "what": "A call in which the library read the header twice, or with another key or a default: the model takes one read with the one constant key, and such a case is void by the driver's count; the row is taken at the item lookup that get calls, and a default handed to get is not seen at that lookup, so a call that handed get a default would be recorded as a call that handed none (the next item).",
+      "work": "None while the cited lines read once; a keyed table if a release reads more; a second row recorded at get itself beside the lookup's row for the default."
+    },
+    {
+      "what": "That the run observes the header read at the item lookup that the get of the headers object the handed-in request gives calls, where that get is inherited from a class of the interpreter's own library, which changes nothing only if the library reads the header there; whether starlette's Headers writes get itself or inherits it is not read here (starlette's source is not among the cited files); the recorded function is that item lookup, the recorder stands on an attribute of the object's class and not of the object, and the lookup's answer is recorded as a return of a text or as a raise of KeyError: a header that is not there is a recorded raise of KeyError, never a recorded None; the model's parameter is that answer, a raise held as a raise, and the None the call then works on is made by the lines of the inherited get (collections.abc.Mapping.get on CPython 3.14.8, which no cited line carries), whose step the model's own file states; a default handed to get is not seen; where the headers class writes get itself, no item lookup beneath it is recorded, and the entry point has no argument for a row taken at get.",
+      "work": "Recording from the interpreter's own call events, or a second row recorded at get itself beside the lookup's row."
+    },
+    {
+      "what": "A function outside the release that the model's own file states: collections.abc.Mapping.get of the interpreter's library, CPython 3.14.8, the get that line 537's read reaches where the headers class inherits it; the file states its step from the item lookup's answer, the text the lookup returns and None where the lookup raises KeyError (ValueRead for the relation, mappingGet for the program), and only the cases test it. The model's parameter is the item lookup's answer and not get's because the run records the lookup beneath an inherited get, where a header that is not there is a raise of KeyError, and a recorded raise is not read as a value returned by lines that were not recorded.",
+      "work": "A model of that function from the interpreter's pinned source, or a row recorded at get itself beside the lookup's row."
+    },
+    {
+      "what": "Values of the text type that are no code point: a text is a List Nat, which also holds naturals above 1114111 and the surrogate code points 55296 to 57343; what such a value means is not said, and no case holds one.",
+      "work": "A domain conjunct that bounds each value, or a type of code points."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

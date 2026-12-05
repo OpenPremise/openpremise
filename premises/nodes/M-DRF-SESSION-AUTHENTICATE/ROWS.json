@@ -1,0 +1,188 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-DRF-SESSION-AUTHENTICATE",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "3.18.3",
+      "row": {
+        "alias": "P-LIB-DRF-SESSION-AUTHENTICATE-3-18-3",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "446a9b352e7eff630421ab3f2328bd2401b109a9470afa4a31189994911ed030"
+        },
+        "id": "f83aca513635af1a8028488c0abb236fa30b49645d1b1c17f968c115d90af0a5",
+        "proof": null,
+        "scope": "library/pypi/djangorestframework",
+        "source": "proposed library row; the statement is written from the cited lines of this release; it also leans on the Python language's own rules, which no cited line carries",
+        "statement": "C0. The statement speaks of a call authenticate(request), which a caller makes with one argument, of the method that the class SessionAuthentication of the package's authentication module defines under the name authenticate, on an instance of class exactly SessionAuthentication. The call, wherever this statement says it, is that call, and never the call of enforce_csrf that the lines of authenticate make nor a call that the lines of enforce_csrf make. The read the call makes of authenticate on the instance and the read that the lines of authenticate make of enforce_csrf on it each give the function that the package's own lines define under that name in the class SessionAuthentication, bound to the instance. The request is the call's one argument, and this statement fixes no class for it. The lines of authenticate evaluate getattr(request._request, 'user', None) once, which reads the attribute _request of the request and then, by getattr with the default None, the attribute user of what that read gives, and the only other use that the cited lines of authenticate and enforce_csrf make of the request is to hand it on, to enforce_csrf and from there to the calls of process_request and process_view. The read of clause 1, wherever this clause says it, is that one evaluation; Django's request, wherever this statement says it, is the object its read of _request gives; and the value clause 1 reads is what its getattr returns, the value of the attribute user or, where the read of user on that object raises AttributeError, None. The lines of authenticate test the truth of the value clause 1 reads once, and where that test gives True they read its attribute is_active once and test the truth of what that read gives once. The read of clause 1 returns, and the value clause 1 reads is None, or an object other than None whose truth test returns False, or an object whose truth test returns True and of which the read of is_active returns a value whose truth test returns. Code that the cited lines do not hold stands at these places: the attribute _request of the request and the attribute user of Django's request, as the read of clause 1 reads them; the truth test of the value clause 1 reads, its attribute is_active and the truth test of what the read of is_active gives; the CSRF check, at three places in the lines of enforce_csrf, which are the constructor that CSRFCheck, whose own lines define _reject alone, takes from its base, called with one argument, the inner function of enforce_csrf, which returns None, then the attribute process_request of what that call returns, called with the request alone, then the attribute process_view of that same object, called with the request, None, an empty tuple and an empty dict; and force_str, as the lines of _get_error_details evaluate it, called with one argument. To ask the CSRF check, wherever this statement says it, is to make those three calls in that order, and the check's answer is what the call of process_view returns. Where the truth value of the check's answer is True, the lines of enforce_csrf call PermissionDenied, read on exceptions, with one argument, the message of clause 5, and raise what that call returns. PermissionDenied is a subclass of APIException whose own lines define no method and assign the text permission_denied as default_code, a name under which the lines of APIException assign the text error; the __init__ of APIException, called with one argument that is not None and with no code, reads default_code on the new instance, which on an instance of PermissionDenied gives the text that class's own lines assign, permission_denied, and assigns as that instance's member detail what _get_error_details returns for the argument and that code; and for an argument of class exactly str that helper returns an ErrorDetail, a subclass of str, built from what force_str returns for the argument, whose member code is the code the helper was handed, assigned on the new object. From the import of the package to the return of the call, the names that the cited lines read in the course of the call, their own local names and those read at the places apart, are bound as follows, each replaced by nobody: enforce_csrf of the class SessionAuthentication, CSRFCheck and exceptions of the authentication module, exceptions being the package's exceptions module, and PermissionDenied, its default_code, _get_error_details and ErrorDetail of the exceptions module are what the package's own lines bound; getattr, isinstance, list, tuple, dict, super and the methods of str that those lines call are the interpreter's; and the same holds of four functions that the package's lines define and no cited line reads by name, authenticate of SessionAuthentication, _reject of CSRFCheck, __init__ of APIException and __new__ of ErrorDetail; and the classes and functions so bound are as those lines and the interpreter made them. At each place the statement speaks of whatever stands there during the call, through its answers alone, on these conditions: it is read and called as the cited lines read and call it; clauses 4 to 6 speak only of a call in which the three calls into the check each return and the first of them returns an instance of class exactly CSRFCheck; the check's answer is None or a str of class exactly str; force_str, where the call reaches it, returns a str of class exactly str that holds the code points of the str it is handed; and none changes the instance or a name this clause fixes. From the start of the call to its return, code that changes the instance or a name this clause fixes, another thread's included, is left out, whatever it changes. Clause 1 comes first; clauses 2 to 6 stand in the order the call runs its tests, and each of them speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The first action of the lines of authenticate is one read, `getattr(request._request, 'user', None)`, of the user that Django's request carries, None where it has none, and both tests and the returned pair use that one value. C2. When that value's truth value is False, None among such values, the call returns None and the CSRF check is not asked. C3. Otherwise, when the truth value of its `is_active` is False, the call returns None and the CSRF check is not asked. C4. Otherwise the call asks the CSRF check once: `enforce_csrf` builds a `CSRFCheck`, whose `_reject` returns its reason in place of a response, calls its `process_request` with the request the call was given, and then its `process_view` with that same request, the one the call hands to `enforce_csrf`, and None, the empty tuple `()` and a new empty dict `{}`, so that the question is keyed by that request, and the answer of `process_view` is the one answer clauses 5 and 6 test. C5. When that answer's truth value is True, `PermissionDenied` is raised with the message `'CSRF Failed: %s' % reason`, the text `CSRF Failed: ` followed by the answer, as the text of its `detail`, an `ErrorDetail` whose `code` is `permission_denied`. C6. Otherwise `enforce_csrf` returns and the call returns the pair of the value clause 1 read and None.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "8-8"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "11-11"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "27-30"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "33-50"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "112-112"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "117-133"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "135-148"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "18-41"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "63-72"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "99-114"
+        },
+        {
+          "clause": "C0",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "182-185"
+        },
+        {
+          "clause": "C1",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "124-124"
+        },
+        {
+          "clause": "C1",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "127-127"
+        },
+        {
+          "clause": "C1",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "133-133"
+        },
+        {
+          "clause": "C2",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "127-128"
+        },
+        {
+          "clause": "C3",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "127-128"
+        },
+        {
+          "clause": "C4",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "27-30"
+        },
+        {
+          "clause": "C4",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "130-130"
+        },
+        {
+          "clause": "C4",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "139-145"
+        },
+        {
+          "clause": "C5",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "146-148"
+        },
+        {
+          "clause": "C5",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "18-41"
+        },
+        {
+          "clause": "C5",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "63-72"
+        },
+        {
+          "clause": "C5",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "99-114"
+        },
+        {
+          "clause": "C5",
+          "file": "djangorestframework-3.18.3/rest_framework/exceptions.py",
+          "sha256": "935e5ae7264f324e084f615b56620591e0111f5e672043514d7d9be41dcba062",
+          "lines": "182-185"
+        },
+        {
+          "clause": "C6",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "133-133"
+        },
+        {
+          "clause": "C6",
+          "file": "djangorestframework-3.18.3/rest_framework/authentication.py",
+          "sha256": "cf9b669f80cc16c88cb9277883567718638763a2f3170a1b9df598fc8a7206fc",
+          "lines": "146-146"
+        }
+      ]
+    }
+  ]
+}

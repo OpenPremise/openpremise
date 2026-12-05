@@ -1,0 +1,1 @@
+Collected PostgreSQL 16.15 sample extra-superuser with its original declaration.

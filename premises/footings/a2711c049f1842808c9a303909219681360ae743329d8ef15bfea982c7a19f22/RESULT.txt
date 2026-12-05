@@ -1,0 +1,133 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing quoted-text-with-no-backslash ==
+RETURNED 'abc'
+RETURNED 'a b'
+RETURNED ' a '
+== end of listing ==
+== expected quoted-text-with-no-backslash ==
+stood | RETURNED 'abc'
+stood | RETURNED 'a b'
+stood | RETURNED ' a '
+== end of expected ==
+== listing backslash-before-a-double-quote ==
+RETURNED 'a"b'
+== end of listing ==
+== expected backslash-before-a-double-quote ==
+stood | RETURNED 'a"b'
+== end of expected ==
+== listing backslash-before-a-backslash ==
+RETURNED 'a\\b'
+== end of listing ==
+== expected backslash-before-a-backslash ==
+stood | RETURNED 'a\\b'
+== end of expected ==
+== listing three-octal-digits-giving-printable-ascii ==
+RETURNED 'A z'
+RETURNED 'A0'
+== end of listing ==
+== expected three-octal-digits-giving-printable-ascii ==
+stood | RETURNED 'A z'
+stood | RETURNED 'A0'
+== end of expected ==
+== listing three-octal-digits-giving-a-byte-above-127-alone ==
+RETURNED (True, [97, 65533, 98])
+RETURNED (True, [65533])
+RETURNED (True, [97, 65533, 98])
+== end of listing ==
+== expected three-octal-digits-giving-a-byte-above-127-alone ==
+stood | RETURNED (True, [97, 65533, 98])
+stood | RETURNED (True, [65533])
+stood | RETURNED (True, [97, 65533, 98])
+== end of expected ==
+== listing octal-sequences-that-together-are-one-character ==
+RETURNED (True, [233])
+RETURNED (True, [8364])
+== end of listing ==
+== expected octal-sequences-that-together-are-one-character ==
+stood | RETURNED (True, [233])
+stood | RETURNED (True, [8364])
+== end of expected ==
+== listing octal-digits-at-the-ends-of-the-range ==
+RETURNED (True, [0, 127])
+RETURNED (True, [255])
+== end of listing ==
+== expected octal-digits-at-the-ends-of-the-range ==
+stood | RETURNED (True, [0, 127])
+stood | RETURNED (True, [255])
+== end of expected ==
+== listing backslash-before-digits-that-are-not-three-of-the-range ==
+RETURNED 'x477y'
+RETURNED '8'
+RETURNED '387'
+RETURNED '12z'
+RETURNED '01'
+== end of listing ==
+== expected backslash-before-digits-that-are-not-three-of-the-range ==
+stood | RETURNED 'x477y'
+stood | RETURNED '8'
+stood | RETURNED '387'
+stood | RETURNED '12z'
+stood | RETURNED '01'
+== end of expected ==
+== listing backslash-backslash-then-three-octal-digits ==
+RETURNED '\\101'
+== end of listing ==
+== expected backslash-backslash-then-three-octal-digits ==
+stood | RETURNED '\\101'
+== end of expected ==
+== listing backslash-before-a-line-feed-and-at-the-end ==
+RETURNED 'a\\\nb'
+RETURNED 'ab\\'
+== end of listing ==
+== expected backslash-before-a-line-feed-and-at-the-end ==
+stood | RETURNED 'a\\\nb'
+stood | RETURNED 'ab\\'
+== end of expected ==
+== listing text-that-is-not-quoted ==
+RETURNED 'a\\101'
+RETURNED '"abc'
+RETURNED 'abc"'
+== end of listing ==
+== expected text-that-is-not-quoted ==
+stood | RETURNED 'a\\101'
+stood | RETURNED '"abc'
+stood | RETURNED 'abc"'
+== end of expected ==
+== listing text-of-one-double-quote ==
+RETURNED '"'
+RETURNED '"'
+RETURNED ''
+== end of listing ==
+== expected text-of-one-double-quote ==
+stood | RETURNED '"'
+stood | RETURNED '"'
+stood | RETURNED ''
+== end of expected ==
+== listing quoted-text-with-characters-outside-ascii ==
+RETURNED (True, [233])
+RETURNED (True, [8364, 65])
+== end of listing ==
+== expected quoted-text-with-characters-outside-ascii ==
+stood | RETURNED (True, [233])
+stood | RETURNED (True, [8364, 65])
+== end of expected ==
+== listing quoted-text-with-a-lone-surrogate ==
+RAISED UnicodeEncodeError
+== end of listing ==
+== expected quoted-text-with-a-lone-surrogate ==
+stood | RAISED UnicodeEncodeError
+== end of expected ==
+== listing join-of-none-one-and-three-parts ==
+RETURNED ''
+RETURNED 'a'
+RETURNED 'a;b;c'
+RETURNED ';x;'
+== end of listing ==
+== expected join-of-none-one-and-three-parts ==
+stood | RETURNED ''
+stood | RETURNED 'a'
+stood | RETURNED 'a;b;c'
+stood | RETURNED ';x;'
+== end of expected ==
+cases 15 expected 35 as_expected 35 lines_more 0

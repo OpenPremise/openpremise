@@ -1,0 +1,47 @@
+{
+ "SHA256SUMS": [
+  "ae39a22585525f777dedeae0e450fdfe33fac2d265462f94a6da44dd73a1033b  app.py",
+  "f49a0b7edafb813a5361ebbeaf3f214f646e307b674350e053bc9758f5b53f7a  declaration.json",
+  "a351991491ab57c95516be152a8e812cd25d08120f1f461ebabb78411a18afdb  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Blueprint, Flask",
+  "from flask_login import LoginManager, UserMixin, login_required",
+  "",
+  "",
+  "class Member(UserMixin):",
+  "    id = \"1\"",
+  "",
+  "",
+  "MEMBERS = {\"1\": Member()}",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "login_manager = LoginManager()",
+  "login_manager.init_app(app)",
+  "",
+  "",
+  "@login_manager.user_loader",
+  "def load_user(user_id):",
+  "    return MEMBERS.get(user_id)",
+  "",
+  "",
+  "bp = Blueprint(\"bp\", __name__)",
+  "",
+  "",
+  "@bp.route(\"/inside\")",
+  "@login_required",
+  "def inside():",
+  "    return \"in\"",
+  "",
+  "",
+  "app.register_blueprint(bp)",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  "flask_login==0.6.3",
+  ""
+ ]
+}

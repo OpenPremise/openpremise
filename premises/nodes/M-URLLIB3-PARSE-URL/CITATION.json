@@ -1,0 +1,389 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-URLLIB3-PARSE-URL",
+ "lean": {
+  "file": "grammar/Urllib3ParseUrl.lean",
+  "module": "grammar.Urllib3ParseUrl",
+  "namespace": "Assure.Urllib3ParseUrl",
+  "sha256": "ff6105cdd4b47466aa5354b396aeff2382967c280f78fa383c7e793d6e264d98",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "urllib3"
+ },
+ "surface": "urllib3.util.parse_url: when a call parse_url(url) with url of class str returns and what it raises otherwise, and, where it returns, the scheme, auth, host and port fields of the Url it returns",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "A text is a Python `str`, a sequence of code points; a letter is one of the ASCII letters `a` to `z` and `A` to `Z`, and a digit one of `0` to `9`; the lowering of a text maps each of `A` to `Z` to its lower case and leaves every other code point. The statement speaks of a call `parse_url(url)` of the function defined in the module `urllib3.util.url` as imported, the one `urllib3.util` exports, with `url` of class exactly `str`. It speaks of the exception that ends the call and, where the call returns, of the `scheme`, `auth`, `host` and `port` fields of the returned `Url`; the fields `path`, `query` and `fragment`, and the steps that compute them, are outside it, and those steps are taken to return and to change none of the four. What the full match of the host-and-port pattern gives for a text, what the userinfo encode `_encode_invalid_chars(auth, _USERINFO_CHARS)` returns for a userinfo, and what the host normalisation `_normalize_host(host, scheme)` does for a host and a scheme are taken as given. `LocationParseError` is the library's class, a subclass of `LocationValueError`, of `ValueError` and of `HTTPError`, whose constructor makes its message, `Failed to parse: ` followed by the location, from the one location it is given and keeps that location as its attribute `location`. Clauses 1 to 12 stand in the order the call runs them, and each of clauses 2 to 12 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "When `url` is empty, the call returns `Url()`, whose four fields are None, and asks none of the three functions taken as given."
+  },
+  {
+   "clause": "C2",
+   "text": "Otherwise, unless `url` starts with `/`, or with a letter followed by a run, possibly empty, of letters, digits, `+` and `-` and then by `:`, the url is prefixed with `//`, and the url of the later clauses is the url after this step."
+  },
+  {
+   "clause": "C3",
+   "text": "The scheme is the text before the url's first `:` where the url starts with a letter and every code point before that `:` is a letter, a digit, `+`, `-` or `.`, and is None otherwise; the rest is the text after that `:`, or the whole url where the scheme is None."
+  },
+  {
+   "clause": "C4",
+   "text": "The authority is the longest run of code points none of which is `\\`, `/`, `?` or `#` that follows the first two code points of the rest where those are `//`, and is None where the rest does not start with `//`."
+  },
+  {
+   "clause": "C5",
+   "text": "The scheme counts for normalisation when it is None or its lowering is `http` or `https`; a scheme that is not None is lowered, and the lowered scheme is the one the later clauses pass and return."
+  },
+  {
+   "clause": "C6",
+   "text": "When the authority is None or empty, the userinfo, the host and the port are None; otherwise the authority is split at its last `@` into the userinfo before it and the host-and-port text after it, the userinfo being empty and the text the whole authority where it holds no `@`, and an empty userinfo is None."
+  },
+  {
+   "clause": "C7",
+   "text": "With a non-empty authority the full match of the host-and-port pattern is asked for the text, and where it matches, the host is its host group and the port its port group, which is None where the pattern's colon did not match."
+  },
+  {
+   "clause": "C8",
+   "text": "When it does not match, `LocationParseError` is raised, whose location is `Host `, the interpreter's `repr` of the text, ` contains invalid character ` and the `repr` of the one-code-point text of the first of the text's code points that is at most 32 or is 127, where the text holds such a code point, and is the `repr` of the text followed by ` is not a valid host or port` otherwise."
+  },
+  {
+   "clause": "C9",
+   "text": "When it matches, a userinfo that is not None is replaced by the userinfo encode's answer for it where the scheme counts for normalisation and is kept as it is otherwise."
+  },
+  {
+   "clause": "C10",
+   "text": "An empty port group is None, a port group that is not None is read as the decimal value of its digits, and when that value is above 65535, `LocationParseError` is raised with the url of clause 2 as its location, before the host normalisation is asked."
+  },
+  {
+   "clause": "C11",
+   "text": "Then the host normalisation is asked once, for the host (None where clause 6 made it so) and the lowered scheme, and an exception it raises leaves `parse_url` unchanged."
+  },
+  {
+   "clause": "C12",
+   "text": "When the normalisation returns, the call returns a `Url` whose `scheme` is the lowered scheme, whose `auth` is the userinfo after clause 9, whose `host` is the normalisation's answer and whose `port` is the value of clause 10, or None."
+  }
+ ],
+ "releases": [
+  {
+   "release": "2.8.0",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz",
+    "sha256": "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63",
+    "registry_digest": "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "13-13"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "86-99"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "110-124"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "471-471"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "18-18"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "192-203"
+    },
+    {
+     "clause": "C0",
+     "file": "urllib3-2.8.0/src/urllib3/util/__init__.py",
+     "sha256": "faa792d1071e8af6b3bc110a0cd142008fba00271d0ce1384ccbe8ed22cd9404",
+     "lines": "19-19"
+    },
+    {
+     "clause": "C1",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "499-501"
+    },
+    {
+     "clause": "C1",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "86-99"
+    },
+    {
+     "clause": "C1",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "110-124"
+    },
+    {
+     "clause": "C2",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "19-19"
+    },
+    {
+     "clause": "C2",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "503-504"
+    },
+    {
+     "clause": "C3",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "21-28"
+    },
+    {
+     "clause": "C3",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "516-516"
+    },
+    {
+     "clause": "C4",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "21-28"
+    },
+    {
+     "clause": "C4",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "516-516"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "13-13"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "517-517"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "519-520"
+    },
+    {
+     "clause": "C5",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "122-123"
+    },
+    {
+     "clause": "C6",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "522-524"
+    },
+    {
+     "clause": "C6",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "539-540"
+    },
+    {
+     "clause": "C7",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "525-525"
+    },
+    {
+     "clause": "C7",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "534-534"
+    },
+    {
+     "clause": "C8",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "20-20"
+    },
+    {
+     "clause": "C8",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "526-533"
+    },
+    {
+     "clause": "C8",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "196-203"
+    },
+    {
+     "clause": "C9",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "535-536"
+    },
+    {
+     "clause": "C10",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "537-538"
+    },
+    {
+     "clause": "C10",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "542-547"
+    },
+    {
+     "clause": "C10",
+     "file": "urllib3-2.8.0/src/urllib3/exceptions.py",
+     "sha256": "8503c7a2aa38cb0e3a7ac3525647225505d5520031580825b21e8c6f242d6be4",
+     "lines": "196-203"
+    },
+    {
+     "clause": "C11",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "549-549"
+    },
+    {
+     "clause": "C12",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "569-577"
+    },
+    {
+     "clause": "C12",
+     "file": "urllib3-2.8.0/src/urllib3/util/url.py",
+     "sha256": "6a2814d91987dd9728278d413a154ee5277b15cb262d9945425377f2a693311f",
+     "lines": "110-124"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.Urllib3ParseUrl.ParsesUrl",
+  "function": "Assure.Urllib3ParseUrl.parseUrl",
+  "join": "Assure.Urllib3ParseUrl.parseUrl_iff",
+  "domain": "Assure.Urllib3ParseUrl.inDomain",
+  "asked": "Assure.Urllib3ParseUrl.parseUrlAsked",
+  "asked_sound": "Assure.Urllib3ParseUrl.parseUrlAsked_sound",
+  "asked_total": "Assure.Urllib3ParseUrl.parseUrlAsked_total",
+  "entry": "Assure.Urllib3ParseUrl.parseUrlRun",
+  "entry_sound": "Assure.Urllib3ParseUrl.parseUrlRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "the host-and-port match (the parameter `hostPort`): which texts the pattern `_HOST_PORT_PAT` at lines 70-74 of `src/urllib3/util/url.py`, compiled as `_HOST_PORT_RE` at line 75 and built from the patterns at 30-59, matches in full, and which host and port groups it gives (a reg-name, an IPv4 form, a bracketed IPv6 form with an optional zone; the port's leading zeros taken by the lazy run before the group, and a group of at most five digits)",
+   "work": "a node for the pattern, a regular-language model with its groups, composed with this one by a theorem that puts its function in this parameter's place"
+  },
+  {
+   "what": "the `.` that the scheme class of `_URI_RE` allows at line 22 and the class of `_SCHEME_RE` at line 19 does not: no url after clause 2 reaches it, since a url whose text before its first `:` holds a `.` fails clause 2's test unless it starts with `/`, and is then prefixed, so that its scheme is None either way; no returned scheme holds a `.`, and a model whose scheme class lacks it gives the same scheme for every url after clause 2",
+   "work": "none by cases at this release; the theorem `scheme_no_dot` states on the program that no returned scheme holds the code point 46"
+  },
+  {
+   "what": "the userinfo encode (the parameter `encode`): what `_encode_invalid_chars` at lines 277-320 computes under the userinfo set `_USERINFO_CHARS` at 77-81, the case of existing percent escapes, the UTF-8 encoding with lone surrogates passed, and the escape of every other code point; the model takes it to return a text, which it does for every text at those lines, and a case in which it raised has no answer in the table's type and is reported and not counted as agreement",
+   "work": "a node for `_encode_invalid_chars` over M-UTF8"
+  },
+  {
+   "what": "the host normalisation (the parameter `norm`): what `_normalize_host` at lines 361-399 and the helpers at 402-450 (`_decode_percent_encoding`, `_normalize_host_percent_encoding`, `_normalize_zone_id_percent_encoding` and `_idna_encode`) compute and when they raise: the invalid code points, the IPv6 zone, the IPv4 test, the percent escapes and the IDNA encode, which imports a distribution outside the package at line 435",
+   "work": "a node for `_normalize_host`, with the IDNA encode as a parameter of its own"
+  },
+  {
+   "what": "the path, the query and the fragment: the steps at lines 551-567 and the constructor's rule at 120-121, which the statement takes to return and to change none of the four fields; the model has no field for them and the run does not compare them",
+   "work": "the later node of those steps, over the same call"
+  },
+  {
+   "what": "the class and the message of the exception that leaves under clause 11: the model says only that it is the normalisation's own exception",
+   "work": "the normalisation node's outcomes"
+  },
+  {
+   "what": "the location texts of clause 8: the two locations write the text, and the code point, by the interpreter's `repr`; the model carries the text and the code point, and neither the location nor the message the constructor makes from it",
+   "work": "a model of the interpreter's `repr` of a text, as data in this node"
+  },
+  {
+   "what": "a `url` that is not of class exactly `str`: a bytes object, against which the str pattern `_SCHEME_RE` at line 503 raises `TypeError` unless it is empty, an object of another class, and a subclass of `str` whose own methods differ; the model's input type holds a list of code points",
+   "work": "an input kind for each and cases"
+  },
+  {
+   "what": "the interpreter's own rules, which clauses 1 to 12 state or lean on and no cited line carries: that the truth value of a text is that it is not empty; that the interpreter's `re` matches the patterns `_SCHEME_RE`, `_HOST_INVALID_CHAR_RE` and `_URI_RE` at lines 19, 20 and 21-28 as clauses 2, 3, 4 and 8 read them, the ranges in their classes holding ASCII code points only; that `rpartition` splits at the last occurrence; that `lower` on the code points of a scheme is the ASCII lowering; that `int` reads a run of ASCII digits as its decimal value; the library's own metadata allows Python 3.10 and later (`pyproject.toml` line 41)",
+   "work": "a cited reading of the interpreter's `re` and `str` for these operations, or a model of them; for another interpreter release, the run repeated on it"
+  },
+  {
+   "what": "a process in which a name of the module that the call reads at each call (`_SCHEME_RE`, `_URI_RE`, `_NORMALIZABLE_SCHEMES`, `_HOST_PORT_RE`, `_HOST_INVALID_CHAR_RE`, `_encode_invalid_chars`, `_USERINFO_CHARS`, `_normalize_host`, `Url` or `LocationParseError`) was replaced after import, other than by the run's recorders, which have their own item below",
+   "work": "a scope clause and cases"
+  },
+  {
+   "what": "that the run observes the match, the encode and the normalisation by putting recording objects in the place of the module's names `_HOST_PORT_RE`, `_encode_invalid_chars` and `_normalize_host` after import, no argument of the call carrying any of them, which changes nothing only if the library reads them where the run replaced them",
+   "work": "recording from the interpreter's own call events"
+  },
+  {
+   "what": "the exit of clause 11 as the run reads it: the exception that leaves the call under clause 11 can have the class and the form of location of clause 8's first refusal (lines 365-368 beside lines 529-532), so the public outcome alone does not tell the two exits apart, and the run takes an exception to be the normalisation's own where it is the very object the recorder at `_normalize_host` saw the normalisation raise; agreement on that exit is agreement with this reading of the library's inside at this release",
+   "work": "recording from the interpreter's own call events, or the normalisation node's outcomes, with the class and the location of each"
+  },
+  {
+   "what": "the package's own callers of `parse_url` (the pool manager, the connection pool's constructor from a url, the proxy and the request methods among them): this statement says nothing of what they do with its answer",
+   "work": "a node for each"
+  },
+  {
+   "what": "a url above 2048 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed",
+   "work": "a run and a kernel replay at larger sizes"
+  },
+  {
+   "what": "a code point above 1114111: no text of the interpreter holds one, so no call can be given one",
+   "work": "none; the conjunct keeps the list type to the texts the call can be given"
+  },
+  {
+   "what": "a port group that is not a run of ASCII digits: the pattern `_HOST_PORT_PAT` at lines 70-74 gives none, the model reads any group by the fold of clause 10, where the interpreter's `int` raises for some such texts and gives another value for others (a sign, a space around the digits, a digit outside ASCII), a group with a minus sign being the one kind of text for which the lower half of the range test at line 544 could fail, so that clause 10 states the upper half alone; a case whose recorded table holds one fails `portsInScope` and is recorded as outside the environment in which agreement with the library is claimed",
+   "work": "the node for the host-and-port pattern, which would show that every port group is such a run, or an outcome for the interpreter's `int` on other texts"
+  },
+  {
+   "what": "agreement beyond the listed cases",
+   "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+  }
+ ]
+}

@@ -1,0 +1,478 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-GO-KNOWNHOSTS-CHECK",
+ "lean": {
+  "file": "grammar/GoKnownhostsCheck.lean",
+  "module": "grammar.GoKnownhostsCheck",
+  "namespace": "Assure.GoKnownhostsCheck",
+  "sha256": "ba73e55e0aa94855528edced11f5164bb3119a1297feb46caa4ad916597a53a4",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "go",
+  "package": "golang.org/x/crypto"
+ },
+ "surface": "The `ssh.HostKeyCallback` that `knownhosts.New` (`ssh/knownhosts/knownhosts.go`) returns for one file, which is the method value `(*ssh.CertChecker).CheckHostKey` (`ssh/certs.go`), called with a hostname, a remote address and a key that is no `*ssh.Certificate`: the hand-on to `HostKeyFallback`, which `New` sets to `(*hostKeyDB).check`; the test of the revoked map by `plainKeyBlob`; the two calls of `net.SplitHostPort` and the choice of the host to check; `(*hostKeyDB).checkAddr` with `keyEq`; the match of a line by `(*keyDBLine).match`, `hostPatterns.match`, `(*hostPattern).match` and `wildcardMatch`; and the reading of a host pattern field by `newHostnameMatcher` and of a line by `(*hostKeyDB).parseLine` when `New` reads the file. Plain host patterns only: no hashed host, no bracketed pattern, and every key an `ssh-ed25519` key.",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `cb(address, remote, key)` of the callback `cb` that `knownhosts.New(path)` returns with a nil error for one path, whose file is a list of lines, each ending in a line feed and holding, with one space between each two words, an optional marker word `@cert-authority` or `@revoked`, a host pattern field, the word `ssh-ed25519` and the standard base64 text of a key's 51 wire bytes, and nothing else; `cb` is the method value `CheckHostKey` of the `ssh.CertChecker` that `New` fills, whose fields `IsHostAuthority`, `IsRevoked` and `HostKeyFallback` hold, from the start of the call to its return, the method values `IsHostAuthority`, `IsRevoked` and `check` of the `*hostKeyDB` that `New` made and read the file into, and whose every other field holds the zero value of its type. `address` is a Go string; `remote` is a `*net.UnixAddr` that is not nil, whose field `Name` is the remote address's text and whose method `String` returns that field; `key` and every key `New` stores are of the type `ed25519PublicKey` that `ssh.ParsePublicKey` returns for wire bytes made of the 19-byte header (the length 11, the name `ssh-ed25519`, the length 32) and 32 further bytes, and whose method `Marshal` gives back those 51 bytes at each call the cited lines make of it, so `keyEq` and `plainKeyBlob` compare and give the wire bytes. From the start of the process to the return of `cb`, the names the cited lines read from their own package, from the Go standard library and from the language are bound as the release and the toolchain bind them. The standard-library functions the cited lines call are taken as the model's definitions of them say, and those are meant to be exact only on the statement's domain (that they are exact there is not established): each host pattern field is ASCII from 33 to 126 with no `[` and no `]`, is not empty, does not start with `@`, `|` or `#`, holds no part between commas that is `!` alone, and is at most 1024 bytes; `address` and the remote address's text are ASCII with no `[` and no `]`. The outcome is what `cb` returns: nil; a `*RevokedError`, by the line number and the key of its `Revoked`, as clause 3 gives them; a `*KeyError`, by its `Want` as clause 8 gives it and by its text; or an error of neither type, by its text alone. The text of the split's error is the text the method `Error` of the `*net.AddrError` that `net.SplitHostPort` returns gives when `fmt.Errorf` formats that error for `%v`, steps of the standard library taken as the model's definitions of them say. The remote address's text where the error's text is made is the text the method `String` of `remote` gives when `fmt.Errorf` formats `remote` for `%s`, a step of the standard library taken as the model's definitions of them say. The comparison of two keys' wire bytes is the call of `bytes.Equal` that `keyEq` makes on what the method `Marshal` of each key returns, a step of the standard library taken as the model's definitions of them say. The text of the key error is what the method `Error` of the returned `*KeyError` returns. The reading of the file's lines is the call of `os.Open` on the path by `New` and of `(*hostKeyDB).Read` on the file, which takes each line from the methods `Scan` and `Bytes` of a `bufio.Scanner` and trims it with `trimSpace`; `os.Open` and the scanner's two methods are steps of the standard library, `(*hostKeyDB).Read` and `trimSpace` are the release's own functions, and the model defines none of them. The standard base64 text is the text that `base64.StdEncoding.DecodeString`, called by the package function `parseLine`, decodes to the key's wire bytes, a step of the standard library that the model does not define. Clauses 1 and 3 to 8 stand in the order the call runs, each speaking only of a call that no earlier one of them has ended; clause 2 says what `New` stores, and clauses 9 to 12 when a line matches a host and a port. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "Since `key` is no `*ssh.Certificate` and `New` sets `HostKeyFallback` to the method value `db.check`, `CheckHostKey` returns what `db.check(address, remote, key)` returns."
+  },
+  {
+   "clause": "C2",
+   "text": "`New` reads the file's lines in order, counting them from 1, stores for an `@revoked` line its key and line number in the revoked map under the key's wire bytes, a later `@revoked` line with the same key replacing an earlier one, and appends every other line to the list of lines with its line number, its key, whether its marker is `@cert-authority`, and the matcher `newHostnameMatcher` makes from its host pattern field."
+  },
+  {
+   "clause": "C3",
+   "text": "When the revoked map holds an entry under the wire bytes of `key`, a `*RevokedError` is returned whose `Revoked` is that entry, with its line number and its key."
+  },
+  {
+   "clause": "C4",
+   "text": "Otherwise, when `net.SplitHostPort` refuses `remote.String()`, an error is returned whose text is `knownhosts: SplitHostPort(`, the remote address's text, `): ` and the text of the split's error."
+  },
+  {
+   "clause": "C5",
+   "text": "Otherwise, when `address` is not empty and `net.SplitHostPort` refuses it, an error is returned whose text is `knownhosts: SplitHostPort(`, `address`, `): ` and the text of the split's error."
+  },
+  {
+   "clause": "C6",
+   "text": "Otherwise the host and port checked are the two parts `net.SplitHostPort` gives for `address` where it is not empty, and for the remote address's text where it is empty."
+  },
+  {
+   "clause": "C7",
+   "text": "`checkAddr` reads the stored lines in file order, `@cert-authority` lines among them, passes over each line that does not match the host and port checked, and returns nil at the first line that matches and whose key's wire bytes are those of `key`."
+  },
+  {
+   "clause": "C8",
+   "text": "Otherwise a `*KeyError` is returned whose `Want` lists, in file order, the line number and the key of every stored line that matches the host and port checked, and whose text is `knownhosts: key is unknown` when `Want` is empty and `knownhosts: key mismatch` otherwise."
+  },
+  {
+   "clause": "C9",
+   "text": "A stored line matches a host and a port exactly when no negated part of its field matches them and some part that is not negated does, the parts being read in order and the first negated part that matches ending the reading as no match."
+  },
+  {
+   "clause": "C10",
+   "text": "A part matches a host and a port exactly when `wildcardMatch` holds of the part's host and the host, and the part's port is the port."
+  },
+  {
+   "clause": "C11",
+   "text": "`wildcardMatch` holds of the empty pattern exactly for the empty text, never of a pattern that is not empty and the empty text, of a pattern that is one `*` for every text that is not empty, of a pattern `*` followed by more bytes for a text that is not empty exactly when the rest of the pattern holds of some suffix of the text that is not empty, and otherwise exactly when the pattern's first byte is `?` or the text's first byte and the rest of the pattern holds of the rest of the text."
+  },
+  {
+   "clause": "C12",
+   "text": "`newHostnameMatcher` splits the field at every `,` with `strings.Split`, leaves out the empty parts, reads a first byte `!` as negation and drops it, and gives each part the host and port that `net.SplitHostPort` gives for what is left or, where the split fails, what is left as the host with the port `22`."
+  }
+ ],
+ "releases": [
+  {
+   "release": "v0.58.0",
+   "artefact": {
+    "kind": "module zip",
+    "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.58.0.zip",
+    "sha256": "b0a45594cda20ddb4264d84aeff9b588b8570bf6a2833c51a0b821734a298d95",
+    "registry_digest": "h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/certs.go",
+     "sha256": "093b1448a7e8a17a5056e31e007bd10cda2e0a67a74b8548cede45068b4b1f2c",
+     "lines": "358-363"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "141-143"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "217-217"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "334-339"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "359-359"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "367-367"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "401-418"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "426-445"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "558-560"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/keys.go",
+     "sha256": "805c102eb987b391c6384fa3d4c31a025c7821e70a1a703d3d6443745881edb3",
+     "lines": "51-51"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/keys.go",
+     "sha256": "805c102eb987b391c6384fa3d4c31a025c7821e70a1a703d3d6443745881edb3",
+     "lines": "78-108"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/keys.go",
+     "sha256": "805c102eb987b391c6384fa3d4c31a025c7821e70a1a703d3d6443745881edb3",
+     "lines": "333-345"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/keys.go",
+     "sha256": "805c102eb987b391c6384fa3d4c31a025c7821e70a1a703d3d6443745881edb3",
+     "lines": "793-793"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/keys.go",
+     "sha256": "805c102eb987b391c6384fa3d4c31a025c7821e70a1a703d3d6443745881edb3",
+     "lines": "795-797"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/keys.go",
+     "sha256": "805c102eb987b391c6384fa3d4c31a025c7821e70a1a703d3d6443745881edb3",
+     "lines": "799-814"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/keys.go",
+     "sha256": "805c102eb987b391c6384fa3d4c31a025c7821e70a1a703d3d6443745881edb3",
+     "lines": "816-825"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/messages.go",
+     "sha256": "fbeeb5fffa18f017609787d1ccf9d177c1d44f65ad784add5680e51000161c45",
+     "lines": "607-620"
+    },
+    {
+     "clause": "C1",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/certs.go",
+     "sha256": "093b1448a7e8a17a5056e31e007bd10cda2e0a67a74b8548cede45068b4b1f2c",
+     "lines": "359-363"
+    },
+    {
+     "clause": "C1",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "442-444"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "113-117"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "127-139"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "181-182"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "184-191"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "193-231"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "233-270"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "312-316"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "401-418"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "428-437"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "558-560"
+    },
+    {
+     "clause": "C3",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "147-152"
+    },
+    {
+     "clause": "C3",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "342-344"
+    },
+    {
+     "clause": "C3",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "353-355"
+    },
+    {
+     "clause": "C4",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "357-360"
+    },
+    {
+     "clause": "C5",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "363-368"
+    },
+    {
+     "clause": "C6",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "31-31"
+    },
+    {
+     "clause": "C6",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "362-373"
+    },
+    {
+     "clause": "C7",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "141-143"
+    },
+    {
+     "clause": "C7",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "379-395"
+    },
+    {
+     "clause": "C8",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "326-339"
+    },
+    {
+     "clause": "C8",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "384-391"
+    },
+    {
+     "clause": "C8",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "397-397"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "59-73"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "123-125"
+    },
+    {
+     "clause": "C10",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "109-111"
+    },
+    {
+     "clause": "C11",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "78-107"
+    },
+    {
+     "clause": "C12",
+     "file": "golang.org/x/crypto@v0.58.0/ssh/knownhosts/knownhosts.go",
+     "sha256": "be5cf474f045ed8d912daa50b69ddd46122f3ddfc5ee2a67bd7b560752f28357",
+     "lines": "272-309"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.GoKnownhostsCheck.Checks",
+  "function": "Assure.GoKnownhostsCheck.check",
+  "join": "Assure.GoKnownhostsCheck.check_iff",
+  "domain": "Assure.GoKnownhostsCheck.inDomain",
+  "entry": "Assure.GoKnownhostsCheck.checkRun",
+  "entry_sound": "Assure.GoKnownhostsCheck.checkRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The split: the model takes `net.SplitHostPort` to give, on text with no `[` and no `]`, the host before the one `:` and the port after it, the port possibly empty, and to fail where the text holds no `:` or more than one, as `splitHostPort` states; no release of the standard library is pinned here.",
+   "work": "A node for `net.SplitHostPort` with its source cited at the run's toolchain, brackets included."
+  },
+  {
+   "what": "The error's text at a failed split: the model takes `fmt.Errorf` to write the text for `%s` and the text of the method `Error` for `%v`, the method `Error` of the `*net.AddrError` the split returns to give `address `, the text and `: ` before the reason where the text is not empty and the reason alone where it is empty, and the reason to be `too many colons in address` where the text holds a `:` and `missing port in address` where it holds none, as `splitErrorText` states, and the error's type to be the one `fmt.Errorf` gives with no `%w` verb; no release of the standard library is pinned here.",
+   "work": "A node for `net.SplitHostPort`'s errors and `(*net.AddrError).Error` with their source cited, and a cited reading of `fmt.Errorf`."
+  },
+  {
+   "what": "The remote address's text: the model takes the method `String` of a `*net.UnixAddr` that is not nil to return its field `Name`; no release of the standard library is pinned here.",
+   "work": "A cited reading of `(*net.UnixAddr).String` at the run's toolchain."
+  },
+  {
+   "what": "The split at `,`: the model takes `strings.Split` with a one-byte separator to give the parts between the separators in order, and one empty part for the empty text, as `splitOn` states; no release of the standard library is pinned here.",
+   "work": "A node for `strings.Split` with its source cited."
+  },
+  {
+   "what": "The comparison of wire bytes: the model takes `bytes.Equal` to hold of two byte slices exactly when they have the same length and the same bytes, as the equality of the two lists of bytes states in `keyEq`'s place; no release of the standard library is pinned here.",
+   "work": "A node for `bytes.Equal` with its source cited at the run's toolchain."
+  },
+  {
+   "what": "The key's wire bytes: that `ssh.ParsePublicKey`, through `parseString`, `parsePubKey` and `parseED25519` and the package's `Unmarshal`, returns for the header and 32 bytes an `ed25519PublicKey` whose `Marshal`, through the package's `Marshal`, gives back the same 51 bytes, so that `keyEq` is the equality of wire bytes and `plainKeyBlob` gives them; `Unmarshal` and `Marshal` of `ssh/messages.go` are not cited and not stated.",
+   "work": "A node for the wire form of an `ssh-ed25519` key, `Marshal` and `Unmarshal` cited, joined to this one."
+  },
+  {
+   "what": "The file's reading: that `New`, for a file in the form clause 0 gives, stores each line's marker, host pattern field and key as the line's entry gives them and counts its lines from 1, through `os.Open`, the `bufio.Scanner`, `trimSpace`, `nextWord`, `base64.StdEncoding.DecodeString`, `ssh.ParsePublicKey` and the test of the key's type against the word before the key (`knownhosts: key type mismatch: found %q, want %q`, lines 226-228), none of which the model states; the model's input is the list of entries and not the file's text, and the file's content is set by the run from those entries and is not observed from any other writer.",
+   "work": "A node for `(*hostKeyDB).Read` and the package function `parseLine` over file text, with the scanner, the trim and the base64 decoding stated, joined to this one; and a recorded reading of files another program wrote."
+  },
+  {
+   "what": "A host pattern field outside `patternForm`: the empty field, which a line cannot hold as a word, the line's next word being read as the field, so that the package function `parseLine` refuses the line with `knownhosts: missing key type pattern` at lines 210-213 and `New` fails; a byte below 33 or above 126, which a line written in clause 0's form cannot hold or whose handling by the scanner and the trim is not stated; a `[` or a `]`, so every bracketed pattern with a port, which on a line that is not `@revoked` `newHostnameMatcher` reads by the bracket rules of `net.SplitHostPort` at lines 291-295; a first byte `@`, which `parseLine` refuses at lines 203-205 with `knownhosts: unexpected marker: %q` so that `New` fails, whatever the line's marker; a first byte `|`, so every hashed host, which on a line that is not `@revoked` `newHashedHost` and `hashHost` read with HMAC-SHA1; a first byte `#`, which on a line with no marker makes `Read` pass over the line as a comment at lines 409-411; a part `!` alone, which on a line that is not `@revoked` `newHostnameMatcher` refuses at lines 286-288 with `knownhosts: negation without following hostname` so that `New` fails; the field of an `@revoked` line is read no further than the test of its first byte against `@`, `(*hostKeyDB).parseLine` returning at lines 239-247 before a matcher is made, and a first byte `#` after a marker is read as any other byte, so with these the domain leaves out lines the cited code reads without a refusal; and a field above 1024 bytes, the domain's bound on a field's length, which is not the limit on a line's length: `(*hostKeyDB).Read` sets no buffer on its `bufio.Scanner`, and the model takes that scanner's limit on a line's length to be `bufio.MaxScanTokenSize` bytes; no release of the standard library is pinned here.",
+   "work": "The hashed host as its own node, M-GO-KNOWNHOSTS-HASHED, with HMAC-SHA1 stated; the bracket rules of the split stated; `New`'s refusals as outcomes of a node whose surface is `New`; the domain widened to the fields an `@revoked` line and a line with a marker may hold; cases with longer fields."
+  },
+  {
+   "what": "A stored key outside `keyForm`: every key type but `ssh-ed25519` and every certificate, whose wire form and whose `Marshal` the model does not state, and a list holding a number above 255, which is no byte string and which no file holds.",
+   "work": "The wire form of each key type stated, a node each; for a number above 255, none."
+  },
+  {
+   "what": "A hostname argument outside `addrForm`: a byte above 127, where the outcome's text is no longer the same list as its code points, or a `[` or a `]`, so every bracketed IPv6 hostname.",
+   "work": "The bracket rules of `net.SplitHostPort` stated, and an outcome over bytes."
+  },
+  {
+   "what": "A remote address's text outside `addrForm`: as the item before.",
+   "work": "The same."
+  },
+  {
+   "what": "A remote key outside `keyForm`: every other key type, a list holding a number above 255, which is no byte string, and every `*ssh.Certificate`, which `CheckHostKey` does not hand to `HostKeyFallback` and checks through `IsHostAuthority`, `CheckCert` and `IsRevoked` with a clock.",
+   "work": "The certificate path as its own node, M-GO-KNOWNHOSTS-CERT, with its clock stated; the wire form of each key type for the plain path; for a number above 255, none."
+  },
+  {
+   "what": "The input's type: more than one file given to `New`, a file with lines in another form (blank lines, comments, tabs, more than one space, a trailing carriage return, a comment after the key), a file `New` cannot open, a `remote` of another type (a `*net.TCPAddr`, whose method `String` the model does not define; a nil pointer of either type; or the nil interface, on which `(*hostKeyDB).check` calls `String`), a `remote` whose `Name` was changed after the call began, a key, the remote one or a stored one, whose bytes were changed in place after it was parsed (a key's type is a slice of bytes), a callback not made by `New`, and a `CertChecker` whose fields were changed after `New` returned: the model's input holds none of them.",
+   "work": "An input kind for each, and cases."
+  },
+  {
+   "what": "The field `Filename` of each `KnownKey` in `Revoked` and in `Want`: it is the path given to `New`, which the run chooses, and the outcome does not carry it.",
+   "work": "An outcome that carries it, with a path the case gives."
+  },
+  {
+   "what": "The text of a `*RevokedError`: its method `Error` returns `knownhosts: key is revoked` at lines 346-348 whatever its `Revoked` holds, and the outcome `revoked` does not carry that text.",
+   "work": "An outcome that carries it, read after the return as the text of a `*KeyError` is."
+  },
+  {
+   "what": "The calls the surface makes: this node has no parameter and its replay can show none missing, but a Go driver cannot record the calls made from the callback's frame, so that it calls nothing beyond the functions NOTES.md lists is a reading of the cited lines alone.",
+   "work": "A call recorder for Go, or a node for each listed function joined to this one."
+  },
+  {
+   "what": "Which exit returned a split error: clauses 4 and 5 give errors of one type whose texts are the same where `address` and the remote address's text are the same, so the outcome `splitError` stands for both exits and does not name the one taken.",
+   "work": "An outcome that names the exit, and a way to observe it at the library's surface."
+  },
+  {
+   "what": "A build in which a name the cited lines read is bound otherwise than the release and the toolchain bind it (a replaced or vendored module, a changed standard library), and a process in which a variable of the release or of the standard library that those lines read was assigned after the program's start: the model is of the names as the release and the toolchain bind them.",
+   "work": "The run's record of every module by its zip's sha256 and the toolchain's own version line, compared with the release's `go.mod`."
+  },
+  {
+   "what": "Any release of the package but v0.58.0: the statement is written from the lines of v0.58.0 alone.",
+   "work": "That release's own module zip pinned, its lines cited, and its own statement, in its own node."
+  },
+  {
+   "what": "The Go language's own rules that the cited lines lean on: that a string is its bytes, that a map lookup of an absent key gives nil, that a later store under a key replaces the earlier, that ranging over a nil slice runs no step, and that a method value keeps its receiver, at the toolchain the run names.",
+   "work": "A cited reading of the language specification, or the run repeated on another toolchain."
+  },
+  {
+   "what": "A field that holds many `*`, inside the domain's bound on a field's length: the model's `wildcardMatch` takes a number of steps that no kernel replay reaches, so no case shows agreement there.",
+   "work": "A bound on the count of `*` in the domain, with a case at the bound."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

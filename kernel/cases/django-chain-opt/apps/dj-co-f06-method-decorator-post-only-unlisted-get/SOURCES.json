@@ -1,0 +1,48 @@
+{
+ "requirements.txt": [
+  "django==5.2.7\n"
+ ],
+ "webapp/__init__.py": [],
+ "webapp/settings.py": [
+  "import os\n",
+  "SECRET_KEY = os.environ.get(\"DJANGO_SIGNING\", \"placeholder\")\n",
+  "ROOT_URLCONF = \"webapp.urls\"\n",
+  "MIDDLEWARE = [\n",
+  "    \"django.middleware.security.SecurityMiddleware\",\n",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",\n",
+  "    \"django.middleware.common.CommonMiddleware\",\n",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",\n",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",\n",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n",
+  "]\n",
+  "INSTALLED_APPS = [\n",
+  "    \"django.contrib.auth\",\n",
+  "    \"django.contrib.contenttypes\",\n",
+  "    \"django.contrib.sessions\",\n",
+  "]\n"
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path\n",
+  "from . import views\n",
+  "urlpatterns = [path('items/', views.ItemsView.as_view())]\n"
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required\n",
+  "from django.http import HttpResponse\n",
+  "from django.utils.decorators import method_decorator\n",
+  "from django.views import View\n",
+  "\n",
+  "class OptionalUserMixin:\n",
+  "    def dispatch(self, request, *args, **kwargs):\n",
+  "        request.actor_hint = request.headers.get('X-Actor')\n",
+  "        return super().dispatch(request, *args, **kwargs)\n",
+  "\n",
+  "@method_decorator(login_required, name='post')\n",
+  "class ItemsView(OptionalUserMixin, View):\n",
+  "    def get(self, request):\n",
+  "        return HttpResponse('items')\n",
+  "    def post(self, request):\n",
+  "        return HttpResponse('created')\n"
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "id": "oppack/pg-declared/force-row-security/negative",
+ "plant": "oppack/pg-declared/force-row-security/negative",
+ "tool": "kernel_oppack",
+ "fixture": {
+  "kind": "git-tree",
+  "overlay": {
+   "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true,\n   \"rolcanlogin\": true,\n   \"rolinherit\": true,\n   \"rolbypassrls\": true\n  },\n  {\n   \"rolname\": \"app_user\",\n   \"rolsuper\": false,\n   \"bootstrap\": false,\n   \"rolcanlogin\": true,\n   \"rolinherit\": true,\n   \"rolbypassrls\": false\n  }\n ],\n \"memberships\": [],\n \"objects\": [\n  {\n   \"schema\": \"public\",\n   \"relname\": \"orders\",\n   \"relkind\": \"r\",\n   \"owner\": \"app_user\",\n   \"relacl\": [\n    \"app_user=arwdDxtm/app_user\"\n   ],\n   \"relrowsecurity\": true,\n   \"relforcerowsecurity\": false\n  },\n  {\n   \"schema\": \"public\",\n   \"relname\": \"orders_view\",\n   \"relkind\": \"v\",\n   \"owner\": \"app_user\",\n   \"relacl\": [\n    \"app_user=arwdDxtm/app_user\"\n   ],\n   \"reloptions\": null,\n   \"base_relations\": [\n    {\n     \"schema\": \"public\",\n     \"relname\": \"orders\"\n    }\n   ]\n  }\n ],\n \"policies\": [\n  {\n   \"schema\": \"public\",\n   \"polrelid\": \"orders\",\n   \"polname\": \"orders_tenant\",\n   \"polcmd\": \"*\",\n   \"polroles\": [\n    \"app_user\"\n   ],\n   \"polpermissive\": true,\n   \"polqual\": \"(tenant_name = 'North West'::text)\",\n   \"polwithcheck\": \"(tenant_name = 'North West'::text)\"\n  }\n ],\n \"inherits\": []\n}\n",
+   "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"rls-force-true\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app_user\"\n ],\n \"protected_tables\": [\n  \"orders\"\n ],\n \"declared_predicate\": \"(tenant_name = 'North West'::text)\",\n \"rls_exempt_logins\": [\n  \"postgres\"\n ],\n \"access_paths_complete\": true\n}\n",
+   "sidecar.json": "{\n \"server\": {\n  \"major\": 18,\n  \"server_version\": \"18.7\",\n  \"server_version_num\": 180007\n }\n}\n"
+  }
+ },
+ "args": [
+  "check",
+  "--profile",
+  "pg-declared",
+  "--pinned",
+  "{{laid}}/pg-declared",
+  "--snapshot",
+  "{{tree}}/snapshot.json",
+  "--declaration",
+  "{{tree}}/declaration.json",
+  "--side-file",
+  "{{tree}}/sidecar.json",
+  "--out",
+  "{{state}}/claims.json"
+ ],
+ "expect": {
+  "exit": 0,
+  "state_count": 4,
+  "claim_words": {
+   "PG-FORCE-ROW-SECURITY": "disproven"
+  }
+ },
+ "formal": "none yet",
+ "fixture_sha256": "4cd41865c5a29e608a46001faab4068533499a95e11f7e2e8b678099a6e166a7"
+}

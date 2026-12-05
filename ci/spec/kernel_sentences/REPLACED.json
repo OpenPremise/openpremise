@@ -1,0 +1,559 @@
+[
+ {
+  "row": {
+   "id": "kernel_sentences/load-v2-two-kinds",
+   "plant": "sentences/mod.rs#load-v2-two-kinds",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-v2-two-kinds\n",
+     "v2-two-kinds.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-two\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"kp-two-lists\",\n   \"sentences\": [\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"8e128695578edef4a09e88de49b1bfc7b6bbc6430501e2605b6d279e9d1cde0f\"\n    },\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and no role may connect to it.\",\n     \"sha256\": \"e7701dd5c6ffbce5a2222fe5222815b2fc42e4c35e1dc8b06baab490044e2bdd\"\n    },\n    {\n     \"text\": \"No role may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"0563209612485a15aef947a76ff921ece9850578618933dca15015d5e7913bf0\"\n    },\n    {\n     \"text\": \"No role may administer the store, and no role may connect to it.\",\n     \"sha256\": \"d83ef6f388516dbcd4d205cfe4ea5919400bdc102573446b83a1786c67beb8a2\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"apps\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  },\n  {\n   \"obligation_id\": \"kp-fixed\",\n   \"sentences\": [\n    {\n     \"text\": \"The store writes every change to its log.\",\n     \"sha256\": \"994a1aaf9e09c539d48290e7b82f67b8536bf2552936010915921a509deb61af\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"admins\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"apps\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v2-two-kinds.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "3dd31a89c74bd5231afd8fddbadc887a7e29d568216d6ee056aa8de4c1588333",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "load.json": {
+      "sha256": "d927f48f5ef8ca91510eb3cb9b52ed306dad99cf1e27f7a8ee1b2367bc02928e",
+      "length": 179,
+      "text": "{\"schema\":\"assure-core.profile.sentences-load/v1\",\"profiles\":[{\"profile_id\":\"kp-two\",\"obligations\":2,\"sha256\":\"d37fa9cc43f26b1680edecd36ae4205d826aa531014aed1fd5aacc8c65d01cca\"}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ac00c24da889d8e5e5a229700c1a2b64828644b56ac04a7cc17e434359f0cc4f"
+  },
+  "by": "kernel_sentences/load-v2-two-kinds-v2",
+  "why": "The old row hands the declaration rows file by the sha256 it had before the row that required the key major left it as a ruled drop; the new row hands the same file by its sha256 now, and its expected verdict is unchanged."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/load-v1-and-v2",
+   "plant": "sentences/mod.rs#load-v1-and-v2",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-v1-and-v2\n",
+     "v1.json": "{\n \"schema\": \"assure-core.profile.sentences/v1\",\n \"profile_id\": \"kp-one\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"ob-a\",\n   \"sentences\": [\n    {\n     \"text\": \"The store keeps {no} braces as places in the first version.\",\n     \"sha256\": \"72283d028eb6b2e3d3872527fd06942775f63bccdd3d7b3737226395a495be92\"\n    },\n    {\n     \"text\": \"A second fixed sentence of the first version.\",\n     \"sha256\": \"ae1090d0f3ea1daa80c59d421985cf4a26e4432b3ae68275c6ddc016d481e740\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"role\",\n     \"type\": \"string\"\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"ob-a\",\n   \"parameter\": \"role\",\n   \"document\": \"administrators\"\n  }\n ]\n}\n",
+     "v2-two-kinds.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-two\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"kp-two-lists\",\n   \"sentences\": [\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"8e128695578edef4a09e88de49b1bfc7b6bbc6430501e2605b6d279e9d1cde0f\"\n    },\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and no role may connect to it.\",\n     \"sha256\": \"e7701dd5c6ffbce5a2222fe5222815b2fc42e4c35e1dc8b06baab490044e2bdd\"\n    },\n    {\n     \"text\": \"No role may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"0563209612485a15aef947a76ff921ece9850578618933dca15015d5e7913bf0\"\n    },\n    {\n     \"text\": \"No role may administer the store, and no role may connect to it.\",\n     \"sha256\": \"d83ef6f388516dbcd4d205cfe4ea5919400bdc102573446b83a1786c67beb8a2\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"apps\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  },\n  {\n   \"obligation_id\": \"kp-fixed\",\n   \"sentences\": [\n    {\n     \"text\": \"The store writes every change to its log.\",\n     \"sha256\": \"994a1aaf9e09c539d48290e7b82f67b8536bf2552936010915921a509deb61af\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"admins\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"apps\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v1.json",
+    "--sentences",
+    "{{tree}}/v2-two-kinds.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "3dd31a89c74bd5231afd8fddbadc887a7e29d568216d6ee056aa8de4c1588333",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "load.json": {
+      "sha256": "2c0f8e134e6bdc1e4096526032757257460804c3129f49e365fdb2c3858189ed",
+      "length": 295,
+      "text": "{\"schema\":\"assure-core.profile.sentences-load/v1\",\"profiles\":[{\"profile_id\":\"kp-one\",\"obligations\":1,\"sha256\":\"63814774427f160f59c87c3cd6cedeb99c74914731cc5379260925bc9a3085b1\"},{\"profile_id\":\"kp-two\",\"obligations\":2,\"sha256\":\"d37fa9cc43f26b1680edecd36ae4205d826aa531014aed1fd5aacc8c65d01cca\"}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "bc26d08a1fe156ac34493ef7e7fc0c35517233c9f79f5b26c5fd2d51f4b1362d"
+  },
+  "by": "kernel_sentences/load-v1-and-v2-v2",
+  "why": "The old row hands the declaration rows file by the sha256 it had before the row that required the key major left it as a ruled drop; the new row hands the same file by its sha256 now, and its expected verdict is unchanged."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/load-not-member",
+   "plant": "sentences/mod.rs#load-not-member",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-not-member\n",
+     "v2-not-member.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-bad\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"ob-x\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles {admins} may log in.\",\n     \"sha256\": \"0760ffadc0d7eb0a1ed61369974201cecc7632ba33c297ed9a971ceb1c21ae5e\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"ob-x\",\n   \"parameter\": \"admins\",\n   \"document\": \"no_such_member\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v2-not-member.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "3dd31a89c74bd5231afd8fddbadc887a7e29d568216d6ee056aa8de4c1588333",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 2,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "d6381a683260e3c34b6f69a15cddff7ecdf636ddd46a7b59eb2dd909ed63c9b8",
+     "length": 159,
+     "text": "sentences: sentences file 1: profile kp-bad: obligation ob-x: parameter 1: held to the declaration, and its document names no member of the declaration's rows\n"
+    },
+    "state_count": 0
+   },
+   "formal": "none yet",
+   "fixture_sha256": "7806a8d7e033653d1c95dcc299a484e8689f7181300ac88803ef12aeb49e053a"
+  },
+  "by": "kernel_sentences/load-not-member-v2",
+  "why": "The old row hands the declaration rows file by the sha256 it had before the row that required the key major left it as a ruled drop; the new row hands the same file by its sha256 now, and its expected verdict is unchanged."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/load-rows-not-needed",
+   "plant": "sentences/mod.rs#load-rows-not-needed",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-rows-not-needed\n",
+     "v2-line-only.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-bad\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"ob-x\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles {admins} may log in.\",\n     \"sha256\": \"0760ffadc0d7eb0a1ed61369974201cecc7632ba33c297ed9a971ceb1c21ae5e\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"ob-x\",\n   \"parameter\": \"admins\",\n   \"document\": \"administrators\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v2-line-only.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "3dd31a89c74bd5231afd8fddbadc887a7e29d568216d6ee056aa8de4c1588333",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 2,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "f0b7a9c8e414b97c18e1bbeae73e5528d94287904d10c295878750c317a82ee8",
+     "length": 108,
+     "text": "sentences: declaration-rows: handed, and no handed sentences file holds a parameter held to the declaration\n"
+    },
+    "state_count": 0
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ed3a76e05fda551048fdc8471a819178159e3dcb52ca0499ad0133a624f4dd57"
+  },
+  "by": "kernel_sentences/load-rows-not-needed-v2",
+  "why": "The old row hands the declaration rows file by the sha256 it had before the row that required the key major left it as a ruled drop; the new row hands the same file by its sha256 now, and its expected verdict is unchanged."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/load-v2-two-kinds-v2",
+   "plant": "sentences/mod.rs#load-v2-two-kinds",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-v2-two-kinds\n",
+     "v2-two-kinds.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-two\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"kp-two-lists\",\n   \"sentences\": [\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"8e128695578edef4a09e88de49b1bfc7b6bbc6430501e2605b6d279e9d1cde0f\"\n    },\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and no role may connect to it.\",\n     \"sha256\": \"e7701dd5c6ffbce5a2222fe5222815b2fc42e4c35e1dc8b06baab490044e2bdd\"\n    },\n    {\n     \"text\": \"No role may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"0563209612485a15aef947a76ff921ece9850578618933dca15015d5e7913bf0\"\n    },\n    {\n     \"text\": \"No role may administer the store, and no role may connect to it.\",\n     \"sha256\": \"d83ef6f388516dbcd4d205cfe4ea5919400bdc102573446b83a1786c67beb8a2\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"apps\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  },\n  {\n   \"obligation_id\": \"kp-fixed\",\n   \"sentences\": [\n    {\n     \"text\": \"The store writes every change to its log.\",\n     \"sha256\": \"994a1aaf9e09c539d48290e7b82f67b8536bf2552936010915921a509deb61af\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"admins\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"apps\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v2-two-kinds.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "load.json": {
+      "sha256": "d927f48f5ef8ca91510eb3cb9b52ed306dad99cf1e27f7a8ee1b2367bc02928e",
+      "length": 179,
+      "text": "{\"schema\":\"assure-core.profile.sentences-load/v1\",\"profiles\":[{\"profile_id\":\"kp-two\",\"obligations\":2,\"sha256\":\"d37fa9cc43f26b1680edecd36ae4205d826aa531014aed1fd5aacc8c65d01cca\"}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ac00c24da889d8e5e5a229700c1a2b64828644b56ac04a7cc17e434359f0cc4f"
+  },
+  "by": "kernel_sentences/load-v2-two-kinds-v3",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/load-v1-and-v2-v2",
+   "plant": "sentences/mod.rs#load-v1-and-v2",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-v1-and-v2\n",
+     "v1.json": "{\n \"schema\": \"assure-core.profile.sentences/v1\",\n \"profile_id\": \"kp-one\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"ob-a\",\n   \"sentences\": [\n    {\n     \"text\": \"The store keeps {no} braces as places in the first version.\",\n     \"sha256\": \"72283d028eb6b2e3d3872527fd06942775f63bccdd3d7b3737226395a495be92\"\n    },\n    {\n     \"text\": \"A second fixed sentence of the first version.\",\n     \"sha256\": \"ae1090d0f3ea1daa80c59d421985cf4a26e4432b3ae68275c6ddc016d481e740\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"role\",\n     \"type\": \"string\"\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"ob-a\",\n   \"parameter\": \"role\",\n   \"document\": \"administrators\"\n  }\n ]\n}\n",
+     "v2-two-kinds.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-two\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"kp-two-lists\",\n   \"sentences\": [\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"8e128695578edef4a09e88de49b1bfc7b6bbc6430501e2605b6d279e9d1cde0f\"\n    },\n    {\n     \"text\": \"Only the roles {admins} may administer the store, and no role may connect to it.\",\n     \"sha256\": \"e7701dd5c6ffbce5a2222fe5222815b2fc42e4c35e1dc8b06baab490044e2bdd\"\n    },\n    {\n     \"text\": \"No role may administer the store, and only the roles {apps} may connect to it.\",\n     \"sha256\": \"0563209612485a15aef947a76ff921ece9850578618933dca15015d5e7913bf0\"\n    },\n    {\n     \"text\": \"No role may administer the store, and no role may connect to it.\",\n     \"sha256\": \"d83ef6f388516dbcd4d205cfe4ea5919400bdc102573446b83a1786c67beb8a2\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"apps\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  },\n  {\n   \"obligation_id\": \"kp-fixed\",\n   \"sentences\": [\n    {\n     \"text\": \"The store writes every change to its log.\",\n     \"sha256\": \"994a1aaf9e09c539d48290e7b82f67b8536bf2552936010915921a509deb61af\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"admins\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"kp-two-lists\",\n   \"parameter\": \"apps\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v1.json",
+    "--sentences",
+    "{{tree}}/v2-two-kinds.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "load.json": {
+      "sha256": "2c0f8e134e6bdc1e4096526032757257460804c3129f49e365fdb2c3858189ed",
+      "length": 295,
+      "text": "{\"schema\":\"assure-core.profile.sentences-load/v1\",\"profiles\":[{\"profile_id\":\"kp-one\",\"obligations\":1,\"sha256\":\"63814774427f160f59c87c3cd6cedeb99c74914731cc5379260925bc9a3085b1\"},{\"profile_id\":\"kp-two\",\"obligations\":2,\"sha256\":\"d37fa9cc43f26b1680edecd36ae4205d826aa531014aed1fd5aacc8c65d01cca\"}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "bc26d08a1fe156ac34493ef7e7fc0c35517233c9f79f5b26c5fd2d51f4b1362d"
+  },
+  "by": "kernel_sentences/load-v1-and-v2-v3",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/load-not-member-v2",
+   "plant": "sentences/mod.rs#load-not-member",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-not-member\n",
+     "v2-not-member.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-bad\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"ob-x\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles {admins} may log in.\",\n     \"sha256\": \"0760ffadc0d7eb0a1ed61369974201cecc7632ba33c297ed9a971ceb1c21ae5e\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"ob-x\",\n   \"parameter\": \"admins\",\n   \"document\": \"no_such_member\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v2-not-member.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 2,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "d6381a683260e3c34b6f69a15cddff7ecdf636ddd46a7b59eb2dd909ed63c9b8",
+     "length": 159,
+     "text": "sentences: sentences file 1: profile kp-bad: obligation ob-x: parameter 1: held to the declaration, and its document names no member of the declaration's rows\n"
+    },
+    "state_count": 0
+   },
+   "formal": "none yet",
+   "fixture_sha256": "7806a8d7e033653d1c95dcc299a484e8689f7181300ac88803ef12aeb49e053a"
+  },
+  "by": "kernel_sentences/load-not-member-v3",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/load-rows-not-needed-v2",
+   "plant": "sentences/mod.rs#load-rows-not-needed",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's second version and the kinds' words: case load-rows-not-needed\n",
+     "v2-line-only.json": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"kp-bad\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"ob-x\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles {admins} may log in.\",\n     \"sha256\": \"0760ffadc0d7eb0a1ed61369974201cecc7632ba33c297ed9a971ceb1c21ae5e\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"admins\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [\n    \"pg\"\n   ]\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"ob-x\",\n   \"parameter\": \"admins\",\n   \"document\": \"administrators\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/v2-line-only.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 2,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "f0b7a9c8e414b97c18e1bbeae73e5528d94287904d10c295878750c317a82ee8",
+     "length": 108,
+     "text": "sentences: declaration-rows: handed, and no handed sentences file holds a parameter held to the declaration\n"
+    },
+    "state_count": 0
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ed3a76e05fda551048fdc8471a819178159e3dcb52ca0499ad0133a624f4dd57"
+  },
+  "by": "kernel_sentences/load-rows-not-needed-v3",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/eq-slot-place-left-out",
+   "plant": "sentences/mod.rs#eq-slot-place-left-out",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's third version, the frame and the quantity classes: case eq-slot-place-left-out\n",
+     "pg-declared.json": "{\n \"schema\": \"assure-core.profile.sentences/v3\",\n \"profile_id\": \"pg-declared\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"GRANT-OPTION-POLICY\",\n   \"sentences\": [\n    {\n     \"text\": \"No role outside the declared administrators has a grant option on a sensitive object, including the option an owner has without any grant.\",\n     \"sha256\": \"d0ad0a13ae76f4d8fecf924675997cf8ec1eecf06ee789c6835bd393e2ba98de\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-1\",\n   \"sentences\": [\n    {\n     \"text\": \"No network connection from outside your trusted networks is decided by the trust method, by plain password, or by a method your declaration forbids.\",\n     \"sha256\": \"54b2ee814ca830922ef41389ab09a025b5900b4941e0c4edda1b061b00f03b53\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection you declared as intended is accepted, by the method and the rule you named for it.\",\n     \"sha256\": \"30fbee03ec20da2983fecffabd6ca836f267706beaf0b46d47c5c059e7181821\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No connection rule matches only connections an earlier rule already decides, unless you declared it allowed to be shadowed.\",\n     \"sha256\": \"5165eb6116ebfcb2bfbfea6de466c7a796c7749a5ccd816779ee1b974e8f7527\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every accepted replication connection uses a declared replication role from a declared standby address.\",\n     \"sha256\": \"66152a2d3ea6e4451b2a3710023a0e799bf0cd2948818dfda334852cc749d738\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-5\",\n   \"sentences\": [\n    {\n     \"text\": \"Every rule that can accept a sensitive role over the network requires an encrypted connection and, where you declared it, full client certificate checking.\",\n     \"sha256\": \"f1190ea2691e56eecc2e7ed5bbadc00c15ebb5bcced1c1ad404296d41833b4b3\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-6\",\n   \"sentences\": [\n    {\n     \"text\": \"The connection rules file on disk has no unreadable line, and whether it equals the loaded rules agrees with what you declared.\",\n     \"sha256\": \"71336f6453e8948145564f7a2c5e39f007f675f0d7ec10b3c5d52bf54b2755e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1\",\n   \"sentences\": [\n    {\n     \"text\": \"When you declared one exclusive reader, no other declared login able to replicate can read the publication's change stream.\",\n     \"sha256\": \"324bdfe272e25cd5324be4a668d7f5630dcf340001ef4d231f96c06451e13d7f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1-SCOPE\",\n   \"sentences\": [\n    {\n     \"text\": \"Every table the publication carries, including tables a publish-all publication would pick up when they are created, is one you declared as intended.\",\n     \"sha256\": \"b7533d4731dd40b030abf7df750a76c1a64385e57be923c0bc4776e4d3654dce\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription applies changes as each table's owner, unless every target table's owner is the subscription owner or one you declared trusted to run with its rights.\",\n     \"sha256\": \"1ef290e42ff0efcac5c3b97f86b4f92c14eb285bcd124130320cdec078df6794\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2-APPLY\",\n   \"sentences\": [\n    {\n     \"text\": \"For every target table, the subscription owner can switch role to the table's owner to apply changes, unless the subscription applies them as its own owner.\",\n     \"sha256\": \"27d2bad5402ccb51d0d5c0ec5ae1dfc77e8a186e498a93a6df41f7e3833e4bd2\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-3\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription's connection verifies the publisher fully, requires a password, and the subscription's owner is not a superuser.\",\n     \"sha256\": \"622287c9c9e0b3f20497a4772939d085d63f86f16c5487c9aaa84ab79539855d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The login the subscription connects with has neither the superuser attribute nor the right to bypass row filters, unless you declared each one.\",\n     \"sha256\": \"be5f6e19dad965cc350e04b61064fb397e075acf589c575be542148409861c74\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privilege question in your declaration is answered with how the role gets the privilege: directly, by inheritance, after switching role, or not at all.\",\n     \"sha256\": \"5733c03be2fe999e7fbda76168ea69de2981c636122ccf8b97cd5ab0cc9d8749\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No login outside the declared administrators reaches superuser rights, directly or by switching role, or the roles that read or write server files and run server programs.\",\n     \"sha256\": \"8cf0e11f87d8db80bae6aa16268b4de4f9c60f0b4abd02d9b05b3184b331cddc\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No two roles you declared as separate can both reach any of the named privileges on an object, by direct grant, inheritance or switching role.\",\n     \"sha256\": \"a57a97fe29497aa18a092c693d7f6bbf9a29fae9e65590a72023ccda3967128c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No object you listed as sensitive carries a privilege granted to every role.\",\n     \"sha256\": \"56374750c16cb7bd89682a967ad270f9d277acca5f06659b79ad90d25d752a84\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-5\",\n   \"sentences\": [\n    {\n     \"text\": \"For each declared creator and schema, the privileges a newly created object would carry equal the ones you declared to expect; existing objects are read apart.\",\n     \"sha256\": \"b4372cfa21293032b3019bfe363d4e7be6585b080c2ea688bb88ee491c73db2b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-6\",\n   \"sentences\": [\n    {\n     \"text\": \"For every declared revoke that succeeds, no grant that depended on the revoked grant option survives.\",\n     \"sha256\": \"1d9470d3ce20c56d87b2ae60997bd22ca6567b8b7ea34c273ac6b0b2b473b2b1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication flow that gets through uses a dedicated replication login that is not a superuser, authenticates by a method other than trust, matches a rule naming its role, and comes from its declared address.\",\n     \"sha256\": \"a04b22d9fcd56a25563a515c718fa44a8e0508e5c7177bd63dd0ce31ebeae21c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication slot that exists belongs to a named standby that can connect, and either limits the write-ahead log it retains or is declared unlimited on purpose.\",\n     \"sha256\": \"2412bc2418b4e5ee195d832ce07ec039f507aa1da2820d6d7e1778caae0452bd\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No committed write is lost when the primary server fails; this is not measured, only the configuration it needs is read.\",\n     \"sha256\": \"3b6408ba12f4dbcc1a0160a9d4c417b662608edcaca55f46bb448f2c966fe323\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3-CONFIG\",\n   \"sentences\": [\n    {\n     \"text\": \"When you require no loss on failure, synchronous commit waits for a standby that is named and can be reached while streaming.\",\n     \"sha256\": \"16ab61a776e96443b2d8ac495cc35d66bb1661e3827c1d246e2a95b88f9ac2d1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has row filtering enabled, forced on for its owner, for every login that is meant to be filtered, and no such login reaches it as a superuser or with a bypass right.\",\n     \"sha256\": \"b50f0939f46faf9a7d23e0e3710f30bc89681ad3670d0a89fb58e6587388239f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has the policies you require, and each permissive policy that applies admits only rows that match the declared tenant condition.\",\n     \"sha256\": \"9c09008dbeacb5e4d4a19cc7533c5b43e8884fa996c154c2eeeff69016677d50\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every policy that admits an insert or update on a protected table allows only new rows that match the declared tenant condition, through its check clause or its using clause.\",\n     \"sha256\": \"3cb5bc5a591076618ca536ef8915a40a39b005d4bda08017e5112a7abaf12a8b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No login meant to be filtered can read a protected table through a view that runs with its owner's rights.\",\n     \"sha256\": \"ebc3c95704251777e8a56a55c3ff80ac636f1d706a39c47a4714cfd1f993cfcb\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privileged function that runs with its owner's rights sets its own search path, that path has no usable schema an untrusted role can write to, and the temporary schema is named last.\",\n     \"sha256\": \"0b2cda424c43f199d11141ec3d93e51d932d4050fdc93015f571085992415945\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No privileged function that runs with its owner's rights can be executed by every role, unless you declared it exempt.\",\n     \"sha256\": \"010b5e5cc1005410defec1b4cfa43469866aa3ba751ac652cd1d2eb650def3e5\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No schema on the declared session search path, including the one named for the session's own role, can be written to by a less privileged role.\",\n     \"sha256\": \"6442c644cc9a3088346bd59765072283d2fc30902be6ea22c00099a99b522e0d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The public schema does not grant create to every role; a database only its owner can log in to is reported as an exception rather than a break.\",\n     \"sha256\": \"e4045bebb152f67b17b13f54ad4e439732538c5fd4f84429a247f8530afb8362\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-1\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, {administrators}, and none of them is an application login, {applications}.\",\n     \"sha256\": \"087b74b89bf158be4b47d3520fdc5f2eb7752f97a4b8a0fb7f284e6051cbb93a\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: {applications}.\",\n     \"sha256\": \"c2088d548087654036d833674903f68c1f1c0a9136d70e41950b757b7becf74f\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly {administrators}, and none of {applications} has it.\",\n     \"sha256\": \"99b03031261cee966d3172adec9887630b15c65700aeb7f2d96c383295cde237\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly {administrators}; no application login ({applications}) has it.\",\n     \"sha256\": \"53d68e309a67f22a95b976739f29b8d60bf6ad552c5381faa254177b6bdfe25c\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"administrators\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"applications\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [],\n   \"frame\": {\n    \"attribute\": [\n     \"superuser\",\n     \"superusers\",\n     \"the superuser attribute\",\n     \"the stored superuser attribute\"\n    ],\n    \"slots\": [\n     {\n      \"parameter\": \"administrators\",\n      \"polarity\": \"eq\",\n      \"role_words\": [\n       \"administrators\",\n       \"the administrators you declared\"\n      ]\n     },\n     {\n      \"parameter\": \"applications\",\n      \"polarity\": \"none\",\n      \"role_words\": [\n       \"application login\",\n       \"application logins\"\n      ]\n     }\n    ]\n   }\n  },\n  {\n   \"obligation_id\": \"SU-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write server files or run server programs is declared permitted to be.\",\n     \"sha256\": \"c96e060d0d8f9eaadb3ce43a2ef3a80c58a3094a6b98d70c1c1ca0eda8f46bde\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write all data is declared permitted to be.\",\n     \"sha256\": \"d9abc9c73386761b8336451ed87b768e02884943d973cd09d26d24744dcba0e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the remaining built-in roles you listed, including the membership that comes with owning the database, is declared permitted to be.\",\n     \"sha256\": \"ad03fc6eb20cfae82c07b91179829d8229931b3d29f3040afad2f2ea9dcf6b9f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every declared client connection verifies the server certificate fully, or verifies its issuer with a root file that belongs to one server only.\",\n     \"sha256\": \"0bc0e454d232d0e06a91f26577f6e2b01a05e865a0663b4ff57dd9464a4c8736\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that accepts a sensitive role over the network requires encryption, and encryption is declared on for the server.\",\n     \"sha256\": \"c3f306ea21c3bf2fe4cf61c7335bae871cfe3495057631f78ef05ad85c28e996\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that must check a client certificate uses certificate authentication or full verification, and the server declares a certificate authority file.\",\n     \"sha256\": \"8fb7347c48aa92fc9bbf7a002761ac8694eb82881506bcd0da23bd11f6a1e524\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The server's declared minimum encryption protocol version is at least the floor you declared.\",\n     \"sha256\": \"07012844b79188e811267964dac6f9b4c930b881de0a3f5c73091049bf88df2e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-5\",\n   \"sentences\": [\n    {\n     \"text\": \"The declared permissions of the server key file allow only its owner to read it, or its owner and group when the file is owned by root.\",\n     \"sha256\": \"44b1c19fa0f014cc13194ae44215e25601718bd8cf560874de9fe1ff98c5bf6e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"administrators\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"applications\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/pg-declared.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 2,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "88dd6a76007fb8f158d1e54b9a480687e3ef584576e1d83c34fc09d7ff1459dd",
+     "length": 144,
+     "text": "sentences: sentences file 1: profile pg-declared: obligation SU-1: sentence 2: the place of parameter 1 left out, and its slot's polarity is eq\n"
+    },
+    "state_count": 0
+   },
+   "formal": "none yet",
+   "fixture_sha256": "d53df450280606788a20e2dcbb2513a84401f3520f8f60a25845879d9ac499a0"
+  },
+  "by": "kernel_sentences/eq-slot-place-left-out-v2",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/eq-slot-place-none-left-out",
+   "plant": "sentences/mod.rs#eq-slot-place-none-left-out",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's third version, the frame and the quantity classes: case eq-slot-place-none-left-out\n",
+     "pg-declared.json": "{\n \"schema\": \"assure-core.profile.sentences/v3\",\n \"profile_id\": \"pg-declared\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"GRANT-OPTION-POLICY\",\n   \"sentences\": [\n    {\n     \"text\": \"No role outside the declared administrators has a grant option on a sensitive object, including the option an owner has without any grant.\",\n     \"sha256\": \"d0ad0a13ae76f4d8fecf924675997cf8ec1eecf06ee789c6835bd393e2ba98de\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-1\",\n   \"sentences\": [\n    {\n     \"text\": \"No network connection from outside your trusted networks is decided by the trust method, by plain password, or by a method your declaration forbids.\",\n     \"sha256\": \"54b2ee814ca830922ef41389ab09a025b5900b4941e0c4edda1b061b00f03b53\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection you declared as intended is accepted, by the method and the rule you named for it.\",\n     \"sha256\": \"30fbee03ec20da2983fecffabd6ca836f267706beaf0b46d47c5c059e7181821\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No connection rule matches only connections an earlier rule already decides, unless you declared it allowed to be shadowed.\",\n     \"sha256\": \"5165eb6116ebfcb2bfbfea6de466c7a796c7749a5ccd816779ee1b974e8f7527\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every accepted replication connection uses a declared replication role from a declared standby address.\",\n     \"sha256\": \"66152a2d3ea6e4451b2a3710023a0e799bf0cd2948818dfda334852cc749d738\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-5\",\n   \"sentences\": [\n    {\n     \"text\": \"Every rule that can accept a sensitive role over the network requires an encrypted connection and, where you declared it, full client certificate checking.\",\n     \"sha256\": \"f1190ea2691e56eecc2e7ed5bbadc00c15ebb5bcced1c1ad404296d41833b4b3\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-6\",\n   \"sentences\": [\n    {\n     \"text\": \"The connection rules file on disk has no unreadable line, and whether it equals the loaded rules agrees with what you declared.\",\n     \"sha256\": \"71336f6453e8948145564f7a2c5e39f007f675f0d7ec10b3c5d52bf54b2755e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1\",\n   \"sentences\": [\n    {\n     \"text\": \"When you declared one exclusive reader, no other declared login able to replicate can read the publication's change stream.\",\n     \"sha256\": \"324bdfe272e25cd5324be4a668d7f5630dcf340001ef4d231f96c06451e13d7f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1-SCOPE\",\n   \"sentences\": [\n    {\n     \"text\": \"Every table the publication carries, including tables a publish-all publication would pick up when they are created, is one you declared as intended.\",\n     \"sha256\": \"b7533d4731dd40b030abf7df750a76c1a64385e57be923c0bc4776e4d3654dce\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription applies changes as each table's owner, unless every target table's owner is the subscription owner or one you declared trusted to run with its rights.\",\n     \"sha256\": \"1ef290e42ff0efcac5c3b97f86b4f92c14eb285bcd124130320cdec078df6794\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2-APPLY\",\n   \"sentences\": [\n    {\n     \"text\": \"For every target table, the subscription owner can switch role to the table's owner to apply changes, unless the subscription applies them as its own owner.\",\n     \"sha256\": \"27d2bad5402ccb51d0d5c0ec5ae1dfc77e8a186e498a93a6df41f7e3833e4bd2\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-3\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription's connection verifies the publisher fully, requires a password, and the subscription's owner is not a superuser.\",\n     \"sha256\": \"622287c9c9e0b3f20497a4772939d085d63f86f16c5487c9aaa84ab79539855d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The login the subscription connects with has neither the superuser attribute nor the right to bypass row filters, unless you declared each one.\",\n     \"sha256\": \"be5f6e19dad965cc350e04b61064fb397e075acf589c575be542148409861c74\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privilege question in your declaration is answered with how the role gets the privilege: directly, by inheritance, after switching role, or not at all.\",\n     \"sha256\": \"5733c03be2fe999e7fbda76168ea69de2981c636122ccf8b97cd5ab0cc9d8749\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No login outside the declared administrators reaches superuser rights, directly or by switching role, or the roles that read or write server files and run server programs.\",\n     \"sha256\": \"8cf0e11f87d8db80bae6aa16268b4de4f9c60f0b4abd02d9b05b3184b331cddc\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No two roles you declared as separate can both reach any of the named privileges on an object, by direct grant, inheritance or switching role.\",\n     \"sha256\": \"a57a97fe29497aa18a092c693d7f6bbf9a29fae9e65590a72023ccda3967128c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No object you listed as sensitive carries a privilege granted to every role.\",\n     \"sha256\": \"56374750c16cb7bd89682a967ad270f9d277acca5f06659b79ad90d25d752a84\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-5\",\n   \"sentences\": [\n    {\n     \"text\": \"For each declared creator and schema, the privileges a newly created object would carry equal the ones you declared to expect; existing objects are read apart.\",\n     \"sha256\": \"b4372cfa21293032b3019bfe363d4e7be6585b080c2ea688bb88ee491c73db2b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-6\",\n   \"sentences\": [\n    {\n     \"text\": \"For every declared revoke that succeeds, no grant that depended on the revoked grant option survives.\",\n     \"sha256\": \"1d9470d3ce20c56d87b2ae60997bd22ca6567b8b7ea34c273ac6b0b2b473b2b1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication flow that gets through uses a dedicated replication login that is not a superuser, authenticates by a method other than trust, matches a rule naming its role, and comes from its declared address.\",\n     \"sha256\": \"a04b22d9fcd56a25563a515c718fa44a8e0508e5c7177bd63dd0ce31ebeae21c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication slot that exists belongs to a named standby that can connect, and either limits the write-ahead log it retains or is declared unlimited on purpose.\",\n     \"sha256\": \"2412bc2418b4e5ee195d832ce07ec039f507aa1da2820d6d7e1778caae0452bd\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No committed write is lost when the primary server fails; this is not measured, only the configuration it needs is read.\",\n     \"sha256\": \"3b6408ba12f4dbcc1a0160a9d4c417b662608edcaca55f46bb448f2c966fe323\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3-CONFIG\",\n   \"sentences\": [\n    {\n     \"text\": \"When you require no loss on failure, synchronous commit waits for a standby that is named and can be reached while streaming.\",\n     \"sha256\": \"16ab61a776e96443b2d8ac495cc35d66bb1661e3827c1d246e2a95b88f9ac2d1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has row filtering enabled, forced on for its owner, for every login that is meant to be filtered, and no such login reaches it as a superuser or with a bypass right.\",\n     \"sha256\": \"b50f0939f46faf9a7d23e0e3710f30bc89681ad3670d0a89fb58e6587388239f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has the policies you require, and each permissive policy that applies admits only rows that match the declared tenant condition.\",\n     \"sha256\": \"9c09008dbeacb5e4d4a19cc7533c5b43e8884fa996c154c2eeeff69016677d50\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every policy that admits an insert or update on a protected table allows only new rows that match the declared tenant condition, through its check clause or its using clause.\",\n     \"sha256\": \"3cb5bc5a591076618ca536ef8915a40a39b005d4bda08017e5112a7abaf12a8b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No login meant to be filtered can read a protected table through a view that runs with its owner's rights.\",\n     \"sha256\": \"ebc3c95704251777e8a56a55c3ff80ac636f1d706a39c47a4714cfd1f993cfcb\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privileged function that runs with its owner's rights sets its own search path, that path has no usable schema an untrusted role can write to, and the temporary schema is named last.\",\n     \"sha256\": \"0b2cda424c43f199d11141ec3d93e51d932d4050fdc93015f571085992415945\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No privileged function that runs with its owner's rights can be executed by every role, unless you declared it exempt.\",\n     \"sha256\": \"010b5e5cc1005410defec1b4cfa43469866aa3ba751ac652cd1d2eb650def3e5\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No schema on the declared session search path, including the one named for the session's own role, can be written to by a less privileged role.\",\n     \"sha256\": \"6442c644cc9a3088346bd59765072283d2fc30902be6ea22c00099a99b522e0d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The public schema does not grant create to every role; a database only its owner can log in to is reported as an exception rather than a break.\",\n     \"sha256\": \"e4045bebb152f67b17b13f54ad4e439732538c5fd4f84429a247f8530afb8362\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-1\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, {administrators}, and none of them is an application login, {applications}.\",\n     \"sha256\": \"087b74b89bf158be4b47d3520fdc5f2eb7752f97a4b8a0fb7f284e6051cbb93a\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: {administrators}.\",\n     \"sha256\": \"e860ae9fff877f05f89b0a7d3ae8ad02229899cb729ccb01dd0f11b98faddc1c\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly {administrators}, and none of {applications} has it.\",\n     \"sha256\": \"99b03031261cee966d3172adec9887630b15c65700aeb7f2d96c383295cde237\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly {administrators}; no application login ({applications}) has it.\",\n     \"sha256\": \"53d68e309a67f22a95b976739f29b8d60bf6ad552c5381faa254177b6bdfe25c\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"administrators\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"applications\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [],\n   \"frame\": {\n    \"attribute\": [\n     \"superuser\",\n     \"superusers\",\n     \"the superuser attribute\",\n     \"the stored superuser attribute\"\n    ],\n    \"slots\": [\n     {\n      \"parameter\": \"administrators\",\n      \"polarity\": \"eq\",\n      \"role_words\": [\n       \"administrators\",\n       \"the administrators you declared\"\n      ]\n     },\n     {\n      \"parameter\": \"applications\",\n      \"polarity\": \"none\",\n      \"role_words\": [\n       \"application login\",\n       \"application logins\"\n      ]\n     }\n    ]\n   }\n  },\n  {\n   \"obligation_id\": \"SU-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write server files or run server programs is declared permitted to be.\",\n     \"sha256\": \"c96e060d0d8f9eaadb3ce43a2ef3a80c58a3094a6b98d70c1c1ca0eda8f46bde\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write all data is declared permitted to be.\",\n     \"sha256\": \"d9abc9c73386761b8336451ed87b768e02884943d973cd09d26d24744dcba0e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the remaining built-in roles you listed, including the membership that comes with owning the database, is declared permitted to be.\",\n     \"sha256\": \"ad03fc6eb20cfae82c07b91179829d8229931b3d29f3040afad2f2ea9dcf6b9f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every declared client connection verifies the server certificate fully, or verifies its issuer with a root file that belongs to one server only.\",\n     \"sha256\": \"0bc0e454d232d0e06a91f26577f6e2b01a05e865a0663b4ff57dd9464a4c8736\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that accepts a sensitive role over the network requires encryption, and encryption is declared on for the server.\",\n     \"sha256\": \"c3f306ea21c3bf2fe4cf61c7335bae871cfe3495057631f78ef05ad85c28e996\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that must check a client certificate uses certificate authentication or full verification, and the server declares a certificate authority file.\",\n     \"sha256\": \"8fb7347c48aa92fc9bbf7a002761ac8694eb82881506bcd0da23bd11f6a1e524\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The server's declared minimum encryption protocol version is at least the floor you declared.\",\n     \"sha256\": \"07012844b79188e811267964dac6f9b4c930b881de0a3f5c73091049bf88df2e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-5\",\n   \"sentences\": [\n    {\n     \"text\": \"The declared permissions of the server key file allow only its owner to read it, or its owner and group when the file is owned by root.\",\n     \"sha256\": \"44b1c19fa0f014cc13194ae44215e25601718bd8cf560874de9fe1ff98c5bf6e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"administrators\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"applications\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/pg-declared.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 1,
+    "state_files": {
+     "load.json": {
+      "sha256": "f86fd4d1c5b468679996661bdf1cad138e68b0b622fc22d4e22d6b251bfd5036",
+      "length": 185,
+      "text": "{\"schema\":\"assure-core.profile.sentences-load/v1\",\"profiles\":[{\"profile_id\":\"pg-declared\",\"obligations\":40,\"sha256\":\"81227f5466f6cc7d8673c237b1f2e579d7e70a0c9eb6a69ca7f9615f783bd642\"}]}"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "5dadd0e59db0e094a0c5bb1ee465d73af7250a1f518815aea885af781e15536d"
+  },
+  "by": "kernel_sentences/eq-slot-place-none-left-out-v2",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/le-slot-place-left-out",
+   "plant": "sentences/mod.rs#le-slot-place-left-out",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's third version, the frame and the quantity classes: case le-slot-place-left-out\n",
+     "pg-declared.json": "{\n \"schema\": \"assure-core.profile.sentences/v3\",\n \"profile_id\": \"pg-declared\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"GRANT-OPTION-POLICY\",\n   \"sentences\": [\n    {\n     \"text\": \"No role outside the declared administrators has a grant option on a sensitive object, including the option an owner has without any grant.\",\n     \"sha256\": \"d0ad0a13ae76f4d8fecf924675997cf8ec1eecf06ee789c6835bd393e2ba98de\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-1\",\n   \"sentences\": [\n    {\n     \"text\": \"No network connection from outside your trusted networks is decided by the trust method, by plain password, or by a method your declaration forbids.\",\n     \"sha256\": \"54b2ee814ca830922ef41389ab09a025b5900b4941e0c4edda1b061b00f03b53\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection you declared as intended is accepted, by the method and the rule you named for it.\",\n     \"sha256\": \"30fbee03ec20da2983fecffabd6ca836f267706beaf0b46d47c5c059e7181821\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No connection rule matches only connections an earlier rule already decides, unless you declared it allowed to be shadowed.\",\n     \"sha256\": \"5165eb6116ebfcb2bfbfea6de466c7a796c7749a5ccd816779ee1b974e8f7527\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every accepted replication connection uses a declared replication role from a declared standby address.\",\n     \"sha256\": \"66152a2d3ea6e4451b2a3710023a0e799bf0cd2948818dfda334852cc749d738\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-5\",\n   \"sentences\": [\n    {\n     \"text\": \"Every rule that can accept a sensitive role over the network requires an encrypted connection and, where you declared it, full client certificate checking.\",\n     \"sha256\": \"f1190ea2691e56eecc2e7ed5bbadc00c15ebb5bcced1c1ad404296d41833b4b3\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-6\",\n   \"sentences\": [\n    {\n     \"text\": \"The connection rules file on disk has no unreadable line, and whether it equals the loaded rules agrees with what you declared.\",\n     \"sha256\": \"71336f6453e8948145564f7a2c5e39f007f675f0d7ec10b3c5d52bf54b2755e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1\",\n   \"sentences\": [\n    {\n     \"text\": \"When you declared one exclusive reader, no other declared login able to replicate can read the publication's change stream.\",\n     \"sha256\": \"324bdfe272e25cd5324be4a668d7f5630dcf340001ef4d231f96c06451e13d7f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1-SCOPE\",\n   \"sentences\": [\n    {\n     \"text\": \"Every table the publication carries, including tables a publish-all publication would pick up when they are created, is one you declared as intended.\",\n     \"sha256\": \"b7533d4731dd40b030abf7df750a76c1a64385e57be923c0bc4776e4d3654dce\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription applies changes as each table's owner, unless every target table's owner is the subscription owner or one you declared trusted to run with its rights.\",\n     \"sha256\": \"1ef290e42ff0efcac5c3b97f86b4f92c14eb285bcd124130320cdec078df6794\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2-APPLY\",\n   \"sentences\": [\n    {\n     \"text\": \"For every target table, the subscription owner can switch role to the table's owner to apply changes, unless the subscription applies them as its own owner.\",\n     \"sha256\": \"27d2bad5402ccb51d0d5c0ec5ae1dfc77e8a186e498a93a6df41f7e3833e4bd2\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-3\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription's connection verifies the publisher fully, requires a password, and the subscription's owner is not a superuser.\",\n     \"sha256\": \"622287c9c9e0b3f20497a4772939d085d63f86f16c5487c9aaa84ab79539855d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The login the subscription connects with has neither the superuser attribute nor the right to bypass row filters, unless you declared each one.\",\n     \"sha256\": \"be5f6e19dad965cc350e04b61064fb397e075acf589c575be542148409861c74\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privilege question in your declaration is answered with how the role gets the privilege: directly, by inheritance, after switching role, or not at all.\",\n     \"sha256\": \"5733c03be2fe999e7fbda76168ea69de2981c636122ccf8b97cd5ab0cc9d8749\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No login outside the declared administrators reaches superuser rights, directly or by switching role, or the roles that read or write server files and run server programs.\",\n     \"sha256\": \"8cf0e11f87d8db80bae6aa16268b4de4f9c60f0b4abd02d9b05b3184b331cddc\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No two roles you declared as separate can both reach any of the named privileges on an object, by direct grant, inheritance or switching role.\",\n     \"sha256\": \"a57a97fe29497aa18a092c693d7f6bbf9a29fae9e65590a72023ccda3967128c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No object you listed as sensitive carries a privilege granted to every role.\",\n     \"sha256\": \"56374750c16cb7bd89682a967ad270f9d277acca5f06659b79ad90d25d752a84\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-5\",\n   \"sentences\": [\n    {\n     \"text\": \"For each declared creator and schema, the privileges a newly created object would carry equal the ones you declared to expect; existing objects are read apart.\",\n     \"sha256\": \"b4372cfa21293032b3019bfe363d4e7be6585b080c2ea688bb88ee491c73db2b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-6\",\n   \"sentences\": [\n    {\n     \"text\": \"For every declared revoke that succeeds, no grant that depended on the revoked grant option survives.\",\n     \"sha256\": \"1d9470d3ce20c56d87b2ae60997bd22ca6567b8b7ea34c273ac6b0b2b473b2b1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication flow that gets through uses a dedicated replication login that is not a superuser, authenticates by a method other than trust, matches a rule naming its role, and comes from its declared address.\",\n     \"sha256\": \"a04b22d9fcd56a25563a515c718fa44a8e0508e5c7177bd63dd0ce31ebeae21c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication slot that exists belongs to a named standby that can connect, and either limits the write-ahead log it retains or is declared unlimited on purpose.\",\n     \"sha256\": \"2412bc2418b4e5ee195d832ce07ec039f507aa1da2820d6d7e1778caae0452bd\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No committed write is lost when the primary server fails; this is not measured, only the configuration it needs is read.\",\n     \"sha256\": \"3b6408ba12f4dbcc1a0160a9d4c417b662608edcaca55f46bb448f2c966fe323\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3-CONFIG\",\n   \"sentences\": [\n    {\n     \"text\": \"When you require no loss on failure, synchronous commit waits for a standby that is named and can be reached while streaming.\",\n     \"sha256\": \"16ab61a776e96443b2d8ac495cc35d66bb1661e3827c1d246e2a95b88f9ac2d1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has row filtering enabled, forced on for its owner, for every login that is meant to be filtered, and no such login reaches it as a superuser or with a bypass right.\",\n     \"sha256\": \"b50f0939f46faf9a7d23e0e3710f30bc89681ad3670d0a89fb58e6587388239f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has the policies you require, and each permissive policy that applies admits only rows that match the declared tenant condition.\",\n     \"sha256\": \"9c09008dbeacb5e4d4a19cc7533c5b43e8884fa996c154c2eeeff69016677d50\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every policy that admits an insert or update on a protected table allows only new rows that match the declared tenant condition, through its check clause or its using clause.\",\n     \"sha256\": \"3cb5bc5a591076618ca536ef8915a40a39b005d4bda08017e5112a7abaf12a8b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No login meant to be filtered can read a protected table through a view that runs with its owner's rights.\",\n     \"sha256\": \"ebc3c95704251777e8a56a55c3ff80ac636f1d706a39c47a4714cfd1f993cfcb\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privileged function that runs with its owner's rights sets its own search path, that path has no usable schema an untrusted role can write to, and the temporary schema is named last.\",\n     \"sha256\": \"0b2cda424c43f199d11141ec3d93e51d932d4050fdc93015f571085992415945\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No privileged function that runs with its owner's rights can be executed by every role, unless you declared it exempt.\",\n     \"sha256\": \"010b5e5cc1005410defec1b4cfa43469866aa3ba751ac652cd1d2eb650def3e5\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No schema on the declared session search path, including the one named for the session's own role, can be written to by a less privileged role.\",\n     \"sha256\": \"6442c644cc9a3088346bd59765072283d2fc30902be6ea22c00099a99b522e0d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The public schema does not grant create to every role; a database only its owner can log in to is reported as an exception rather than a break.\",\n     \"sha256\": \"e4045bebb152f67b17b13f54ad4e439732538c5fd4f84429a247f8530afb8362\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-1\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, {administrators}, and none of them is an application login, {applications}.\",\n     \"sha256\": \"087b74b89bf158be4b47d3520fdc5f2eb7752f97a4b8a0fb7f284e6051cbb93a\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: {applications}.\",\n     \"sha256\": \"c2088d548087654036d833674903f68c1f1c0a9136d70e41950b757b7becf74f\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly {administrators}, and none of {applications} has it.\",\n     \"sha256\": \"99b03031261cee966d3172adec9887630b15c65700aeb7f2d96c383295cde237\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly {administrators}; no application login ({applications}) has it.\",\n     \"sha256\": \"53d68e309a67f22a95b976739f29b8d60bf6ad552c5381faa254177b6bdfe25c\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"administrators\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"applications\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [],\n   \"frame\": {\n    \"attribute\": [\n     \"superuser\",\n     \"superusers\",\n     \"the superuser attribute\",\n     \"the stored superuser attribute\"\n    ],\n    \"slots\": [\n     {\n      \"parameter\": \"administrators\",\n      \"polarity\": \"le\",\n      \"role_words\": [\n       \"administrators\",\n       \"the administrators you declared\"\n      ]\n     },\n     {\n      \"parameter\": \"applications\",\n      \"polarity\": \"none\",\n      \"role_words\": [\n       \"application login\",\n       \"application logins\"\n      ]\n     }\n    ]\n   }\n  },\n  {\n   \"obligation_id\": \"SU-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write server files or run server programs is declared permitted to be.\",\n     \"sha256\": \"c96e060d0d8f9eaadb3ce43a2ef3a80c58a3094a6b98d70c1c1ca0eda8f46bde\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write all data is declared permitted to be.\",\n     \"sha256\": \"d9abc9c73386761b8336451ed87b768e02884943d973cd09d26d24744dcba0e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the remaining built-in roles you listed, including the membership that comes with owning the database, is declared permitted to be.\",\n     \"sha256\": \"ad03fc6eb20cfae82c07b91179829d8229931b3d29f3040afad2f2ea9dcf6b9f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every declared client connection verifies the server certificate fully, or verifies its issuer with a root file that belongs to one server only.\",\n     \"sha256\": \"0bc0e454d232d0e06a91f26577f6e2b01a05e865a0663b4ff57dd9464a4c8736\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that accepts a sensitive role over the network requires encryption, and encryption is declared on for the server.\",\n     \"sha256\": \"c3f306ea21c3bf2fe4cf61c7335bae871cfe3495057631f78ef05ad85c28e996\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that must check a client certificate uses certificate authentication or full verification, and the server declares a certificate authority file.\",\n     \"sha256\": \"8fb7347c48aa92fc9bbf7a002761ac8694eb82881506bcd0da23bd11f6a1e524\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The server's declared minimum encryption protocol version is at least the floor you declared.\",\n     \"sha256\": \"07012844b79188e811267964dac6f9b4c930b881de0a3f5c73091049bf88df2e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-5\",\n   \"sentences\": [\n    {\n     \"text\": \"The declared permissions of the server key file allow only its owner to read it, or its owner and group when the file is owned by root.\",\n     \"sha256\": \"44b1c19fa0f014cc13194ae44215e25601718bd8cf560874de9fe1ff98c5bf6e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"administrators\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"applications\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/pg-declared.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 2,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "eaecd456ca75320dca82cd233600ec368d9616b838bffb7f1703ec4ba2336aaf",
+     "length": 144,
+     "text": "sentences: sentences file 1: profile pg-declared: obligation SU-1: sentence 2: the place of parameter 1 left out, and its slot's polarity is le\n"
+    },
+    "state_count": 0
+   },
+   "formal": "none yet",
+   "fixture_sha256": "a05d8c1dafded6733a4e282d8f46cd463bf95e905cf8b5effa8e1e5f85ad8ae0"
+  },
+  "by": "kernel_sentences/le-slot-place-left-out-v2",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ },
+ {
+  "row": {
+   "id": "kernel_sentences/eq-slot-no-place-in-first",
+   "plant": "sentences/mod.rs#eq-slot-no-place-in-first",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "README.md": "the sentences file's third version, the frame and the quantity classes: case eq-slot-no-place-in-first\n",
+     "pg-declared.json": "{\n \"schema\": \"assure-core.profile.sentences/v3\",\n \"profile_id\": \"pg-declared\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"GRANT-OPTION-POLICY\",\n   \"sentences\": [\n    {\n     \"text\": \"No role outside the declared administrators has a grant option on a sensitive object, including the option an owner has without any grant.\",\n     \"sha256\": \"d0ad0a13ae76f4d8fecf924675997cf8ec1eecf06ee789c6835bd393e2ba98de\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-1\",\n   \"sentences\": [\n    {\n     \"text\": \"No network connection from outside your trusted networks is decided by the trust method, by plain password, or by a method your declaration forbids.\",\n     \"sha256\": \"54b2ee814ca830922ef41389ab09a025b5900b4941e0c4edda1b061b00f03b53\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection you declared as intended is accepted, by the method and the rule you named for it.\",\n     \"sha256\": \"30fbee03ec20da2983fecffabd6ca836f267706beaf0b46d47c5c059e7181821\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No connection rule matches only connections an earlier rule already decides, unless you declared it allowed to be shadowed.\",\n     \"sha256\": \"5165eb6116ebfcb2bfbfea6de466c7a796c7749a5ccd816779ee1b974e8f7527\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every accepted replication connection uses a declared replication role from a declared standby address.\",\n     \"sha256\": \"66152a2d3ea6e4451b2a3710023a0e799bf0cd2948818dfda334852cc749d738\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-5\",\n   \"sentences\": [\n    {\n     \"text\": \"Every rule that can accept a sensitive role over the network requires an encrypted connection and, where you declared it, full client certificate checking.\",\n     \"sha256\": \"f1190ea2691e56eecc2e7ed5bbadc00c15ebb5bcced1c1ad404296d41833b4b3\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"HBA-6\",\n   \"sentences\": [\n    {\n     \"text\": \"The connection rules file on disk has no unreadable line, and whether it equals the loaded rules agrees with what you declared.\",\n     \"sha256\": \"71336f6453e8948145564f7a2c5e39f007f675f0d7ec10b3c5d52bf54b2755e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1\",\n   \"sentences\": [\n    {\n     \"text\": \"When you declared one exclusive reader, no other declared login able to replicate can read the publication's change stream.\",\n     \"sha256\": \"324bdfe272e25cd5324be4a668d7f5630dcf340001ef4d231f96c06451e13d7f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-1-SCOPE\",\n   \"sentences\": [\n    {\n     \"text\": \"Every table the publication carries, including tables a publish-all publication would pick up when they are created, is one you declared as intended.\",\n     \"sha256\": \"b7533d4731dd40b030abf7df750a76c1a64385e57be923c0bc4776e4d3654dce\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription applies changes as each table's owner, unless every target table's owner is the subscription owner or one you declared trusted to run with its rights.\",\n     \"sha256\": \"1ef290e42ff0efcac5c3b97f86b4f92c14eb285bcd124130320cdec078df6794\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-2-APPLY\",\n   \"sentences\": [\n    {\n     \"text\": \"For every target table, the subscription owner can switch role to the table's owner to apply changes, unless the subscription applies them as its own owner.\",\n     \"sha256\": \"27d2bad5402ccb51d0d5c0ec5ae1dfc77e8a186e498a93a6df41f7e3833e4bd2\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-3\",\n   \"sentences\": [\n    {\n     \"text\": \"The subscription's connection verifies the publisher fully, requires a password, and the subscription's owner is not a superuser.\",\n     \"sha256\": \"622287c9c9e0b3f20497a4772939d085d63f86f16c5487c9aaa84ab79539855d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"LR-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The login the subscription connects with has neither the superuser attribute nor the right to bypass row filters, unless you declared each one.\",\n     \"sha256\": \"be5f6e19dad965cc350e04b61064fb397e075acf589c575be542148409861c74\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privilege question in your declaration is answered with how the role gets the privilege: directly, by inheritance, after switching role, or not at all.\",\n     \"sha256\": \"5733c03be2fe999e7fbda76168ea69de2981c636122ccf8b97cd5ab0cc9d8749\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No login outside the declared administrators reaches superuser rights, directly or by switching role, or the roles that read or write server files and run server programs.\",\n     \"sha256\": \"8cf0e11f87d8db80bae6aa16268b4de4f9c60f0b4abd02d9b05b3184b331cddc\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No two roles you declared as separate can both reach any of the named privileges on an object, by direct grant, inheritance or switching role.\",\n     \"sha256\": \"a57a97fe29497aa18a092c693d7f6bbf9a29fae9e65590a72023ccda3967128c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No object you listed as sensitive carries a privilege granted to every role.\",\n     \"sha256\": \"56374750c16cb7bd89682a967ad270f9d277acca5f06659b79ad90d25d752a84\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-5\",\n   \"sentences\": [\n    {\n     \"text\": \"For each declared creator and schema, the privileges a newly created object would carry equal the ones you declared to expect; existing objects are read apart.\",\n     \"sha256\": \"b4372cfa21293032b3019bfe363d4e7be6585b080c2ea688bb88ee491c73db2b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"PRIV-6\",\n   \"sentences\": [\n    {\n     \"text\": \"For every declared revoke that succeeds, no grant that depended on the revoked grant option survives.\",\n     \"sha256\": \"1d9470d3ce20c56d87b2ae60997bd22ca6567b8b7ea34c273ac6b0b2b473b2b1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication flow that gets through uses a dedicated replication login that is not a superuser, authenticates by a method other than trust, matches a rule naming its role, and comes from its declared address.\",\n     \"sha256\": \"a04b22d9fcd56a25563a515c718fa44a8e0508e5c7177bd63dd0ce31ebeae21c\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every replication slot that exists belongs to a named standby that can connect, and either limits the write-ahead log it retains or is declared unlimited on purpose.\",\n     \"sha256\": \"2412bc2418b4e5ee195d832ce07ec039f507aa1da2820d6d7e1778caae0452bd\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No committed write is lost when the primary server fails; this is not measured, only the configuration it needs is read.\",\n     \"sha256\": \"3b6408ba12f4dbcc1a0160a9d4c417b662608edcaca55f46bb448f2c966fe323\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"REP-3-CONFIG\",\n   \"sentences\": [\n    {\n     \"text\": \"When you require no loss on failure, synchronous commit waits for a standby that is named and can be reached while streaming.\",\n     \"sha256\": \"16ab61a776e96443b2d8ac495cc35d66bb1661e3827c1d246e2a95b88f9ac2d1\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has row filtering enabled, forced on for its owner, for every login that is meant to be filtered, and no such login reaches it as a superuser or with a bypass right.\",\n     \"sha256\": \"b50f0939f46faf9a7d23e0e3710f30bc89681ad3670d0a89fb58e6587388239f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every protected table has the policies you require, and each permissive policy that applies admits only rows that match the declared tenant condition.\",\n     \"sha256\": \"9c09008dbeacb5e4d4a19cc7533c5b43e8884fa996c154c2eeeff69016677d50\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every policy that admits an insert or update on a protected table allows only new rows that match the declared tenant condition, through its check clause or its using clause.\",\n     \"sha256\": \"3cb5bc5a591076618ca536ef8915a40a39b005d4bda08017e5112a7abaf12a8b\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"RLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"No login meant to be filtered can read a protected table through a view that runs with its owner's rights.\",\n     \"sha256\": \"ebc3c95704251777e8a56a55c3ff80ac636f1d706a39c47a4714cfd1f993cfcb\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every privileged function that runs with its owner's rights sets its own search path, that path has no usable schema an untrusted role can write to, and the temporary schema is named last.\",\n     \"sha256\": \"0b2cda424c43f199d11141ec3d93e51d932d4050fdc93015f571085992415945\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-2\",\n   \"sentences\": [\n    {\n     \"text\": \"No privileged function that runs with its owner's rights can be executed by every role, unless you declared it exempt.\",\n     \"sha256\": \"010b5e5cc1005410defec1b4cfa43469866aa3ba751ac652cd1d2eb650def3e5\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-3\",\n   \"sentences\": [\n    {\n     \"text\": \"No schema on the declared session search path, including the one named for the session's own role, can be written to by a less privileged role.\",\n     \"sha256\": \"6442c644cc9a3088346bd59765072283d2fc30902be6ea22c00099a99b522e0d\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SD-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The public schema does not grant create to every role; a database only its owner can log in to is reported as an exception rather than a break.\",\n     \"sha256\": \"e4045bebb152f67b17b13f54ad4e439732538c5fd4f84429a247f8530afb8362\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-1\",\n   \"sentences\": [\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, and none of them is an application login, {applications}.\",\n     \"sha256\": \"fc0a4c3daa4f5d0db3cb1456d1304ac1dcb630376b3b8bbc51348b36a690e945\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared.\",\n     \"sha256\": \"f7adb60b67c966b5519f1d0f3a89bd0a86f3b6139a430c98ace45a4e772d4b25\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly the administrators you declared, and none of {applications} has it.\",\n     \"sha256\": \"8b35d4464c472b59e3af1b2de47449078f15026b93756a11b664e6a28531fc0d\"\n    },\n    {\n     \"text\": \"The roles with the stored superuser attribute are exactly the administrators you declared; no application login ({applications}) has it.\",\n     \"sha256\": \"53600e4f950fcb6e7a53365fc467d42d98acb366b560d70cc9dd34b7fa279112\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"administrators\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"applications\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"declaration\",\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": [],\n   \"frame\": {\n    \"attribute\": [\n     \"superuser\",\n     \"superusers\",\n     \"the superuser attribute\",\n     \"the stored superuser attribute\"\n    ],\n    \"slots\": [\n     {\n      \"parameter\": \"administrators\",\n      \"polarity\": \"eq\",\n      \"role_words\": [\n       \"administrators\",\n       \"the administrators you declared\"\n      ]\n     },\n     {\n      \"parameter\": \"applications\",\n      \"polarity\": \"none\",\n      \"role_words\": [\n       \"application login\",\n       \"application logins\"\n      ]\n     }\n    ]\n   }\n  },\n  {\n   \"obligation_id\": \"SU-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write server files or run server programs is declared permitted to be.\",\n     \"sha256\": \"c96e060d0d8f9eaadb3ce43a2ef3a80c58a3094a6b98d70c1c1ca0eda8f46bde\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the roles that read or write all data is declared permitted to be.\",\n     \"sha256\": \"d9abc9c73386761b8336451ed87b768e02884943d973cd09d26d24744dcba0e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"SU-4\",\n   \"sentences\": [\n    {\n     \"text\": \"Every role that is a member, directly or through other roles, of the remaining built-in roles you listed, including the membership that comes with owning the database, is declared permitted to be.\",\n     \"sha256\": \"ad03fc6eb20cfae82c07b91179829d8229931b3d29f3040afad2f2ea9dcf6b9f\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Every declared client connection verifies the server certificate fully, or verifies its issuer with a root file that belongs to one server only.\",\n     \"sha256\": \"0bc0e454d232d0e06a91f26577f6e2b01a05e865a0663b4ff57dd9464a4c8736\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that accepts a sensitive role over the network requires encryption, and encryption is declared on for the server.\",\n     \"sha256\": \"c3f306ea21c3bf2fe4cf61c7335bae871cfe3495057631f78ef05ad85c28e996\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-3\",\n   \"sentences\": [\n    {\n     \"text\": \"Every connection rule that must check a client certificate uses certificate authentication or full verification, and the server declares a certificate authority file.\",\n     \"sha256\": \"8fb7347c48aa92fc9bbf7a002761ac8694eb82881506bcd0da23bd11f6a1e524\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-4\",\n   \"sentences\": [\n    {\n     \"text\": \"The server's declared minimum encryption protocol version is at least the floor you declared.\",\n     \"sha256\": \"07012844b79188e811267964dac6f9b4c930b881de0a3f5c73091049bf88df2e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"TLS-5\",\n   \"sentences\": [\n    {\n     \"text\": \"The declared permissions of the server key file allow only its owner to read it, or its owner and group when the file is owned by root.\",\n     \"sha256\": \"44b1c19fa0f014cc13194ae44215e25601718bd8cf560874de9fe1ff98c5bf6e\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"administrators\",\n   \"document\": \"administrators\"\n  },\n  {\n   \"obligation\": \"SU-1\",\n   \"parameter\": \"applications\",\n   \"document\": \"applications\"\n  }\n ]\n}\n"
+    }
+   },
+   "args": [
+    "sentences",
+    "--sentences",
+    "{{tree}}/pg-declared.json",
+    "--declaration-rows",
+    "{{head}}/kernel/declaration-rows/pg-declared.json",
+    "--declaration-rows-sha256",
+    "55b03ca5a29377921910141cf3c4ee8fa86b31d6f32f66b917043e746ef888f5",
+    "--out",
+    "{{state}}/load.json"
+   ],
+   "expect": {
+    "exit": 2,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "d59f59f5bddbe4be34131043473fd4a2d87c653a7f1ac0598033e1b8f510f9db",
+     "length": 158,
+     "text": "sentences: sentences file 1: profile pg-declared: obligation SU-1: frame: slot 1: a slot of polarity eq names a parameter with no place in the first sentence\n"
+    },
+    "state_count": 0
+   },
+   "formal": "none yet",
+   "fixture_sha256": "cb2e25a4d867fae21e70ad2691627766e049cd44c9866bc279741571823d9766"
+  },
+  "by": "kernel_sentences/eq-slot-no-place-in-first-v2",
+  "why": "The old row hands pg-declared.json by its earlier sha256 before top-level observed-PostgreSQL sibling keys row_security_intent and supabase were admitted unread; the new row hands the updated file by its sha256 with the same expected verdict."
+ }
+]

@@ -1,0 +1,21 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "from flask import Flask, abort, request, session",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "HANDLERS = {}",
+  "",
+  "@app.route(\"/verify-2fa\", methods=[\"POST\"])",
+  "def verify_2fa():",
+  "    if not session.get(\"otp_ok\"):",
+  "        abort(403)",
+  "    HANDLERS[request.form.get(\"mode\", \"default\")](session)",
+  "    session[\"user_id\"] = \"u1\"",
+  "    return {\"ok\": True}",
+  ""
+ ]
+}

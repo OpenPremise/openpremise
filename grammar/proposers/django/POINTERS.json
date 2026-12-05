@@ -1,0 +1,104 @@
+{
+  "schema": "assure-core.proposer.pointers/v1",
+  "stack": "python/django",
+  "old_core": {
+    "path": "assure/checkers/identity/proposal/python_django.py",
+    "commit": "668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "sha256": "4f952ed3c595532cc6e5748003c1406fbe990f8e20d314a3a37981e6aa861a85"
+  },
+  "rules": [
+    {
+      "id": "build-credential-pointers",
+      "rule": "A credential pointer is the section, the index and the raw key joined with a slash; a key is never escaped when the pointer is built.",
+      "join": "/",
+      "escape_on_construction": false,
+      "templates": [
+        "/credentials/{i}/{k}",
+        "/credentials/{i}/{ptr}"
+      ],
+      "fstring": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:1942-1947 at 668d7a3e"
+    },
+    {
+      "id": "build-guard-pointers",
+      "rule": "A guard pointer is built the same way: section, index and raw key joined with a slash, never escaped.",
+      "join": "/",
+      "escape_on_construction": false,
+      "templates": [
+        "/guards/{i}/{k}",
+        "/guards/{i}/{ptr}"
+      ],
+      "fstring": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:1957-1962 at 668d7a3e"
+    },
+    {
+      "id": "build-leaf-pointers",
+      "rule": "A sub-leaf pointer under a credential or guard member joins the raw dict key or list index to the prefix with a slash, never escaped.",
+      "join": "/",
+      "escape_on_construction": false,
+      "templates": [
+        "{prefix}/{k}",
+        "{prefix}/{i}"
+      ],
+      "fstring": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:1900-1911 at 668d7a3e"
+    },
+    {
+      "id": "decode-tokens",
+      "rule": "To decode a pointer, split on the slash, drop the first token, then replace ~1 with / and then ~0 with ~ in each token.",
+      "split_on": "/",
+      "drop_first_token": true,
+      "decode_order": [
+        "~1 -> /",
+        "~0 -> ~"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_django.py:1789-1790 at 668d7a3e"
+    },
+    {
+      "id": "resolve-pointer",
+      "rule": "A pointer resolves when every token, decoded in the same order, finds a node: a dict token must be a key of the dict; a list token must be ASCII digits with no leading zero (the token 0 allowed) and less than the list length; any other node fails.",
+      "split_on": "/",
+      "drop_first_token": true,
+      "decode_order": [
+        "~1 -> /",
+        "~0 -> ~"
+      ],
+      "dict_token": "tok in node",
+      "list_token_checks": [
+        "tok.isascii()",
+        "tok.isdigit()",
+        "tok == \"0\" or not tok.startswith(\"0\")",
+        "int(tok) < len(node)"
+      ],
+      "check_order": "the dict test comes first, then the list tests in the order listed",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1860-1871 at 668d7a3e"
+    },
+    {
+      "id": "source-value-line",
+      "rule": "A source value is the module's repository path and the line joined by a colon.",
+      "template": "{self.rel}:{line}",
+      "fstring": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:179-180 at 668d7a3e"
+    },
+    {
+      "id": "source-value-unread",
+      "rule": "A source value for something the drafter did not read is the word unread.",
+      "value": "unread",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1918 at 668d7a3e"
+    },
+    {
+      "id": "final-filter-before-repair",
+      "rule": "Before repair, sources keeps only the pointers that resolve in the declaration; containers are kept when they resolve.",
+      "resolves": "_resolves(decl, k)",
+      "fills_missing": false,
+      "cite": "assure/checkers/identity/proposal/python_django.py:2071 at 668d7a3e"
+    },
+    {
+      "id": "final-filter-after-repair",
+      "rule": "After repair, sources is filtered again by the same resolve test; no missing leaf is filled with unread.",
+      "resolves": "_resolves(decl, k)",
+      "fills_missing": false,
+      "cite": "assure/checkers/identity/proposal/python_django.py:2073 at 668d7a3e"
+    }
+  ]
+}

@@ -1,0 +1,654 @@
+[
+  {
+    "id": "citation/ok",
+    "plant": "citation_check.py#ok",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 0,
+      "refused": [],
+      "stale_count": 0
+    },
+    "formal": "none yet",
+    "fixture_sha256": "17ff7d578885b6a5630d9c5c615bbfc8a5e38e7b02c0c62a5beb6a590920740a"
+  },
+  {
+    "id": "citation/stale-sha",
+    "plant": "citation_check.py#stale-sha",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "stale-citation",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "6ae56afc32e973d945ebcb63aaf05416e1623f8a89b5585fb503f43f96b8138d"
+  },
+  {
+    "id": "citation/stale-sha-report",
+    "plant": "citation_check.py#stale-sha-report",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 0,
+      "refused": [],
+      "stale_count": 1
+    },
+    "formal": "none yet",
+    "fixture_sha256": "6ae56afc32e973d945ebcb63aaf05416e1623f8a89b5585fb503f43f96b8138d"
+  },
+  {
+    "id": "citation/missing-file",
+    "plant": "citation_check.py#missing-file",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "missing-file",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "8a462472c04843b79b9470a31dc387d8dea2b6f8879215a00f64a99115c6caff"
+  },
+  {
+    "id": "citation/unknown-id",
+    "plant": "citation_check.py#unknown-id",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/unknown\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "unknown-requirement",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "73304a3b881dea4f31460fb013b5da6da8148777ce3815d12b7f7e76bac851d8"
+  },
+  {
+    "id": "citation/extra-key",
+    "plant": "citation_check.py#extra-key",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ],\n  \"extra\": true\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: a/requirements.citations.json: exact keys required: ['citations', 'cited_artefacts', 'schema']"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "97092e2ef29f5480a79b8f6aca86f7edd8db70f50c1db10fe112244fd2ce83dd"
+  },
+  {
+    "id": "citation/orphan",
+    "plant": "citation_check.py#orphan",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "orphan-sidecar",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "f780188f3330c954d1ea1fe2f5e6edbe4db9fc4044b3ce8196120b420cd319d8"
+  },
+  {
+    "id": "citation/stale-blob",
+    "plant": "citation_check.py#stale-blob",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"0000000000000000000000000000000000000000\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "stale-citation",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "c480013f87cc4fa0f8058134c8f6f3415550cea8748d3cbab07d3a695282d52b"
+  },
+  {
+    "id": "citation/range-past-end",
+    "plant": "citation_check.py#range-past-end",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 0,
+      "refused": [],
+      "stale_count": 1
+    },
+    "formal": "none yet",
+    "fixture_sha256": "3f3a42513fc3dbf5e822c4d18eb1840ac78fc73b473f43c0ec68a6265b91a3cf"
+  },
+  {
+    "id": "citation/range-invalid",
+    "plant": "citation_check.py#range-invalid",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 0,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: citations[0].references[0]:line: expected positive integer"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "88e25868a7d8359b38e718fd8f24c9bb859af246cce14ad6ab9c3ea73ec127eb"
+  },
+  {
+    "id": "citation/nested-extra-key",
+    "plant": "citation_check.py#nested-extra-key",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\",\n          \"extra\": true\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: a/requirements.citations.json:citations[0].references[0]: exact keys required: ['base', 'end_line', 'file', 'git_blob', 'line', 're_cite_id', 'sha256', 'symbol', 'url']"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "03d0a571a000c536dcda4ae0ca98f5e88390a2a85b19b3aae1494cc4c133c229"
+  },
+  {
+    "id": "citation/path-escape",
+    "plant": "citation_check.py#path-escape",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"{{v:CITATION_PATH_ESCAPE}}\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: '{{v:CITATION_PATH_ESCAPE}}': not a canonical repository path"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "9a0c6bf44cf1ad6001c23abc50ab4d5931b4e65cf96d218c7d203d865eb93e91"
+  },
+  {
+    "id": "citation/duplicate-key",
+    "plant": "citation_check.py#duplicate-key",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"claims\":[],\"claims\":[]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: a/requirements.json: duplicate JSON key: claims"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "74c5640d7911caacbb26d4ba98394cd086192239e366b6a0705493c58597218c"
+  },
+  {
+    "id": "citation/requirements-ok",
+    "plant": "citation_check.py#requirements-ok",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [], \"requirements\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 0,
+      "refused": [],
+      "stale_count": 0
+    },
+    "formal": "none yet",
+    "fixture_sha256": "4689d0b85bc7ee3dde3784a246494006210a92a3f251aa1827daf691cf616e44"
+  },
+  {
+    "id": "citation/requirements-missing-sidecar",
+    "plant": "citation_check.py#requirements-missing-sidecar",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [], \"requirements\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "missing-sidecar",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "93b62868ea37e78af0aae1c4b73627532f86455a3cade948d51a53566cdee309"
+  },
+  {
+    "id": "citation/requirements-missing-citation",
+    "plant": "citation_check.py#requirements-missing-citation",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [], \"requirements\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\"schema\": \"assure-core.requirements-citations/v1\", \"cited_artefacts\": [{\"path\": \"a/source.txt\", \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\", \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\", \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\", \"lines\": 2}], \"citations\": []}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "missing-citation",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "ca3132813b4b2ef74e6b1e44047da25c644181485ba2eba578d610a1ca7f5957"
+  },
+  {
+    "id": "citation/requirements-empty-reference",
+    "plant": "citation_check.py#requirements-empty-reference",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [], \"requirements\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\"schema\": \"assure-core.requirements-citations/v1\", \"cited_artefacts\": [{\"path\": \"a/source.txt\", \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\", \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\", \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\", \"lines\": 2}], \"citations\": [{\"id\": \"a/req\", \"draft_id\": \"draft/a/req\", \"landed_claim\": null, \"references\": [], \"discharge_evidence\": []}]}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "missing-citation",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "7554ff20d2473806a7b9b31db7d57b55cb68c45ad5d96a2f8617b15c0e3cd8be"
+  },
+  {
+    "id": "citation/requirements-missing-citation-report",
+    "plant": "citation_check.py#requirements-missing-citation-report",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [], \"requirements\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\"schema\": \"assure-core.requirements-citations/v1\", \"cited_artefacts\": [{\"path\": \"a/source.txt\", \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\", \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\", \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\", \"lines\": 2}], \"citations\": []}\n"
+      }
+    },
+    "args": [
+      "--report-stale"
+    ],
+    "expect": {
+      "exit": 1,
+      "refused": [
+        [
+          "missing-citation",
+          "a/requirements.citations.json"
+        ]
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "ca3132813b4b2ef74e6b1e44047da25c644181485ba2eba578d610a1ca7f5957"
+  },
+  {
+    "id": "citation/requirements-duplicate-id",
+    "plant": "citation_check.py#requirements-duplicate-id",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}], \"requirements\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": []\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: a/requirements.json: duplicate id"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "8a46beabe34d561d6f71ab3519955b0535f3ac7daa703e9547c48923b9c1adbb"
+  },
+  {
+    "id": "citation/v2-ok",
+    "plant": "citation_check.py#v2-ok",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/evidence.txt": "one\ntwo\nthree\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v2\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    },\n    {\n      \"path\": \"a/evidence.txt\",\n      \"source_sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n      \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n      \"lines\": 3\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\"\n        }\n      ],\n      \"discharge_evidence\": [\n        {\n          \"re_cite_id\": \"RC002\",\n          \"file\": \"a/evidence.txt\",\n          \"line\": 2,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n          \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\"\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 0,
+      "refused": [],
+      "stale_count": 0,
+      "sidecars": 1,
+      "citations": 1,
+      "artefacts": 2
+    },
+    "formal": "none yet",
+    "fixture_sha256": "f557fa6c4b33bb8f37c6e2b6d78cf4ab8079fc447efafb60bbbf3e40530c85c2"
+  },
+  {
+    "id": "citation/v2-stale-sha",
+    "plant": "citation_check.py#v2-stale-sha",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/evidence.txt": "one\ntwo\nthree\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v2\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    },\n    {\n      \"path\": \"a/evidence.txt\",\n      \"source_sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n      \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n      \"lines\": 3\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\"\n        }\n      ],\n      \"discharge_evidence\": [\n        {\n          \"re_cite_id\": \"RC002\",\n          \"file\": \"a/evidence.txt\",\n          \"line\": 2,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n          \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\"\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    "steps": [
+      {
+        "args": [],
+        "expect": {
+          "exit": 1,
+          "refused": [
+            [
+              "stale-citation",
+              "a/requirements.citations.json"
+            ]
+          ],
+          "count": 1,
+          "stale_count": 1
+        }
+      },
+      {
+        "args": [
+          "--report-stale"
+        ],
+        "expect": {
+          "exit": 0,
+          "refused": [],
+          "count": 0,
+          "stale_count": 1
+        }
+      }
+    ],
+    "formal": "none yet",
+    "fixture_sha256": "2934b7061aeb4b62ae9e74f3b283b6a5c70a120c5997c16789ee9dd3250b2e0c"
+  },
+  {
+    "id": "citation/v2-reference-url",
+    "plant": "citation_check.py#v2-reference-url",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/evidence.txt": "one\ntwo\nthree\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v2\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    },\n    {\n      \"path\": \"a/evidence.txt\",\n      \"source_sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n      \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n      \"lines\": 3\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": [\n        {\n          \"re_cite_id\": \"RC002\",\n          \"file\": \"a/evidence.txt\",\n          \"line\": 2,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n          \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\"\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: a/requirements.citations.json:citations[0].references[0]: exact keys required: ['end_line', 'file', 'git_blob', 'line', 're_cite_id', 'sha256', 'symbol']"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "70a4188e116460917840efad1d95188d6194dfc0c9893e833a64844fb74b1100"
+  },
+  {
+    "id": "citation/v2-artefact-base",
+    "plant": "citation_check.py#v2-artefact-base",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/evidence.txt": "one\ntwo\nthree\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v2\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2,\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\"\n    },\n    {\n      \"path\": \"a/evidence.txt\",\n      \"source_sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n      \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n      \"lines\": 3\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\"\n        }\n      ],\n      \"discharge_evidence\": [\n        {\n          \"re_cite_id\": \"RC002\",\n          \"file\": \"a/evidence.txt\",\n          \"line\": 2,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n          \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\"\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: a/requirements.citations.json:cited_artefacts[0]: exact keys required: ['git_blob', 'lines', 'path', 'source_sha256']"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "15a08d5cc509173ff37813940bfd2e1639eabdfd0767e616be9b4711cc434c29"
+  },
+  {
+    "id": "citation/v1-lacks-base",
+    "plant": "citation_check.py#v1-lacks-base",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/evidence.txt": "one\ntwo\nthree\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    },\n    {\n      \"path\": \"a/evidence.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n      \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n      \"lines\": 3\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": [\n        {\n          \"re_cite_id\": \"RC002\",\n          \"file\": \"a/evidence.txt\",\n          \"line\": 2,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n          \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 2,
+      "mentions": [
+        "citation_check: setup error: a/requirements.citations.json:citations[0].references[0]: exact keys required: ['base', 'end_line', 'file', 'git_blob', 'line', 're_cite_id', 'sha256', 'symbol', 'url']"
+      ]
+    },
+    "formal": "none yet",
+    "fixture_sha256": "6ce86846bd83fe90edb00c46946cf466010cc727d7efa45e0d8332e5034331a3"
+  },
+  {
+    "id": "citation/v1-v2-both",
+    "plant": "citation_check.py#v1-v2-both",
+    "tool": "citation_check",
+    "fixture": {
+      "kind": "git-tree",
+      "overlay": {
+        "a/requirements.md": "Requirement\n",
+        "a/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"a/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "a/source.txt": "alpha\nbeta\n",
+        "a/evidence.txt": "one\ntwo\nthree\n",
+        "a/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v1\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"a/source.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    },\n    {\n      \"path\": \"a/evidence.txt\",\n      \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n      \"source_sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n      \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n      \"lines\": 3\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"a/req\",\n      \"draft_id\": \"draft/a/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"a/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ],\n      \"discharge_evidence\": [\n        {\n          \"re_cite_id\": \"RC002\",\n          \"file\": \"a/evidence.txt\",\n          \"line\": 2,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n          \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n          \"base\": \"5c7e6c8d3609e94b979dbdf9d20442bf124717b8\",\n          \"url\": \"https://example.invalid/source/blob/5c7e6c8d3609e94b979dbdf9d20442bf124717b8/a/source.txt#L1-L2\"\n        }\n      ]\n    }\n  ]\n}\n",
+        "b/requirements.md": "Requirement\n",
+        "b/requirements.json": "{\"schema\": \"assure-core.req.manifest/v1\", \"source_sha256\": \"16444e4f0cde0acddae7abf66eddd02fa2559bc528e8cab700a1bd6739dc9764\", \"claims\": [{\"id\": \"b/req\", \"text\": \"Requirement\", \"children\": [], \"premises\": [\"1111111111111111111111111111111111111111111111111111111111111111\"]}]}\n",
+        "b/source.txt": "alpha\nbeta\n",
+        "b/evidence.txt": "one\ntwo\nthree\n",
+        "b/requirements.citations.json": "{\n  \"schema\": \"assure-core.requirements-citations/v2\",\n  \"cited_artefacts\": [\n    {\n      \"path\": \"b/source.txt\",\n      \"source_sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n      \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\",\n      \"lines\": 2\n    },\n    {\n      \"path\": \"b/evidence.txt\",\n      \"source_sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n      \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\",\n      \"lines\": 3\n    }\n  ],\n  \"citations\": [\n    {\n      \"id\": \"b/req\",\n      \"draft_id\": \"draft/b/req\",\n      \"landed_claim\": null,\n      \"references\": [\n        {\n          \"re_cite_id\": \"RC001\",\n          \"file\": \"b/source.txt\",\n          \"line\": 1,\n          \"end_line\": 2,\n          \"symbol\": null,\n          \"sha256\": \"e49c81e2d2f84e259d40e2fb8192f3bcd198b355184845d76d8f58807d0d78ee\",\n          \"git_blob\": \"fbbee861521bd5355538b096fa3998541cd33909\"\n        }\n      ],\n      \"discharge_evidence\": [\n        {\n          \"re_cite_id\": \"RC002\",\n          \"file\": \"b/evidence.txt\",\n          \"line\": 2,\n          \"end_line\": 3,\n          \"symbol\": null,\n          \"sha256\": \"b6285c57e8797db5d4c51c80d6f11938afda9b11c6a003549709189e9b4b92a2\",\n          \"git_blob\": \"4cb29ea38f70d7c61b2a3a25b02e3bdf44905402\"\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    "args": [],
+    "expect": {
+      "exit": 0,
+      "refused": [],
+      "stale_count": 0,
+      "sidecars": 2,
+      "citations": 2,
+      "artefacts": 4
+    },
+    "formal": "none yet",
+    "fixture_sha256": "52f3a93850221216a89a86ebfec1da5ae972af8880dac0ff9711eea3113e23cd"
+  }
+]

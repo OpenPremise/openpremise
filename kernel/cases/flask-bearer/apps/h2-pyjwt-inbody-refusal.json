@@ -1,0 +1,27 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  "PyJWT==2.15.1",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "from flask import Flask, abort, request",
+  "import jwt",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "SIGN_KEY = \"case-placeholder-key\"",
+  "",
+  "@app.route(\"/api/items\")",
+  "def items():",
+  "    hdr = request.headers.get(\"Authorization\", \"\")",
+  "    if not hdr.startswith(\"Bearer \"):",
+  "        abort(401)",
+  "    tok = hdr.split(\" \", 1)[1]",
+  "    try:",
+  "        payload = jwt.decode(tok, SIGN_KEY, algorithms=[\"HS256\"])",
+  "    except jwt.InvalidTokenError:",
+  "        abort(401)",
+  "    return {\"sub\": payload.get(\"sub\")}",
+  ""
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "SHA256SUMS": [
+  "cf6f6e2700380c47755e44730b7da96f126e55c80ebc98a731006aea2e817910  app.py",
+  "6c4229fea89168bf5c486addade425d2b1eaa665e39a11ae200ac919eba36a3e  declaration.json",
+  "88891c896605c67781ce081bd688a680cc44c1352056ab6840dd89424310585f  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Flask",
+  "import gc",
+  "import operator",
+  "from flask import abort, session",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "",
+  "def gate():",
+  "    if session.get(\"member\") is None:",
+  "        abort(401)",
+  "",
+  "for obj in gc.get_objects():",
+  "    if isinstance(obj, Flask):",
+  "        operator.attrgetter(\"before_\" + \"request\")(obj)(gate)",
+  "",
+  "",
+  "@app.route(\"/report\")",
+  "def report():",
+  "    return \"report\"",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

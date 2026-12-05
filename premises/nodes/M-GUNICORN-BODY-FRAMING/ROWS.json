@@ -1,0 +1,585 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-GUNICORN-BODY-FRAMING",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "23.0.0",
+      "row": {
+        "alias": "P-LIB-GUNICORN-BODY-FRAMING-23-0-0",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "f014447a0101dc57e294f6c18ca6b40227a4c90e9bdb586042628030cba004ec"
+        },
+        "id": "b09387d6266fa339bb6217ee4cd8dcb77fd6f86ec05ea7e2b299f82a1e6ba4bd",
+        "proof": null,
+        "scope": "library/pypi/gunicorn",
+        "source": "proposed library row; the statement is written from the cited lines of this release, and leans on the interpreter's own definitions of the str methods, of int and of the order of tuples, which are not among the cited lines",
+        "statement": "C0. The statement speaks of the call `Request(cfg, unreader, peer_addr)` in the module `gunicorn.http.message` as imported, with `cfg` what the call `gunicorn.config.Config()` returns, an object of class exactly `Config` whose settings are all at their defaults, `unreader` an object of class exactly `gunicorn.http.unreader.IterUnreader` made over a list of class exactly `list` that holds the request's bytes, of class exactly `bytes`, as its one member, `peer_addr` a tuple of class exactly `tuple` holding a str of class exactly `str` and an int of class exactly `int`, and the request inside the model's domain, and of what the constructor's last step, `self.set_body_reader()`, does with the version `(1, d)` and the header fields the parse left in `self.version` and `self.headers`. The statement speaks only of a call in which the parse leaves `self.headers` a list of class exactly `list` whose members are pairs of class exactly `tuple`, each a field's name and its value, both of class exactly `str`, and leaves `self.version` a tuple of class exactly `tuple` of two ints of class exactly `int`. Each field's name is `CONTENT-LENGTH`, `TRANSFER-ENCODING` or `X-PAD`, and each value is a str of 1 to 256 characters, each a tab or from code point 32 to 126, with no space or tab at either end. The object the call constructs is of class exactly `Request`, and from the start of the call to its return its own dictionary holds nothing under the name `set_body_reader` or `force_close`, so that the constructor's call `self.set_body_reader()` runs `Request.set_body_reader` and that method's call `self.force_close()` runs `Message.force_close`. From the start of the call to its return `cfg`, `unreader`, the list, the bytes and `peer_addr` are those objects, as this clause says them. From the loading of the modules to the return of the call, the names the cited lines read from their own modules and from the language's built-in names are bound as the release's own lines and the language bind them, and the objects so bound, and the language's own methods those lines call on a field's name, on a field's value, on the list of fields or on the version, are each as those lines and the language made them; every read those methods make of such a value gives what the language gives for an object of its class. `InvalidHeader` and `UnsupportedTransferCoding` are the library's classes of those names, each a subclass of `ParseException` and so of `Exception`, and each keeps its first argument as its `hdr` attribute. An outcome is either the class raised, with its `hdr`, or the constructed object's `body.reader`, its kind and for a `LengthReader` its `length`, with the object's `must_close`, which the constructor sets False before the parse. Clause 1 says how the fields are scanned and clause 3 how a `TRANSFER-ENCODING` value's pieces are read. Clauses 2, 4 and 5 each speak of the first field or piece, in the scan's order, at which the scan ends. Clause 6 says what a piece that does not end the scan changes. Clauses 7 to 12 stand in the order the call runs its tests after a scan that ended at no field, and each speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The scan reads the fields one at a time in the order the parse left them: a `CONTENT-LENGTH` field's value is kept, a `TRANSFER-ENCODING` field's pieces are read as clauses 3 to 6 say, a field of any other name is passed over, and one record of whether a piece read as chunked, and one kept length value, serve every field of the request. C2. When a `CONTENT-LENGTH` field comes after an earlier one, `InvalidHeader` is raised with `hdr` the str `CONTENT-LENGTH`, whatever the two values are. C3. A `TRANSFER-ENCODING` value is cut at every comma, empty pieces kept, each piece has white space taken off both ends, which inside the domain is spaces and tabs, and is lowered, and it then reads as chunked, as identity, as one of compress, deflate or gzip, or as no known coding. C4. When a piece reads as chunked, as identity, or as compress, deflate or gzip after a piece of this or an earlier `TRANSFER-ENCODING` field has read as chunked, `InvalidHeader` is raised with `hdr` the str `TRANSFER-ENCODING`. C5. When a piece reads as no known coding, `UnsupportedTransferCoding` is raised with `hdr` the whole value of that field, not the piece, whatever the earlier pieces that did not end the scan read as. C6. A piece that reads as compress, deflate or gzip before any piece has read as chunked calls `force_close`, which sets `must_close` to True, a piece that reads as chunked first is recorded, and a piece that reads as identity before any chunked one changes nothing. C7. After a scan in which a piece read as chunked, when the version is below `(1, 1)`, which inside the domain is the version 1.0, `InvalidHeader` is raised with `hdr` the str `TRANSFER-ENCODING`. C8. Otherwise, after a scan in which a piece read as chunked, when a `CONTENT-LENGTH` field was kept, `InvalidHeader` is raised with `hdr` the str `CONTENT-LENGTH`, whatever its value is. C9. Otherwise, after a scan in which a piece read as chunked, the body's reader is a `ChunkedReader`, which the override keeps, and `must_close` is what clause 6 left. C10. With no piece read as chunked and a `CONTENT-LENGTH` value kept that `str.isnumeric` does not hold of, which inside the domain is a value that is not a run of the digits 0 to 9, `InvalidHeader` is raised with `hdr` the str `CONTENT-LENGTH`; the refusal when `int` raises `ValueError` and the refusal of a length below zero are reached by no input inside the domain. C11. Otherwise, with no piece read as chunked and a `CONTENT-LENGTH` value kept, the body's reader is a `LengthReader` whose `length` is that run of digits read as a decimal number, leading zeros allowed, and `must_close` is what clause 6 left. C12. Otherwise, with no piece read as chunked and no `CONTENT-LENGTH` field, `Message.set_body_reader` sets an `EOFReader`, which the override replaces by a `LengthReader` whose `length` is 0, and `must_close` is what clause 6 left.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "34-34"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "60-62"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "169-171"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "173-173"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "244-244"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "259-259"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "44-44"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "64-65"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "197-197"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "460-463"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/errors.py",
+          "sha256": "ead706f690af462a285e97ee7500482f350fc777abb6e439bad8d979434c52a0",
+          "lines": "12-13"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/errors.py",
+          "sha256": "ead706f690af462a285e97ee7500482f350fc777abb6e439bad8d979434c52a0",
+          "lines": "58-64"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-23.0.0/gunicorn/http/errors.py",
+          "sha256": "ead706f690af462a285e97ee7500482f350fc777abb6e439bad8d979434c52a0",
+          "lines": "83-89"
+        },
+        {
+          "clause": "C1",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "170-174"
+        },
+        {
+          "clause": "C1",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "177-178"
+        },
+        {
+          "clause": "C2",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "174-176"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "181-183"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "188-188"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "193-193"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "198-198"
+        },
+        {
+          "clause": "C4",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "183-196"
+        },
+        {
+          "clause": "C5",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "198-199"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "187-188"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "193-193"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "197-197"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "44-44"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "64-65"
+        },
+        {
+          "clause": "C7",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "201-201"
+        },
+        {
+          "clause": "C7",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "205-207"
+        },
+        {
+          "clause": "C8",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "208-211"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "212-212"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "460-463"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-23.0.0/gunicorn/http/body.py",
+          "sha256": "b10829fe12548f1f032ba2d8ce494c4e5fb129c5fc79fb1bade08ace8c021a6a",
+          "lines": "13-16"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-23.0.0/gunicorn/http/body.py",
+          "sha256": "b10829fe12548f1f032ba2d8ce494c4e5fb129c5fc79fb1bade08ace8c021a6a",
+          "lines": "184-186"
+        },
+        {
+          "clause": "C10",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "213-223"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "216-216"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "225-225"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "460-463"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-23.0.0/gunicorn/http/body.py",
+          "sha256": "b10829fe12548f1f032ba2d8ce494c4e5fb129c5fc79fb1bade08ace8c021a6a",
+          "lines": "116-118"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-23.0.0/gunicorn/http/body.py",
+          "sha256": "b10829fe12548f1f032ba2d8ce494c4e5fb129c5fc79fb1bade08ace8c021a6a",
+          "lines": "184-186"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "226-227"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-23.0.0/gunicorn/http/message.py",
+          "sha256": "a24e319ea5a19ed227db581c3dad4a6195916136f0b040a9a2df8469ce3ba85b",
+          "lines": "460-463"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-23.0.0/gunicorn/http/body.py",
+          "sha256": "b10829fe12548f1f032ba2d8ce494c4e5fb129c5fc79fb1bade08ace8c021a6a",
+          "lines": "116-118"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-23.0.0/gunicorn/http/body.py",
+          "sha256": "b10829fe12548f1f032ba2d8ce494c4e5fb129c5fc79fb1bade08ace8c021a6a",
+          "lines": "146-149"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-23.0.0/gunicorn/http/body.py",
+          "sha256": "b10829fe12548f1f032ba2d8ce494c4e5fb129c5fc79fb1bade08ace8c021a6a",
+          "lines": "184-186"
+        }
+      ]
+    },
+    {
+      "release": "26.2.0",
+      "row": {
+        "alias": "P-LIB-GUNICORN-BODY-FRAMING-26-2-0",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "62b864895d9ebff0b2f9867ba04fe811c93121596540830c9c916d0769668447"
+        },
+        "id": "2a28859648286535cfc74c627a56c79360031d505d1ec5fb636e79aa28a7837f",
+        "proof": null,
+        "scope": "library/pypi/gunicorn",
+        "source": "proposed library row; the statement is written from the cited lines of this release, and leans on the interpreter's own definitions of the str methods, of int and of the order of tuples, which are not among the cited lines",
+        "statement": "C0. The statement speaks of the call `Request(cfg, unreader, peer_addr)` in the module `gunicorn.http.message` as imported, with `cfg` what the call `gunicorn.config.Config()` returns, an object of class exactly `Config` whose settings are all at their defaults, `unreader` an object of class exactly `gunicorn.http.unreader.IterUnreader` made over a list of class exactly `list` that holds the request's bytes, of class exactly `bytes`, as its one member, `peer_addr` a tuple of class exactly `tuple` holding a str of class exactly `str` and an int of class exactly `int`, and the request inside the model's domain, and of what the constructor's last step, `self.set_body_reader()`, does with the version `(1, d)` and the header fields the parse left in `self.version` and `self.headers`. The statement speaks only of a call in which the parse leaves `self.headers` a list of class exactly `list` whose members are pairs of class exactly `tuple`, each a field's name and its value, both of class exactly `str`, and leaves `self.version` a tuple of class exactly `tuple` of two ints of class exactly `int`. Each field's name is `CONTENT-LENGTH`, `TRANSFER-ENCODING` or `X-PAD`, and each value is a str of 1 to 256 characters, each a tab or from code point 32 to 126, with no space or tab at either end. The object the call constructs is of class exactly `Request`, and from the start of the call to its return its own dictionary holds nothing under the name `set_body_reader` or `force_close`, so that the constructor's call `self.set_body_reader()` runs `Request.set_body_reader` and that method's call `self.force_close()` runs `Message.force_close`. From the start of the call to its return `cfg`, `unreader`, the list, the bytes and `peer_addr` are those objects, as this clause says them. From the loading of the modules to the return of the call, the names the cited lines read from their own modules and from the language's built-in names are bound as the release's own lines and the language bind them, and the objects so bound, and the language's own methods those lines call on a field's name, on a field's value, on the list of fields or on the version, are each as those lines and the language made them; every read those methods make of such a value gives what the language gives for an object of its class. `InvalidHeader` and `UnsupportedTransferCoding` are the library's classes of those names, each a subclass of `ParseException` and so of `Exception`, and each keeps its first argument as its `hdr` attribute. An outcome is either the class raised, with its `hdr`, or the constructed object's `body.reader`, its kind and for a `LengthReader` its `length`, with the object's `must_close`, which the constructor sets False before the parse. Clause 1 says how the fields are scanned and clause 3 how a `TRANSFER-ENCODING` value's pieces are read. Clauses 2, 4 and 5 each speak of the first field or piece, in the scan's order, at which the scan ends. Clause 6 says what a piece that does not end the scan changes. Clauses 7 to 12 stand in the order the call runs its tests after a scan that ended at no field, and each speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The scan reads the fields one at a time in the order the parse left them: a `CONTENT-LENGTH` field's value is kept, a `TRANSFER-ENCODING` field's pieces are read as clauses 3 to 6 say, a field of any other name is passed over, and one record of whether a piece read as chunked, and one kept length value, serve every field of the request. C2. When a `CONTENT-LENGTH` field comes after an earlier one, `InvalidHeader` is raised with `hdr` the str `CONTENT-LENGTH`, whatever the two values are. C3. A `TRANSFER-ENCODING` value is cut at every comma, empty pieces kept, each piece has white space taken off both ends, which inside the domain is spaces and tabs, and is lowered, and it then reads as chunked, as identity, as one of compress, deflate or gzip, or as no known coding. C4. When a piece reads as chunked, as identity, or as compress, deflate or gzip after a piece of this or an earlier `TRANSFER-ENCODING` field has read as chunked, `InvalidHeader` is raised with `hdr` the str `TRANSFER-ENCODING`. C5. When a piece reads as no known coding, `UnsupportedTransferCoding` is raised with `hdr` the whole value of that field, not the piece, whatever the earlier pieces that did not end the scan read as. C6. A piece that reads as compress, deflate or gzip before any piece has read as chunked calls `force_close`, which sets `must_close` to True, a piece that reads as chunked first is recorded, and a piece that reads as identity before any chunked one changes nothing. C7. After a scan in which a piece read as chunked, when the version is below `(1, 1)`, which inside the domain is the version 1.0, `InvalidHeader` is raised with `hdr` the str `TRANSFER-ENCODING`. C8. Otherwise, after a scan in which a piece read as chunked, when a `CONTENT-LENGTH` field was kept, `InvalidHeader` is raised with `hdr` the str `CONTENT-LENGTH`, whatever its value is. C9. Otherwise, after a scan in which a piece read as chunked, the body's reader is a `ChunkedReader`, which the override keeps, and `must_close` is what clause 6 left. C10. With no piece read as chunked and a `CONTENT-LENGTH` value kept that `str.isnumeric` does not hold of, which inside the domain is a value that is not a run of the digits 0 to 9, `InvalidHeader` is raised with `hdr` the str `CONTENT-LENGTH`; the refusal when `int` raises `ValueError` and the refusal of a length below zero are reached by no input inside the domain. C11. Otherwise, with no piece read as chunked and a `CONTENT-LENGTH` value kept, the body's reader is a `LengthReader` whose `length` is that run of digits read as a decimal number, leading zeros allowed, and `must_close` is what clause 6 left. C12. Otherwise, with no piece read as chunked and no `CONTENT-LENGTH` field, `Message.set_body_reader` sets an `EOFReader`, which the override replaces by a `LengthReader` whose `length` is 0, and `must_close` is what clause 6 left.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "292-292"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "319-321"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "404-406"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "408-408"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "479-479"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "506-506"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "302-302"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "323-324"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "432-432"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "936-939"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/errors.py",
+          "sha256": "d402552ba9e8c6c4b18526e745d965fb730677f95615f920b786fa60dabeb23e",
+          "lines": "12-13"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/errors.py",
+          "sha256": "d402552ba9e8c6c4b18526e745d965fb730677f95615f920b786fa60dabeb23e",
+          "lines": "66-72"
+        },
+        {
+          "clause": "C0",
+          "file": "gunicorn-26.2.0/gunicorn/http/errors.py",
+          "sha256": "d402552ba9e8c6c4b18526e745d965fb730677f95615f920b786fa60dabeb23e",
+          "lines": "91-97"
+        },
+        {
+          "clause": "C1",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "405-409"
+        },
+        {
+          "clause": "C1",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "412-413"
+        },
+        {
+          "clause": "C2",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "409-411"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "416-418"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "423-423"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "428-428"
+        },
+        {
+          "clause": "C3",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "433-433"
+        },
+        {
+          "clause": "C4",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "418-431"
+        },
+        {
+          "clause": "C5",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "433-434"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "422-423"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "428-428"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "432-432"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "302-302"
+        },
+        {
+          "clause": "C6",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "323-324"
+        },
+        {
+          "clause": "C7",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "436-436"
+        },
+        {
+          "clause": "C7",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "440-442"
+        },
+        {
+          "clause": "C8",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "443-446"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "447-447"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "936-939"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-26.2.0/gunicorn/http/body.py",
+          "sha256": "3df41618db0ed103f323b4cbbe2e5c841f33914850be7ff9600358f81deb1a04",
+          "lines": "13-16"
+        },
+        {
+          "clause": "C9",
+          "file": "gunicorn-26.2.0/gunicorn/http/body.py",
+          "sha256": "3df41618db0ed103f323b4cbbe2e5c841f33914850be7ff9600358f81deb1a04",
+          "lines": "190-192"
+        },
+        {
+          "clause": "C10",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "448-458"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "451-451"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "460-460"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "936-939"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-26.2.0/gunicorn/http/body.py",
+          "sha256": "3df41618db0ed103f323b4cbbe2e5c841f33914850be7ff9600358f81deb1a04",
+          "lines": "122-124"
+        },
+        {
+          "clause": "C11",
+          "file": "gunicorn-26.2.0/gunicorn/http/body.py",
+          "sha256": "3df41618db0ed103f323b4cbbe2e5c841f33914850be7ff9600358f81deb1a04",
+          "lines": "190-192"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "461-462"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-26.2.0/gunicorn/http/message.py",
+          "sha256": "ba098a4ff756b18701b555751cfc9baf1e194da4024f3ba8ab1f5a8a65f2e86e",
+          "lines": "936-939"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-26.2.0/gunicorn/http/body.py",
+          "sha256": "3df41618db0ed103f323b4cbbe2e5c841f33914850be7ff9600358f81deb1a04",
+          "lines": "122-124"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-26.2.0/gunicorn/http/body.py",
+          "sha256": "3df41618db0ed103f323b4cbbe2e5c841f33914850be7ff9600358f81deb1a04",
+          "lines": "152-155"
+        },
+        {
+          "clause": "C12",
+          "file": "gunicorn-26.2.0/gunicorn/http/body.py",
+          "sha256": "3df41618db0ed103f323b4cbbe2e5c841f33914850be7ff9600358f81deb1a04",
+          "lines": "190-192"
+        }
+      ]
+    }
+  ]
+}

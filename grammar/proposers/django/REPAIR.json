@@ -1,0 +1,196 @@
+{
+  "schema": "assure-core.proposer.repair/v1",
+  "stack": "python/django",
+  "old_core": {
+    "path": "assure/checkers/identity/proposal/python_django.py",
+    "commit": "668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "sha256": "4f952ed3c595532cc6e5748003c1406fbe990f8e20d314a3a37981e6aa861a85"
+  },
+  "rules": [
+    {
+      "id": "drop-locate",
+      "rule": "A drop starts from the decoded tokens of the pointer and takes the parent as the node at all but the last token.",
+      "tokens": "_tokens(ptr)",
+      "parent": "_node(decl, toks[:-1])",
+      "node_lookup": "_node: a list takes int(token), a dict takes the token as key (1793-1796)",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1799-1801 at 668d7a3e"
+    },
+    {
+      "id": "drop-record-first",
+      "rule": "The dropped record is appended to dropped before anything is deleted, carrying the pointer in force, the node's value and a reason of kind and message.",
+      "record_keys": [
+        "pointer",
+        "value",
+        "reason"
+      ],
+      "reason_template": "{kind}: {message}",
+      "fstring": true,
+      "appended_before_mutation": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:1802-1803 at 668d7a3e"
+    },
+    {
+      "id": "drop-head",
+      "rule": "The head is a slash plus the decoded tokens above the last joined with a slash, or the empty string when there is one token.",
+      "head_template": "\"/\" + \"/\".join(toks[:-1]) if len(toks) > 1 else \"\"",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1804 at 668d7a3e"
+    },
+    {
+      "id": "drop-list-parent",
+      "rule": "When the parent is a list, delete index i; a key equal to ptr or under ptr/ is removed; a key under head/ whose next segment is all digits and greater than i has that segment reduced by one; every other key is unchanged.",
+      "parent": "list",
+      "delete": "del parent[i]",
+      "removed_keys": [
+        "k == ptr",
+        "k.startswith(ptr + \"/\")"
+      ],
+      "shifted_keys": "k.startswith(head + \"/\") and rest[0].isdigit() and int(rest[0]) > i",
+      "shift": -1,
+      "unchanged": "every other key",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1805-1816 at 668d7a3e"
+    },
+    {
+      "id": "drop-dict-parent",
+      "rule": "When the parent is a dict, delete the key; only ptr and keys under ptr/ are removed.",
+      "parent": "dict",
+      "delete": "del parent[toks[-1]]",
+      "removed_keys": [
+        "k == ptr",
+        "k.startswith(ptr + \"/\")"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_django.py:1817-1821 at 668d7a3e"
+    },
+    {
+      "id": "drop-rewrite-sources",
+      "rule": "Sources keys are rewritten by the drop map: a key the map changes is popped and, unless the map removed it, stored again under the new key.",
+      "applied_to": "src",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1822-1827 at 668d7a3e"
+    },
+    {
+      "id": "drop-rewrite-confirm",
+      "rule": "Confirm entries are rewritten by the same drop map, and the removed ones are dropped.",
+      "applied_to": "confirm",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1828 at 668d7a3e"
+    },
+    {
+      "id": "repair-loop",
+      "rule": "Repair makes at most 500 passes; each pass validates the declaration, acts on the first error not skipped, then validates again; a pass with no action ends the loop.",
+      "max_passes": 500,
+      "first_error_only": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:1837-1851 at 668d7a3e"
+    },
+    {
+      "id": "repair-absent-schema",
+      "rule": "When the schema file is absent nothing is repaired and the dropped list is empty.",
+      "condition": "SCHEMA is None",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1835-1836 at 668d7a3e"
+    },
+    {
+      "id": "repair-skip-set",
+      "rule": "An error is skipped when its pointer has no tokens, or when its kind is required, minItems, oneOf or not and the last token is not a digit.",
+      "skipped_when_last_token_not_digit": [
+        "required",
+        "minItems",
+        "oneOf",
+        "not"
+      ],
+      "skipped_when_no_tokens": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:1839-1840 at 668d7a3e"
+    },
+    {
+      "id": "repair-required-on-list-item",
+      "rule": "A required error on a list item (last token a digit) drops the whole item.",
+      "kind": "required",
+      "action": "drop the item at the error's pointer",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1840-1848 at 668d7a3e"
+    },
+    {
+      "id": "repair-maxitems",
+      "rule": "A maxItems error drops the last item of the list, at the pointer path/(n-1) where n is the list length.",
+      "kind": "maxItems",
+      "pointer_template": "{path}/{n - 1}",
+      "fstring": true,
+      "cite": "assure/checkers/identity/proposal/python_django.py:1842-1844 at 668d7a3e"
+    },
+    {
+      "id": "repair-uniqueitems",
+      "rule": "A uniqueItems error is skipped.",
+      "kind": "uniqueItems",
+      "action": "skipped",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1845-1846 at 668d7a3e"
+    },
+    {
+      "id": "repair-other-kinds",
+      "rule": "Any other error kind drops the node at the error's pointer.",
+      "action": "drop the node at the error's pointer",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1847-1848 at 668d7a3e"
+    },
+    {
+      "id": "draft-order-filter-before",
+      "rule": "In the draft, sources is first filtered to the pointers that resolve in the declaration.",
+      "cite": "assure/checkers/identity/proposal/python_django.py:2071 at 668d7a3e"
+    },
+    {
+      "id": "draft-order-repair",
+      "rule": "Repair then runs on the declaration, sources and confirm together and returns the dropped list.",
+      "call": "_repair(decl, src, confirm)",
+      "cite": "assure/checkers/identity/proposal/python_django.py:2072 at 668d7a3e"
+    },
+    {
+      "id": "draft-order-filter-after",
+      "rule": "Sources is filtered again to the pointers that resolve.",
+      "cite": "assure/checkers/identity/proposal/python_django.py:2073 at 668d7a3e"
+    },
+    {
+      "id": "draft-order-return",
+      "rule": "The record is returned with the dropped list beside it; confirm is not filtered here, only rewritten inside repair.",
+      "record_keys": [
+        "schema",
+        "stack",
+        "declaration",
+        "sources",
+        "confirm"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_django.py:2074 at 668d7a3e"
+    },
+    {
+      "id": "validator-type-test",
+      "rule": "A boolean is a bool; an integer is an int that is not a bool; any other type is an isinstance test against the kinds table.",
+      "cite": "assure/checkers/identity/proposal/python_django.py:1731-1736 at 668d7a3e"
+    }
+  ],
+  "validator_kinds": {
+    "value": {
+      "object": "dict",
+      "array": "list",
+      "string": "str",
+      "boolean": "bool",
+      "integer": "int",
+      "null": "type(None)"
+    },
+    "py": "dict",
+    "cite": "assure/checkers/identity/proposal/python_django.py:1728 at 668d7a3e"
+  },
+  "validator_keywords": {
+    "value": [
+      "const",
+      "enum",
+      "type",
+      "pattern",
+      "minLength",
+      "maxLength",
+      "minimum",
+      "minItems",
+      "maxItems",
+      "uniqueItems",
+      "items",
+      "properties",
+      "required",
+      "additionalProperties",
+      "oneOf",
+      "not"
+    ],
+    "py": "list",
+    "cite": "assure/checkers/identity/proposal/python_django.py:1739-1786 at 668d7a3e",
+    "note": "Keywords the Django validator reads, in the order its source reads them."
+  }
+}

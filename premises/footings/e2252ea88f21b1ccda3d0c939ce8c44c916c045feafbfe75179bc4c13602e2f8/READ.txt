@@ -1,0 +1,30 @@
+Express 5.2.1, router 2.2.0 and Passport 0.7.0
+
+express-5.2.1.tgz  1773a16c02b4422653479b9c4d211268f7022bdac0d817b5698535bb485dd005
+package/package.json  2980b885bad92f757a2d44674e905cf875867d5685111d8ab8f285635b11367d
+package/lib/express.js  4f35e8273a5e78c35e778d14e4a8c80a81ca3e1fc8047dc87d2077b860404572
+package/lib/application.js  93933d053fb70337594e0826536acfe0e9787007e199878dbd357b99f026e5c7
+
+1. lib/express.js lines 36-54 create and initialize the app. lib/application.js lines 152-177 hand incoming requests to its router.
+2. lib/application.js lines 190-241 normalize the mount path and install middleware. Lines 256-257 and 472-480 create and register method routes. One-argument app.get looks up a setting.
+3. package.json declares router ^2.2.0. The dispatch clauses below cover exactly router 2.2.0. The dependency range alone leaves the installed version open.
+
+router-2.2.0.tgz  b144af37b39a9517f7a89f1d867e9c2cf29f13f4147d3e80c499fe6ffab69461
+package/package.json  b77062595f89476fab6acbcde5fa8dfac3be7d7b9b0b0b69d48c84ebc13c9a06
+package/index.js  fcc39d49329e5701e3fbd195060834398434b8e136a59949a654f6f402f6e31b
+package/lib/route.js  77e83b1ceca13bdbdaf42b79d90527489c46249db2ad4226e328352dfe68f83d
+
+1. index.js lines 229-299 visit matching layers in stack order. Pending errors skip routes and parameter processing can interrupt dispatch.
+2. index.js lines 380-409 append middleware with prefix matching. Lines 425-440 append each route layer with end matching.
+3. lib/route.js lines 54-69 and 104-157 map HEAD to GET separately at each route missing its own HEAD method. Normal next() advances through that route's method layers. Errors and the route/router sentinels transfer control differently.
+4. lib/route.js lines 220-237 require function handlers and append them in registration order. A failed registration or interrupted initialization cannot supply the registered route required here.
+
+passport-0.7.0.tgz  f69294d05ec9e1ccad27dde98ef81e7240f321d61a4916d804e76750855267b5
+package/package.json  242c005dcf36ca349071068ea8a5604cc8ffc43035361fbf8effdc46e0322e2e
+package/lib/middleware/initialize.js  c113c2801d2cee48487eb39d8319892368770878e8e720e0170003e3124abd96
+package/lib/http/request.js  7f7261bc174fe71378971bf5b912db22b312ad2c148ff6200e316afcde797ba3
+
+1. middleware/initialize.js lines 53-63 retain an existing request identity method or install the library implementation. A configured user property overrides the default.
+2. http/request.js lines 79-82 implement the default predicate by testing the truth of this[this._userProperty || 'user'].
+
+Deployment premise. The application uses these implementations. Relevant startup completes and ingress supplies the modeled request and middleware state. Existing or replaced identity methods, supplied user properties, other dependency versions, unmatched paths, and other entry points require separate evidence. The source read cannot establish any of these deployment facts.

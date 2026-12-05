@@ -1,0 +1,417 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-NEXT-AUTH-MIDDLEWARE-GATE",
+  "lean": {
+    "file": "grammar/NextAuthMiddlewareGate.lean",
+    "module": "grammar.NextAuthMiddlewareGate",
+    "namespace": "Assure.NextAuthMiddlewareGate",
+    "sha256": "fe5f6091bfde49c1ab42144ee4734a9c10d757a2c244245170dd8f0b3eecbe79",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "npm",
+    "package": "next-auth"
+  },
+  "surface": "next-auth's middleware gate, the inline form: what the function auth that NextAuth(config) returns does when it is called with a request, auth(request, event), which runs the module-private function handleAuth of lib/index.js with no handler, and the helper parseSessionResponse it calls: the session call getSession, the ok test, the one call of the config's gate callback config.callbacks.authorized, the test of its answer against the platform's Response, the parse of a Location header, the truth test that leads to the sign-in redirect, the comparison of the request's path with the sign-in page, and the session response's cookies appended to every response it returns",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call auth(request, event) of the function auth that NextAuth(config) returns for a config that is an object and not a function, where request is an object of the next package's class NextRequest itself and of no subclass, whose own members are exactly those its construction from a URL text, with no configuration of Next.js, gave it, and is an instance of the platform's Request, so that the call takes the inline branch and handleAuth runs with no handler, and event is passed along with the request and read on no path this statement speaks of. The next package's NextResponse.next is a function, so its optional call is made. Neither of the two URL variables reqWithEnvURL reads is set to a non-empty text in the process's environment, so the request is used as given. The request's URL is an origin, http:// and a host name, followed by its path, with no query and no fragment; handleAuth's own lines hand the request's headers to the session call and read them at no other place. From the start of the call to its return request is that object with exactly those own members, and each read of nextUrl that the cited lines make gives the URL object as the next package made it for the URL the request was built from, its path and its href those of that URL; a gate callback that changes the request it is handed, or the object a read of nextUrl gave, is left out, whatever it changes. No read that the cited lines of handleAuth and of the same-action test make of the config's members callbacks, pages and basePath, or of the member authorized of what callbacks gives, raises. The two reads those lines make of callbacks give one value; where that value is undefined or null the gate callback is absent, and otherwise the two reads of its member authorized give one value, the gate callback, which is undefined (it is then absent), another value that is not truthy, or a function. The one read of pages that those lines make in a call gives undefined, null, or a value on which the read of signIn does not raise and gives undefined, null or a text and whose own enumerable members' values Object.values lists without raising; the read of basePath gives a text when the sign-in page is computed. A Response the gate callback answers with is one the platform's Response constructor builds a response from when the final response is built: its status is one the constructor takes, its body is not yet read and not locked, and it carries no set-cookie value of its own; the reads the cited lines make on it, of headers, of get on what headers gives, and of body, are the platform's own accessors and method for it. What the session call answers, what the parse of the response's body answers, what the gate callback answers and what the URL parse answers are taken as given. The session call is the call getSession(request.headers, config) that handleAuth makes, and what it answers is what that call's promise fulfils or rejects with; the parse of the response's body is the call response.json() that parseSessionResponse makes on the session call's response when it is ok, and what it answers is what that call's promise fulfils or rejects with; what the gate callback answers is what the call config.callbacks.authorized({ request, auth }) throws, or otherwise what awaiting the value it returns gives or rejects with; and what the URL parse answers is whether the call new URL(redirect) on the Location text returns or throws. From the loading of the module to the return of the call, each built-in name the cited lines read is bound as the platform binds it, each method those lines call on a text, an array, a set or a header list, and Object.values, is the platform's own, and the classes NextRequest and NextResponse are as the next package made them. Clauses 1 to 9 stand in the order the call runs them, each speaking only of a call that no earlier one of them has ended, and clause 10 speaks of every response the call returns. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "The first action is the session call, getSession(request.headers, config), made once, and where it rejects, the call rejects with the same reason and nothing after the session call runs."
+    },
+    {
+      "clause": "C2",
+      "text": "When the session call's response is ok, its body is parsed once by response.json(), and where that parse rejects, the call rejects with the same reason."
+    },
+    {
+      "clause": "C3",
+      "text": "The session value is null when the response is not ok, whatever its body holds, its body then not being parsed, and is otherwise the value the body parsed to, null included."
+    },
+    {
+      "clause": "C4",
+      "text": "When the config's gate callback is absent or not truthy, it is not called and the response is the one NextResponse.next() returns, whatever the session value is."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise the gate callback is called once, with one argument, an object whose member request is the request and whose member auth is the session value, and where the call throws or what it returns rejects, the call rejects with the same reason."
+    },
+    {
+      "clause": "C6",
+      "text": "When the awaited answer is an instance of the platform's Response whose Location header is present and not empty, that text is parsed by the URL constructor with no base, and where the parse throws, the call rejects with the same reason."
+    },
+    {
+      "clause": "C7",
+      "text": "When the awaited answer is an instance of Response and clause 6 has not ended the call, its Location header being absent, empty, or a text the parse returned for, that answer is the response, whatever the same-action test says, since the value that test leads to is not read again."
+    },
+    {
+      "clause": "C8",
+      "text": "When the awaited answer is no instance of Response and is truthy, the response is the one NextResponse.next() returns."
+    },
+    {
+      "clause": "C9",
+      "text": "When the awaited answer is no instance of Response and is not truthy, the sign-in page is pages.signIn where that is neither undefined nor null and otherwise the base path followed by /signin; when the request's path equals that page as a text the response is the one NextResponse.next() returns, and otherwise it is the one NextResponse.redirect returns for the request's URL with its path set to that page and its query parameter callbackUrl set to the request's href."
+    },
+    {
+      "clause": "C10",
+      "text": "The call resolves to a new Response built from the body and the fields of the response the earlier clauses chose, with each set-cookie value of the session call's response appended, in their order."
+    }
+  ],
+  "releases": [
+    {
+      "release": "5.0.0-beta.32",
+      "artefact": {
+        "kind": "registry tarball",
+        "url": "https://registry.npmjs.org/next-auth/-/next-auth-5.0.0-beta.32.tgz",
+        "sha256": "0656a4b1975e26e8155dead41ebc1cbd7acabd1dd8d0d0ca98a2a3413acc2f83",
+        "registry_digest": "sha512-CGlChIEWZ6LltNVxrE5yiySMID+Idpmry47JYA5lLwgD8Sx02a8M65VL0TWVz9nbnOioS/tCW/rP/0+mE7Qp4Q=="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "49-49"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "103-103"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "108-114"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "142-143"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "144-144"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "148-148"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "150-150"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "159-159"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "181-181"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/env.js",
+          "sha256": "b05fc5014ed0ed44a67e9b0a129e70f4da8ee9b8065d17fee514313e4f8e8393",
+          "lines": "5-8"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/env.js",
+          "sha256": "b05fc5014ed0ed44a67e9b0a129e70f4da8ee9b8065d17fee514313e4f8e8393",
+          "lines": "36-37"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "eb83d53903c977b9aa5800c6e3665e6e64dee4ad7b51625cf760dd0ed1d18dc1",
+          "lines": "101-101"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "eb83d53903c977b9aa5800c6e3665e6e64dee4ad7b51625cf760dd0ed1d18dc1",
+          "lines": "129-134"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "144-144"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "145-145"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "46-50"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "145-145"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "46-50"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "146-147"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "150-150"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "163-163"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "171-171"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "147-148"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "151-159"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "151-162"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "187-202"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "150-150"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "163-163"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "171-171"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "150-150"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "171-180"
+        },
+        {
+          "clause": "C10",
+          "file": "package/lib/index.js",
+          "sha256": "4b86b6635d818f80103ef2557ae60181b496f0313160cfcd3afebc0a1a13a45b",
+          "lines": "181-185"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.NextAuthMiddlewareGate.HandlesAuth",
+    "function": "Assure.NextAuthMiddlewareGate.handleAuth",
+    "join": "Assure.NextAuthMiddlewareGate.handleAuth_iff",
+    "domain": "Assure.NextAuthMiddlewareGate.inDomain",
+    "asked": "Assure.NextAuthMiddlewareGate.handleAuthAsked",
+    "asked_sound": "Assure.NextAuthMiddlewareGate.handleAuthAsked_sound",
+    "asked_total": "Assure.NextAuthMiddlewareGate.handleAuthAsked_total",
+    "entry": "Assure.NextAuthMiddlewareGate.handleAuthRun",
+    "entry_sound": "Assure.NextAuthMiddlewareGate.handleAuthRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The session call (a parameter; lib/index.js 7-35): what @auth/core 0.41.3 answers for the request's cookie, together with getSession's action URL (createActionURL, lines 8-10), its request that carries only the incoming cookie header (lines 11-13), and the session callback it hands the dependency (lines 14-34); the dependency's bytes are not among this node's inputs.",
+      "work": "A node of @auth/core's session action at 0.41.3 from its own registry tarball, composed with this one by a theorem that puts its function in this parameter's place; a node for getSession's request and callback."
+    },
+    {
+      "what": "A session call that rejects: clause 1 stays in the model with Outcome.sessionRaised, as what the session call's parameter can answer, although this node names no input on which the real dependency is known to reject rather than answer with a response that is not ok.",
+      "work": "The dependency node's statement of when its session action rejects; until then, the run's cases name each candidate it tried and what was observed; if the run finds no case that reaches it, clause 1 is written as a Not established item after the run and the proposed row's statement leaves it out."
+    },
+    {
+      "what": "The parse of the body (a parameter; lib/index.js 49): that response.json() resolves to the value the body's JSON text writes and rejects on a body that is no JSON text.",
+      "work": "A model of the platform's JSON parse over the tree's text model, or a drawn case set."
+    },
+    {
+      "what": "A parse that rejects after an ok response: clause 2 stays in the model with Body.raised, as what the parse's parameter can answer, although this node names no input on which the real dependency answers ok with a body that is no JSON text.",
+      "work": "The dependency node's statement of the bodies its session action writes, which closes the clause or shows it is never reached; if the run finds no case that reaches it, clause 2 is written as a Not established item after the run and the proposed row's statement leaves it out."
+    },
+    {
+      "what": "The session value: the model carries a label for a value that is not null and not the value.",
+      "work": "A JSON value type in the model, and the body as text; until then the run labels the value, and the gate's recorded argument is the very object the parse resolved to."
+    },
+    {
+      "what": "The gate callback, config.callbacks.authorized (a parameter; lib/index.js 148): the caller's own function, taken by the kind of its awaited answer; a returned object with a then method that is no promise, a Response of another realm, for which the test at line 151 is false, and a truthy gate member that is not a function, whose call throws TypeError and which the model reads as a thrown answer although no callback ran.",
+      "work": "Input kinds and cases for each."
+    },
+    {
+      "what": "The URL parse (a parameter; lib/index.js 159): for which texts the platform's URL constructor, given no base, returns.",
+      "work": "A model of the WHATWG URL parser's acceptance of an absolute URL, or a drawn case set over Location texts."
+    },
+    {
+      "what": "The same-action test, isSameAuthAction (lib/index.js 187-202): where it holds, line 160 assigns true to the variable authorized, and no line after it reads that variable, so the model does not compute the test, and clause 7 rests on the reading of lines 160-185 that nothing there reads it.",
+      "work": "None beyond the cited lines; a case on each side of the test would show it changes nothing."
+    },
+    {
+      "what": "A next package whose NextResponse.next is undefined, under which line 150 makes no call and line 181 builds a response from no body and no fields.",
+      "work": "The pinned next release's server text, cited."
+    },
+    {
+      "what": "What NextResponse.next() and NextResponse.redirect build, and how the next package's request URL clones, sets its path and its query parameter and writes the result: the next package is not among the inputs, and the outcome map reads the final response.",
+      "work": "The pinned next release's server text, cited, or a node of it."
+    },
+    {
+      "what": "The final response (lib/index.js 181-185): that the platform's Response constructor builds a response from another's body and fields and that the append keeps every set-cookie value after the response's own; a gate Response whose body was already read or is locked, one whose status the constructor refuses (the one Response.error() returns is such an instance), and one that carries set-cookie values of its own: clause 0 leaves each out, the first two because line 181 would then throw, an exit with no clause.",
+      "work": "A model of the platform's Response constructor and header list, and cases."
+    },
+    {
+      "what": "The other forms of auth: with a handler (lib/index.js 115-124 and 163-170), with a config that is a function (56-101), with no argument (104-106) and for an API route (126-139).",
+      "work": "A node for each; the form with a handler is the next one, since its branch at line 163 is taken before the sign-in branch whatever the gate's truth value."
+    },
+    {
+      "what": "A request that is no instance of the platform's Request, for which the test at line 108 is false and the call goes on to line 115 and line 127; the note at line 72 says that test can fail for a NextRequest, and the next package is not among the inputs. The model's input type cannot hold such a request.",
+      "work": "The pinned next release's request class, cited, and a case that records which branch ran."
+    },
+    {
+      "what": "An environment in which AUTH_URL is set to a non-empty text, or in which AUTH_URL is not set and NEXTAUTH_URL is set to a non-empty text, under which reqWithEnvURL parses it and builds another request (lib/env.js 5-12); with AUTH_URL set to the empty text line 6 keeps it whatever NEXTAUTH_URL holds, and the request is used as given.",
+      "work": "A scope clause for it with its URL parse as a parameter, and cases."
+    },
+    {
+      "what": "A pages.signIn that is neither undefined, null nor a text, and a basePath that is no text: line 172 keeps the first as it is and writes the second into a text, and the model's input holds texts; the model's input type cannot hold either.",
+      "work": "Input kinds and cases."
+    },
+    {
+      "what": "A config on which a read the cited lines make raises, one whose member callbacks or whose gate member answers its two reads (lines 147 and 148) with two values, and one whose pages value Object.values cannot list (line 189), as an accessor member or a proxy may: clause 0 leaves each out.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "A request of a subclass of NextRequest, and a request that holds an own member its construction did not give it (a nextUrl or a headers defined on the instance, say): clause 0 leaves each out; the reads at lines 144, 155, 173, 175 and 177 are then the subclass's or the member's.",
+      "work": "A scope clause with what each read gives as a parameter, and cases."
+    },
+    {
+      "what": "A gate callback that changes the request it is handed, or the object a read of nextUrl gave, whatever it changes: line 148 hands the request over before the reads of nextUrl at lines 155, 173, 175 and 177, so one that sets the path of that object, puts a member of its own on it (a clone, say), or defines a member on the request during the call, can make a later line read or call something other than what the next package made for the request's URL; clause 0 leaves it out. Whether a later read of nextUrl gives the same object is the next package's, which is no input of this node.",
+      "work": "The pinned next release's request class, cited, or a scope clause with what each read of nextUrl gives as a parameter, and cases."
+    },
+    {
+      "what": "A gate Response on which headers, get or body is not the platform's own, as for a subclass that defines one again or an instance given an own member: clause 0 leaves it out.",
+      "work": "An input kind and cases."
+    },
+    {
+      "what": "A process in which, between the loading of the module and the return of the call, a built-in name the cited lines read was rebound, a method those lines call on a text, an array, a set or a header list, or Object.values, was replaced, or a class of the next package was changed: clause 0 leaves it out.",
+      "work": "A parameter for each, or a scope clause and cases."
+    },
+    {
+      "what": "A request URL with a query or a fragment: the model's input is the origin and the path, so the redirect's other query parameters, which the clone at line 175 keeps beside callbackUrl, are not stated; the model's input type cannot hold them.",
+      "work": "The query as an input, with the platform's query serialization stated, and cases."
+    },
+    {
+      "what": "That the run observes the session call through a module resolution hook that replaces @auth/core with a recording wrapper, the parse by replacing json on the recorded response object, and the URL parse by replacing the platform's URL constructor for the duration of the call, none of them through an argument of the library's own constructor or call; the gate is the one observed through an argument, the config.",
+      "work": "Recording from the platform's own call events."
+    },
+    {
+      "what": "The order in time of the settlements: the model says which outcome the returned promise settles to, not after how many turns.",
+      "work": "None in a model."
+    },
+    {
+      "what": "A request path outside pathOk: one with a character outside the letters, the digits and -_~/, a . or a percent sign among them, one with an empty segment or a / at its end, or one above 256 characters: the theorems hold for every text, and the bound is where agreement with the library is claimed; it keeps to paths that the platform's URL parser and the next package's request URL give back as written, so that the comparison of clause 9 reads the path the case wrote.",
+      "work": "A model of the parser's path normalization and of the package's trailing-slash handling, and cases."
+    },
+    {
+      "what": "A configured sign-in page outside pathOk, the empty text included: the theorems hold for every text; the path setter at line 176 writes such a page in another form, so the redirect's path would differ from the page the model carries.",
+      "work": "The same model, and cases."
+    },
+    {
+      "what": "A base path outside pathOk: the theorems hold for every text; the bound keeps the default page, the base path followed by /signin, inside the same form.",
+      "work": "The same model, and cases."
+    },
+    {
+      "what": "The base path / alone, under which the default page begins with two / and holds an empty segment: the theorems hold for it; whether the path setter keeps that form is not stated.",
+      "work": "The same model, and a case."
+    },
+    {
+      "what": "An origin outside originOk: a scheme other than http, a port, a host with a dot, a hyphen or an upper-case letter, a host whose first character is a digit, which the URL parser can read as an address written in numbers, a host above 63 characters: the theorems hold for every text, and the bound keeps the request's href equal to the origin followed by the path, which the redirect's callbackUrl carries.",
+      "work": "A model of the URL parser's host and serialization, and cases."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+READ OF ONE HAND, GENESIS. Row P-LIB-DJANGO-SRC-SESSION-ENGINE-DEFAULT-5-2-17 (02995d315d861eee4d2608cf320c1570290f66296823466ad4319ef72f4de6ed).
+Release 5.2.17 of the pypi package django, read in its source archive
+django-5.2.17.tar.gz (sha256
+9d4d93be539a18ab80d058eb515900e10951e04c537c5a6b394fc49528d3251f), member
+django-5.2.17/django/conf/__init__.py (9809 bytes, 272 lines, sha256
+cfedfd89eac2b3ff056289a86e1f4f5844a8648e5127e4e0cc4b9ec3c07d9093), read as
+text in memory; nothing unpacked to disk, nothing of it run.
+
+THE RANGES READ, each AS READ (none is context): lines 45-93, lines 156-187,
+and lines 189-205 (from line 189 to the end of the constructor that line 157
+opens; line 206 is blank and line 207 opens the next method, is_overridden).
+Line 188 is blank. The ledger row was read for its C0 and C2 sentences only.
+
+THE QUESTION (C2 of the row): where the settings module the project names
+binds no SESSION_ENGINE and no other code sets it, does the release's settings object
+give the value C1 names (a text) for SESSION_ENGINE?
+
+THE CLAUSES OF THE READ.
+
+1. Lines 45 and 52-68: LazySettings is a lazy proxy. Its _setup (line 52)
+   reads the settings module's name from the environment (line 58,
+   `settings_module = os.environ.get(ENVIRONMENT_VARIABLE)`); where there is
+   none it raises ImproperlyConfigured (lines 59-66); else it wraps a new
+   Settings built from that name (line 68,
+   `self._wrapped = Settings(settings_module)`). So the object the project's
+   code reads, when nothing configured it by hand, holds a Settings of the
+   module the environment names.
+
+2. Lines 78-83: an attribute read on the proxy that reaches __getattr__ sets
+   the proxy up if it is not yet (lines 80-82) and takes the value from the
+   wrapped Settings by plain attribute lookup (line 83,
+   `val = getattr(_wrapped, name)`).
+
+3. Lines 85-90: the proxy changes or refuses the value for three names only:
+   MEDIA_URL and STATIC_URL get a script prefix (lines 87-88), and an empty
+   SECRET_KEY is refused (lines 89-90). SESSION_ENGINE is none of these, so for it
+   the value of line 83 is handed on unchanged.
+
+4. Lines 92-93: the proxy keeps the value in its own __dict__ (line 92,
+   `self.__dict__[name] = val`) and returns it (line 93). Later reads of the
+   same name are answered from that kept value; a change made afterwards to
+   the wrapped object is not seen through the proxy. This bears on C2 only
+   where other code sets the name, which C2 excludes.
+
+5. Lines 156-161: the Settings constructor first copies, for every name
+   `dir(global_settings)` lists that is upper case, the value
+   `getattr(global_settings, setting)` onto the new object (lines 159-161).
+   So before the project's module is looked at, SESSION_ENGINE on the object is the
+   value global_settings holds for it. It is the same object, not a copy
+   (line 161 assigns what getattr returns).
+
+6. Lines 163-166: the constructor stores the module's name (line 164) and
+   imports the project's settings module (line 166,
+   `mod = importlib.import_module(self.SETTINGS_MODULE)`). The import comes
+   after the copy of clause 5, so code run by the import that rebinds a name
+   of global_settings does not change what clause 5 copied.
+
+7. Lines 168-175: a tuple of five names that must be list or tuple is made
+   (lines 168-174) and an empty set of explicit settings (line 175).
+   SESSION_ENGINE is not among the five names.
+
+8. Lines 176-187: for every upper-case name that `dir(mod)` lists
+   (lines 176-177), the value `getattr(mod, setting)` (line 178) replaces the
+   copied default on the object (line 186, `setattr(self, setting,
+   setting_value)`) and the name is marked explicit (line 187). A name the
+   module does not list is not touched here, so its value stays the one of
+   clause 5. This is the clause on which C2 rests: where the project's module
+   binds no SESSION_ENGINE, line 186 never runs for it and the object gives
+   global_settings's value.
+
+9. Lines 189-193: a deprecation warning where FORMS_URLFIELD_ASSUME_HTTPS was
+   set by the module. It sets no attribute; it does not bear on SESSION_ENGINE.
+
+10. Lines 195-205: where time.tzset exists and TIME_ZONE is set, the zone is
+   checked against /usr/share/zoneinfo and a ValueError is raised for an
+   unknown zone (line 201); else the process's TZ is set and tzset is called
+   (lines 204-205). It sets no attribute of the object; it does not change
+   SESSION_ENGINE. It can refuse to make the object at all (line 201), as can line 183
+   and lines 59-66: where the object is never made, no value is given, and
+   C2 speaks of nothing.
+
+WHAT BEARS AGAINST C2. No line of the three ranges sets SESSION_ENGINE from any
+source but global_settings (line 161) and the project's module (line 186).
+Three things in the ranges bear against a plain reading of C2, and each is
+written below as a limit: the module is asked by `dir(mod)` and `getattr`
+(lines 176-178), not by what it binds (limit 6); the value is global_settings's
+own object, taken when the first setting is read (lines 159-161, limit 7); and
+the proxy keeps the first value it hands on (line 92, inside C2's "no other
+code sets it"). Lines 59-66, 183 and 201 can refuse to make the object (limit
+8).
+
+THE FINDING. Within these limits, the lines bear C2 out: where the settings
+module the project names binds no SESSION_ENGINE and no other code sets it, the
+release's settings object gives for SESSION_ENGINE the value global_settings holds
+for it (lines 159-161, 176-187, handed on unchanged by lines 83-93).
+
+THE LIMITS THIS READ PUTS ON C2 (each one not established by this read):
+1. C1 (the value global_settings holds for SESSION_ENGINE) rests on a program's print of the release's wheel, premises/evidence/django-defaults-print/, and was not read by this hand.
+2. A project that calls settings.configure() and names no settings module is not spoken of: configure and UserSettingsHolder are outside the ranges read.
+3. That global_settings at line 159 is the module django.conf.global_settings rests on the import at line 17, outside the ranges read.
+4. That the object a project's code reads is this file's LazySettings instance (line 272), and how LazyObject in django/utils/functional.py reaches __getattr__ and setattr, are outside the ranges read.
+5. That ENVIRONMENT_VARIABLE at line 58 names DJANGO_SETTINGS_MODULE is set outside the ranges read.
+6. A settings module that binds no SESSION_ENGINE yet lists it by a module __dir__ and answers it by a module __getattr__ gives its own value (lines 176-186); C2 holds for it only if that counts as binding it.
+7. The value is global_settings's own object at the first read (line 161); code that rebinds it in global_settings before then, or changes it in place, is other code that C2 excludes, and is not held by this read.
+8. Where the environment names no module (lines 59-66), a listed tuple setting is not a list or tuple (line 183), or TIME_ZONE is unknown (line 201), no object is made and C2 gives nothing.

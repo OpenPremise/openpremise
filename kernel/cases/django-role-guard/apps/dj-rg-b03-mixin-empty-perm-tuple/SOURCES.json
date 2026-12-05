@@ -1,0 +1,39 @@
+{
+ "requirements.txt": [
+  "django==5.2.7\n"
+ ],
+ "webapp/__init__.py": [],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-secret-not-used\"\n",
+  "ROOT_URLCONF = \"webapp.urls\"\n",
+  "MIDDLEWARE = [\n",
+  "    \"django.middleware.security.SecurityMiddleware\",\n",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",\n",
+  "    \"django.middleware.common.CommonMiddleware\",\n",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",\n",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",\n",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",\n",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",\n",
+  "]\n",
+  "INSTALLED_APPS = [\n",
+  "    \"django.contrib.auth\",\n",
+  "    \"django.contrib.contenttypes\",\n",
+  "    \"django.contrib.sessions\",\n",
+  "]\n"
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path\n",
+  "from . import views\n",
+  "urlpatterns = [path('admin/', views.EmptyPermView.as_view())]\n"
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.mixins import PermissionRequiredMixin\n",
+  "from django.http import HttpResponse\n",
+  "from django.views import View\n",
+  "\n",
+  "class EmptyPermView(PermissionRequiredMixin, View):\n",
+  "    permission_required = ()\n",
+  "    def get(self, request):\n",
+  "        return HttpResponse('ok')\n"
+ ]
+}

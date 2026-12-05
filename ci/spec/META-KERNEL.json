@@ -1,0 +1,650 @@
+{
+ "schema": "assure-core.spec.meta/v1",
+ "note": "Cases of the kernel view, mode kernel: run with --meta, --kernel and --head-tree as the superuser in the kernel job; must exit 0. kernel-writes-tmp is the last case, since the file it leaves under /tmp stays and ends every kernel row after it.",
+ "cases": [
+  {
+   "id": "kernel-row-dropped",
+   "dir": "ci/spec/meta/kernel-row-dropped",
+   "expect_exit": 1,
+   "mode": "kernel",
+   "expect_lines": [
+    "KERNEL-ROW-NOT-RUN meta/kernel-row"
+   ],
+   "files_sha256": "fb818543bedf424abf233495348b00be868bfdcc700b2e5860a778255d4e1164"
+  },
+  {
+   "id": "kernel-deferred-changed",
+   "dir": "ci/spec/meta/kernel-deferred-changed",
+   "expect_exit": 1,
+   "mode": "kernel",
+   "expect_lines": [
+    "DEFERRED-NOT-IN-SPEC meta/kernel-row"
+   ],
+   "files_sha256": "a9d90745065513d0217c1322b21e16dabc6985ffe9788b79f51d5b5f071eb8a0"
+  },
+  {
+   "id": "kernel-run-no-flag",
+   "dir": "ci/spec/meta/kernel-run-no-flag",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "without": [
+    "kernel"
+   ],
+   "expect_lines": [
+    "this run has no --kernel"
+   ],
+   "files_sha256": "72cd12d763cbfc56cd5305d21ee2e94019e04889bc362d1132920a5de21a1174"
+  },
+  {
+   "id": "kernel-args-empty",
+   "dir": "ci/spec/meta/kernel-args-empty",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "it is empty"
+   ],
+   "files_sha256": "46549f709b91c1d57838728fb6d5c5a912bb6621e37cc895241a04dc48d2694d"
+  },
+  {
+   "id": "kernel-args-no-word",
+   "dir": "ci/spec/meta/kernel-args-no-word",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "first argument is a word"
+   ],
+   "files_sha256": "02a34678068d05fabcd7a6ae7979576203b6812bf709e1112737606cdaa51929"
+  },
+  {
+   "id": "kernel-args-unlisted-flag",
+   "dir": "ci/spec/meta/kernel-args-unlisted-flag",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "its view lists no kernel flag"
+   ],
+   "files_sha256": "e1163af333728d80f9dca550d7f09b020759707b0e45c1328808b87010b67c12"
+  },
+  {
+   "id": "kernel-args-flag-last",
+   "dir": "ci/spec/meta/kernel-args-flag-last",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "has no value after it"
+   ],
+   "files_sha256": "02624727d29bd235047df30d6f7c867897ae6624df482f52769f115ec80a7d73"
+  },
+  {
+   "id": "kernel-args-path-outside",
+   "dir": "ci/spec/meta/kernel-args-path-outside",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "--snapshot takes one of tree, aux, head; its value meets none"
+   ],
+   "files_sha256": "86b8f00a1837e4c55c77cc70383671574ccbfd321ef3bccdda05544a52a9dcc1"
+  },
+  {
+   "id": "kernel-args-path-through-link",
+   "dir": "ci/spec/meta/kernel-args-path-through-link",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "--snapshot takes one of tree, aux, head; its value meets none"
+   ],
+   "files_sha256": "a208282ab7944573c219fc2d31c61e1ea0e247c559cd7afd6986600531f18a6c"
+  },
+  {
+   "id": "kernel-args-control-character",
+   "dir": "ci/spec/meta/kernel-args-control-character",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "holds a control character"
+   ],
+   "files_sha256": "38b496034eb5d5453ee0e5497519ddf3e4a8394de746044f6bb57755bf6d4f93"
+  },
+  {
+   "id": "kernel-args-other-placeholder",
+   "dir": "ci/spec/meta/kernel-args-other-placeholder",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "names no placeholder but tree, state, aux and head"
+   ],
+   "files_sha256": "90ae9aab7ffa4b0e44e3ce77c97323447c472fe9dfe745395364158743b75fdd"
+  },
+  {
+   "id": "kernel-args-unknown-word-runs",
+   "dir": "ci/spec/meta/kernel-args-unknown-word-runs",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "files_sha256": "fbda6e385a0670ca9a309355763eb1142cc868d2594e14760ede16fb600ea6cf"
+  },
+  {
+   "id": "kernel-row-equal",
+   "dir": "ci/spec/meta/kernel-row-equal",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "files_sha256": "b6c1abf56ec3a75525e60ff21b48b09c3a1ae549eb000279829010ad4f71f4c9"
+  },
+  {
+   "id": "kernel-row-digest-only",
+   "dir": "ci/spec/meta/kernel-row-digest-only",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "files_sha256": "677744ef1c8787d4d62536bbadb2199f216e6e8ff390c5e048a64c49d74cc732"
+  },
+  {
+   "id": "kernel-row-text-differs",
+   "dir": "ci/spec/meta/kernel-row-text-differs",
+   "expect_exit": 1,
+   "mode": "kernel",
+   "expect_lines": [
+    "ROW-DIFFERS meta/kernel-row"
+   ],
+   "files_sha256": "2f70ee950a9d71bc9c7e07c0a2533e77468ebe96b94b22c7aad0b533582931b1"
+  },
+  {
+   "id": "kernel-stream-carriage-return",
+   "dir": "ci/spec/meta/kernel-stream-carriage-return",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "62cd8dc10509faca93a9b74ae8a0b34107615e4b70d66d9ba6980d13bbf965dd"
+  },
+  {
+   "id": "kernel-stream-text-at-bound",
+   "dir": "ci/spec/meta/kernel-stream-text-at-bound",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "786187745bab79b8347ed49ea36c62933f9582d3c88ddf98ff35530afec0efc8"
+  },
+  {
+   "id": "kernel-stream-long-by-digest",
+   "dir": "ci/spec/meta/kernel-stream-long-by-digest",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "0cc0c569f0822a5fd448971409ad9da355ac8304aced79d95875ddb67230dd7f"
+  },
+  {
+   "id": "kernel-stream-long-names-text",
+   "dir": "ci/spec/meta/kernel-stream-long-names-text",
+   "expect_exit": 1,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "ROW-DIFFERS meta/kernel-row"
+   ],
+   "files_sha256": "4471df9cc67f10fbbc5713ee168126349edd906d2e1d3815fcbfa9c6123272c8"
+  },
+  {
+   "id": "kernel-stream-at-bound",
+   "dir": "ci/spec/meta/kernel-stream-at-bound",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "d01a657a934f3d6f3a5704cb71156f83f96786904d4edb1793e9564a83a0bb4e"
+  },
+  {
+   "id": "kernel-stream-past-bound",
+   "dir": "ci/spec/meta/kernel-stream-past-bound",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "the kernel's stdout passed 1048576 bytes"
+   ],
+   "files_sha256": "a88ab038a3afbb7146ae9b0a8f1c33442a6daf09f1583130e0238171c102bab2"
+  },
+  {
+   "id": "kernel-run-past-time",
+   "dir": "ci/spec/meta/kernel-run-past-time",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "the kernel ran past its 2 seconds"
+   ],
+   "files_sha256": "d3e31ec73694af8572926e8b96d0731768c08a397e85795230b41dc94730a51d"
+  },
+  {
+   "id": "kernel-expect-mentions",
+   "dir": "ci/spec/meta/kernel-expect-mentions",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "expect_lines": [
+    "expect key 'mentions' is not one a kernel view takes"
+   ],
+   "files_sha256": "2ce9834505149f4cc5a2fa2868d6f3e814d74efe18dbfdb38f3edffc00cdf0dd"
+  },
+  {
+   "id": "kernel-no-write-true",
+   "dir": "ci/spec/meta/kernel-no-write-true",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "files_sha256": "4a4ae69ecd2576f5101de94f91296fb5ae07a4d54dffa3dfb04ba4d1d3e17d32"
+  },
+  {
+   "id": "kernel-no-write-false",
+   "dir": "ci/spec/meta/kernel-no-write-false",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "99cd82c064a37b01b0d203f8f601c962f1d3644855c4a1eccf19c06fd097cae1",
+   "note": "This case runs its stand-in (kernel_stand_in), a shell script that writes one byte to the path after its --out flag, and not the real kernel."
+  },
+  {
+   "id": "kernel-leaves-process",
+   "dir": "ci/spec/meta/kernel-leaves-process",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "the kernel left 1 processes of the kernel user"
+   ],
+   "files_sha256": "a3bae2794a0099118cabc3a052e5625a2538a398e2996386b25e340b65ea393a"
+  },
+  {
+   "id": "kernel-state-link",
+   "dir": "ci/spec/meta/kernel-state-link",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "an entry under its state folder is neither a regular file nor a folder"
+   ],
+   "files_sha256": "04a15de1ac7b477dde86eac10e59a2464af83bb8da1d4e71750ee466f849f5dd"
+  },
+  {
+   "id": "kernel-state-file-equal",
+   "dir": "ci/spec/meta/kernel-state-file-equal",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "6ec765d901c887fbd8f8735354242e1cb2c9bb05eb26f826905153685515065f"
+  },
+  {
+   "id": "kernel-state-file-differs",
+   "dir": "ci/spec/meta/kernel-state-file-differs",
+   "expect_exit": 1,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "ROW-DIFFERS meta/kernel-row"
+   ],
+   "files_sha256": "ba5092ecfc68eb5e09ecd7a17d326737120440b57c9b150029c6b499d5cba349"
+  },
+  {
+   "id": "kernel-state-file-null-absent",
+   "dir": "ci/spec/meta/kernel-state-file-null-absent",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "eaef27ea6b7a4244f8d6ea54372309a42b08cf14784f70d054f1ac9e929f4df2"
+  },
+  {
+   "id": "kernel-state-file-null-present",
+   "dir": "ci/spec/meta/kernel-state-file-null-present",
+   "expect_exit": 1,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "ROW-DIFFERS meta/kernel-row"
+   ],
+   "files_sha256": "2dec65a42674d0c9c2ff42d66ae3e30150d50cc4ac9b1ae128bab4675e419fe6"
+  },
+  {
+   "id": "kernel-state-file-folder",
+   "dir": "ci/spec/meta/kernel-state-file-folder",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "1252c5df1fdeef2f9e34a7dcb6eac2d31a711c243a36a1bf910663d59b2b9b30"
+  },
+  {
+   "id": "kernel-state-file-two-links",
+   "dir": "ci/spec/meta/kernel-state-file-two-links",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "the state file out has more than one link"
+   ],
+   "files_sha256": "42a4b98b55408b2016a0ef14a633417b78c1a11cfda076fbaa34259edfa2fec1"
+  },
+  {
+   "id": "kernel-head-read",
+   "dir": "ci/spec/meta/kernel-head-read",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "files_sha256": "816eaf8f8d3cc03a7fc7b603e745e2e21d36a1f6d77746d530e3a5d3f05425bd"
+  },
+  {
+   "id": "kernel-head-outside",
+   "dir": "ci/spec/meta/kernel-head-outside",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "head_tree": "head",
+   "expect_lines": [
+    "a head value is {{head}}, a slash and a relative path"
+   ],
+   "files_sha256": "c6d89223ad600bf529e18cc6f8a350fcf5844e7be388ad10142b0feefdc907f0"
+  },
+  {
+   "id": "kernel-head-through-link",
+   "dir": "ci/spec/meta/kernel-head-through-link",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "head_tree": "head",
+   "make_links": {
+    "head/l": "sub"
+   },
+   "expect_lines": [
+    "--snapshot: a head value has a link on its path"
+   ],
+   "files_sha256": "91728f499fcd1a46294114675d01be00dad4a7543da1f29dee4f26d625dec877"
+  },
+  {
+   "id": "kernel-head-folder",
+   "dir": "ci/spec/meta/kernel-head-folder",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "head_tree": "head",
+   "expect_lines": [
+    "--snapshot: a head value names no regular file of the head tree"
+   ],
+   "files_sha256": "77adf5ae61ddc9a8f37779875aea7624c62cee98b959fc87f70175073dcf590b"
+  },
+  {
+   "id": "kernel-head-flag-not-listed",
+   "dir": "ci/spec/meta/kernel-head-flag-not-listed",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "head_tree": "head",
+   "expect_lines": [
+    "--snapshot: its view does not list the kind head for this flag"
+   ],
+   "files_sha256": "75799c9203af0d34631274c2597be181e63232d9e67236b533e8286277e7068d"
+  },
+  {
+   "id": "kernel-head-not-at-start",
+   "dir": "ci/spec/meta/kernel-head-not-at-start",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "head_tree": "head",
+   "expect_lines": [
+    "{{head}} stands at a value's start and nowhere else"
+   ],
+   "files_sha256": "b6bab3218d7dd03b1b2504a67fd2a41741dd25a2946d6bcaaa5498e9c7c39574"
+  },
+  {
+   "id": "kernel-head-no-tree",
+   "dir": "ci/spec/meta/kernel-head-no-tree",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "without": [
+    "head-tree"
+   ],
+   "expect_lines": [
+    "it names a head file, and this run has no --head-tree"
+   ],
+   "files_sha256": "f66322ed8f00416d376a51e57c1579b3325b90f24f21beefce06ec1def97840b"
+  },
+  {
+   "id": "kernel-head-writable",
+   "dir": "ci/spec/meta/kernel-head-writable",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "head_tree": "head",
+   "head_other_writable": [
+    "f.txt"
+   ],
+   "expect_lines": [
+    "a head file or a folder above it is writable by the kernel user"
+   ],
+   "files_sha256": "6c1b170d7713f34f458b3f04568a87b451d2d891a0f4730b7c74ee0d004df1e1"
+  },
+  {
+   "id": "kernel-write-gate-denied",
+   "dir": "ci/spec/meta/kernel-write-gate-denied",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "files_sha256": "887051048e157fd65bc620952aa7251c8e20de1a3c1c7e6475ecee759cc6b7f3"
+  },
+  {
+   "id": "kernel-laid-read",
+   "dir": "ci/spec/meta/kernel-laid-read",
+   "expect_exit": 0,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "note": "Its stand-in (kernel_stand_in), a shell script, prints the kinds file of the folder after --pinned; the line it prints is given only by the laid folder's own file.",
+   "files_sha256": "36161b1441a0e4105a3c0bcfef182e3a5805a809c44cf2a959064071c2e6202b"
+  },
+  {
+   "id": "kernel-laid-flag-not-listed",
+   "dir": "ci/spec/meta/kernel-laid-flag-not-listed",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "laid_root": "laid",
+   "expect_lines": [
+    "--pinned: its view does not list the kind laid for this flag"
+   ],
+   "files_sha256": "12c9432c6534d9f86e295cace346c532adaccb79e421bd44bc6abb6b25ea5121"
+  },
+  {
+   "id": "kernel-laid-no-root",
+   "dir": "ci/spec/meta/kernel-laid-no-root",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "without": [
+    "laid-root"
+   ],
+   "expect_lines": [
+    "it names a laid folder, and this run has no --laid-root"
+   ],
+   "files_sha256": "fab428d86b513a26a26448a52eeeaba438b8fcad614ef6979c28c0bd3a875a68"
+  },
+  {
+   "id": "kernel-laid-no-folder",
+   "dir": "ci/spec/meta/kernel-laid-no-folder",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "expect_lines": [
+    "--pinned: a laid value names no folder under --laid-root"
+   ],
+   "files_sha256": "7abd6f18f71df38b0d67464c434ab9230f3d4b7ba67daf4335f39788bedc2a87"
+  },
+  {
+   "id": "kernel-laid-with-head",
+   "dir": "ci/spec/meta/kernel-laid-with-head",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "laid_root": "laid",
+   "expect_lines": [
+    "--pinned: a value names {{laid}} and {{head}} together"
+   ],
+   "files_sha256": "7de1efc0d01d8daae5938852d988edf80777ef4cd6dd0847ec07cf38a7fcee65"
+  },
+  {
+   "id": "kernel-laid-label-form",
+   "dir": "ci/spec/meta/kernel-laid-label-form",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "laid_root": "laid",
+   "expect_lines": [
+    "--pinned: a laid value is {{laid}}, a slash and one label or two labels joined by one stroke"
+   ],
+   "files_sha256": "2566f11a2e49d975e92b1e8957c5eb33bfa127f4cc4b64ced928e8efc5fc1694"
+  },
+  {
+   "id": "kernel-laid-not-at-start",
+   "dir": "ci/spec/meta/kernel-laid-not-at-start",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "laid_root": "laid",
+   "expect_lines": [
+    "--pinned: {{laid}} stands at a value's start and nowhere else"
+   ],
+   "files_sha256": "d6259ebce48e2223ed7f57c4523857518ee1f204b129129c555c978ed98f0eb1"
+  },
+  {
+   "id": "kernel-laid-through-link",
+   "dir": "ci/spec/meta/kernel-laid-through-link",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "make_links": {
+    "laid/pl": "pg"
+   },
+   "expect_lines": [
+    "--pinned: a laid value has a link on its path"
+   ],
+   "files_sha256": "19918d13e4a502ab35f98eb8c70bcdc78b5d74ac44452b170bb5760f32e50ba4"
+  },
+  {
+   "id": "kernel-laid-link-inside",
+   "dir": "ci/spec/meta/kernel-laid-link-inside",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "make_links": {
+    "laid/pg/declared/sub/l": "g.txt"
+   },
+   "expect_lines": [
+    "a laid folder holds a link: pg/declared/sub/l"
+   ],
+   "files_sha256": "fab428d86b513a26a26448a52eeeaba438b8fcad614ef6979c28c0bd3a875a68"
+  },
+  {
+   "id": "kernel-laid-file-writable",
+   "dir": "ci/spec/meta/kernel-laid-file-writable",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "laid_other_writable": [
+    "pg/declared/kinds.json"
+   ],
+   "expect_lines": [
+    "a file of a laid folder is writable by the kernel user: pg/declared/kinds.json"
+   ],
+   "files_sha256": "fab428d86b513a26a26448a52eeeaba438b8fcad614ef6979c28c0bd3a875a68"
+  },
+  {
+   "id": "kernel-laid-digest-moved",
+   "dir": "ci/spec/meta/kernel-laid-digest-moved",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "laid_kernel_owned": [
+    "pg/declared/kinds.json"
+   ],
+   "note": "Its laid folder's kinds.json is the kernel user's at mode 0444 (laid_kernel_owned), which the folder's form allows; its stand-in (kernel_stand_in), a shell script, gives itself the write bit, appends a byte and takes the bit away, so the form holds before and after the run and only the digest differs.",
+   "expect_lines": [
+    "meta/kernel-row: a laid folder's digest moved during the row: pg/declared"
+   ],
+   "files_sha256": "30b2069b38f653badd8cb0b3dfcc67185cf1a02d45a3642be3275d245323eeeb"
+  },
+  {
+   "id": "kernel-laid-off-form-after",
+   "dir": "ci/spec/meta/kernel-laid-off-form-after",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "laid_kernel_owned": [
+    "pg/declared/kinds.json"
+   ],
+   "note": "Its laid folder's kinds.json is the kernel user's at mode 0444 (laid_kernel_owned); its stand-in (kernel_stand_in), a shell script, gives the file the other write bit and changes no byte, so the digest after the run is the digest before and the form held after it is the line that refuses the row.",
+   "expect_lines": [
+    "meta/kernel-row: a laid folder is off its form after the row (row meta/kernel-row: a file of a laid folder is writable by the kernel user: pg/declared/kinds.json)"
+   ],
+   "files_sha256": "91972da9d8768035ce7097853ee58f5bf1d027fbb484140b6b91b6c93548c594"
+  },
+  {
+   "id": "kernel-laid-folder-writable-inside",
+   "dir": "ci/spec/meta/kernel-laid-folder-writable-inside",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "laid_other_writable": [
+    "pg/declared/sub"
+   ],
+   "expect_lines": [
+    "meta/kernel-row: a folder of a laid folder is writable by the kernel user: pg/declared/sub"
+   ],
+   "files_sha256": "fab428d86b513a26a26448a52eeeaba438b8fcad614ef6979c28c0bd3a875a68"
+  },
+  {
+   "id": "kernel-laid-folder-writable",
+   "dir": "ci/spec/meta/kernel-laid-folder-writable",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "laid_other_writable": [
+    "pg/declared"
+   ],
+   "expect_lines": [
+    "meta/kernel-row: a laid folder is writable by the kernel user: pg/declared"
+   ],
+   "files_sha256": "fab428d86b513a26a26448a52eeeaba438b8fcad614ef6979c28c0bd3a875a68"
+  },
+  {
+   "id": "kernel-laid-folder-writable-above",
+   "dir": "ci/spec/meta/kernel-laid-folder-writable-above",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "table": "table.json",
+   "kernel_stand_in": "stand-in",
+   "laid_root": "laid",
+   "laid_other_writable": [
+    "pg"
+   ],
+   "expect_lines": [
+    "meta/kernel-row: a folder above a laid folder is writable by the kernel user: pg"
+   ],
+   "files_sha256": "fab428d86b513a26a26448a52eeeaba438b8fcad614ef6979c28c0bd3a875a68"
+  },
+  {
+   "id": "kernel-writes-tmp",
+   "dir": "ci/spec/meta/kernel-writes-tmp",
+   "expect_exit": 2,
+   "mode": "kernel",
+   "kernel_stand_in": "stand-in",
+   "expect_lines": [
+    "the kernel user owns entries under /tmp, /var/tmp or /dev/shm after the row"
+   ],
+   "files_sha256": "2fcb226724a8bd7e01361cb30cf73c4a6c500e7c1e9c27dc9b043e14ddf35709"
+  }
+ ]
+}

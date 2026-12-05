@@ -1,0 +1,633 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-PYJWT-CLAIMS-AUD",
+  "lean": {
+    "file": "grammar/PyJwtClaimsAud.lean",
+    "module": "grammar.PyJwtClaimsAud",
+    "namespace": "Assure.PyJwtClaimsAud",
+    "sha256": "4336c1afdc392eb919398a2ed71614c69e18bf985c8deb2b4d3db3032dd3f5f3",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "PyJWT"
+  },
+  "surface": "PyJWT._validate_aud (jwt/api_jwt.py): when the audience check on a decoded payload returns and which refusal it raises otherwise",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call _validate_aud(payload, audience, strict=strict) on an instance of the class PyJWT; the function reads nothing of the instance. The payload is the decoded claims mapping: a dict as the standard library's json.loads, called with the JSON document and no other argument, returns one for an object, so its keys are str and each value is a dict, a list, a str, an int, a float, a bool or None. Only the member aud is read, and it is taken by its kind: absent; a str; a list, each item of which is taken as a str or as not a str; or a value that is neither a str nor a list, taken as false or as true by the interpreter's truth test. audience is None, a str of class exactly str, or a list of class exactly list each of whose items is such a str. strict is True or False, and is False when the caller leaves it out. A str is read as the sequence of its code points; two str are equal exactly when they are the same sequence of code points, and a str is in a list exactly when it is equal to one of the list's items. InvalidAudienceError and MissingRequiredClaimError are the library's classes of those names, which the module that defines the function imports by name; each is a direct subclass of InvalidTokenError, which is a subclass of PyJWTError, itself a subclass of Exception, and neither of the two is a subclass of the other. The statement has no parameter: of the library the function calls only those two classes, and what it uses of the interpreter (the identity test with None, the dict's membership test and subscript, the truth test with not and or, the builtins isinstance, any and all, the generator expression over the items of a list, the list built of one item, the != comparison of two str and the membership test of a str in a list) is stated in the clauses for the scope's kinds, as the language defines it. The tests run in the order of the clauses. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "The claim counts as missing when the key aud is not in the payload, or when it is there and its value is false by the interpreter's truth test, which among the scope's values is so for None, False, an int or a float equal to zero, the empty str, the empty list and the empty dict and for no other."
+    },
+    {
+      "clause": "C2",
+      "text": "When audience is None and the claim is missing, the call returns None, whatever strict is."
+    },
+    {
+      "clause": "C3",
+      "text": "When audience is None and the claim is not missing, InvalidAudienceError is raised with the message 'Invalid audience', whatever kind the claim's value is and whatever strict is."
+    },
+    {
+      "clause": "C4",
+      "text": "Otherwise, when the claim is missing, MissingRequiredClaimError is raised with 'aud' as its claim, its text being 'Token is missing the \"aud\" claim', whatever the expected audience is, the empty str and the empty list included, and whatever strict is."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise, when strict is true and audience is not a str, which in the scope is a list, InvalidAudienceError is raised with the message 'Invalid audience (strict)', whatever kind the claim's value is."
+    },
+    {
+      "clause": "C6",
+      "text": "Otherwise, when strict is true and the claim's value is not a str, a list whose one item equals audience included, InvalidAudienceError is raised with the message 'Invalid claim format in token (strict)'."
+    },
+    {
+      "clause": "C7",
+      "text": "Otherwise, when strict is true and audience is not equal to the claim's value, InvalidAudienceError is raised with the message 'Audience doesn't match (strict)'."
+    },
+    {
+      "clause": "C8",
+      "text": "Otherwise, when strict is true, the call returns None, audience and the claim's value being equal str."
+    },
+    {
+      "clause": "C9",
+      "text": "Otherwise, strict being false, when the claim's value is neither a str nor a list, InvalidAudienceError is raised with the message 'Invalid claim format in token'."
+    },
+    {
+      "clause": "C10",
+      "text": "Otherwise, a str value counting as the list of that one str, when an item of the claim's list is not a str, InvalidAudienceError is raised with clause 9's message, 'Invalid claim format in token', whether or not another item equals an expected audience."
+    },
+    {
+      "clause": "C11",
+      "text": "Otherwise, a str audience counting as the list of that one str, when no item of the expected list is equal to an item of the claim's list, which is so for every claim when the expected list is empty, InvalidAudienceError is raised with the message 'Audience doesn't match'."
+    },
+    {
+      "clause": "C12",
+      "text": "Otherwise the function ends and the call returns None, some expected audience being equal to an item of the claim's list."
+    }
+  ],
+  "releases": [
+    {
+      "release": "2.15.1",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz",
+        "sha256": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8",
+        "registry_digest": "sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "12-22"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "515-563"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "9-12"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "34-38"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "71-73"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "523-523"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "529-529"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "522-524"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "522-527"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "529-532"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "71-79"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "538-541"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "538-538"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "544-545"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "538-538"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "547-548"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "538-538"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "547-550"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "538-538"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "552-555"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "552-553"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "556-557"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "552-553"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "559-563"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "552-553"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "559-560"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.15.1/jwt/api_jwt.py",
+          "sha256": "a2af9f3593c8cf9133163cb0b5b08223281b8292d5db5665309bc23c212cac76",
+          "lines": "562-563"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    },
+    {
+      "release": "2.13.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/3b/81/58d0ac84e1ef3a3843791d6954d94c0b33d526c75eeb1efbce9d0a4c4077/pyjwt-2.13.0.tar.gz",
+        "sha256": "41571c89ca91598c79e8ef18a2d07367d4810fbbd6f637794879baf1b7703423",
+        "registry_digest": "sha256:41571c89ca91598c79e8ef18a2d07367d4810fbbd6f637794879baf1b7703423"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "12-22"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "513-561"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.13.0/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "1-6"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.13.0/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "9-12"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.13.0/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "34-38"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.13.0/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "71-73"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "521-521"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "527-527"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "520-522"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "520-525"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "527-530"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.13.0/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "71-79"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "536-539"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "532-532"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "536-536"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "542-543"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "532-532"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "536-536"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "545-546"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "532-532"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "536-536"
+        },
+        {
+          "clause": "C8",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "545-548"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "532-532"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "536-536"
+        },
+        {
+          "clause": "C9",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "550-553"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "532-532"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "550-551"
+        },
+        {
+          "clause": "C10",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "554-555"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "532-532"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "550-551"
+        },
+        {
+          "clause": "C11",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "557-561"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "532-532"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "550-551"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "557-558"
+        },
+        {
+          "clause": "C12",
+          "file": "pyjwt-2.13.0/jwt/api_jwt.py",
+          "sha256": "d32eb431ad3aa00ed264b33ad1d380fa148114525d961cffb3d56918b8d9718f",
+          "lines": "560-561"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.PyJwtClaimsAud.ValidatesAud",
+    "function": "Assure.PyJwtClaimsAud.validateAud",
+    "join": "Assure.PyJwtClaimsAud.validateAud_iff",
+    "domain": "Assure.PyJwtClaimsAud.inDomain",
+    "entry": "Assure.PyJwtClaimsAud.validateAudRun",
+    "entry_sound": "Assure.PyJwtClaimsAud.validateAudRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "An audience that is not None, a str or a list of str: another iterable (a tuple, a set, a dict, bytes, or a generator, which one call uses up), a list holding an item that is not a str, an instance of a subclass of str or of list with methods of its own, or a value that cannot be iterated, for which the membership test (jwt/api_jwt.py line 562 at 2.15.1, line 560 at 2.13.0) raises the interpreter's TypeError when strict is false and every earlier test has passed; the model's input holds None, one text or a list of texts.",
+      "work": "An input kind for each, with the interpreter's iteration and membership stated, and cases."
+    },
+    {
+      "what": "The TypeError that _validate_claims raises for an audience that is not None, a str or an iterable (jwt/api_jwt.py lines 396-397 at 2.15.1, 394-395 at 2.13.0): it is raised before this function is called and is outside it.",
+      "work": "A model of _validate_claims of the class PyJWT at these releases."
+    },
+    {
+      "what": "A payload that is not a dict from json.loads called with the document and no other argument: a mapping of another class, whose membership test and subscript are its own, or a dict holding a value of a class that parser does not return, whose truth test, equality and class are its own.",
+      "work": "A scope clause and cases for such a payload."
+    },
+    {
+      "what": "A strict that is not a bool: the function reads it by its truth value, and _validate_claims hands it whatever the options hold; the model's input holds a Bool.",
+      "work": "An input kind for it with the truth test of each kind stated, and cases."
+    },
+    {
+      "what": "Which value a claim of the false kind, of the other kind, or an item that is not a str is: the model keeps one kind for None, False, a zero number and the empty dict, one for True, a number that is not zero and a dict that is not empty, and one for every item that is not a str, because the cited lines tell none of them apart.",
+      "work": "Each value as an input kind of its own, and cases."
+    },
+    {
+      "what": "The interpreter's own rules, which the clauses state and no cited line carries: that the identity test with None, the dict's membership test and subscript, the truth test with not and or (which reads its second operand only when the first is false), isinstance, any, all (which is true of no items), the generator expression over the items of a list, the list built of one item, the != comparison of two str and the membership test of a str in a list do on the scope's kinds what clauses 0 to 12 say; the cited lines carry the operators and the calls, the statement gives their meaning as the language defines it, and only the cases test it.",
+      "work": "A cited reading of the pinned interpreter's source for each, or a drawn case set."
+    },
+    {
+      "what": "The library under an interpreter other than the one a conformance run names: the package declares Python 3.9 and later (pyproject.toml line 64 at 2.15.1, line 63 at 2.13.0), the cases run on one release of CPython, and below Python 3.11, with the cryptography distribution absent, the handler at jwt/algorithms.py lines 112-115 at 2.15.1 (110-113 at 2.13.0) imports the typing_extensions distribution, so the import is then not of the standard library alone.",
+      "work": "The case list run on each interpreter release claimed."
+    },
+    {
+      "what": "A process in which a name the function reads at each use was bound to another object: the module's InvalidAudienceError or MissingRequiredClaimError, or isinstance, any, all, str or list, which the module binds nowhere and so reads from the builtins; or an instance of a subclass of PyJWT that replaces the method.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "When the function is called: _validate_claims calls it only when the options' verify_aud member is true by the truth test, with strict read from the options' strict_aud member, and only after its own earlier tests have passed (jwt/api_jwt.py lines 415-418 at 2.15.1, 413-416 at 2.13.0); one of those is the required-claims check (line 399 with 426-433 at 2.15.1, line 397 with 424-431 at 2.13.0), which raises the same class with the same claim when the options' require member names \"aud\" and the payload's get gives None for it, so through decode a MissingRequiredClaimError for \"aud\" is not always clause 4's and does not show that an audience was expected; decode and decode_complete reach this function through that one call; this statement says nothing of them.",
+      "work": "A model of _validate_claims and of decode_complete of the class PyJWT at these releases."
+    },
+    {
+      "what": "The other claim tests and the signature test: the function reads no member of the payload but \"aud\".",
+      "work": "A model of each at these releases."
+    },
+    {
+      "what": "What the call leaves behind: the cited lines assign only to the function's own names, the lists of clauses 10 and 11 being new lists, so the payload and audience are as they were, but no clause says so, the outcome records only the return or the raise, and no case reads the two objects after the call.",
+      "work": "A clause for it, a field for it in the observed outcome, and cases."
+    },
+    {
+      "what": "That each case's kinds are the ones the map in the node's notes gives for its Python values: the entry point takes the kinds, so the step from a parsed value to its kind is taken outside the kernel and no equation checks it.",
+      "work": "An entry point over plain data that decodes a parsed JSON value, or a reader program that derives each case's kinds from its JSON text."
+    },
+    {
+      "what": "That a conformance run of this node calls _validate_aud itself, on an instance PyJWT(), with a payload each case builds: the function is not public, a public call reaches it only through decode_complete and _validate_claims of the class PyJWT, whose own steps such a run does not take, and what they hand it is not exercised; the node has no parameter, so such a run records no answer of an outside function and no case has a table.",
+      "work": "A model of _validate_claims and of decode_complete of the class PyJWT at these releases, and cases through decode."
+    },
+    {
+      "what": "A text of more than 256 code points, as a str or as a list's item on either side: the theorems hold at every length, and the bound is where agreement with the library is claimed; the cited lines test no length, and the one threshold a text's length has in them is that of clause 1's truth test, between no code point and one, far inside the bound.",
+      "work": "A run and a kernel replay with longer texts."
+    },
+    {
+      "what": "A list of more than 16 items, as the expected audiences or as the claim: the theorems hold at every length, and the bound is where agreement with the library is claimed; the cited lines test no length, and the thresholds a list's length has in them are those of clause 1's truth test and of clause 11's empty list of expected audiences, each between no item and one, far inside the bound.",
+      "work": "A run and a kernel replay with longer lists."
+    },
+    {
+      "what": "A text holding a number above 1114111: it is the code point of no Python str, so no call can be given it, and the conjunct keeps such a list of naturals outside the claim.",
+      "work": "None in a model, since no str holds such a code point; a type of code points up to 1114111 would remove the conjunct."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

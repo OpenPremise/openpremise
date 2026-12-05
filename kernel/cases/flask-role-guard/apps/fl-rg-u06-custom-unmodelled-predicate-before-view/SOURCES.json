@@ -1,0 +1,27 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2\n"
+ ],
+ "app.py": [
+  "from functools import wraps\n",
+  "from flask import Flask, abort\n",
+  "\n",
+  "app = Flask(__name__)\n",
+  "\n",
+  "def has_db_admin_flag():\n",
+  "    return False\n",
+  "\n",
+  "def admin_required(f):\n",
+  "    @wraps(f)\n",
+  "    def wrapper(*args, **kwargs):\n",
+  "        if not has_db_admin_flag():\n",
+  "            abort(403)\n",
+  "        return f(*args, **kwargs)\n",
+  "    return wrapper\n",
+  "\n",
+  "@app.route(\"/admin/users\")\n",
+  "@admin_required\n",
+  "def list_users():\n",
+  "    return \"users\"\n"
+ ]
+}

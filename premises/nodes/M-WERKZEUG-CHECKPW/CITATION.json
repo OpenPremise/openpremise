@@ -1,0 +1,555 @@
+{
+  "schema": "assure-core.model-citation/v2",
+  "model": "M-WERKZEUG-CHECKPW",
+  "lean": {
+    "file": "grammar/WerkzeugCheckPw.lean",
+    "module": "grammar.WerkzeugCheckPw",
+    "namespace": "Assure.WerkzeugCheckPw",
+    "sha256": "e74c68de04aa6f1fd8a783cabbeaf0ccb452d3375baee3150a0b8ad35f2d909f",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "werkzeug"
+  },
+  "surface": "werkzeug.security.check_password_hash: what a password check returns for each stored hash string and password, both of type str: false, the comparison's answer, or an error",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of one call `check_password_hash(pwhash, password)` in CPython, of the function the module `werkzeug.security` defines under that name, with `pwhash` and `password` each of class exactly `str`. From the import of the module to the return of the call, `check_password_hash`, `_hash_internal` and `DEFAULT_PBKDF2_ITERATIONS` are what the module's own lines bound, and `map`, `len`, `ValueError` and the methods of `str`, `list` and `bytes` that the cited lines call are the interpreter's, each replaced by nobody. The five parameters stand at five places. The encoder is `str.encode`, the interpreter's own method of a `str` of exact class. The other four are the expressions `int`, `hashlib.scrypt`, `hashlib.pbkdf2_hmac` and `hmac.compare_digest` as the module's lines evaluate them, and at each the statement speaks of whatever callable stands there during the call, through its answers alone, on these conditions: it is called as the cited lines call it; the integer parser returns a value of class exactly `int` or raises; each key derivation returns a value of class exactly `bytes` or raises; the comparison returns True or False or raises; and none changes a name this clause fixes or what stands at another of the places. Each of the five gives one input one answer at each of its calls in the call. From the start of the call to its return, code that changes one of those names or what stands at one of those places, another thread's included, is left out, whatever it changes. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "A stored string with fewer than two dollar signs gives false, whatever else it and the password hold; otherwise it is split at the first two dollar signs into method, salt and hash, and the hash keeps any further dollar signs."
+    },
+    {
+      "clause": "C2",
+      "text": "The method is split at every colon into a name, the first part, and arguments, the rest; then the salt and then the password are passed to the encoder."
+    },
+    {
+      "clause": "C2a",
+      "text": "An exception from either encoding is the encoding error, and it comes before the name is examined, so it wins over every error of clauses 3 to 7."
+    },
+    {
+      "clause": "C3",
+      "text": "The name scrypt with no argument uses n = 2^15, r = 8 and p = 1; with arguments, where the integer parser answers with a value or a ValueError, exactly three arguments each answered with a value are n, r and p, while a ValueError from the parser or any other count of arguments is the scrypt-arguments error."
+    },
+    {
+      "clause": "C3a",
+      "text": "The scrypt key derivation is called with the encoded password, the encoded salt, n, r, p and a memory limit of 132 * n * r * p; Werkzeug checks none of these values before the call."
+    },
+    {
+      "clause": "C4",
+      "text": "The name pbkdf2 with no argument uses the hash name sha256 and 1,000,000 iterations; with one argument, that argument as the hash name and 1,000,000 iterations; with two, the first as the hash name and the integer parser's reading of the second as the iteration count; with three or more, the result is the pbkdf2-arguments error and the parser is not called."
+    },
+    {
+      "clause": "C4a",
+      "text": "With two arguments, an exception from the integer parser, of any class, is the result unchanged (the parser error); with no argument, with one, and with two when the parser answers with a value, the PBKDF2 key derivation is called with the hash name, the encoded password, the encoded salt and the iteration count, none of them checked by Werkzeug first."
+    },
+    {
+      "clause": "C5",
+      "text": "Any other name, the empty one included, is the unknown-method error, and not false."
+    },
+    {
+      "clause": "C6",
+      "text": "The result is the comparison's answer on the text the key derivation yields and the stored hash, in that order; an exception from the comparison is the comparison error."
+    },
+    {
+      "clause": "C7",
+      "text": "An exception from the key-derivation call of either branch is the derivation error, and it comes before the comparison is attempted."
+    }
+  ],
+  "releases": [
+    {
+      "release": "3.1.9",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/a4/34/4dd12fc8bb7d61c91467ec3efe415ffa7d5456f799954b40c5bbaeae470e/werkzeug-3.1.9.tar.gz",
+        "sha256": "55ca7c70a75689be937aa27f8ff4b018f06ff4838fc73045560bf0f5a1291060",
+        "registry_digest": "sha256:55ca7c70a75689be937aa27f8ff4b018f06ff4838fc73045560bf0f5a1291060"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "3-4"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "36-39"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "52-52"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "58-60"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "74-74"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "79-81"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "127-127"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "141-146"
+        },
+        {
+          "clause": "C1",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "141-144"
+        },
+        {
+          "clause": "C2",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "37-39"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "38-39"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "45-45"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "63-63"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "84-84"
+        },
+        {
+          "clause": "C3",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "45-54"
+        },
+        {
+          "clause": "C3a",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "56-60"
+        },
+        {
+          "clause": "C4",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C4",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "63-76"
+        },
+        {
+          "clause": "C4a",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "64-71"
+        },
+        {
+          "clause": "C4a",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "72-81"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "45-45"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "63-63"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "84-85"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "141-146"
+        },
+        {
+          "clause": "C6",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "146-146"
+        },
+        {
+          "clause": "C7",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "57-62"
+        },
+        {
+          "clause": "C7",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "78-83"
+        },
+        {
+          "clause": "C7",
+          "file": "werkzeug-3.1.9/src/werkzeug/security.py",
+          "sha256": "96f26cbb82f6c0a9afc0c1a3f2cb9fb9254e5d868792a284ff48a6c8b9315b2e",
+          "lines": "146-146"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "lean_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        },
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": ""
+      }
+    },
+    {
+      "release": "3.1.8",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/dd/b2/381be8cfdee792dd117872481b6e378f85c957dd7c5bca38897b08f765fd/werkzeug-3.1.8.tar.gz",
+        "sha256": "9bad61a4268dac112f1c5cd4630a56ede601b6ed420300677a869083d70a4c44",
+        "registry_digest": "sha256:9bad61a4268dac112f1c5cd4630a56ede601b6ed420300677a869083d70a4c44"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "3-4"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "36-39"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "48-48"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "54-56"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "70-70"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "75-77"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "123-123"
+        },
+        {
+          "clause": "C0",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "137-142"
+        },
+        {
+          "clause": "C1",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "137-140"
+        },
+        {
+          "clause": "C2",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "37-39"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "38-39"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "41-41"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "59-59"
+        },
+        {
+          "clause": "C2a",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "80-80"
+        },
+        {
+          "clause": "C3",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "41-50"
+        },
+        {
+          "clause": "C3a",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "52-56"
+        },
+        {
+          "clause": "C4",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C4",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "59-72"
+        },
+        {
+          "clause": "C4a",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "60-67"
+        },
+        {
+          "clause": "C4a",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "68-77"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "41-41"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "59-59"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "80-81"
+        },
+        {
+          "clause": "C5",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "137-142"
+        },
+        {
+          "clause": "C6",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "142-142"
+        },
+        {
+          "clause": "C7",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "53-58"
+        },
+        {
+          "clause": "C7",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "74-79"
+        },
+        {
+          "clause": "C7",
+          "file": "werkzeug-3.1.8/src/werkzeug/security.py",
+          "sha256": "5876f6a22c323a27b95c8f163672987786158d2c018467f79cfc8a052186948d",
+          "lines": "142-142"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "lean_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        },
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": ""
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.WerkzeugCheckPw.Checks",
+    "function": "Assure.WerkzeugCheckPw.check",
+    "join": "Assure.WerkzeugCheckPw.check_iff",
+    "domain": "Assure.WerkzeugCheckPw.inDomain"
+  },
+  "not_established": [
+    {
+      "what": "scrypt itself (the parameter scrypt). The library computes it inside OpenSSL through hashlib; the model takes it, with its hex, as a parameter.",
+      "work": "A model of scrypt, meeting the real code through a pin of the interpreter and of the OpenSSL build it links, with a run as evidence."
+    },
+    {
+      "what": "PBKDF2 itself (the parameter pbkdf2). The library computes it inside OpenSSL through hashlib; the model takes it, with its hex, as a parameter.",
+      "work": "A model of PBKDF2 over a model of the HMAC construction, which the tree does not hold at the base, meeting the real code through a pin of the interpreter and of the OpenSSL build it links, with a run as evidence."
+    },
+    {
+      "what": "Which values the key derivations refuse. The interpreter's wrapper converts n, r and p to a C unsigned long and the memory limit and the iteration count to a C long (CPython 3.14.8 Modules/_hashopenssl.c, sha256 70727f1311b9a2021ab4327e8d74fcbaf6d3d916b1b32fb1c76e2446c5893a77, lines 1415-1418 and 1323-1325), tests n and the limit (1447-1460) and the iteration count (1350-1359), resolves the hash name (1333), and leaves the rest to OpenSSL (1469-1475). None of this is Werkzeug's text.",
+      "work": "A pin of those lines and of the OpenSSL build, and a model of the bounds."
+    },
+    {
+      "what": "The integer parser (the parameter parseInt): which texts int accepts (signs, surrounding spaces, underscores, digits outside ASCII, the digit-count limit) and that it raises nothing but ValueError on a str.",
+      "work": "A model of int on a str with a pin of the interpreter (CPython 3.14.8, source tarball Python-3.14.8.tar.xz, sha256 c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73)."
+    },
+    {
+      "what": "What the scrypt branch does when the integer parser raises an exception of another class. The handler names ValueError alone, so the model lets such an exception leave unchanged (the parser error), at the place the interpreter's unpacking of an iterable into three names would meet it (Python/ceval.c, sha256 7b0206ef3aee2369cfa7c952fb31de2a3aa4b438ccdc0d7fae85b25642b28fe2, lines 2412-2460: the items in order, and one past the third). So the model applies the parser to the arguments in order, to the first four at most, and the first answer that is not a value decides. That order and that bound are read from the unpacking routine, not from Werkzeug's lines, and clause 3 does not state them: they change an outcome only when the parser raises such an exception. No str is known to make int raise one, so no case reaches these arms.",
+      "work": "The model of int above, after which the parser's third answer and these arms are removed."
+    },
+    {
+      "what": "The strict encoding of text (the parameter utf8). It stays a parameter although the tree holds a UTF-8 model (M-UTF8) and a model of the strict encoder over code-point lists (encodeUtf8 in M-PY-JSON), because a pin of str.encode at the pinned interpreter to either is not in the tree.",
+      "work": "M-PY-JSON's encodeUtf8, or M-UTF8, plus a pin of str.encode at the pinned interpreter to it."
+    },
+    {
+      "what": "The comparison (the parameter compare). Which function hmac.compare_digest is bound to depends on the build (Lib/hmac.py, sha256 10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b, lines 6-13); the OpenSSL-backed one refuses a str holding a non-ASCII character (Modules/_hashopenssl.c lines 2092-2098).",
+      "work": "A model of the comparison with a pin of those lines."
+    },
+    {
+      "what": "That the text a key-derivation parameter yields is the lowercase hex of the derived key. The parameter stands for the whole expression including .hex(), and the model assumes nothing about the text.",
+      "work": "A model of bytes.hex beside the key-derivation models."
+    },
+    {
+      "what": "That building the second element of the pair _hash_internal returns (lines 61 and 82; 3.1.8: 57 and 78), which the check discards, raises nothing.",
+      "work": "A read of the interpreter's integer formatting against the values the parser can return."
+    },
+    {
+      "what": "That the language's own operations on the cited lines are what the model takes them to be on code-point lists and integers: str.split with a count and without one (lines 142 and 37; 3.1.8: 138 and 37); unpacking a list into three names (142; 138), into one name and a starred rest (37; 37), and unpacking the map iterator into three names (52; 48), where a count mismatch raises ValueError (the interpreter's unpacking routine, Python/ceval.c lines 2389-2491: fewer items than names at 2418-2421, a fourth item at 2437 and 2446-2459, the starred rest at 2462-2483); the truth of a list, len and indexing of a list, and indexing of the returned pair (146; 142); == on str and on int; integer * and **. The model defines splitDollar, splitColon, list matching and Int arithmetic for them; the run observes them only through the outcome.",
+      "work": "A model of those operations at the pinned interpreter."
+    },
+    {
+      "what": "An argument that is not a str. The model's input type is a list of code points and holds no other kind of argument. A stored value that is not a str is outside the statement (the split at line 142, 3.1.8: 138, is then not the str method). A password that is not a str still gives false when the stored string has fewer than two dollar signs (the password is first touched at line 146; 3.1.8: 142), and otherwise meets the encode at line 39 (both releases) once the salt's encode at line 38 has returned.",
+      "work": "An input type with one constructor per argument kind, and cases."
+    },
+    {
+      "what": "The interpreter digests named in these items (the CPython 3.14.8 source tarball and the files Modules/_hashopenssl.c, Lib/hmac.py and Python/ceval.c) were not re-hashed in this unit: no interpreter file is among its inputs, and no clause is written from them.",
+      "work": "Re-hash the named files from the pinned source tarball and read the cited lines."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the cited source with a proof against it, or a drawn case set of a stated size."
+    },
+    {
+      "what": "Inputs outside `inDomain` by size: a stored value or a password above 1024 code points. The reason for the bound is the cost of evaluating a case in the kernel. The theorems hold at every size; the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay at larger sizes."
+    },
+    {
+      "what": "Inputs outside `inDomain` by a number of 1114112 or above in the stored value or in the password. These two conjuncts only keep the Lean type, a list of natural numbers, to lists that stand for a str: every code point of a str is below 1114112, a lone surrogate included, so no str is excluded by them, and a list holding a larger number stands for no str.",
+      "work": "None: no real input is excluded."
+    },
+    {
+      "what": "That on a case which ends in a recorded raise the model asked the function for the key the library gave it. The entry point reads each of the five functions from the run's table, and a key the table lacks takes the same raising answer as a recorded raise. So where the library's outcome is a raise from one of those functions, the case's equation closes whichever key the model asked for. That is 43 of the 92 agreeing cases at each release: a derivation error in 30, the encoder's error in 10, the parser's error in 2, the comparison's error in 1. For those 43 the equation shows that the model reached that step with every earlier lookup answered, and not the question it asked there. In particular the six recorded derivation calls that carry a negative integer all raise, so no equation checks the sign of an integer handed to a derivation. The other 49 cases need every lookup to hit.",
+      "work": "A replay in which a table miss is its own answer, one the library never gives; or, with this entry point, one more equation for each such case in which that one row is turned from the raise into a value and the outcome must change."
+    },
+    {
+      "what": "How the run records what the functions outside the cited lines answer: the travelling driver puts a recording object in the place of each such function and, where a function cannot be replaced, records one call up or by its own call after the library returned. A replaced object can change the path the library takes, so each table holds the answers on the path the driver's objects gave.",
+      "work": "Observation from the interpreter's own call and return events, with nothing put in a callable's place, under a call description that the base's own harness runs."
+    },
+    {
+      "what": "A stored value or a password that is an instance of a subclass of str. Clause 0 leaves each out; the release calls the value's own split and encode (lines 142 and 37 to 39; 3.1.8: 138 and 37 to 39).",
+      "work": "A statement over the value's own methods, with cases."
+    },
+    {
+      "what": "A callable at one of the four places that answers with another kind of value than clause 0 lists, that answers one input two ways within a call, or that changes a name clause 0 fixes; a cited name bound again after import; and code that changes a name or a place while the call runs. Clause 0 leaves each out, whatever it changes.",
+      "work": "A statement of the call over the state at each of its steps, with cases."
+    },
+    {
+      "what": "That the model agrees with the release's function called with every cited name its own. In every call the recorded runs made, _hash_internal stood replaced by a wrapper that noted the entry and called the release's function, so each recorded call stands outside clause 0, and the runs' figures are figures of calls made with that replacement.",
+      "work": "A run that makes, beside each recorded call, a plain call with nothing in the place of a cited name, and writes its record only where the two outcomes are equal."
+    }
+  ]
+}

@@ -1,0 +1,499 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-MSAL-NODE-BY-CODE",
+  "lean": {
+    "file": "grammar/MsalNodeByCode.lean",
+    "module": "grammar.MsalNodeByCode",
+    "namespace": "Assure.MsalNodeByCode",
+    "sha256": "4ea9fbfe101fd521ed3cef71359a04a33e1eb57151f7d04910ff49628fa1e24b",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "npm",
+    "package": "@azure/msal-node"
+  },
+  "surface": "ConfidentialClientApplication.acquireTokenByCode(request, authCodePayLoad), which runs the method ClientApplication.acquireTokenByCode: what the call rejects with where it ends at or before the state parse, and the payload it hands on to the steps that build the cache record and the result where it does not: the state comparison of validateState, the payload the method hands on, the code test of AuthorizationCodeClient.acquireToken, the error test of ResponseHandler.validateTokenResponse, and in ResponseHandler.handleServerTokenResponse the claims extraction of the response's id_token, the nonce comparison and the state parse",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call acquireTokenByCode(request, authCodePayLoad) on a ConfidentialClientApplication that its constructor returned, a new one for each call, from one fixed configuration of this kind: a clientId, a clientSecret and no other credential, an authority with knownAuthorities, authorityMetadata and cloudDiscoveryMetadata supplied so that no discovery request is made, a system.networkClient of the caller's own, and no cache plugin; that class defines no method of the name, so the call runs ClientApplication.acquireTokenByCode. The application's own members are those its constructors' lines set, none under the name of a method the cited lines call on it, and its prototype chain is ConfidentialClientApplication.prototype, ClientApplication.prototype and Object.prototype. request is an object whose own members are data members and are exactly these: scopes and redirectUri, which are fixed values, and any of code, state and nonce, each a string where it is there; its code holds no lone surrogate. authCodePayLoad is undefined or an object whose own members are data members, whose state and nonce are each absent or a string, and which has no member cloud_instance_host_name. The response and its body are objects whose own members are data members. None of these objects is a proxy, the prototype of each is Object.prototype, and request and the response body can each take a new member: the cited lines assign authenticationScheme to request and key_id to the response body. A string, here and in every clause, is a primitive string and no String object. The configured network client's sendPostRequestAsync answers with a response of status 200 whose body members error, error_description, suberror and id_token are each absent or a string, its other members being fixed values. A string is a sequence of UTF-16 code units; a lone surrogate is a code unit from 55296 to 56319 that is not followed at once by one from 56320 to 57343, or a code unit from 56320 to 57343 that does not follow at once one from 55296 to 56319; and a member counts as true exactly when it is a string that is not empty. From the start of the call to the settling of the promise it returns, the application, request and authCodePayLoad are as this clause says, and so are the response and its body from the moment the network client answers with them, each but for the member the cited lines assign to it; in that time Object.prototype has no member beyond those the platform gave it; and code that runs in that time and changes one of these objects, the network client's own code included, is left out, whatever it changes. From the loading of the module to that settling, each name the cited lines read from the module is bound as the module's own lines bind it and each built-in name those lines read as the platform binds it, and the classes and functions so bound are as those lines and the platform made them, but extractTokenClaims and parseRequestState, whose answers are taken as given. In that same time the language's own methods that the cited lines of extractTokenClaims, of getJWSPayload and of parseRequestState call on the id_token text, on the state, on the pattern and on the arrays those calls return, and JSON.parse, are as the platform made them, and every read they make of such a value, of the constructor such an array gives them, or of the \"|\" the cited lines hand them, gives what the platform gives for a primitive string, for that pattern, for such an array or for that constructor. It is taken as given, and no clause shows, that under that configuration initializeBaseRequest, createAuthority, buildOauthClientConfiguration and the request to the network client return for such a request; the request the method hands on has the caller's code, state and nonce. Two answers are taken as given, each of a call that handleServerTokenResponse makes at most once in a call of the method. The first is what the call extractTokenClaims(serverTokenResponse.id_token || \"\", this.cryptoObj.base64Decode, request.correlationId) gives for the id_token text: it raises; it returns null; or it returns a value on which the read of nonce does not raise and gives undefined, a string or another value. The second is whether the call parseRequestState(this.cryptoObj.base64Decode, authCodePayload.state, request.correlationId) returns or raises. The statement follows a call that gets past the state parse only to the call this.generateCacheRecord(...) in handleServerTokenResponse, whose seventh argument is the payload handed on. For an input of the domain nothing between the state parse and that call can end the call (serializeAttributeTokens returns undefined for an absent argument, and the other steps between make no call), so the outcome read at that call is the outcome of the surface as clause 9 states it. What the steps after the state parse return or raise from that call on, and so whether such a call resolves or rejects, is outside the statement. The method is async, so each exception named below rejects the promise it returns, and the method's own handler passes on the very exception it caught; ClientAuthError, InteractionRequiredAuthError and ServerError are subclasses of AuthError, whose errorCode is the code the exception was built with. Clauses 1 to 9 stand in the order the call runs them, and each of clauses 2 to 9 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When request.state counts as true and authCodePayLoad is given, validateState compares request.state with authCodePayLoad.state || \"\" by !==, and when they differ the call rejects with a ClientAuthError whose errorCode is \"state_mismatch\"; when either is absent or request.state is empty, no state comparison is made."
+    },
+    {
+      "clause": "C2",
+      "text": "The payload the method hands on is authCodePayLoad with its state replaced by \"\" where clause 1's comparison ran, and then, when request.nonce counts as true, that payload, or an object with no state where none was given, with its code replaced by request.code and its nonce by request.nonce; otherwise it is the payload as it stood, which may be absent."
+    },
+    {
+      "clause": "C3",
+      "text": "When request.code does not count as true, the call rejects with a ClientAuthError whose errorCode is \"request_cannot_be_made\", before the network client is called."
+    },
+    {
+      "clause": "C4",
+      "text": "Otherwise, when the response body's error, error_description or suberror counts as true, the call rejects with an InteractionRequiredAuthError or a ServerError, the two branches that read the third argument of validateTokenResponse being skipped because acquireToken passes it two arguments."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise, acquireToken runs handleServerTokenResponse through the function invokeAsync returns, which calls it with the arguments it was given and, where it rejects, writes log lines, ends a measurement and throws again the exception it caught, and in that call, when the body's id_token counts as true, its claims are what extractTokenClaims returns for it, and where that raises the call rejects with a ClientAuthError whose errorCode is \"token_parsing_error\"."
+    },
+    {
+      "clause": "C6",
+      "text": "In that same call of clause 5, when those claims are null and the payload handed on has a nonce that counts as true, reading idTokenClaims.nonce rejects the call with a TypeError."
+    },
+    {
+      "clause": "C7",
+      "text": "In that same call of clause 5, when the claims are not null and the payload handed on has a nonce that counts as true, the call rejects with a ClientAuthError whose errorCode is \"nonce_mismatch\" unless the claims' nonce member is a string equal to that nonce; with no such nonce, or with no id_token that counts as true, no nonce comparison is made and the claims' nonce is not read."
+    },
+    {
+      "clause": "C8",
+      "text": "Otherwise, in that same call of clause 5, after generateHomeAccountId, which catches what its decode raises and raises nothing, when the payload handed on has a state that counts as true, parseRequestState decodes the text before its first \"|\" and parses the result as JSON, and the call rejects with a ClientAuthError whose errorCode is \"invalid_state\" when either raises."
+    },
+    {
+      "clause": "C9",
+      "text": "Otherwise the call goes on past the state parse, and the steps after it pass as authCodePayload, the seventh argument of the call this.generateCacheRecord(...) in handleServerTokenResponse, the payload clause 2 hands on, which acquireTokenByCode passes to acquireToken and acquireToken passes to handleServerTokenResponse through the function invokeAsync returns, which calls it with the arguments it was given."
+    }
+  ],
+  "releases": [
+    {
+      "release": "5.6.0",
+      "artefact": {
+        "kind": "registry tarball",
+        "url": "https://registry.npmjs.org/@azure/msal-node/-/msal-node-5.6.0.tgz",
+        "sha256": "a2a7d8872dda8f65fd89bef21576315b1cd472f4478e0ba8c068d3a41848c32e",
+        "registry_digest": "sha512-uFY9NxrWHw8PwZx7gAX6PDn+9vdfS05+levc/kwkx77IkjfaldnQbbcQzzDIZ5Hq5Zdr6/z92oAIoRWKp6MnOA=="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "11632-11855"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10060-10062"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10078-10098"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10319-10339"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6200-6207"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "2163-2169"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "480-493"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "510-519"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6020-6030"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6066-6074"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6180-6181"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6193-6194"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6197-6198"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "654-665"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "690-707"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6083-6107"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10063-10065"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10242-10249"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "535-535"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10066-10077"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10089-10089"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6805-6808"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "540-540"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6810-6814"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6819-6819"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6136-6171"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6820-6820"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "1686-1716"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6177-6181"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "654-665"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "690-707"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "528-528"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6183-6184"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6180-6188"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "537-537"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6190-6190"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "972-989"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6193-6195"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6083-6107"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "231-231"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10089-10089"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6805-6805"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6820-6820"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "1686-1716"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6177-6177"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6197-6207"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.MsalNodeByCode.ByCode",
+    "function": "Assure.MsalNodeByCode.byCode",
+    "join": "Assure.MsalNodeByCode.byCode_iff",
+    "domain": "Assure.MsalNodeByCode.inDomain",
+    "asked": "Assure.MsalNodeByCode.byCodeAsked",
+    "asked_sound": "Assure.MsalNodeByCode.byCodeAsked_sound",
+    "asked_total": "Assure.MsalNodeByCode.byCodeAsked_total",
+    "entry": "Assure.MsalNodeByCode.byCodeRun",
+    "entry_sound": "Assure.MsalNodeByCode.byCodeRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "the claims extraction (a parameter): what getJWSPayload's pattern, the lax base64 decoder Buffer.from(str, \"base64\").toString(\"utf8\") and JSON.parse accept, and what value they return for a text; the decoder EncodingUtils.base64Decode (lines 8693-8695 of package/lib/msal-node.cjs), which CryptoProvider.base64Decode (lines 8822-8824) forwards to, is reached by extractTokenClaims",
+      "work": "models of the three-part pattern, of Node's lax base64 decoder over the tree's base64 model, of UTF-8 decoding, and of ECMAScript JSON.parse, composed by a theorem that puts the composite in this parameter's place"
+    },
+    {
+      "what": "that the claims are never checked beyond the nonce: the header and signature parts are held only to the pattern of getJWSPayload at line 694 (no \".\" and no white space) and are not otherwise read, no signature is verified, and iss, aud, exp, nbf and tid are compared with nothing in the cited lines; the steps after the state parse, which copy the claims into the cache record and the result, are outside the statement, and no clause states what they compare",
+      "work": "a node for generateCacheRecord, saveCacheRecord and generateAuthenticationResult stating what they compare"
+    },
+    {
+      "what": "the library-state decode in parseRequestState (a parameter): which texts the lax base64 decoder and JSON.parse accept; the decoder EncodingUtils.base64Decode (lines 8693-8695), which CryptoProvider.base64Decode (lines 8822-8824) forwards to, is reached by parseRequestState",
+      "work": "the same models as for the claims, composed in this parameter's place"
+    },
+    {
+      "what": "the steps after the state parse, from the call this.generateCacheRecord(...) at line 6207 to line 6257 (generateCacheRecord from line 6265, the cache write, generateAuthenticationResult from line 6353): the statement stops at that call, so what generateCacheRecord, the cache write and generateAuthenticationResult return or raise, whether the call then resolves or rejects, and the result's account and claims are outside it",
+      "work": "the node M-MSAL-NODE-BY-CODE-RESULT, for lines 6207-6257 and the functions they call, whose input is the payload handed on, of which those steps read no member but cloud_graph_host_name and msgraph_host, at lines 6464-6465, and so neither the state nor the nonce that clause 9's outcome carries, together with the claims, the parsed library state, the request, the body, the authority, the clock's reading of line 6813, the response's request id and the application's cache"
+    },
+    {
+      "what": "which of InteractionRequiredAuthError and ServerError clause 4 raises, which isInteractionRequiredError (lines 6037-6049) decides from the three members by list membership",
+      "work": "a clause and an outcome for each, with the two lists at their lines as data"
+    },
+    {
+      "what": "whether the steps after the state parse raise, and the classes and errorCodes of what they raise: the model says nothing of it, and a call that passes line 6207 and then rejects has clause 9's outcome; for example a body for which isKmsi (lines 671-684), called at line 6241, raises after the call at line 6207",
+      "work": "the node M-MSAL-NODE-BY-CODE-RESULT"
+    },
+    {
+      "what": "a request with members beyond code, state, nonce, scopes and redirectUri (an authority, azureCloudOptions, correlationId, clientInfo, a code verifier, extraParameters and the rest), a configuration other than the run's, a payload with cloud_instance_host_name, and an application used for more than one call, whose cache and throttling state carry over: the statement says nothing of them",
+      "work": "scope clauses and cases for each, with updateTokenEndpointAuthority at line 7023 and ThrottlingUtils read"
+    },
+    {
+      "what": "that under the run's configuration initializeBaseRequest, createAuthority, buildOauthClientConfiguration, createTokenRequestBody (lines 6866-6988), the request to the network client (executeTokenRequest at lines 6841-6861 and sendPostRequest at lines 6727-6765) and every other call the cited lines make before the error test return for every request in the domain: this is the run's reading of its configuration, not a clause, and it is known to fail outside the domain for a code with a lone surrogate, which has its own item",
+      "work": "a node for each, or cases that record that each returned"
+    },
+    {
+      "what": "that the other steps of the function invokeAsync returns, at lines 1686-1716, return and raise nothing of their own: it writes log lines through the logger it was given (1688, 1696, 1703, 1705 and 1708), starts, counts and ends a measurement through the performance client it was given (1689-1693, 1697-1699 and 1710-1712), and catches what the wrapped call rejects with and throws it again at line 1713; no clause cites the logger's or the performance client's methods, and it is taken as given that none of those calls raises, so that the exception the call of clauses 5 to 8 rejects with is the one line 1713 throws again",
+      "work": "a reading of the logger's trace and of the performance client the code client is built with at line 10087, with their lines, or cases that record that each returned"
+    },
+    {
+      "what": "ECMAScript's own rules, which the clauses state or lean on and no cited line carries: that an absent member does not count as true and a string does exactly when it is not empty; that !== on two strings compares their code units; that x || \"\" is x where x counts as true and \"\" otherwise; that an object spread copies an object's own enumerable members, that a member written after it replaces one of the same name, and that the spread of undefined copies nothing; that split cuts a string at each \"|\"; that reading a member of null raises TypeError, and that reading a member that a string, a number, a boolean or an array does not have gives undefined; that an exception thrown in an async method rejects its promise; and that encodeURIComponent raises URIError exactly for a string with a lone surrogate; the cited lines carry the operators and the calls, and their meaning is the interpreter's at the release the run names",
+      "work": "a cited reading of the ECMAScript standard at the edition that release implements, or a model of these operations; for another interpreter release, the run repeated on it"
+    },
+    {
+      "what": "a request, a payload, a response or a response body other than clause 0's, which is an object that is no proxy, whose prototype is Object.prototype and whose own members are data members; clause 0 leaves each of these out: a request that cannot take a new member (frozen, sealed or not extensible), on which the assignment at lines 10328-10329 raises TypeError in this file's strict mode before any test of clauses 3 to 9; a response body that cannot take a new member, on which the assignment at lines 6197-6198 raises TypeError in the same strict mode after the state parse and before the call at line 6207, so that a call no clause has ended makes no such call and the model has no outcome for it; a member that is inherited or not enumerable, which the test at lines 10063-10065 reads and the spreads at lines 10067 and 10073 do not copy; a member with a getter",
+      "work": "an input kind for each with its reads stated, and cases"
+    },
+    {
+      "what": "code that runs between the start of the call and the settling of its promise and changes the application, request, authCodePayLoad, the response or its body, the network client's own code included, and a member put on Object.prototype in that time: the method reads request after its first await and reads the payload it was handed, where it made no copy of it, after the network client has answered; clause 0 leaves each of these out",
+      "work": "a scope clause and a statement for each"
+    },
+    {
+      "what": "a process in which, between the loading of the module and that settling, a name the cited lines read from the module or a built-in name those lines read is bound to another object, or a class or function so bound is changed, or a method of the language that the lines of extractTokenClaims, getJWSPayload or parseRequestState call on the id_token text, on the state, on the pattern or on an array those calls return, or JSON.parse, is not the platform's own, or a read such a method makes of one of those values, of the constructor such an array gives it, or of the \"|\" handed to it gives other than the platform gives, the caller's network client being code that runs before those lines: clause 0 leaves it out",
+      "work": "a parameter for each, or a scope clause and cases"
+    },
+    {
+      "what": "that the decoder returns a primitive string, the value JSON.parse is handed at lines 660 and 6098: the decoder's lines (8693-8695 and 8822-8824) are cited under no clause, so clause 0's sentence on built-in names does not reach the name Buffer that they read; handed another value, JSON.parse raises or returns, and the two answers taken as given cover both",
+      "work": "citing the decoder's lines under clause 0 with a sentence on what Buffer.from and its toString give, or the models that the items on the claims extraction and on the library-state decode ask for"
+    },
+    {
+      "what": "an application with an own member under the name of a method the cited lines call on it, or with another prototype chain, among them an instance of a subclass of ConfidentialClientApplication: clause 0 leaves it out",
+      "work": "a scope clause and a statement for each"
+    },
+    {
+      "what": "the model's input type: a request member, a payload member or a body member that is present and not a string (a number, a boolean, null, an object), and a payload or a body that is not an object: the model's input holds a string or nothing, these are inputs the real entry point accepts and the model's Option (List Nat) members and Option Payload cannot hold, and JavaScript truthiness and !== on other kinds are not stated",
+      "work": "an input kind for each with its truthiness and comparison, and cases"
+    },
+    {
+      "what": "a response whose status is not 200, or a network client that raises",
+      "work": "a clause for sendPostRequest's handler at lines 6740-6762 and cases"
+    },
+    {
+      "what": "PublicClientApplication.acquireTokenByCode at line 10968, which calls the same method, and the ESM entry under dist/, which imports msal-common as a separate package not pinned here",
+      "work": "a node for the first; pinning msal-common 16.13.0 and comparing its text with the copy in package/lib/msal-node.cjs for the second"
+    },
+    {
+      "what": "any release of the package but 5.6.0: the statement is written from the lines of 5.6.0 alone",
+      "work": "that release's own tarball pinned, its lines cited, and its own statement, in its own node"
+    },
+    {
+      "what": "that the run observes the claims extraction, the library-state decode and the payload handed on, reading the extraction and the decode through a recorder put in place of the global JSON.parse and the payload through a breakpoint set by Node's own inspector module at line 6207: neither function can be replaced inside the bundled file, and the frame that holds the payload belongs to a method of ResponseHandler, a class the file does not export",
+      "work": "recording from the interpreter's own call events, or a build of the library whose internal functions take recorders"
+    },
+    {
+      "what": "that agreement on clause 9's outcome is agreement with a reading of the library's inside at 5.6.0: the public return alone does not tell that exit apart, since a call that passes line 6207 can still resolve or reject, and the payload it carries is read in the frame of handleServerTokenResponse at line 6207 of package/lib/msal-node.cjs by the run's recorder, so that agreement holds for this file's text at this release and for no other",
+      "work": "the node M-MSAL-NODE-BY-CODE-RESULT, for the steps after the state parse, which states what the public return then is"
+    },
+    {
+      "what": "the members of the payload handed on other than state and nonce: the code that line 10074 sets where the request's nonce counts as true, a member no line of the file reads, and any other member the caller's payload has, of which the steps after the state parse read no member but cloud_graph_host_name and msgraph_host, at lines 6464-6465 (buildAccountToCache, lines 6440-6479, called at line 6276, reads them): the model's Payload has no field for them, clause 9's outcome does not carry them and the recorder does not copy them, so a payload handed on with a wrong code, or without a member the caller gave, does not show as a disagreement",
+      "work": "a field of Payload and a recorder reading for each, in this node or in the node M-MSAL-NODE-BY-CODE-RESULT"
+    },
+    {
+      "what": "that agreement on clause 6's outcome is agreement with a reading of the library's inside at 5.6.0: the public return is a TypeError with no errorCode, and the run tells it apart from a TypeError raised anywhere else by the line the rejection's own stack names, 6184 of package/lib/msal-node.cjs, so that agreement holds for this file's text at this release and for no other",
+      "work": "a reading of every line the call runs before the call at line 6207 which shows that no other of them raises a TypeError for an input in the domain, so that the class and the recorder's count tell the exit; or the raise read from the interpreter's own exception events"
+    },
+    {
+      "what": "the clock: the cited lines read it once, at line 6813 (nowSeconds, lines 1840-1843), and only the steps after the state parse use that reading; the logger reads it at lines 4034 and 4152; no clause cites those lines and the model takes no reading",
+      "work": "none for this statement; the node M-MSAL-NODE-BY-CODE-RESULT, for the steps after the state parse, states what the reading changes"
+    },
+    {
+      "what": "a string member of 4097 code units or more: the theorems hold at every length, and the bound is where agreement with the library is claimed",
+      "work": "a run and a kernel replay at larger sizes"
+    },
+    {
+      "what": "a list element of 65536 or more: a JavaScript string holds UTF-16 code units, each below 65536, so no call can hold it, and the model's type can",
+      "work": "none for a real call; the conjunct keeps the model's inputs to what a call can pass"
+    },
+    {
+      "what": "a request.code holding a lone surrogate: createTokenRequestBody puts the code among the values that mapToQueryString hands to encodeURIComponent (lines 6895, 6987 and 3921-3927), which raises URIError for a string with a lone surrogate, so such a call, where clause 1 does not end it, rejects with that error before the network client is called, and the model has no outcome for it; the theorems hold of the model for every code, and codeOk is where agreement with the library is claimed",
+      "work": "a clause and an outcome for that refusal between clauses 3 and 4, with paired as its test, and cases"
+    },
+    {
+      "what": "agreement beyond the listed cases",
+      "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+    }
+  ]
+}

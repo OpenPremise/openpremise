@@ -1,0 +1,44 @@
+{
+ "schema": "assure-core.vocab.kind-file/v1",
+ "name": "trunk",
+ "prefix": "trunk",
+ "lean": "TrunkKind",
+ "max_id_length": 84,
+ "kinds": [
+  {"id": "trunk.input_listing", "lean": "trunkInputListing", "writer": "fact_maker", "operands": [
+   {"name": "listing_sha256", "type": "string", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "trunk.input_pair", "lean": "trunkInputPair", "writer": "fact_maker", "operands": [
+   {"name": "pair_sha256", "type": "string", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "trunk.walk_left_out", "lean": "trunkWalkLeftOut", "writer": "fact_maker", "operands": [
+   {"name": "symlinks", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "under_pycache", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "not_regular", "type": "integer", "nullable": false, "sort": "value"},
+   {"name": "folders_with_no_listed_file", "type": "integer", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "trunk.decl_note", "lean": "trunkDeclNote", "writer": "fact_maker", "operands": [
+   {"name": "member", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "note", "type": "string", "nullable": false, "words": ["default_taken", "not_given", "added", "moved", "not_carried"], "sort": "value"},
+   {"name": "other_name", "type": "string", "nullable": true, "sort": "value"},
+   {"name": "left_out_by_pattern", "type": "integer", "nullable": true, "sort": "value"},
+   {"name": "left_out_by_cap", "type": "integer", "nullable": true, "sort": "value"}
+  ]},
+  {"id": "trunk.decl_default", "lean": "trunkDeclDefault", "writer": "fact_maker", "operands": [
+   {"name": "member", "type": "string", "nullable": false, "sort": "identity"},
+   {"name": "place", "type": "integer", "nullable": false, "sort": "identity"},
+   {"name": "entry", "type": "string", "nullable": false, "sort": "value"}
+  ]},
+  {"id": "trunk.decl_mark", "lean": "trunkDeclMark", "writer": "fact_maker", "operands": [
+   {"name": "place", "type": "string", "nullable": false, "words": ["leading"], "sort": "identity"}
+  ]}
+ ],
+ "gap_constructs": [
+  {"id": "trunk.no_built_maker", "work": ["unit"], "kinds": "every_kind", "extents": ["input"]},
+  {"id": "trunk.input_listing_not_summed", "work": ["input", "reader_construct"], "kinds": ["trunk.input_listing"], "extents": ["input"]},
+  {"id": "trunk.maker_stopped", "work": ["unit"], "kinds": "every_kind", "extents": ["input"]},
+  {"id": "trunk.input_pair_not_summed", "work": ["input", "reader_construct"], "kinds": ["trunk.input_pair"], "extents": ["input"]},
+  {"id": "trunk.walk_left_out_not_told", "work": ["input", "reader_construct"], "kinds": ["trunk.walk_left_out"], "extents": ["input"]},
+  {"id": "trunk.input_holds_entries_not_listed", "work": ["input"], "kinds": ["trunk.input_pair"], "extents": ["input"]}
+ ]
+}

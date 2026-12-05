@@ -1,0 +1,118 @@
+{
+  "schema": "assure-core.req.manifest/v1",
+  "source_sha256": "70ef8beb2e697af0d7643cec737e118ecbb946d0ef22c02be66ad3b586bf4c16",
+  "claims": [],
+  "requirements": [
+    {
+      "id": "kernel/src/p-k1-encode",
+      "text": "The row assumes that, at its call sites under kernel/src/k1 listed below, the K1 code encodes JSON in the two forms this row names, hashes with SHA-256 and decodes RFC 4648 base64, for the K1 output. What kernel/src/json.rs's `canonical`, `ordered` and `py_dumps_sorted` compute is P-K1-JSON's to state, `py_dumps_sorted` under that row's three conditions. What kernel/src/sha256.rs's `hex` computes is P-K1-SHA256's to state, and what kernel/src/base64.rs's `decode` computes is P-K1-BASE64's. The row assumes that what `canonical` returns at these call sites is what CPython 3.14.8's json.dumps gives for the same value with sort_keys=True, separators (\",\", \":\") and ensure_ascii=False, as UTF-8, and what `ordered` returns is the same with key order kept; and that what `py_dumps_sorted` returns for the K1 output's pin texts is what CPython 3.14.8's json.dumps(value, sort_keys=True) gives, with the default separators and ensure_ascii=True. A search of kernel/src/k1 at this pin for the module-qualified calls `json::canonical(`, `json::ordered(`, `json::py_dumps_sorted(`, `sha256::hex(` and `base64::decode(` found fourteen calls on twelve lines: kernel/src/k1/ingest.rs :238, :253, :268, :274; kernel/src/k1/mod.rs :117, :124, :168, :195; kernel/src/k1/parse.rs :317; kernel/src/k1/spans.rs :134; kernel/src/k1/pins.rs :112, :113. The search matches a module-qualified call as written and would miss a call through a renamed or bare import (the `use crate::` lines under kernel/src/k1 bring in json, sha256 and base64 as modules, and `Value` and `get` by name). Not established: that the list is complete. Work that would establish it: the compiler's call listing for the release build. What reaches `py_dumps_sorted`, as a reading under kernel/src/k1: kernel/src/k1/pins.rs's `pin_refusals` (:90-132) calls it on `want` (:112) and on `actual` (:113); `want` (:36-44) is one object of four texts, nested one deep; `actual` (:106-108) is one object of `want`'s four keys, each value a copy of the pin's value or null, so it holds a pin's values as the document gave them; a pin that is an object is the element of the constant list `default_pins` (:21-30) or an element of a --parser-pins document that is an array (`read_pins` :62-67 and `iter_value` :49-58, whose pins made of an object's keys or a string's characters are strings); kernel/src/k1/parse.rs's `parse` calls `pin_refusals` (:256), and kernel/src/k1/mod.rs's `run` (:162-165) reads the --parser-pins document with json.rs's `parse`. What `parse` returns (one entry per key, its `Int` texts, how deep it reads) is P-K1-JSON's to state. Not established: that a value reaching `py_dumps_sorted` at these call sites nests within the bound P-K1-JSON sets. Work that would establish it: a nesting test on the --parser-pins value before the pin step, a change under kernel/src/k1 and so to this pin. grammar/K1Output.lean takes SHA-256 and the canonical writer as parameters. Outside the row: calls of the five functions named above in files outside kernel/src/k1 are not this row's to count; a unit that adds one is to name it in a row whose pin holds the file that makes it. Not established: that every such call is named in a row. Work that would establish it: the compiler's call listing for the release build, read against the ledger.",
+      "children": [
+        "premises/nodes/m-k1-json-ordered-writer",
+        "premises/nodes/m-k1-json-canonical-roundtrip",
+        "premises/nodes/m-k1-json-canonical-injective",
+        "premises/nodes/m-k1-json-ordered-roundtrip"
+      ],
+      "premises": [
+        "96263875f8166aba5b0f425cc0dcb2d349b35c8c548491862e2f030fa8ccbc5b"
+      ]
+    },
+    {
+      "id": "kernel/src/p-k1-json",
+      "text": "The row assumes that kernel/src/json.rs's `parse` and `parse_unique` compute grammar/K1Json.lean's `parse` and `parseUnique`, and `ParseError::reason` its `ParseError.reason`; `get`, `Value::as_str` and `Value::truthy` compute grammar/K1Ingest.lean's `get`, `asStr` and `truthy`; `Value::get` computes grammar/K1Parse.lean's `valueGet`; `Value::is_node` computes grammar/K1Spans.lean's `isNode`; json.rs's `Value` is read as K1Json's `Value` and as K1Ingest's `JVal`, which have the same constructors; json.rs's `ParseError` is read as K1Json's `ParseError`, variant for variant in order, Rust `Syntax` as Lean `notJson`: `parse` and `parse_unique` return it, and the two types are matched by position. The row assumes that the reader `parse` and `parse_unique` run, `parse_with` (:107-116) and `Parser` (:118-325), computes K1Json's `parseWith`. The row assumes that `canonical` and `ordered` compute K1Json's `canonical` and `ordered`. The row gives `py_dumps_sorted` no Lean pair and assumes that, for a `Value` whose objects hold distinct keys, whose `Int` texts are ones `parse` returns and whose containers nest no deeper than 256 (`DECLARATION_MAX_NESTING`, :91, a container at the top counting 1), it returns the ASCII bytes of json.dumps(json.loads(t), sort_keys=True) with the default separators and ensure_ascii=True, t being `ordered` of that `Value`.",
+      "children": [
+        "premises/nodes/m-k1-json-utf8-frame",
+        "premises/nodes/m-k1-json-distinct-keys",
+        "premises/nodes/m-k1-json-fuel",
+        "premises/nodes/m-k1-json-first-refusal",
+        "premises/nodes/m-k1-json-compiled-entry",
+        "kernel/src/json-refuse-not-utf8",
+        "kernel/src/json-refuse-syntax",
+        "kernel/src/json-refuse-float",
+        "kernel/src/json-refuse-surrogate",
+        "kernel/src/json-refuse-depth",
+        "kernel/src/json-refuse-duplicate",
+        "kernel/src/json-refuse-integer-digits"
+      ],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/p-k1-sha256",
+      "text": "kernel/src/sha256.rs's digest and hex compute FIPS 180-4 SHA-256 over the bytes they are given, hex as 64 lowercase digits; the K1 code uses them for every digest P-K1-EXTRACT names (the source_files and declaration digests, ingest_sha256, the tree digest and the span hashes).",
+      "children": [],
+      "premises": [
+        "a61721ffc46bad08ec135dc65a6063d9a1f0894c147723ee2434595ec79d43a0"
+      ]
+    },
+    {
+      "id": "kernel/src/p-k1-base64",
+      "text": "kernel/src/base64.rs's decode returns exactly the bytes a padded standard-alphabet RFC 4648 string encodes, and None for any other string; the K1 code uses it to read each snapshot entry's content_b64 as py_ast_snapshot.py's base64.b64encode wrote it.",
+      "children": [],
+      "premises": [
+        "449f1b2d80999aff5e3c5686345b711f08a89c52886ac10bca84cc4c3b3e7fff"
+      ]
+    },
+    {
+      "id": "kernel/src/json-refuse-not-utf8",
+      "text": "Refuse JSON bytes that are not UTF-8 before parsing a value.",
+      "children": [],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/json-refuse-syntax",
+      "text": "Refuse invalid JSON syntax, including trailing non-whitespace after the one top-level value.",
+      "children": [],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/json-refuse-float",
+      "text": "Refuse a JSON fraction/exponent and the N/I/-I float branches; values in this K1 reader carry no floating-point numbers.",
+      "children": [],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/json-refuse-surrogate",
+      "text": "Refuse lone or invalidly paired surrogate escapes in JSON strings.",
+      "children": [],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/json-refuse-depth",
+      "text": "Refuse recursion deeper than MAX_DEPTH (65536) and a declaration container beyond parse_unique nesting 256.",
+      "children": [],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/json-refuse-duplicate",
+      "text": "In parse_unique, refuse a duplicate object key after reading its value; ordinary parse instead retains the first position with the last value.",
+      "children": [],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/json-refuse-integer-digits",
+      "text": "Refuse integers with more than 4300 digits, excluding the sign.",
+      "children": [],
+      "premises": [
+        "29af9f1c852472a64418bebe9946ced553050a298068737b3c8fd34078e43e18"
+      ]
+    },
+    {
+      "id": "kernel/src/claims-pack-provenance",
+      "text": "Optional 3-key pack provenance object on CLAIMS-TABLE lines requires origin private_pack, valid pack_id, lowercase 64-hex pack_sha256, PACK.<pack_id>.* obligation prefix, null theorem, non-empty unproved, and null authority; copies pack verbatim onto decided and not_established claims without altering decisions, refuses PACK. without pack, and omits pack on native claims.",
+      "children": []
+    }
+  ]
+}

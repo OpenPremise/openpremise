@@ -1,0 +1,319 @@
+# REBUILD-001 P0-11 (h_row H13): clean history over every commit, not only the tip, its metadata included, and the whole
+# tree at the head under the gate's current rules (so a rule added later reads every line already there). Refuses key
+# shapes, sealed or excluded rows, customer data, coordination records, IP literals, and oracle inputs or results
+# (those stay on the suite hosts). A required check on main.
+# A public job: no secrets; it runs on the repository's own self-hosted runners (label openpremise,
+# CI-SELF-HOSTED-1), each job starting from an emptied workspace. The gate code is the BASE commit's ci/ (the pull
+# request's base, or the pushed range's start), extracted from that commit's own objects into gate/; nothing the change
+# under test carries is executed. The required-workflow ruleset pins this file to main's copy, so a pull request
+# cannot edit these lines for its own run.
+# The host-only lists (customer tokens, lane names, corpus ids) are never read here: each is passed as "" (absent),
+# since the tool's defaults name host files under /etc/rebuild-gate that a self-hosted runner's host may hold; the
+# sealed job in comparator.yml applies them on every push to main and daily.
+name: rebuild-clean-history
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  schedule:
+    - cron: "41 3 * * *"
+permissions:
+  contents: read
+concurrency:
+  # CI-SELF-HOSTED-1: one group a push to main (its commit) and a schedule run, so no run on main is cancelled; one a
+  # ref for every other head, the newer push cancelling the older on the shared runners
+  group: rebuild-clean-history-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+env:
+  GIT_NO_REPLACE_OBJECTS: "1"
+  # GATE-UNCHANGED-1 (CI-SELF-HOSTED-1): the program a gated job runs as python3 -I -B -c "$GATE_HOLD", to hold its
+  # gate copies to the bytes cut from the base: cut at the gate step, before any program of the head runs in the job;
+  # hold before each verdict; fence after each step that runs a program; and again at the job's end (its opening
+  # lines say how, and what it does not hold). It stands in this file, not in the tree, so the tree under test cannot
+  # change it; a program that sets it again through $GITHUB_ENV is refused by the fence of its own step.
+  GATE_HOLD: |
+    # GATE-UNCHANGED-1: each gate copy of this job held to the bytes cut from the base. python3 -I -B -c "$GATE_HOLD" and:
+    #   cut DIR...      at the gate step, before any program of the head runs in the job: each DIR's manifest (every
+    #                   entry, its kind, and a file's sha256 or a link's target) and its sha256 go into GATE_HELD
+    #   hold            before a verdict: no process of the runner user outside this step's own chain (each one is ended
+    #                   and refused), and every held copy's bytes as cut; prints a mark of the runner's files
+    #                   ($GITHUB_ENV, $GITHUB_PATH, $GITHUB_OUTPUT)
+    #   fence MARK      after the step's programs: the same, and the runner's files unchanged since MARK (no program of
+    #                   this step set an environment, a path or an output for the steps after it)
+    #   recut DIR REPO BASE PATH...   DIR cut afresh by git archive of BASE, then held as cut at the gate step
+    # Any fault: one line, exit 1. The display of a differing entry comes from the manifest file kept beside; the verdict
+    # is the sha256 in GATE_HELD, which no program of the head can write without the fence seeing $GITHUB_ENV change.
+    # Not held: what one run of a base tool reads after that run has started code of the head, where that code changes a
+    # file of a copy and has it changed back before the run returns; and nothing outside the copies (the checkout, HOME,
+    # the host's tool cache and toolchains).
+    import hashlib, os, stat, subprocess, sys
+    def say(*a):
+        print("gate-hold:", *a, file=sys.stderr)
+    def manifest(root):
+        def fail(e):
+            raise e
+        out = []
+        for d, ds, fs in os.walk(root, onerror=fail):
+            ds.sort()
+            for n in ds + fs:
+                p = os.path.join(d, n)
+                rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                if stat.S_ISREG(m):
+                    with open(p, "rb") as f:
+                        out.append("file %s %s" % (rel, hashlib.sha256(f.read()).hexdigest()))
+                elif stat.S_ISLNK(m):
+                    out.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                elif stat.S_ISDIR(m):
+                    out.append("dir %s" % rel)
+                else:
+                    out.append("other %s" % rel)
+        return sorted(out)
+    def digest(lines):
+        return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    def kept(h):
+        return os.path.join(os.environ["RUNNER_TEMP"], "gate-hold", h + ".txt")
+    def held():
+        pairs = [tuple(x.rsplit("=", 1)) for x in os.environ.get("GATE_HELD", "").split()]
+        if any(len(p) != 2 for p in pairs):
+            raise SystemExit("gate-hold: GATE_HELD is not DIR=SHA256 items: refused")
+        return pairs
+    def check(only=None):
+        pairs = [p for p in held() if only is None or p[0] == only]
+        if not pairs:
+            say("no gate copy is held%s (GATE_HELD names none): refused" % ("" if only is None else " at " + only))
+            return 1
+        bad = 0
+        for d, h in pairs:
+            try:
+                now = manifest(d)
+            except OSError as e:
+                say("%s cannot be read whole (%s): refused" % (d, e))
+                bad += 1
+                continue
+            if digest(now) == h:
+                say("held: %s, %d entries, the bytes cut from the base" % (d, len(now)))
+                continue
+            bad += 1
+            say("%s DIFFERS from the bytes cut from the base: refused" % d)
+            try:
+                was = open(kept(h)).read().splitlines()
+            except OSError:
+                was = []
+            for line in sorted(set(was) ^ set(now))[:20]:
+                say("  %s %s" % ("cut:" if line in was else "now:", line))
+        say("gates unchanged %d of %d" % (len(pairs) - bad, len(pairs)))
+        return bad
+    def strays():
+        p = subprocess.Popen(["ps", "-A", "-o", "pid=,ppid=,uid=,comm="], stdout=subprocess.PIPE, text=True)
+        out = p.communicate()[0]
+        if p.returncode:
+            raise SystemExit("gate-hold: ps ended %d: refused" % p.returncode)
+        procs = {}
+        for line in out.splitlines():
+            f = line.split(None, 3)
+            if len(f) >= 3 and all(x.isdigit() for x in f[:3]):
+                procs[int(f[0])] = (int(f[1]), int(f[2]), f[3] if len(f) > 3 else "?")
+        chain, q = set(), os.getpid()
+        while q in procs and q not in chain:
+            chain.add(q)
+            q = procs[q][0]
+        if os.getpid() not in chain:
+            raise SystemExit("gate-hold: ps does not list this process: refused")
+        me = os.getuid()
+        return [(i, c) for i, (pp, u, c) in sorted(procs.items()) if u == me and i not in chain and i != p.pid]
+    def sweep():
+        found = strays()
+        for i, c in found:
+            say("a process of the runner user outside this step's own chain, which a program of an earlier step or of this one left running: pid %d (%s): ended, and refused" % (i, ascii(c)))
+            try:
+                os.kill(i, 9)
+            except OSError:
+                pass
+        return len(found)
+    def mark():
+        parts = []
+        for k in ("GITHUB_ENV", "GITHUB_PATH", "GITHUB_OUTPUT"):
+            try:
+                with open(os.environ[k], "rb") as f:
+                    b = f.read()
+            except (KeyError, OSError):
+                b = b"(none)"
+            parts.append("%s:%s" % (k, hashlib.sha256(b).hexdigest()))
+        return ",".join(parts)
+    def recut(d, repo, base, paths):
+        if os.path.lexists(d):
+            subprocess.run(["chmod", "-R", "u+w", d], check=True)
+            subprocess.run(["rm", "-rf", d], check=True)
+        os.mkdir(d)
+        a = subprocess.Popen(["git", "-C", repo, "archive", base, *paths], stdout=subprocess.PIPE)
+        t = subprocess.run(["tar", "-x", "--no-same-owner", "-C", d], stdin=a.stdout)
+        a.stdout.close()
+        if a.wait() or t.returncode or subprocess.run(["find", d, "-type", "f", "-exec", "chmod", "a-w", "{}", "+"]).returncode \
+                or subprocess.run(["chmod", "-R", "go-w", d]).returncode:
+            say("%s could not be cut afresh from %s: refused" % (d, base))
+            return 1
+        say("cut afresh: %s from %s" % (d, base))
+        return check(only=d)
+    def main(argv):
+        cmd, args = argv[0], argv[1:]
+        if cmd == "cut":
+            pairs = held()
+            os.makedirs(os.path.dirname(kept("x")), exist_ok=True)
+            for d in args:
+                d = os.path.abspath(d)
+                if any(c.isspace() or c == "=" for c in d) or not os.path.isdir(d) or os.path.islink(d):
+                    say("%s is no plain folder path: refused" % ascii(d))
+                    return 1
+                lines = manifest(d)
+                h = digest(lines)
+                with open(kept(h), "w") as f:
+                    f.write("\n".join(lines) + "\n")
+                pairs.append((d, h))
+                say("cut: %s, %d entries, sha256 %s" % (d, len(lines), h))
+            with open(os.environ["GITHUB_ENV"], "a") as f:
+                f.write("GATE_HELD=%s\n" % " ".join("%s=%s" % p for p in pairs))
+            return 0
+        if cmd == "hold" and not args:
+            bad = sweep() + check()
+            if not bad:
+                print(mark())
+            return 1 if bad else 0
+        if cmd == "fence" and len(args) == 1:
+            bad = sweep()
+            if args[0] and mark() != args[0]:
+                say("a program of this step wrote the runner's files ($GITHUB_ENV, $GITHUB_PATH or $GITHUB_OUTPUT) after the step's mark: refused")
+                bad += 1
+            return 1 if bad + check() else 0
+        if cmd == "recut" and len(args) >= 4:
+            return 1 if recut(os.path.abspath(args[0]), args[1], args[2], args[3:]) else 0
+        say("usage: cut DIR... | hold | fence MARK | recut DIR REPO BASE PATH...")
+        return 2
+    sys.exit(main(sys.argv[1:]))
+jobs:
+  clean-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$REF" = refs/heads/main ]; then
+              echo "unexpected main push with no previous tip: refused"; exit 1
+            fi
+            if [ "$MB" = "$AFTER" ]; then
+              # This commit is already on main. Its first parent is reviewed.
+              MB="$(git rev-parse --verify "$AFTER^1")" || exit 1
+            fi
+            BASE="$MB"
+          elif [ "$EVENT" = schedule ]; then
+            # the daily run on the default branch: main's own reviewed tip supplies the gate
+            BASE="$AFTER"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          mkdir -p "$GITHUB_WORKSPACE/gate" && git archive "$BASE" ci | tar -x -C "$GITHUB_WORKSPACE/gate"
+          echo "GATE=$GITHUB_WORKSPACE/gate" >> "$GITHUB_ENV"; echo "BASE=$BASE" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          python3 -I -B -c "$GATE_HOLD" cut "$GITHUB_WORKSPACE/gate"
+      - name: Public history and changed range
+        if: env.ON_MAIN != 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          AFTER: ${{ github.sha }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          cd tree
+          if [ "$EVENT" = pull_request ]; then RANGE="$(git merge-base "$BASE" "$PR_HEAD")..$PR_HEAD"
+          elif [ "$EVENT" = push ] && [ "$BASE" != "$AFTER" ]; then RANGE="$BASE..$AFTER"
+          else RANGE=""; fi
+          # the whole manifest: the gate copy's ci/boundary/HOUSE.json, and only where a gate copy holds none (a base
+          # from before that file, whose BOUNDARY.json is the whole manifest) its ci/boundary/BOUNDARY.json; once every
+          # base holds HOUSE.json the second clause is never taken, and were it taken on a later BOUNDARY.json, which
+          # holds none of the exempt commits this gate reads from the manifest, the gate would refuse the same or more
+          M="$GATE/ci/boundary/HOUSE.json"; [ -f "$M" ] || M="$GATE/ci/boundary/BOUNDARY.json"
+          set -- --pinned-manifest "$M" \
+                 --customer-tokens "" --lane-names ""
+          # the corpus-id list too is absent here, where the base's tool names the flag (a tool older than it reads none)
+          if grep -q -- '"--corpus-ids"' "$GATE/ci/tools/clean_history.py"; then set -- "$@" --corpus-ids ""; fi
+          report="$GITHUB_WORKSPACE/clean-history.json"
+          scan=(python3 -I -B "$GATE/ci/tools/clean_history.py" --repo .)
+          if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] &&
+             [ "$(git rev-parse HEAD)" = "$AFTER" ] && [ "$(git rev-list --parents -n1 "$AFTER")" = "$AFTER" ] &&
+             [ "$(git rev-parse --is-shallow-repository)" = false ]; then
+            "${scan[@]}" --public-cut --tree --out "$report" "$@"
+          elif [ "$EVENT" = schedule ]; then
+            "${scan[@]}" --all --apply-metadata-exempt --out "$report" "$@"
+          else
+            result=0
+            "${scan[@]}" --all --out "$report" "$@" || result=1
+            if [ -n "$RANGE" ]; then
+              "${scan[@]}" --range "$RANGE" --out "$GITHUB_WORKSPACE/clean-history-range.json" "$@" || result=1
+            fi
+            [ "$result" = 0 ] || exit 1
+          fi
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The whole tree at the head, under the base gate's rules (every line, as one commit)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          cd tree
+          # a base gate that predates the mode runs without it (its introducing push); every later push runs it
+          grep -q -- '"--tree"' "$GATE/ci/tools/clean_history.py" || { echo "the base gate has no whole-tree mode yet"; exit 0; }
+          M="$GATE/ci/boundary/HOUSE.json"; [ -f "$M" ] || M="$GATE/ci/boundary/BOUNDARY.json"   # as the step above
+          set --
+          if grep -q -- '"--corpus-ids"' "$GATE/ci/tools/clean_history.py"; then set -- --corpus-ids ""; fi   # as the step above
+          python3 -I -B "$GATE/ci/tools/clean_history.py" --repo . --tree --out "$GITHUB_WORKSPACE/clean-history-tree.json" \
+            --pinned-manifest "$M" --customer-tokens "" --lane-names "" "$@"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: clean-history
+          path: |
+            clean-history.json
+            clean-history-tree.json
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""

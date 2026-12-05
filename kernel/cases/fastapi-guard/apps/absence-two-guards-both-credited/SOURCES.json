@@ -1,0 +1,30 @@
+{
+ "app/main.py": [
+  "from fastapi import Depends, FastAPI, HTTPException, Header",
+  "",
+  "app = FastAPI()",
+  "",
+  "",
+  "async def guard(x_key=Header(None)):",
+  "    if not x_key:",
+  "        raise HTTPException(status_code=401, detail=\"no key\")",
+  "    return 1",
+  "",
+  "",
+  "async def guard2(y_key=Header(None)):",
+  "    if not y_key:",
+  "        raise HTTPException(status_code=401, detail=\"no key\")",
+  "    return 1",
+  "",
+  "",
+  "@app.get(\"/items\")",
+  "async def items(user=Depends(guard), other=Depends(guard2)):",
+  "    return {}",
+  ""
+ ],
+ "requirements.txt": [
+  "fastapi==0.162.0",
+  "starlette==1.10.0",
+  ""
+ ]
+}

@@ -1,0 +1,453 @@
+{
+ "schema": "openpremise.reader-grammar/v1",
+ "handed": {
+  "pg_hba.conf": {
+   "flag": "--access-file",
+   "profiles": [
+    "pg-declared",
+    "pg-observed"
+   ]
+  },
+  "postgresql.conf": {
+   "flag": "--postgresql-conf",
+   "profiles": [
+    "pg-declared",
+    "pg-observed"
+   ]
+  },
+  "postgresql.auto.conf": {
+   "flag": "--postgresql-auto-conf",
+   "profiles": [
+    "pg-declared",
+    "pg-observed"
+   ]
+  }
+ },
+ "not_read": [
+  "pg_ident.conf",
+  "include targets",
+  "@file lists"
+ ],
+ "major": {
+  "words": [
+   "14",
+   "15",
+   "16",
+   "17",
+   "18"
+  ],
+  "declared": "raw/declaration.json major, a JSON integer; 10-99 not listed -> outside; other integer -> not_a_major; other type -> not_integer",
+  "server": [
+   "COLLECTION-SIDECAR.json server.server_version_num",
+   "catalog_snapshot.json collection.server_version_num"
+  ],
+  "server_rule": "both held and equal, or one held and the other absent; integer // 10000; else not read",
+  "declared_wins": true
+ },
+ "markers": {
+  "withheld_line": {
+   "prefix": "!collect_pg-withheld",
+   "form": "<prefix> line <N> reason <CODE>[ setting <NAME>]",
+   "separator": "one U+0020, none before or after",
+   "number": "own physical line, no leading 0, <= 9 digits",
+   "codes": [
+    "HBA-UNTERMINATED-QUOTE",
+    "HBA-POSITIONAL",
+    "HBA-OVER-LENGTH",
+    "HBA-SECRET-LEFT",
+    "HBA-CONTROL-CHARACTER",
+    "HBA-CONTINUATION",
+    "CONF-UNPARSED-LINE",
+    "CONF-UNTERMINATED-VALUE",
+    "CONF-TRAILING-TEXT",
+    "CONF-SECRET-LEFT",
+    "CONF-CONTROL-CHARACTER",
+    "PLAIN-SECRET-PATTERN",
+    "PLAIN-CONTROL-CHARACTER",
+    "MARKER-COLLISION",
+    "HBA-TRAILING-BACKSLASH",
+    "PLAIN-TRAILING-BACKSLASH"
+   ],
+   "setting_name": "[a-z_][a-z0-9_.]{0,62}",
+   "last_line_cr": "one CR stripped on a last line with no LF"
+  },
+  "comment_marker": {
+   "text": "# [collect_pg: line withheld, an authentication secret pattern could not be stripped field by field]",
+   "known": true
+  },
+  "withheld_value": "<withheld: structured value>"
+ },
+ "readers": {
+  "hba": {
+   "source": "kernel/src/pd/hba/mod.rs:582",
+   "files": [
+    "pg_hba.conf"
+   ],
+   "profiles": [
+    "pg-declared"
+   ],
+   "rules_read": true,
+   "decode": "strict",
+   "line_end": {
+    "split": "lf",
+    "cr": "one_before_lf",
+    "other_breaks": "text"
+   },
+   "comment": {
+    "start": "#",
+    "quote": "\"",
+    "hash_in_quote": "beyond_reader"
+   },
+   "blank": "unicode",
+   "continuation": {
+    "joins_at": [
+     "14",
+     "15",
+     "16",
+     "17",
+     "18"
+    ],
+    "test": "last_char",
+    "other_major": "unread",
+    "comment_line_at_joins": "join",
+    "comment_line_at_other": "unread",
+    "trailing_blank": "no_join"
+   },
+   "major": "rule",
+   "major_mismatch": "unread",
+   "withheld_line": "unread",
+   "withheld_value": null,
+   "comment_marker": "sidecar_count",
+   "includes": {
+    "include": "beyond_reader",
+    "include_if_exists": "beyond_reader",
+    "include_dir": "beyond_reader",
+    "include_dir_observed_empty": "beyond_reader",
+    "case": "any"
+   },
+   "sidecar_gate": null,
+   "outcome_words": [
+    "complete",
+    "unparsed",
+    "unread",
+    "beyond_reader",
+    "item_over_length"
+   ]
+  },
+  "lr_doc": {
+   "source": "kernel/src/pd/lr_doc.rs:495",
+   "files": [
+    "pg_hba.conf"
+   ],
+   "profiles": [
+    "pg-declared"
+   ],
+   "rules_read": true,
+   "decode": "strict",
+   "line_end": {
+    "split": "lf",
+    "cr": "one_before_lf",
+    "other_breaks": "not_read"
+   },
+   "comment": {
+    "start": "#",
+    "quote": null,
+    "hash_in_quote": "not_read"
+   },
+   "blank": "unicode",
+   "continuation": {
+    "joins_at": [],
+    "test": null,
+    "other_major": "not_read",
+    "comment_line_at_joins": "not_read",
+    "comment_line_at_other": "not_read",
+    "trailing_blank": "not_read"
+   },
+   "major": null,
+   "major_mismatch": null,
+   "withheld_line": "not_read",
+   "withheld_value": null,
+   "comment_marker": "sidecar_count",
+   "includes": {
+    "include": "not_read",
+    "include_if_exists": "not_read",
+    "include_dir": "not_read",
+    "include_dir_observed_empty": "not_read",
+    "case": "any"
+   },
+   "sidecar_gate": null,
+   "outcome_words": [
+    "read",
+    "not_read",
+    "not_handed"
+   ]
+  },
+  "tls_access": {
+   "source": "kernel/src/pd/tls/mod.rs:783",
+   "files": [
+    "pg_hba.conf"
+   ],
+   "profiles": [
+    "pg-declared"
+   ],
+   "rules_read": true,
+   "decode": "lossy",
+   "line_end": {
+    "split": "lf",
+    "cr": "one_at_end",
+    "other_breaks": "text"
+   },
+   "comment": {
+    "start": "#",
+    "quote": "\"",
+    "hash_in_quote": "text"
+   },
+   "blank": "unicode",
+   "continuation": {
+    "joins_at": [],
+    "test": null,
+    "other_major": "unread",
+    "comment_line_at_joins": "unread",
+    "comment_line_at_other": "unread",
+    "trailing_blank": "unread"
+   },
+   "major": null,
+   "major_mismatch": null,
+   "withheld_line": "unread",
+   "withheld_value": null,
+   "comment_marker": "sidecar_count",
+   "includes": {
+    "include": "unread",
+    "include_if_exists": "unread",
+    "include_dir": "unread",
+    "include_dir_observed_empty": "unread",
+    "case": "any"
+   },
+   "sidecar_gate": "seen_whole",
+   "outcome_words": [
+    "complete",
+    "unread"
+   ]
+  },
+  "ssl_on": {
+   "source": "kernel/src/pd/hba/mod.rs:726",
+   "files": [
+    "postgresql.conf",
+    "postgresql.auto.conf"
+   ],
+   "profiles": [
+    "pg-declared"
+   ],
+   "rules_read": true,
+   "decode": "strict",
+   "line_end": {
+    "split": "lf",
+    "cr": "one_before_lf",
+    "other_breaks": "text"
+   },
+   "comment": {
+    "start": "#",
+    "quote": null,
+    "hash_in_quote": "text"
+   },
+   "blank": "unicode",
+   "continuation": null,
+   "major": null,
+   "major_mismatch": null,
+   "withheld_line": "unread",
+   "withheld_value": "unread",
+   "comment_marker": "unread",
+   "includes": {
+    "include": "unread",
+    "include_if_exists": "unread",
+    "include_dir": "unread",
+    "include_dir_observed_empty": "unread",
+    "case": "any"
+   },
+   "sidecar_gate": null,
+   "outcome_words": [
+    "on",
+    "off",
+    "none"
+   ]
+  },
+  "tls_settings": {
+   "source": "kernel/src/pd/tls/mod.rs:543",
+   "files": [
+    "postgresql.conf",
+    "postgresql.auto.conf"
+   ],
+   "profiles": [
+    "pg-declared"
+   ],
+   "rules_read": true,
+   "decode": "lossy",
+   "line_end": {
+    "split": "lf",
+    "cr": "kept",
+    "other_breaks": "text"
+   },
+   "comment": {
+    "start": "#",
+    "quote": "'",
+    "hash_in_quote": "text"
+   },
+   "blank": "unicode",
+   "continuation": null,
+   "major": null,
+   "major_mismatch": null,
+   "withheld_line": "unread",
+   "withheld_value": "unread",
+   "comment_marker": "unread",
+   "includes": {
+    "include": "unread",
+    "include_if_exists": "unread",
+    "include_dir": "unread",
+    "include_dir_observed_empty": "read",
+    "case": "any"
+   },
+   "sidecar_gate": "seen_whole",
+   "outcome_words": [
+    "complete",
+    "unread",
+    "not_handed"
+   ]
+  },
+  "rep_settings": {
+   "source": "kernel/src/pd/rep/mod.rs:477",
+   "files": [
+    "postgresql.conf",
+    "postgresql.auto.conf"
+   ],
+   "profiles": [
+    "pg-declared",
+    "pg-observed"
+   ],
+   "rules_read": true,
+   "decode": "strict",
+   "line_end": {
+    "split": "lf",
+    "cr": "kept",
+    "other_breaks": "text"
+   },
+   "comment": {
+    "start": "#",
+    "quote": "'",
+    "hash_in_quote": "text"
+   },
+   "blank": "unicode",
+   "continuation": null,
+   "major": null,
+   "major_mismatch": null,
+   "withheld_line": "unread",
+   "withheld_value": "unread",
+   "comment_marker": "unread",
+   "includes": {
+    "include": "unread",
+    "include_if_exists": "unread",
+    "include_dir": "unread",
+    "include_dir_observed_empty": "read",
+    "case": "any"
+   },
+   "sidecar_gate": "seen_whole",
+   "outcome_words": [
+    "value",
+    "no_line",
+    "not_whole"
+   ]
+  },
+  "conf_path": {
+   "source": "kernel/src/pd/mod.rs:981",
+   "files": [
+    "postgresql.conf",
+    "postgresql.auto.conf"
+   ],
+   "profiles": [
+    "pg-declared"
+   ],
+   "rules_read": true,
+   "decode": "strict",
+   "line_end": {
+    "split": "lf",
+    "cr": "kept",
+    "other_breaks": "text"
+   },
+   "comment": {
+    "start": "#",
+    "quote": "'",
+    "hash_in_quote": "text"
+   },
+   "blank": "unicode",
+   "continuation": null,
+   "major": null,
+   "major_mismatch": null,
+   "withheld_line": "not_read",
+   "withheld_value": "not_read",
+   "comment_marker": "not_read",
+   "includes": {
+    "include": "not_read",
+    "include_if_exists": "not_read",
+    "include_dir": "not_read",
+    "include_dir_observed_empty": "not_read",
+    "case": "any"
+   },
+   "sidecar_gate": null,
+   "outcome_words": [
+    "read",
+    "not_read"
+   ]
+  },
+  "server_release": {
+   "source": "kernel/src/pd/server_release.rs:206,301",
+   "files": [
+    "pg_hba.conf",
+    "postgresql.conf",
+    "postgresql.auto.conf"
+   ],
+   "profiles": [
+    "pg-declared"
+   ],
+   "rules_read": false,
+   "decode": "bytes",
+   "line_end": {
+    "split": "lf",
+    "cr": "run",
+    "other_breaks": "text"
+   },
+   "comment": {
+    "start": "#",
+    "quote": "\" in pg_hba.conf, ' in the settings files",
+    "hash_in_quote": "text"
+   },
+   "blank": "ascii_blank_ff",
+   "continuation": {
+    "joins_at": "every",
+    "test": "last_char",
+    "other_major": "join",
+    "comment_line_at_joins": "join",
+    "comment_line_at_other": "join",
+    "trailing_blank": "no_join"
+   },
+   "major": null,
+   "major_mismatch": null,
+   "withheld_line": "not_read",
+   "withheld_value": "not_read",
+   "comment_marker": "not_read",
+   "includes": {
+    "include": "not_read",
+    "include_if_exists": "not_read",
+    "include_dir": "not_read",
+    "include_dir_observed_empty": "not_read",
+    "case": "any"
+   },
+   "sidecar_gate": null,
+   "outcome_words": [
+    "count",
+    "none",
+    "some",
+    "not_read"
+   ]
+  }
+ },
+ "notes": "hba fails closed as unread when a line carries a trailing CR run directly after a backslash; all five settings readers fail closed on any valid withheld_line marker, any earlier comment_marker, any uncommented include directive in any ASCII case, or a matched setting carrying withheld_value; the three pg_hba.conf readers gate earlier comment_marker lines against the sidecar redaction_withheld count."
+}

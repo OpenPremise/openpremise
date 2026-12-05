@@ -1,0 +1,1 @@
+- R1 [auth]: No route outside the declared public routes is enabled for the anonymous principal.

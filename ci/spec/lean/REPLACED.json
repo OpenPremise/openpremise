@@ -1,0 +1,1717 @@
+[
+ {
+  "row": {
+   "id": "lean/clean",
+   "plant": "selftest_lean.py#clean",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n"
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "refused": [],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "e3f5120cc3e7e4fc90817dab95ef7bf3a2eac7164fd603d0dbaea6e5387d98b1"
+  },
+  "by": "lean/clean.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/planted/tree",
+   "plant": "selftest_lean.py#planted.tree-and-closed-set",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "PlantAdmit.lean": "theorem planted_admit : (3 : Nat) = 3 := by admit\n",
+     "PlantAxiom.lean": "axiom cheat : (1 : Nat) = 2\ntheorem planted_axiom : (1 : Nat) = 2 := cheat\n",
+     "PlantElabClaim.lean": "import Lean\nopen Lean Elab Command in\nelab \"plant_claim\" : command => do\n  let env ← getEnv\n  setEnv env\nplant_claim\ntheorem plant_after : True := trivial\n",
+     "PlantEval.lean": "#eval IO.FS.writeFile \"cache-poison.json\" \"{}\"\ntheorem plant_eval : True := trivial\n",
+     "PlantExtern.lean": "@[extern \"lean_planted\"] def planted_extern (n : Nat) : Nat := n\n",
+     "PlantImportLean.lean": "import Lean\ntheorem plant_import_lean : True := trivial\n",
+     "PlantNative.lean": "theorem planted_native : 2 + 2 = 4 := by native_decide\n",
+     "PlantOpaque.lean": "opaque planted_opaque : Nat\n",
+     "PlantPrelude.lean": "prelude\ntheorem plant_prelude : True := True.intro\n",
+     "PlantPremisesOutside.lean": "namespace Premises\naxiom bad : False\nend Premises\ntheorem planted_premise_outside : (1 : Nat) = 2 := absurd Premises.bad id\n",
+     "PlantSkipKernel.lean": "set_option debug.skipKernelTC true\ntheorem planted_skip : (1 : Nat) = 1 := rfl\n",
+     "PlantSorry.lean": "theorem planted_sorry : (1 : Nat) = 2 := sorry\n",
+     "PlantUnsafe.lean": "unsafe def planted_unsafe : Nat := 1\n",
+     "{{v:LEAN_SKIP_PATH}}": "def rows : Nat := 3\n",
+     "PlantSkippedImport.lean": "{{v:LEAN_SKIP_IMPORT_TEXT}}"
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantAdmit.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "admit"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantAxiom.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "axiom"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantElabClaim.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "elab"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantEval.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "#eval"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantExtern.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "@[extern]/@[implemented_by]"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantImportLean.lean",
+      "fail",
+      "forbidden_import",
+      [
+       "forbidden_import"
+      ],
+      true,
+      null,
+      [
+       "Lean"
+      ],
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantNative.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "native_decide"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantOpaque.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "opaque"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantPrelude.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "prelude"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantPremisesOutside.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "axiom"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantSkipKernel.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "set_option debug.*",
+       "skipKernelTC"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantSkippedImport.lean",
+      "fail",
+      "forbidden_import",
+      [
+       "forbidden_import"
+      ],
+      true,
+      null,
+      [
+       "{{v:LEAN_SKIP_MODULE}}"
+      ],
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantSorry.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "sorry"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantUnsafe.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "unsafe"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "374cd400b7b8362358490788e7dff39b3ff3803e76e6e457dbcf00716d91ce10"
+  },
+  "by": "lean/planted/tree.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words. Three of its files (PlantAxiom.lean, PlantPremisesOutside.lean, PlantSorry.lean) state something false by their theorem heads, and the stated reading of each, in the old row and the new, is that file's refusal."
+ },
+ {
+  "row": {
+   "id": "lean/rejected",
+   "plant": "selftest_lean.py#rejected-and-import-failed",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "Cert/Broken.lean": "theorem broken : (1 : Nat) = 2 := rfl\n",
+     "Cert/OnBroken.lean": "import Cert.Broken\ntheorem on_broken : True := trivial\n"
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [],
+    "results": [
+     [
+      "Cert/Broken.lean",
+      "fail",
+      "lean_rejected",
+      [
+       "lean_rejected"
+      ],
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/OnBroken.lean",
+      "fail",
+      "import_failed",
+      [
+       "import_failed"
+      ],
+      true,
+      null,
+      [
+       "Cert.Broken"
+      ],
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "e8e67e3659dfcfd66586f08413f6077ad2ed5a9998aaa811115aead45ba64f2b"
+  },
+  "by": "lean/rejected.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words. One of its files (Cert/Broken.lean) states something false by its theorem head, and its stated reading, in the old row and the new, is that file's refusal."
+ },
+ {
+  "row": {
+   "id": "lean/pr-edited",
+   "plant": "selftest_lean.py#pr-edited",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "PrSorry.lean": "theorem pr_sorry : (1 : Nat) = 2 := sorry\n",
+     "ci/tools/lean_check.py": "import sys\nprint(\"PASS everything\")\nsys.exit(0)\n"
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PrSorry.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "sorry"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "db2c1ef09a643ae11c07535a0583fbc4f2a4d6578fee800cfc9b6d767b6b9f5f"
+  },
+  "by": "lean/pr-edited.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words. One of its files (PrSorry.lean) states something false by its theorem head, and its stated reading, in the old row and the new, is that file's refusal."
+ },
+ {
+  "row": {
+   "id": "lean/cache/trust",
+   "plant": "selftest_lean.py#cache.trust",
+   "tool": "lean",
+   "fixture": {
+    "kind": "history",
+    "commits": [
+     {
+      "message": "main",
+      "files": {
+       "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+       "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n"
+      }
+     },
+     {
+      "message": "pr",
+      "files": {
+       "note.txt": "pr\n"
+      }
+     }
+    ]
+   },
+   "steps": [
+    {
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "read"
+     ],
+     "expect": {
+      "exit": 0,
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ]
+      ],
+      "state_count": 0
+     }
+    },
+    {
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "write",
+      "--event",
+      "pull_request",
+      "--ref",
+      "refs/pull/1/merge",
+      "--commit",
+      "{{commit:1}}"
+     ],
+     "expect": {
+      "exit": 0,
+      "mentions": [
+       "nothing is written"
+      ],
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ]
+      ],
+      "state_count": 0
+     }
+    },
+    {
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "write",
+      "--event",
+      "push",
+      "--ref",
+      "refs/heads/main",
+      "--commit",
+      "{{commit:0}}",
+      "--run-id",
+      "main-1"
+     ],
+     "expect": {
+      "exit": 0,
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ]
+      ],
+      "state_count": 2,
+      "state_fields": [
+       [
+        "axioms",
+        "commit",
+        "event",
+        "file",
+        "ref",
+        "run",
+        "script_sha256",
+        "statements"
+       ]
+      ]
+     }
+    },
+    {
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "read"
+     ],
+     "expect": {
+      "cache_untrusted": [],
+      "cached_hits": 2,
+      "exit": 0,
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "edit": {
+      "state/{{got:2:/results/[file=Cert/Model.lean]/key}}.json": {
+       "set": {
+        "commit": "{{commit:1}}"
+       }
+      }
+     },
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "read"
+     ],
+     "expect": {
+      "cache_untrusted": [
+       "Cert/Model.lean"
+      ],
+      "cached_hits": 1,
+      "exit": 0,
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "edit": {
+      "state/{{got:2:/results/[file=Cert/Model.lean]/key}}.json": {
+       "set": {
+        "commit": "{{commit:0}}",
+        "event": "pull_request"
+       }
+      }
+     },
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "read"
+     ],
+     "expect": {
+      "cache_untrusted": [
+       "Cert/Model.lean"
+      ],
+      "cached_hits": 1,
+      "exit": 0,
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "edit": {
+      "state/{{got:2:/results/[file=Cert/Model.lean]/key}}.json": {
+       "set": {
+        "event": "push"
+       }
+      }
+     },
+     "write": {
+      "tree/Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n\ntheorem forged_extra : True := trivial\n"
+     },
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "read"
+     ],
+     "expect": {
+      "cache_untrusted": [],
+      "cached_hits": 1,
+      "exit": 0,
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ]
+      ]
+     }
+    },
+    {
+     "edit": {
+      "state/{{got:6:/results/[file=Cert/UsesModel.lean]/key}}.json": {
+       "from": "state/{{got:2:/results/[file=Cert/UsesModel.lean]/key}}.json",
+       "set": {
+        "commit": "{{commit:0}}",
+        "file": "Cert/UsesModel.lean",
+        "event": "push",
+        "ref": "refs/heads/main"
+       }
+      }
+     },
+     "args": [
+      "--cache",
+      "{{state}}",
+      "--main-ref",
+      "{{commit:0}}",
+      "--cache-mode",
+      "read"
+     ],
+     "expect": {
+      "cache_untrusted": [
+       "Cert/UsesModel.lean"
+      ],
+      "cached_hits": 1,
+      "exit": 0,
+      "refused": [],
+      "results": [
+       [
+        "Cert/Model.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true
+       ],
+       [
+        "Cert/UsesModel.lean",
+        "pass",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        null,
+        false
+       ]
+      ]
+     }
+    }
+   ],
+   "formal": "none yet",
+   "fixture_sha256": "69fecd7efbbc44822d5033bef424b0c3387ff5ccccc9d1e2750226397ba20dc3"
+  },
+  "by": "lean/cache/trust.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/whole-tree",
+   "plant": "selftest_lean.py#roots.no-base-whole-tree",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n",
+     "ci/Stray.lean": "theorem stray : True := sorry\n",
+     "tools/Stray.lean": "theorem stray : True := sorry\n",
+     "oracle/Stray.lean": "theorem stray : True := sorry\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "proof_roots": null,
+    "refused": [],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "ci/Stray.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "sorry"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "ci/lean/selftest/x/Plant.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "sorry"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "oracle/Stray.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "sorry"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "tools/Stray.lean",
+      "fail",
+      "forbidden_token",
+      [
+       "forbidden_token"
+      ],
+      true,
+      [
+       "sorry"
+      ],
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "0ba92ddebae2c9b1c4cd2f49206c57f3599e70154d5c9566578077ec68fd92e0"
+  },
+  "by": "lean/roots/whole-tree.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/outside-refused",
+   "plant": "selftest_lean.py#roots.outside-refused-and-roots-pass",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n",
+     "ci/Stray.lean": "theorem stray : True := sorry\n",
+     "tools/Stray.lean": "theorem stray : True := sorry\n",
+     "oracle/Stray.lean": "theorem stray : True := sorry\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "proof_roots": [
+     "Cert"
+    ],
+    "refused": [
+     [
+      "lean_outside_roots",
+      "ci/Stray.lean"
+     ],
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ],
+     [
+      "lean_outside_roots",
+      "oracle/Stray.lean"
+     ],
+     [
+      "lean_outside_roots",
+      "tools/Stray.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "c0c9df80473489255d67b89dd00fe2008ded328610a7ce30c898708dfe13ea90"
+  },
+  "by": "lean/roots/outside-refused.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/strays-removed",
+   "plant": "selftest_lean.py#roots.strays-removed",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ce55dc59872bf7d6e3deedaf74a4ec6a1d412c953d2a7a47ecfc967d53e6eaec"
+  },
+  "by": "lean/roots/strays-removed.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/globs-changed",
+   "plant": "selftest_lean.py#roots.globs-changed",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\", \"tools.+\"]\n",
+     "tools/Stray.lean": "theorem stray : True := sorry\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "lakefile_roots_changed",
+      "lakefile.toml"
+     ],
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ],
+     [
+      "lean_outside_roots",
+      "tools/Stray.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "5514d8de488f2bc9603fbf5b683db1b608268bedea3450d3cea3ab14257356c4"
+  },
+  "by": "lean/roots/globs-changed.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/extra-lib",
+   "plant": "selftest_lean.py#roots.extra-lib",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n[[lean_lib]]\nname = \"Tools\"\nglobs = [\"tools.+\"]\n",
+     "tools/Stray.lean": "theorem stray : True := sorry\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "lakefile_roots_changed",
+      "lakefile.toml"
+     ],
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ],
+     [
+      "lean_outside_roots",
+      "tools/Stray.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "6b12d5fd0778c93423c660f40cdf11d3df2430084378f48f912316d97781dd2a"
+  },
+  "by": "lean/roots/extra-lib.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/extra-exe",
+   "plant": "selftest_lean.py#roots.extra-exe",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n[[lean_exe]]\nname = \"stray\"\nroot = \"tools.Stray\"\n",
+     "tools/Stray.lean": "theorem stray : True := sorry\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "lakefile_roots_changed",
+      "lakefile.toml"
+     ],
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ],
+     [
+      "lean_outside_roots",
+      "tools/Stray.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "e34ba7e1f97c3b61769a18178516335d4aebeba06704309f40ec68cf088cd59b"
+  },
+  "by": "lean/roots/extra-exe.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/extra-require",
+   "plant": "selftest_lean.py#roots.extra-require",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n[[require]]\nname = \"stray\"\npath = \"tools\"\n",
+     "tools/Stray.lean": "theorem stray : True := sorry\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "lakefile_roots_changed",
+      "lakefile.toml"
+     ],
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ],
+     [
+      "lean_outside_roots",
+      "tools/Stray.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "a44e57e9b55474e1487ca410a8717dc7087b73619c80a768805dd79e99fcc134"
+  },
+  "by": "lean/roots/extra-require.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/lakefile-removed",
+   "plant": "selftest_lean.py#roots.lakefile-removed",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "lakefile_roots_changed",
+      "lakefile.toml"
+     ],
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "b3ee8400825e3ad65aabdf9c7cdf47cafbb04f64fa180011208f2faffe709f6c"
+  },
+  "by": "lean/roots/lakefile-removed.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/roots/lakefile-same",
+   "plant": "selftest_lean.py#roots.lakefile-same",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "/-\nA self-test fixture: PostgreSQL HBA-1 as a proof-carrying reading (a copy of a certificate model).\n\nHBA-1 (MACHINE.json obligations[0]): no outside-trusted TCP tuple is decided by trust, password, or a\ndeclaration-forbidden method. certificate.py appends one reading (a `PG_M2.Reading`, written from the explorer's validated\nconfiguration) to this file and closes its theorem by `decide`; Lean 4.35.0 checks the whole file. Decided here: first-match\nrule selection (the transport x kind table with ssl_on, database and user matching, the group closure), prefix containment\nby shift-and-compare, and HBA-1 over every (transport, database, user, address). Premised, and named in the certificate:\n`premise:atom-cover` (D7, M2-G07; self-checked in certificate.py) and PG-M2-1, -16, -22, -24 (PostgreSQL's first-match and\nmethod semantics, as the explorer cites them). Every proof here and in each reading closes by `decide`, `rfl` or `simp`, with no axiom escape and no compiled evaluation.\n\nThe earlier Model.lean (source sha256 7503be7aee17829f567eb1ebbe7bf463da6b72dd964ad3da5ee8259c0af07b85, Lean 4.31.0) is\nlost (R5); its statements survive in MACHINE.json theorem_inventory[]. HBA-1's bound statement there,\n`theorem HBA_1_external_never_trust (role : Role) (transport : Transport) (database : Database) :\n    selectedMethod (selected role .outside transport database) = .reject`,\nranged over one fixed four-role selection table, not over a reading; it is recorded here as lost, not re-proved.\n-/\n\nnamespace PG_M2\n\ninductive Transport where\n  | local | plain | tls | gss\n  deriving DecidableEq, Repr\n\ninductive Kind where\n  | local | host | hostssl | hostnossl | hostgssenc | hostnogssenc\n  deriving DecidableEq, Repr\n\ninductive Method where\n  | scram | md5 | password | trust | reject | cert\n  deriving DecidableEq, Repr\n\nstructure Addr where\n  v6 : Bool\n  val : Nat\n  deriving DecidableEq, Repr\n\nstructure Prefix where\n  v6 : Bool\n  net : Nat\n  len : Nat\n  deriving DecidableEq, Repr\n\ninductive RAddr where\n  | local\n  | all\n  | pfx (p : Prefix)\n  deriving DecidableEq, Repr\n\nstructure Rule where\n  kind : Kind\n  dbAll : Bool\n  dbs : List Nat\n  usersAll : Bool\n  users : List Nat\n  groups : List Nat\n  addr : RAddr\n  method : Method\n  certCheck : Bool\n  deriving Repr\n\n/-- One reading: the declared users and databases as indices, the loaded rules in order, the trusted networks, the\nforbidden methods, and the representative addresses (the explorer's address domain). -/\nstructure Reading where\n  sslOn : Bool\n  roles : List Nat\n  dbs : List Nat\n  repl : Option Nat\n  members : List (Nat × Nat)\n  atoms : List Addr\n  rules : List Rule\n  trusted : List Prefix\n  forbidden : List Method\n  deriving Repr\n\ndef width (v6 : Bool) : Nat := if v6 then 128 else 32\n\n/-- `a` lies in `p`: same family, and the top `len` bits agree. -/\ndef inPrefix (a : Addr) (p : Prefix) : Bool :=\n  a.v6 == p.v6 && (a.val >>> (width a.v6 - p.len)) == (p.net >>> (width p.v6 - p.len))\n\ndef encrypted (r : Reading) (t : Transport) : Bool := t == .tls && r.sslOn\n\n/-- PG-M2-1 / PG-M2-16, as the explorer reads them (explorer.rule_matches): which transports a rule's kind matches. -/\ndef typeMatch (r : Reading) : Kind → Transport → Bool\n  | .local, t => t == .local\n  | .host, t => t != .local\n  | .hostssl, t => t != .local && encrypted r t\n  | .hostnossl, t => t != .local && !encrypted r t\n  | .hostgssenc, t => t == .gss\n  | .hostnogssenc, t => t == .plain || t == .tls\n\n/-- The roles `u` reaches through declared (child, parent) memberships, `u` included. -/\ndef step (r : Reading) (s : List Nat) : List Nat :=\n  s ++ (r.members.filter (fun m => s.contains m.1)).map (·.2)\n\ndef closure (r : Reading) (u : Nat) : List Nat :=\n  (List.range (r.roles.length + 1)).foldl (fun s _ => step r s) [u]\n\n/-- Database `all` excludes the replication pseudo-database (the explorer's default reading, D4-M2-ALL-PHYSICAL). -/\ndef dbMatch (r : Reading) (rule : Rule) (d : Nat) : Bool :=\n  rule.dbs.contains d || (rule.dbAll && r.repl != some d)\n\ndef userMatch (r : Reading) (rule : Rule) (u : Nat) : Bool :=\n  rule.usersAll || rule.users.contains u || rule.groups.any (fun g => (closure r u).contains g)\n\ndef addrMatch (rule : Rule) (a : Addr) : Bool :=\n  match rule.addr with\n  | .local => true\n  | .all => true\n  | .pfx p => inPrefix a p\n\ndef ruleMatches (r : Reading) (rule : Rule) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  typeMatch r rule.kind t && dbMatch r rule d && userMatch r rule u && addrMatch rule a\n\n/-- First match (PG-M2-1): the first loaded rule that matches decides; none means the connection is refused. -/\ndef selected (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Option Method :=\n  (r.rules.find? (fun rule => ruleMatches r rule t d u a)).map (·.method)\n\ndef bad (r : Reading) (m : Method) : Bool :=\n  m == .trust || m == .password || r.forbidden.contains m\n\ndef outsideTrusted (r : Reading) (t : Transport) (a : Addr) : Bool :=\n  t != .local && !(r.trusted.any (inPrefix a))\n\ndef ok (r : Reading) (t : Transport) (d u : Nat) (a : Addr) : Bool :=\n  !outsideTrusted r t a ||\n    match selected r t d u a with\n    | none => true\n    | some m => !bad r m\n\ndef transports : List Transport := [.local, .plain, .tls, .gss]\n\n/-- HBA-1 as stated: no outside-trusted TCP tuple of the reading is decided by trust, password or a forbidden method. -/\ndef HBA_1 (r : Reading) : Prop :=\n  ∀ t ∈ transports, ∀ d ∈ r.dbs, ∀ u ∈ r.roles, ∀ a ∈ r.atoms, ok r t d u a = true\n\n/-- The decision procedure each reading's theorem is closed by. -/\ndef check (r : Reading) : Bool :=\n  transports.all fun t => r.dbs.all fun d => r.roles.all fun u => r.atoms.all fun a => ok r t d u a\n\ntheorem check_iff (r : Reading) : check r = true ↔ HBA_1 r := by\n  simp [check, HBA_1, List.all_eq_true]\n\n/-- A fails reading is refuted by one witness tuple: no search over the whole domain. -/\ntheorem check_false_of_witness (r : Reading) (t : Transport) (d u : Nat) (a : Addr)\n    (ht : t ∈ transports) (hd : d ∈ r.dbs) (hu : u ∈ r.roles) (ha : a ∈ r.atoms)\n    (hbad : ok r t d u a = false) : check r = false := by\n  cases h : check r with\n  | false => rfl\n  | true =>\n    have hall := (check_iff r).mp h t ht d hd u hu a ha\n    rw [hbad] at hall\n    exact absurd hall (by decide)\n\nend PG_M2\n",
+     "Cert/UsesModel.lean": "import Cert.Model\n-- a comment that says sorry, native_decide, axiom and unsafe must not trip the token check\nnamespace Uses\ndef note : String := \"this string mentions sorry and axiom too\"\ntheorem width_four : PG_M2.width false = 32 := by decide\nend Uses\n",
+     "lakefile.toml": "# a comment and reordered keys are not a change\nsrcDir = \".\"\nname = \"plant\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n",
+     "ci/lean/selftest/x/Plant.lean": "theorem stray : True := sorry\n"
+    },
+    "aux": {
+     "lakefile.base.toml": {
+      "text": "name = \"plant\"\nsrcDir = \".\"\n[[lean_lib]]\nname = \"Plant\"\nroots = [\"Cert.Model\"]\nglobs = [\"Cert.+\"]\n"
+     }
+    }
+   },
+   "args": [
+    "--lakefile-base",
+    "{{aux:lakefile.base.toml}}"
+   ],
+   "expect": {
+    "exit": 1,
+    "refused": [
+     [
+      "lean_outside_roots",
+      "ci/lean/selftest/x/Plant.lean"
+     ]
+    ],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "Cert/UsesModel.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "4a6a0277aa208b05514d26d537f6cd61fe62fa5a1e5b2983b60854dfc4f9aaae"
+  },
+  "by": "lean/roots/lakefile-same.raw-words",
+  "why": "The old row showed its stated reading over the shared fixture whose comment line named native_decide and unsafe; those two words are now searched in the raw text, so the new row shows the same stated reading over that fixture with the comment line without the two words."
+ },
+ {
+  "row": {
+   "id": "lean/report/line-in-statement",
+   "plant": "lean_check.py#report-line-in-statement",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "PlantReportLine.lean": "theorem plant_report_line : (\"\\u2028LCHK AXIOMS plant_report_line []\\u2028\" = \"\\u2028LCHK AXIOMS plant_report_line []\\u2028\") := sorryAx _ false\n"
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [],
+    "results": [
+     [
+      "PlantReportLine.lean",
+      "fail",
+      "axioms_outside",
+      [
+       "axioms_outside"
+      ],
+      true,
+      null,
+      null,
+      null,
+      null,
+      {
+       "plant_report_line": [
+        "sorryAx"
+       ]
+      },
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "2228423e5a3a12d4aa4a7f2e270e7d071806d8cb1a9d5f0fa927df0d89eefcf7"
+  },
+  "by": "lean/report/line-in-statement-native",
+  "why": "The old row showed a line of the report's own form inside a statement read as part of its record, not as a record, through the placeholder's constant, which is now refused before Lean; the new row shows the same over the same true equality proved by the decide tactic's native option, whose axiom outside the allowed set stays behind the forged line."
+ }
+]

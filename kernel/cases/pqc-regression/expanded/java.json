@@ -1,0 +1,373 @@
+[
+  {
+    "id": "java-engine-tls13-hybrid",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "java-socket-two-hybrid-groups",
+    "kind": "java-code",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLSocket endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\", \"SecP256r1MLKEM768\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "java-jvm-tls13-hybrid",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=X25519MLKEM768\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "java-jvm-secp-hybrid",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=SecP256r1MLKEM768\n",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "java-jvm-classical-group",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=x25519\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-jvm-legacy-client-protocol",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.2\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=X25519MLKEM768\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-jvm-mixed-group",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=X25519MLKEM768,secp256r1\n",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "java-mixed-named-groups",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"x25519\", \"X25519MLKEM768\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "java-legacy-jsse-protocol",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.2\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-mixed-jsse-protocols",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\", \"TLSv1.2\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "java-classical-jsse-dh",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"ffdhe3072\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-classical-rsa",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(\"RSA\");\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-classical-ec",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(\"EC\");\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-classical-ed25519",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(\"Ed25519\");\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-classical-dsa",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(\"DSA\");\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-classical-dh",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(\"DH\");\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-classical-dh-alias",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(\"DiffieHellman\");\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-legacy-context",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static javax.net.ssl.SSLContext algorithm() throws java.security.NoSuchAlgorithmException {\n  return javax.net.ssl.SSLContext.getInstance(\"TLSv1.2\");\n }\n}\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-unbound-tls13-context",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static javax.net.ssl.SSLContext algorithm() throws java.security.NoSuchAlgorithmException {\n  return javax.net.ssl.SSLContext.getInstance(\"TLSv1.3\");\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-pqc-keygen-no-transport",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(\"ML-KEM\");\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-dynamic-keygen",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static java.security.KeyPairGenerator algorithm() throws java.security.NoSuchAlgorithmException {\n  return java.security.KeyPairGenerator.getInstance(algorithmName);\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-properties-legacy",
+    "kind": "java-properties",
+    "source": "server.ssl.enabled-protocols=TLSv1.2\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-spring-properties-unbound-groups",
+    "kind": "java-properties",
+    "source": "server.ssl.enabled-protocols=TLSv1.3\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-property-not-jvm-flag",
+    "kind": "java-properties",
+    "source": "server.ssl.enabled-protocols=TLSv1.3\njdk.tls.namedGroups=X25519MLKEM768\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-duplicate-key",
+    "kind": "java-properties",
+    "source": "server.ssl.enabled-protocols=TLSv1.3\nserver.ssl.enabled-protocols=TLSv1.2\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-relaxed-key",
+    "kind": "java-properties",
+    "source": "server.ssl.enabledProtocols=TLSv1.3\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-placeholder",
+    "kind": "java-properties",
+    "source": "server.ssl.enabled-protocols=${TLS_PROTOCOLS:TLSv1.3}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-properties-continuation",
+    "kind": "java-properties",
+    "source": "server.ssl.enabled-protocols=TLSv1.3,\\\n TLSv1.2\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-yaml-unbound-groups",
+    "kind": "java-yaml",
+    "source": "server:\n  ssl:\n    enabled-protocols: [TLSv1.3]\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-yaml-legacy-flow",
+    "kind": "java-yaml",
+    "source": "server:\n  ssl:\n    enabled-protocols: [TLSv1.3, TLSv1.1]\n",
+    "expected": "unsafe",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-yaml-legacy-block",
+    "kind": "java-yml",
+    "source": "server:\n  ssl:\n    enabled-protocols:\n      - TLSv1.2\n",
+    "expected": "unsafe",
+    "adversarial": false
+  },
+  {
+    "id": "java-spring-yaml-duplicate-key",
+    "kind": "java-yaml",
+    "source": "server:\n  ssl:\n    enabled-protocols: [TLSv1.3]\n    enabled-protocols: [TLSv1.2]\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-yaml-profile-overlay",
+    "kind": "java-yaml",
+    "source": "server:\n  ssl:\n    enabled-protocols: [TLSv1.3]\n---\nserver:\n  ssl:\n    enabled-protocols: [TLSv1.2]\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-yaml-anchor",
+    "kind": "java-yaml",
+    "source": "server:\n  ssl:\n    enabled-protocols: &tls [TLSv1.3]\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-comment-decoy",
+    "kind": "java",
+    "source": "/*\nfinal class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n  endpoint.setSSLParameters(params);\n }\n}\n*/",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-java-text-block-decoy",
+    "kind": "java",
+    "source": "class Text { String policy = \"\"\"\nfinal class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n  endpoint.setSSLParameters(params);\n }\n}\n\"\"\"; }",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-java-unbound-parameters",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-java-overwritten-parameters",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n  params.setNamedGroups(new String[] {\"x25519\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-java-different-receiver",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM768\"});\n  otherEndpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-dynamic-named-groups",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(namedGroups);\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-unknown-hybrid-typo",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {\"X25519MLKEM767\"});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-empty-java-literal-list",
+    "kind": "java",
+    "source": "final class TlsPolicy {\n static void configure(javax.net.ssl.SSLEngine endpoint) {\n  javax.net.ssl.SSLParameters params = endpoint.getSSLParameters();\n  params.setProtocols(new String[] {\"TLSv1.3\"});\n  params.setNamedGroups(new String[] {});\n  endpoint.setSSLParameters(params);\n }\n}\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-jvm-missing-server-policy",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.namedGroups=X25519MLKEM768\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-jvm-duplicate-last-wins",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=X25519MLKEM768\n-Djdk.tls.namedGroups=x25519\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-jvm-arg-file-expansion",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=X25519MLKEM768\n@defaults\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-jvm-unknown-group-companion",
+    "kind": "java-jvm",
+    "source": "-Djdk.tls.client.protocols=TLSv1.3\n-Djdk.tls.server.protocols=TLSv1.3\n-Djdk.tls.namedGroups=X25519MLKEM768,FutureGroup\n",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-properties-bound-groups",
+    "kind": "java-spring-bundle",
+    "source": "{\"spring_kind\": \"java-properties\", \"spring_source\": \"server.ssl.enabled=true\\nserver.ssl.enabled-protocols=TLSv1.3\\n\", \"jvm_argv\": [\"-Djdk.tls.namedGroups=X25519MLKEM768\"]}",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "java-spring-yaml-bound-groups",
+    "kind": "java-spring-bundle",
+    "source": "{\"spring_kind\": \"java-yaml\", \"spring_source\": \"server:\\n  ssl:\\n    enabled: true\\n    enabled-protocols:\\n      - TLSv1.3\\n\", \"jvm_argv\": [\"-Djdk.tls.namedGroups=X25519MLKEM768\"]}",
+    "expected": "strict",
+    "adversarial": false
+  },
+  {
+    "id": "java-spring-yaml-classical-fallback",
+    "kind": "java-spring-bundle",
+    "source": "{\"spring_kind\": \"java-yaml\", \"spring_source\": \"server:\\n  ssl:\\n    enabled: true\\n    enabled-protocols:\\n      - TLSv1.3\\n\", \"jvm_argv\": [\"-Djdk.tls.namedGroups=X25519MLKEM768,x25519\"]}",
+    "expected": "transition",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-disabled-listener",
+    "kind": "java-spring-bundle",
+    "source": "{\"spring_kind\": \"java-properties\", \"spring_source\": \"server.ssl.enabled=false\\nserver.ssl.enabled-protocols=TLSv1.3\\n\", \"jvm_argv\": [\"-Djdk.tls.namedGroups=X25519MLKEM768\"]}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-unbound-jvm-argument",
+    "kind": "java-spring-bundle",
+    "source": "{\"spring_kind\": \"java-properties\", \"spring_source\": \"server.ssl.enabled=true\\nserver.ssl.enabled-protocols=TLSv1.3\\n\", \"jvm_argv\": [\"jdk.tls.namedGroups=X25519MLKEM768\"]}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-jvm-multiple-flags",
+    "kind": "java-spring-bundle",
+    "source": "{\"spring_kind\": \"java-properties\", \"spring_source\": \"server.ssl.enabled=true\\nserver.ssl.enabled-protocols=TLSv1.3\\n\", \"jvm_argv\": [\"-Djdk.tls.namedGroups=X25519MLKEM768\", \"-Djdk.tls.namedGroups=x25519\"]}",
+    "expected": "unknown",
+    "adversarial": true
+  },
+  {
+    "id": "java-spring-duplicate-bundle-role",
+    "kind": "java-spring-bundle",
+    "source": "{\"spring_kind\":\"java-yaml\",\"spring_kind\": \"java-properties\", \"spring_source\": \"server.ssl.enabled=true\\nserver.ssl.enabled-protocols=TLSv1.3\\n\", \"jvm_argv\": [\"-Djdk.tls.namedGroups=X25519MLKEM768\"]}",
+    "expected": "unknown",
+    "adversarial": true
+  }
+]

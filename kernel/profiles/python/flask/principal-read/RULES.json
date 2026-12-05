@@ -1,0 +1,142 @@
+[
+ {
+  "rule_id": "flask_principal_read",
+  "profile": "python-flask",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 3,
+  "input_kind": [
+   "flask.principal_read"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "flask.principal_read",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [
+    {
+     "field": {
+      "name": "doc"
+     },
+     "key_type": "string"
+    }
+   ],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "absence_reaches_read"
+        },
+        "value": "true"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "gap"
+        },
+        "value": ""
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "absence_reaches_read"
+        },
+        "value": "false"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "count"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "gap"
+        },
+        "value": ""
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "absence_reaches_read"
+        },
+        "value": "false"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "count"
+        },
+        "value": "0",
+        "op": "eq"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 4,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "route_form_unread"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "IDENT-6"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "flaska.principal_read",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

@@ -1,0 +1,463 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-FLASK-OPEN-SESSION",
+  "lean": {
+    "file": "grammar/FlaskOpenSession.lean",
+    "module": "grammar.FlaskOpenSession",
+    "namespace": "Assure.FlaskOpenSession",
+    "sha256": "afe440d64044c7af42f0d249b0a22155b91e36e85e1d5d72a52a97ea9ff27044",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "flask"
+  },
+  "surface": "flask.sessions.SecureCookieSessionInterface.open_session: what it returns and what leaves it otherwise: the early return when the app has no usable signing key, the cookie jar's answer for the configured cookie name, the age limit it computes from the configured session lifetime, what it does with the answer of the serializer's loads, and what it does with the answer of the session class, called with no argument or on the loaded value",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call open_session(app, request) on an instance of the class SecureCookieSessionInterface and of no subclass, whose own dictionary is empty, as calling the class with no argument leaves it, the class and its base SessionInterface being as the release's own lines made them, so that open_session, get_signing_serializer, salt, serializer, key_derivation, digest_method and session_class are what the lines of the class bind to those names and get_cookie_name is what the lines of the base bind to it, each object as those lines made it (so its session_class is SecureCookieSession), for an app that is an instance of the class Flask and of no subclass, whose config attribute is the mapping its constructor made, an instance of the release's Config class and of no subclass, and on which the two attributes that read the signing key and the session lifetime from that mapping resolve to the descriptor objects the release's own lines bind to those names, each as those lines made it, and whose config holds the signing key as None, a str of class exactly str or bytes of class exactly bytes, the fallback keys as None or a list of class exactly list whose members are each of class exactly str or exactly bytes, the cookie name as a str of class exactly str, and the session lifetime as an int of class exactly int or a datetime.timedelta, of class exactly datetime.timedelta, with no part below one second, so that the lifetime's whole seconds are an integer n with timedelta(seconds=n) inside the interpreter's range. Of the request the statement asks only that its cookies attribute gives an object whose get can be called on the cookie name; what that call answers, None or a str of class exactly str, what the loads of the serializer that get_signing_serializer returned does on a value and an age limit, and what the session class does when it is called are taken as given; the key list and the serializer that get_signing_serializer builds past its early return, and the cookie jar's lookup, are each taken to return. BadSignature is itsdangerous's class of that name, and the one handler of the try in open_session catches an instance of it, a subclass included, and nothing else. The names the cited lines read from their own modules and from the interpreter's builtins are bound as the release's own lines and the interpreter bind them, rebound by nobody, and the objects so bound are as those lines and the interpreter made them. Clauses 1 to 8 stand in the order the call runs them, and each of clauses 2 to 8 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When the signing key's truth value is false (None, the empty str or the empty bytes), get_signing_serializer returns None and open_session returns None, reading neither the cookie jar nor the lifetime."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise the cookie jar is asked once for the configured cookie name, request.cookies.get(name), and its answer, a str or None, is the cookie value that clause 3 tests."
+    },
+    {
+      "clause": "C3",
+      "text": "When that value is None or the empty str, the session class is called with no argument, and what it returns is the call's result while an exception it raises leaves open_session unchanged, the call standing outside the try."
+    },
+    {
+      "clause": "C4",
+      "text": "Otherwise the age limit is int(app.permanent_session_lifetime.total_seconds()), which for a lifetime in the statement's scope is the lifetime's whole seconds n, an int config value being read through timedelta(seconds=n) first."
+    },
+    {
+      "clause": "C5",
+      "text": "Then loads(value, max_age=limit) is called once inside the try, and an exception from it that is no instance of BadSignature leaves open_session unchanged."
+    },
+    {
+      "clause": "C6",
+      "text": "When loads returns a value, the session class is called once on that value inside the try, and what it returns is the call's result."
+    },
+    {
+      "clause": "C7",
+      "text": "When that call of the session class raises an exception that is no instance of BadSignature, the exception leaves open_session unchanged."
+    },
+    {
+      "clause": "C8",
+      "text": "When loads, or the session class called on the loaded value, raises an instance of BadSignature, a subclass included, the session class is called with no argument inside the handler, and what it returns is the call's result while an exception it raises leaves open_session."
+    }
+  ],
+  "releases": [
+    {
+      "release": "3.1.3",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/26/00/35d85dcce6c57fdc871f3867d465d780f302a175ea360f62533f12b27e2b/flask-3.1.3.tar.gz",
+        "sha256": "0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb",
+        "registry_digest": "sha256:0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "100-100"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "171-171"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "284-284"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "291-291"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "293-293"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "296-296"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "300-300"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "301-301"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "303-303"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "307-321"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "323-335"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "52-56"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "196-196"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "216-216"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "225-228"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "319-319"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "482-496"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/config.py",
+          "sha256": "3e2a85d033da9ba1d6d051f8087d61a574c17b7d0d4b38cf10ec2bcf56fa92dd",
+          "lines": "35-44"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/config.py",
+          "sha256": "3e2a85d033da9ba1d6d051f8087d61a574c17b7d0d4b38cf10ec2bcf56fa92dd",
+          "lines": "46-47"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/config.py",
+          "sha256": "3e2a85d033da9ba1d6d051f8087d61a574c17b7d0d4b38cf10ec2bcf56fa92dd",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/app.py",
+          "sha256": "93bb56f0b1d14a57548baccab0528aec0c5afd62f8ceed5edb03cdb6122cbbba",
+          "lines": "183-185"
+        },
+        {
+          "clause": "C0",
+          "file": "flask-3.1.3/src/flask/app.py",
+          "sha256": "93bb56f0b1d14a57548baccab0528aec0c5afd62f8ceed5edb03cdb6122cbbba",
+          "lines": "190-190"
+        },
+        {
+          "clause": "C1",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "303-305"
+        },
+        {
+          "clause": "C1",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "324-326"
+        },
+        {
+          "clause": "C1",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "216-216"
+        },
+        {
+          "clause": "C1",
+          "file": "flask-3.1.3/src/flask/config.py",
+          "sha256": "3e2a85d033da9ba1d6d051f8087d61a574c17b7d0d4b38cf10ec2bcf56fa92dd",
+          "lines": "35-44"
+        },
+        {
+          "clause": "C2",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "171-173"
+        },
+        {
+          "clause": "C2",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "327-327"
+        },
+        {
+          "clause": "C3",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "328-329"
+        },
+        {
+          "clause": "C3",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "57-80"
+        },
+        {
+          "clause": "C3",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "301-301"
+        },
+        {
+          "clause": "C4",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "330-330"
+        },
+        {
+          "clause": "C4",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "52-56"
+        },
+        {
+          "clause": "C4",
+          "file": "flask-3.1.3/src/flask/sansio/app.py",
+          "sha256": "c211944500e43748e6852e021ceec343de861a5652d2411390a9009284639785",
+          "lines": "225-228"
+        },
+        {
+          "clause": "C4",
+          "file": "flask-3.1.3/src/flask/config.py",
+          "sha256": "3e2a85d033da9ba1d6d051f8087d61a574c17b7d0d4b38cf10ec2bcf56fa92dd",
+          "lines": "35-44"
+        },
+        {
+          "clause": "C5",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C5",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "331-335"
+        },
+        {
+          "clause": "C6",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "332-333"
+        },
+        {
+          "clause": "C7",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C7",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "331-335"
+        },
+        {
+          "clause": "C8",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "10-10"
+        },
+        {
+          "clause": "C8",
+          "file": "flask-3.1.3/src/flask/sessions.py",
+          "sha256": "7b2c11aa6cad4e66275ff102efcf980462684dce570ff951a61406e4b6cdd5dd",
+          "lines": "331-335"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.FlaskOpenSession.OpensSession",
+    "function": "Assure.FlaskOpenSession.openSession",
+    "join": "Assure.FlaskOpenSession.openSession_iff",
+    "domain": "Assure.FlaskOpenSession.inDomain",
+    "asked": "Assure.FlaskOpenSession.openSessionAsked",
+    "asked_sound": "Assure.FlaskOpenSession.openSessionAsked_sound",
+    "asked_total": "Assure.FlaskOpenSession.openSessionAsked_total",
+    "entry": "Assure.FlaskOpenSession.openSessionRun",
+    "entry_sound": "Assure.FlaskOpenSession.openSessionRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The cookie jar, the parameter cookie (flask-3.1.3/src/flask/sessions.py line 327, the request's cookies attribute, a werkzeug structure parsed from the request's Cookie header): what request.cookies.get(name) returns for a request's Cookie header (duplicate names, quoted values, text outside ASCII, a header that does not parse).",
+      "work": "A node for werkzeug's cookie parsing at the werkzeug release the run records."
+    },
+    {
+      "what": "loads, the parameter loads (flask-3.1.3/src/flask/sessions.py line 332; the serializer that lines 307-321 build, with line 273 giving the payload serializer session_json_serializer, a TaggedJSONSerializer, lines 276-281 the digest function _lazy_sha1 and lines 284-301 the class attributes salt, digest_method, key_derivation, serializer and session_class): that it returns exactly for a value signed under one of the key list (the fallback keys first, the signing key last), under the salt cookie-session and the key derivation (key_derivation, hmac) and the digest (digest_method, _lazy_sha1) of lines 291-296, whose timestamp's age is within the limit, and whose payload the tagged JSON serializer (TaggedJSONSerializer) reads; which of its failures are instances of BadSignature (a payload that verifies and does not decode is expected to raise an exception of another class, which clause 5 lets leave); that its answer is a function of the value and the limit only within one call, the keys the serializer holds and the clock it reads being no part of the question, so that a recorded row is what one call answered at one instant.",
+      "work": "A node for itsdangerous's URLSafeTimedSerializer.loads, composed over the nodes M-ITSDANGEROUS-UNSIGN and M-ITSDANGEROUS-TIMED by a theorem that puts its function in this parameter's place."
+    },
+    {
+      "what": "The session class, the parameter build (flask-3.1.3/src/flask/sessions.py lines 329, 333 and 335, with the class SecureCookieSession at 57-80 and the attribute session_class at 301): that called with no argument it returns an empty session with modified False, and that called on a value other than None it returns a session holding the items dict makes of that value or raises the exception dict raises (a TypeError or a ValueError, neither an instance of BadSignature); called on None, which loads returns for a payload that is the JSON null, the constructor hands on what the call with no argument hands on (None is its parameter's default), so that call ends as the call with no argument ends, where dict on None raises.",
+      "work": "A node for werkzeug's CallbackDict constructor over the interpreter's dict constructor."
+    },
+    {
+      "what": "A session class that raises an instance of BadSignature on a loaded value, or that raises at all with no argument: the model carries these answers and their exits under clauses 3, 7 and 8; whether the release's own session class ever answers so is not stated here.",
+      "work": "The node for the session class's constructor, which would say whether it raises so."
+    },
+    {
+      "what": "The key list and the serializer's construction (flask-3.1.3/src/flask/sessions.py lines 307-321): taken to return for the keys in scope; a str or bytes inside the fallback list is one key, as line 310 extends the key list by the list's members; a fallback keys value outside clause 0's scope, neither None nor a list of class exactly list whose members are each of class exactly str or exactly bytes, has no input kind in the model, and one that is itself a str or bytes is spread by line 310 into one key for each character or one int for each byte; a key's effect is seen only through loads, and the fallback keys are no argument of the model's entry point.",
+      "work": "A node for get_signing_serializer with the serializer's constructor stated."
+    },
+    {
+      "what": "The run's text of a value: the model carries the text the run writes for the value loads returned and for the items of the session the session class returned, not the values.",
+      "work": "A model of the tagged JSON serializer's value domain and of the session's items."
+    },
+    {
+      "what": "The context an exception carries: an exception raised by the session class inside the handler at line 335 has the refused BadSignature as its context, and one raised at line 329 is raised in no handler of this call; the model has no field for it.",
+      "work": "A field on the outcome and cases."
+    },
+    {
+      "what": "A signing key of a type other than None, str or bytes, or of a subclass of str or bytes, whose truth test is its class's own: the model's key type, a list of naturals or none, cannot hold it; a type restriction.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A session lifetime that is None (line 330 raises AttributeError), a float, a timedelta with a part below one second (whose seconds int truncates toward zero), an int of class other than exactly int, a timedelta of a subclass (lines 53-54 of flask-3.1.3/src/flask/sansio/app.py, in _make_timedelta, test for it and return it as it is, and its total_seconds is its class's own), a value of any other type (a str raises TypeError at line 56 of that file), or an int whose timedelta is outside the interpreter's range (OverflowError at the same line): the model's input is the lifetime's whole seconds, an integer; a type restriction.",
+      "work": "An input kind for each with the interpreter's timedelta arithmetic stated, and cases."
+    },
+    {
+      "what": "A cookie name that is not a str of class exactly str, or a config without one of the four entries the call reads (a KeyError): the app's constructor puts every default in place, and the model's name type, a list of naturals, holds only a str's code points; a type restriction.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "A cookie jar whose lookup raises, at the request's cookies attribute or at its get: line 327 stands outside the try, so the exception would leave open_session, and the model's cookie parameter has no answer for it and no outcome; likewise a raise from line 324 (the serializer's construction, or a config entry that is not there) has no outcome.",
+      "work": "An answer and an outcome for each, with a reading of werkzeug's cookie parsing for whether it can raise."
+    },
+    {
+      "what": "An instance of a subclass of SecureCookieSessionInterface, or one whose own dictionary holds a name, or one made while the class or its base SessionInterface is not as the release's own lines made it (an attribute assigned on one of them, deleted from one of them, or changed in place, before or after the instance was made), other than by the run's recorders, which have their own item.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "An app of a subclass of Flask, an app whose config attribute was replaced or is of a subclass of the release's Config class, or one on which the attribute that reads the signing key or the one that reads the session lifetime does not resolve to the release's own descriptor object as the release's lines made it: clause 0 leaves each out, since a cited line then runs code that is not the release's.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "A cookie jar whose answer is neither None nor a str of class exactly str (an instance of a subclass of str, whose truth test is its class's own, or bytes): the model's cookie answer, a list of naturals or none, cannot hold it; a type restriction.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A process in which a name the cited lines read from their own module or from the interpreter's builtins (BadSignature, URLSafeTimedSerializer, timedelta, int and isinstance among them) was rebound, or in which the object so bound was changed in place: the model reads each as the release and the interpreter define it and has no parameter for it.",
+      "work": "A parameter for each, or a scope clause and cases."
+    },
+    {
+      "what": "What the release's own caller of open_session, RequestContext.push, and process_response do with the result: it puts the NullSession that make_null_session returns in the place of None (src/flask/ctx.py), and process_response skips saving a session for which is_null_session is true (src/flask/app.py); nothing here states either.",
+      "work": "A node for each."
+    },
+    {
+      "what": "save_session, should_set_cookie, get_expiration_time and the cookie attribute getters.",
+      "work": "A node for the saving side of the session interface."
+    },
+    {
+      "what": "The interpreter's own rules, which clauses 1, 3, 4 and 8 lean on and no cited line carries: the truth value of None, a str and bytes, timedelta(seconds=n).total_seconds() and int on it, and the order in which a try with one handler runs; the library's own metadata allows Python 3.9 and later (pyproject.toml line 22).",
+      "work": "A cited reading of that interpreter's source for these types; for another interpreter release, the run repeated on it."
+    },
+    {
+      "what": "That the run observes the cookie jar, loads and the session class by putting recording functions in their place after construction, no argument of the constructor or of the call carrying any of them, which changes nothing only if the library reads them where the run replaced them.",
+      "work": "Recording from the interpreter's own call events."
+    },
+    {
+      "what": "A signing key above 256 code points or bytes: the theorems hold at every length, and only its truth value is read; the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay with longer keys."
+    },
+    {
+      "what": "A signing key holding a number of 1114112 or above: no str and no bytes holds one, the model's list can, and the domain leaves it out; the bound is the code points' (a str), which takes in the byte values, since the model's key does not say whether it stands for a str or for bytes and only its truth value is read; the theorems hold for every list.",
+      "work": "None in the library, which has no such key; a key type that tells a str from bytes would bound a byte below 256."
+    },
+    {
+      "what": "A cookie name above 64 code points: the theorems hold at every length, and the name is only the cookie jar's question; the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay with longer names."
+    },
+    {
+      "what": "A cookie name holding a number of 1114112 or above: no str holds one, the model's list can, and the domain leaves it out; the theorems hold for every list.",
+      "work": "None in the library, which has no such name."
+    },
+    {
+      "what": "A session lifetime below minus 2 to the 40 or above 2 to the 40 seconds: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it lies inside the interpreter's timedelta range (whose largest count of whole seconds is 86399999999999 and whose least is minus 86399999913600) and inside the integers a float holds exactly, so that clause 4's limit is the lifetime itself.",
+      "work": "A run and a kernel replay up to the timedelta range, and an outcome for the OverflowError beyond it."
+    },
+    {
+      "what": "A call of one of the three parameters that changes the app's config, the instance or the request before a later line reads it: line 327 reads the request's cookies attribute first, then the cookie name (lines 171-173), then calls the jar's get; line 330 reads the lifetime after the jar has run; lines 332 to 335 call loads and the session class after both. The model's name and lifetime are the values at those reads, and it takes each parameter's call to change nothing a later line reads.",
+      "work": "A scope clause for such a call, or an outcome that carries what each later read gave, and cases."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

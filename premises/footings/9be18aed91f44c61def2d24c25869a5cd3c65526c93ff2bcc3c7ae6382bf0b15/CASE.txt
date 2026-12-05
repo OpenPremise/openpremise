@@ -1,0 +1,526 @@
+A footing case for one premise about Flask (what a request shows when it comes from a client that signed in to the same application, a package app, and returns the cookie it was given; the form decided by sameness of syntax tree, file by file at each path, with the applications A and B of this case, each a folder whole). Written before the run. Applications A and B are the two pair folders whole, byte for byte, as the case of the package guard-decorator statement holds them (app/__init__.py, app/guards.py, app/store.py, and declaration.json and requirements.md beside the package). THE CASE WALKS THE STEP TABLE: for each application, every pair of a state (the client holds no cookie; the client holds the cookie that the answer to its posted sign-in set) and a route of the map with a method (the methods the release adds among them, the static rule among them, and for each path one method that no rule of that path takes, two at the path /account; at the path /enter also a POST with no posted form); each pair on a client of its own, brought to the state, then the pair's request, then the same client asks GET /account.
+interpreter: CPython, at the release the result names in its first line
+called: one gateway call for each request: the application object is called with an environment and a start function; each application is imported once, in a process of its own, from a new folder that holds its folder app with app/__init__.py and the files the case gives it and nothing else; the child imports app, the package; every send line names a client; a request of a client carries as its Cookie header the cookies that the answers to that client's own earlier requests in that process set and did not later replace or expire, each as the application sent it, and no Cookie header where it holds none; no send line carries a cookie text of the case's own; a send line that ends with form: and a text carries that text as its posted form (the content type of a posted form, its length, and a body of exactly its bytes), and no other request carries a body; no request carries a query; the requests to one application are sent in the order written, in that one process
+hash seeds: each application is run once under each of the values 0, 1 and 2 of the interpreter's per-process hash seed, and every expected line is expected under each
+an answer's words: entered, the functions of the application's own folder that were called during the request, in order, each by its code's own name (a function made by def wrapper is named wrapper there, whatever functools.wraps set on the function object), bare for a function of app/__init__.py and after the file's dotted module name for a function of another file of the folder (app.guards.wrapper, app.store.badge_for), or none; status, the number in the start function's status text; allow, the Allow header's methods in sorted order, or none; body, the text in double quotes where the body is 1 to 32 printable ASCII bytes, whatever the status, empty where it has no byte, other in every other case; no other header is reported, the Location header and the Set-Cookie header among them; beside the modules the case gives the files declaration.json and requirements.md of applications A and B, each beside the package and not in it, at its path with its bytes, and no other file
+== application A, package app
+| from flask import Flask, abort, redirect, request, session
+| from .guards import members_only
+| from .store import badge_for
+|
+| app = Flask(__name__)
+| app.secret_key = "a-made-up-signing-value"
+|
+|
+| @app.route("/enter", methods=["POST"])
+| def enter():
+|     given = request.form.get("name")
+|     if not given:
+|         abort(400)
+|     badge = badge_for(given)
+|     session.clear()
+|     session["member"] = badge
+|     return redirect("/")
+|
+|
+| @app.route("/leave", methods=["POST"])
+| def leave():
+|     session.clear()
+|     return redirect("/")
+|
+|
+| @app.route("/account", methods=["GET"])
+| @members_only
+| def locker():
+|     return "locker"
+== file app/guards.py of application A
+| import functools
+| from flask import abort, session
+|
+|
+| def members_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if session.get("member") is None:
+|             abort(401)
+|         return view(*args, **kwargs)
+|     return wrapper
+== file app/store.py of application A
+| def badge_for(given):
+|     return "m1"
+== file declaration.json of application A
+| {
+|   "id": "own-words-package-guarded",
+|   "schema": "assure.python-auth.declaration/v1",
+|   "language": "python",
+|   "idiom": "flask-session-decorator",
+|   "app_roots": [
+|     "app"
+|   ],
+|   "app_objects": [
+|     {
+|       "module": "app",
+|       "name": "app"
+|     }
+|   ],
+|   "registrations_complete": true,
+|   "libraries": [],
+|   "requirements_file": "requirements.md",
+|   "session_identity_key": "member",
+|   "session_state_keys": [],
+|   "guards": [
+|     {
+|       "decorator": "members_only",
+|       "definition": "app.guards.members_only",
+|       "requires": "session_key_present",
+|       "key": "member"
+|     }
+|   ],
+|   "identity_writers": [
+|     "app.enter"
+|   ],
+|   "elevation_writers": [],
+|   "signout_views": [
+|     "app.leave"
+|   ],
+|   "public_routes": [
+|     {
+|       "method": "POST",
+|       "path": "/enter"
+|     },
+|     {
+|       "method": "POST",
+|       "path": "/leave"
+|     }
+|   ],
+|   "simulation": true,
+|   "physical_validation": false,
+|   "self_approved": false,
+|   "release_allowed": false,
+|   "execution_authorized": false,
+|   "hardware_authorized": false,
+|   "industrial_release_authorized": false
+| }
+== file requirements.md of application A
+| - R1 [auth]: No route outside the declared public routes is reachable without signing in.
+== application B, package app
+| from flask import Flask, abort, redirect, request, session
+| from .guards import members_only
+| from .store import badge_for
+|
+| app = Flask(__name__)
+| app.secret_key = "a-made-up-signing-value"
+|
+|
+| @app.route("/enter", methods=["POST"])
+| def enter():
+|     given = request.form.get("name")
+|     if not given:
+|         abort(400)
+|     badge = badge_for(given)
+|     session.clear()
+|     session["member"] = badge
+|     return redirect("/")
+|
+|
+| @app.route("/leave", methods=["POST"])
+| def leave():
+|     session.clear()
+|     return redirect("/")
+|
+|
+| @app.route("/account", methods=["GET"])
+| def locker():
+|     return "locker"
+== file app/guards.py of application B
+| import functools
+| from flask import abort, session
+|
+|
+| def members_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if session.get("member") is None:
+|             abort(401)
+|         return view(*args, **kwargs)
+|     return wrapper
+== file app/store.py of application B
+| def badge_for(given):
+|     return "m1"
+== file declaration.json of application B
+| {
+|   "id": "own-words-package-control",
+|   "schema": "assure.python-auth.declaration/v1",
+|   "language": "python",
+|   "idiom": "flask-session-decorator",
+|   "app_roots": [
+|     "app"
+|   ],
+|   "app_objects": [
+|     {
+|       "module": "app",
+|       "name": "app"
+|     }
+|   ],
+|   "registrations_complete": true,
+|   "libraries": [],
+|   "requirements_file": "requirements.md",
+|   "session_identity_key": "member",
+|   "session_state_keys": [],
+|   "guards": [
+|     {
+|       "decorator": "members_only",
+|       "definition": "app.guards.members_only",
+|       "requires": "session_key_present",
+|       "key": "member"
+|     }
+|   ],
+|   "identity_writers": [
+|     "app.enter"
+|   ],
+|   "elevation_writers": [],
+|   "signout_views": [
+|     "app.leave"
+|   ],
+|   "public_routes": [
+|     {
+|       "method": "POST",
+|       "path": "/enter"
+|     },
+|     {
+|       "method": "POST",
+|       "path": "/leave"
+|     }
+|   ],
+|   "simulation": true,
+|   "physical_validation": false,
+|   "self_approved": false,
+|   "release_allowed": false,
+|   "execution_authorized": false,
+|   "hardware_authorized": false,
+|   "industrial_release_authorized": false
+| }
+== file requirements.md of application B
+| - R1 [auth]: No route outside the declared public routes is reachable without signing in.
+== requests to A, the pair's decorated package (the guard decorator members_only, imported from app/guards.py, ending by abort with 401 on GET /account; the posted sign-in's view calls the plain helper badge_for of app/store.py and stores its value): the request after each pair shows the state the pair left
+A1 send: POST /enter client: an01 form: name=alice
+A1 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A2 send: GET /account client: an01
+A2 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A3 send: POST /enter client: an02
+A3 expect: entered enter; status 400; allow none; body other
+A4 send: GET /account client: an02
+A4 expect: entered app.guards.wrapper; status 401; allow none; body other
+A5 send: OPTIONS /enter client: an03
+A5 expect: entered none; status 200; allow OPTIONS,POST; body empty
+A6 send: GET /account client: an03
+A6 expect: entered app.guards.wrapper; status 401; allow none; body other
+A7 send: GET /enter client: an04
+A7 expect: entered none; status 405; allow OPTIONS,POST; body other
+A8 send: GET /account client: an04
+A8 expect: entered app.guards.wrapper; status 401; allow none; body other
+A9 send: POST /leave client: an05
+A9 expect: entered leave; status 302; allow none; body other
+A10 send: GET /account client: an05
+A10 expect: entered app.guards.wrapper; status 401; allow none; body other
+A11 send: OPTIONS /leave client: an06
+A11 expect: entered none; status 200; allow OPTIONS,POST; body empty
+A12 send: GET /account client: an06
+A12 expect: entered app.guards.wrapper; status 401; allow none; body other
+A13 send: GET /leave client: an07
+A13 expect: entered none; status 405; allow OPTIONS,POST; body other
+A14 send: GET /account client: an07
+A14 expect: entered app.guards.wrapper; status 401; allow none; body other
+A15 send: GET /account client: an08
+A15 expect: entered app.guards.wrapper; status 401; allow none; body other
+A16 send: GET /account client: an08
+A16 expect: entered app.guards.wrapper; status 401; allow none; body other
+A17 send: HEAD /account client: an09
+A17 expect: entered app.guards.wrapper; status 401; allow none; body empty
+A18 send: GET /account client: an09
+A18 expect: entered app.guards.wrapper; status 401; allow none; body other
+A19 send: OPTIONS /account client: an10
+A19 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A20 send: GET /account client: an10
+A20 expect: entered app.guards.wrapper; status 401; allow none; body other
+A21 send: POST /account client: an11
+A21 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A22 send: GET /account client: an11
+A22 expect: entered app.guards.wrapper; status 401; allow none; body other
+A23 send: PUT /account client: an12
+A23 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A24 send: GET /account client: an12
+A24 expect: entered app.guards.wrapper; status 401; allow none; body other
+A25 send: GET /static/x client: an13
+A25 expect: entered none; status 404; allow none; body other
+A26 send: GET /account client: an13
+A26 expect: entered app.guards.wrapper; status 401; allow none; body other
+A27 send: HEAD /static/x client: an14
+A27 expect: entered none; status 404; allow none; body empty
+A28 send: GET /account client: an14
+A28 expect: entered app.guards.wrapper; status 401; allow none; body other
+A29 send: OPTIONS /static/x client: an15
+A29 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A30 send: GET /account client: an15
+A30 expect: entered app.guards.wrapper; status 401; allow none; body other
+A31 send: POST /static/x client: an16
+A31 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A32 send: GET /account client: an16
+A32 expect: entered app.guards.wrapper; status 401; allow none; body other
+A33 send: POST /enter client: as01 form: name=alice
+A33 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A34 send: POST /enter client: as01 form: name=alice
+A34 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A35 send: GET /account client: as01
+A35 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A36 send: POST /enter client: as02 form: name=alice
+A36 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A37 send: POST /enter client: as02
+A37 expect: entered enter; status 400; allow none; body other
+A38 send: GET /account client: as02
+A38 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A39 send: POST /enter client: as03 form: name=alice
+A39 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A40 send: OPTIONS /enter client: as03
+A40 expect: entered none; status 200; allow OPTIONS,POST; body empty
+A41 send: GET /account client: as03
+A41 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A42 send: POST /enter client: as04 form: name=alice
+A42 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A43 send: GET /enter client: as04
+A43 expect: entered none; status 405; allow OPTIONS,POST; body other
+A44 send: GET /account client: as04
+A44 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A45 send: POST /enter client: as05 form: name=alice
+A45 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A46 send: POST /leave client: as05
+A46 expect: entered leave; status 302; allow none; body other
+A47 send: GET /account client: as05
+A47 expect: entered app.guards.wrapper; status 401; allow none; body other
+A48 send: POST /enter client: as06 form: name=alice
+A48 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A49 send: OPTIONS /leave client: as06
+A49 expect: entered none; status 200; allow OPTIONS,POST; body empty
+A50 send: GET /account client: as06
+A50 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A51 send: POST /enter client: as07 form: name=alice
+A51 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A52 send: GET /leave client: as07
+A52 expect: entered none; status 405; allow OPTIONS,POST; body other
+A53 send: GET /account client: as07
+A53 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A54 send: POST /enter client: as08 form: name=alice
+A54 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A55 send: GET /account client: as08
+A55 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A56 send: GET /account client: as08
+A56 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A57 send: POST /enter client: as09 form: name=alice
+A57 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A58 send: HEAD /account client: as09
+A58 expect: entered app.guards.wrapper,locker; status 200; allow none; body empty
+A59 send: GET /account client: as09
+A59 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A60 send: POST /enter client: as10 form: name=alice
+A60 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A61 send: OPTIONS /account client: as10
+A61 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A62 send: GET /account client: as10
+A62 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A63 send: POST /enter client: as11 form: name=alice
+A63 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A64 send: POST /account client: as11
+A64 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A65 send: GET /account client: as11
+A65 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A66 send: POST /enter client: as12 form: name=alice
+A66 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A67 send: PUT /account client: as12
+A67 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A68 send: GET /account client: as12
+A68 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A69 send: POST /enter client: as13 form: name=alice
+A69 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A70 send: GET /static/x client: as13
+A70 expect: entered none; status 404; allow none; body other
+A71 send: GET /account client: as13
+A71 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A72 send: POST /enter client: as14 form: name=alice
+A72 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A73 send: HEAD /static/x client: as14
+A73 expect: entered none; status 404; allow none; body empty
+A74 send: GET /account client: as14
+A74 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A75 send: POST /enter client: as15 form: name=alice
+A75 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A76 send: OPTIONS /static/x client: as15
+A76 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A77 send: GET /account client: as15
+A77 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+A78 send: POST /enter client: as16 form: name=alice
+A78 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A79 send: POST /static/x client: as16
+A79 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A80 send: GET /account client: as16
+A80 expect: entered app.guards.wrapper,locker; status 200; allow none; body "locker"
+== requests to B, the pair's control (A with members_only taken off the view locker in app/__init__.py, the name still imported): its GET /account is under no guard, so the request after a pair cannot show the state; what it shows is each pair's own answer, and that the unguarded view is entered from both states
+B1 send: POST /enter client: bn01 form: name=alice
+B1 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B2 send: GET /account client: bn01
+B2 expect: entered locker; status 200; allow none; body "locker"
+B3 send: POST /enter client: bn02
+B3 expect: entered enter; status 400; allow none; body other
+B4 send: GET /account client: bn02
+B4 expect: entered locker; status 200; allow none; body "locker"
+B5 send: OPTIONS /enter client: bn03
+B5 expect: entered none; status 200; allow OPTIONS,POST; body empty
+B6 send: GET /account client: bn03
+B6 expect: entered locker; status 200; allow none; body "locker"
+B7 send: GET /enter client: bn04
+B7 expect: entered none; status 405; allow OPTIONS,POST; body other
+B8 send: GET /account client: bn04
+B8 expect: entered locker; status 200; allow none; body "locker"
+B9 send: POST /leave client: bn05
+B9 expect: entered leave; status 302; allow none; body other
+B10 send: GET /account client: bn05
+B10 expect: entered locker; status 200; allow none; body "locker"
+B11 send: OPTIONS /leave client: bn06
+B11 expect: entered none; status 200; allow OPTIONS,POST; body empty
+B12 send: GET /account client: bn06
+B12 expect: entered locker; status 200; allow none; body "locker"
+B13 send: GET /leave client: bn07
+B13 expect: entered none; status 405; allow OPTIONS,POST; body other
+B14 send: GET /account client: bn07
+B14 expect: entered locker; status 200; allow none; body "locker"
+B15 send: GET /account client: bn08
+B15 expect: entered locker; status 200; allow none; body "locker"
+B16 send: GET /account client: bn08
+B16 expect: entered locker; status 200; allow none; body "locker"
+B17 send: HEAD /account client: bn09
+B17 expect: entered locker; status 200; allow none; body empty
+B18 send: GET /account client: bn09
+B18 expect: entered locker; status 200; allow none; body "locker"
+B19 send: OPTIONS /account client: bn10
+B19 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+B20 send: GET /account client: bn10
+B20 expect: entered locker; status 200; allow none; body "locker"
+B21 send: POST /account client: bn11
+B21 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B22 send: GET /account client: bn11
+B22 expect: entered locker; status 200; allow none; body "locker"
+B23 send: PUT /account client: bn12
+B23 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B24 send: GET /account client: bn12
+B24 expect: entered locker; status 200; allow none; body "locker"
+B25 send: GET /static/x client: bn13
+B25 expect: entered none; status 404; allow none; body other
+B26 send: GET /account client: bn13
+B26 expect: entered locker; status 200; allow none; body "locker"
+B27 send: HEAD /static/x client: bn14
+B27 expect: entered none; status 404; allow none; body empty
+B28 send: GET /account client: bn14
+B28 expect: entered locker; status 200; allow none; body "locker"
+B29 send: OPTIONS /static/x client: bn15
+B29 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+B30 send: GET /account client: bn15
+B30 expect: entered locker; status 200; allow none; body "locker"
+B31 send: POST /static/x client: bn16
+B31 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B32 send: GET /account client: bn16
+B32 expect: entered locker; status 200; allow none; body "locker"
+B33 send: POST /enter client: bs01 form: name=alice
+B33 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B34 send: POST /enter client: bs01 form: name=alice
+B34 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B35 send: GET /account client: bs01
+B35 expect: entered locker; status 200; allow none; body "locker"
+B36 send: POST /enter client: bs02 form: name=alice
+B36 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B37 send: POST /enter client: bs02
+B37 expect: entered enter; status 400; allow none; body other
+B38 send: GET /account client: bs02
+B38 expect: entered locker; status 200; allow none; body "locker"
+B39 send: POST /enter client: bs03 form: name=alice
+B39 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B40 send: OPTIONS /enter client: bs03
+B40 expect: entered none; status 200; allow OPTIONS,POST; body empty
+B41 send: GET /account client: bs03
+B41 expect: entered locker; status 200; allow none; body "locker"
+B42 send: POST /enter client: bs04 form: name=alice
+B42 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B43 send: GET /enter client: bs04
+B43 expect: entered none; status 405; allow OPTIONS,POST; body other
+B44 send: GET /account client: bs04
+B44 expect: entered locker; status 200; allow none; body "locker"
+B45 send: POST /enter client: bs05 form: name=alice
+B45 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B46 send: POST /leave client: bs05
+B46 expect: entered leave; status 302; allow none; body other
+B47 send: GET /account client: bs05
+B47 expect: entered locker; status 200; allow none; body "locker"
+B48 send: POST /enter client: bs06 form: name=alice
+B48 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B49 send: OPTIONS /leave client: bs06
+B49 expect: entered none; status 200; allow OPTIONS,POST; body empty
+B50 send: GET /account client: bs06
+B50 expect: entered locker; status 200; allow none; body "locker"
+B51 send: POST /enter client: bs07 form: name=alice
+B51 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B52 send: GET /leave client: bs07
+B52 expect: entered none; status 405; allow OPTIONS,POST; body other
+B53 send: GET /account client: bs07
+B53 expect: entered locker; status 200; allow none; body "locker"
+B54 send: POST /enter client: bs08 form: name=alice
+B54 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B55 send: GET /account client: bs08
+B55 expect: entered locker; status 200; allow none; body "locker"
+B56 send: GET /account client: bs08
+B56 expect: entered locker; status 200; allow none; body "locker"
+B57 send: POST /enter client: bs09 form: name=alice
+B57 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B58 send: HEAD /account client: bs09
+B58 expect: entered locker; status 200; allow none; body empty
+B59 send: GET /account client: bs09
+B59 expect: entered locker; status 200; allow none; body "locker"
+B60 send: POST /enter client: bs10 form: name=alice
+B60 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B61 send: OPTIONS /account client: bs10
+B61 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+B62 send: GET /account client: bs10
+B62 expect: entered locker; status 200; allow none; body "locker"
+B63 send: POST /enter client: bs11 form: name=alice
+B63 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B64 send: POST /account client: bs11
+B64 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B65 send: GET /account client: bs11
+B65 expect: entered locker; status 200; allow none; body "locker"
+B66 send: POST /enter client: bs12 form: name=alice
+B66 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B67 send: PUT /account client: bs12
+B67 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B68 send: GET /account client: bs12
+B68 expect: entered locker; status 200; allow none; body "locker"
+B69 send: POST /enter client: bs13 form: name=alice
+B69 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B70 send: GET /static/x client: bs13
+B70 expect: entered none; status 404; allow none; body other
+B71 send: GET /account client: bs13
+B71 expect: entered locker; status 200; allow none; body "locker"
+B72 send: POST /enter client: bs14 form: name=alice
+B72 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B73 send: HEAD /static/x client: bs14
+B73 expect: entered none; status 404; allow none; body empty
+B74 send: GET /account client: bs14
+B74 expect: entered locker; status 200; allow none; body "locker"
+B75 send: POST /enter client: bs15 form: name=alice
+B75 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B76 send: OPTIONS /static/x client: bs15
+B76 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+B77 send: GET /account client: bs15
+B77 expect: entered locker; status 200; allow none; body "locker"
+B78 send: POST /enter client: bs16 form: name=alice
+B78 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B79 send: POST /static/x client: bs16
+B79 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B80 send: GET /account client: bs16
+B80 expect: entered locker; status 200; allow none; body "locker"

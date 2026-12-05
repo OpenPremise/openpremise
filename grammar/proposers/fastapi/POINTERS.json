@@ -1,0 +1,89 @@
+{
+  "schema": "assure-core.proposer.pointers/v1",
+  "stack": "python/fastapi",
+  "old_core": {
+    "path": "assure/checkers/identity/proposal/python_fastapi.py",
+    "commit": "668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "sha256": "59a5c38dbe73f3b2754af73647b207de877af4d06520f72094b993819159ee54"
+  },
+  "rules": [
+    {
+      "id": "build-section-pointers",
+      "rule": "A pointer into a declaration section is built by joining the raw section name, the list index and the field name with `/`; nothing is escaped on construction.",
+      "join": "/",
+      "escaped": false,
+      "template": "/{section}/{i}/{k}",
+      "fstring": true,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2469-2478 at 668d7a3e"
+    },
+    {
+      "id": "build-leaf-pointers",
+      "rule": "A leaf pointer is the parent pointer joined to the raw dict key or list index with `/`; nothing is escaped on construction.",
+      "join": "/",
+      "escaped": false,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2452-2462 at 668d7a3e"
+    },
+    {
+      "id": "decode",
+      "rule": "To decode a pointer, split it on `/`, drop the first token, then replace `~1` with `/` in each token, then `~0` with `~`, in that order.",
+      "split_on": "/",
+      "drop_first_token": true,
+      "decode_order": [
+        "~1 -> /",
+        "~0 -> ~"
+      ],
+      "borrowed_from": "python_flask.py `_tokens`",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3342-3343 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:2435 at 668d7a3e"
+    },
+    {
+      "id": "resolve-absent",
+      "rule": "FastAPI has no `_resolves`; it keeps the leaf pointers `_leaves` yields for the declaration (a dict key joins by name, a list item by its index) and selects by `_under`.",
+      "has_resolves": false,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2452-2462 at 668d7a3e"
+    },
+    {
+      "id": "under",
+      "rule": "`_under(ptr, leaves)` returns the sorted leaves that equal `ptr` or start with `ptr` followed by `/`.",
+      "order": "sorted",
+      "match": [
+        "equal to ptr",
+        "starts with ptr + \"/\""
+      ],
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2465-2466 at 668d7a3e"
+    },
+    {
+      "id": "source-value",
+      "rule": "A source value is the module's path and line as `path:line`, or the word `unread`.",
+      "forms": [
+        "path:line",
+        "unread"
+      ],
+      "template": "{mod.rel}:{line}",
+      "fstring": true,
+      "borrowed_from": "python_flask.py `_at`",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:297-298 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:114 at 668d7a3e"
+    },
+    {
+      "id": "final-filter-sources",
+      "rule": "After drafting, sources keep only the keys that are leaf pointers of the declaration, and every leaf with no source is filled with `unread`.",
+      "keeps": "leaf pointers only",
+      "fill": "unread",
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2540-2543 at 668d7a3e"
+    },
+    {
+      "id": "final-filter-confirm",
+      "rule": "Confirm entries are expanded to every leaf under each entry with `_under`, de-duplicated in first-seen order.",
+      "dedupe": "first-seen order",
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2544 at 668d7a3e"
+    },
+    {
+      "id": "final-filter-after-repair",
+      "rule": "After repair, leaves are recomputed, sources keep only surviving leaf keys, and confirm keeps only entries that are surviving leaves; nothing is filled again.",
+      "keeps": "surviving leaf pointers only",
+      "fill": null,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2546-2548 at 668d7a3e"
+    }
+  ]
+}

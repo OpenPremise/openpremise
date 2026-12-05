@@ -1,0 +1,197 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing getattribute-return-is-the-value ==
+CALL A.__getattribute__(True, 'x')
+RETURNED True
+CALL A.__getattribute__(True, 'absent')
+RETURNED True
+== end of listing ==
+== expected getattribute-return-is-the-value ==
+stood | CALL A.__getattribute__(True, 'x')
+stood | RETURNED True
+stood | CALL A.__getattribute__(True, 'absent')
+stood | RETURNED True
+== end of expected ==
+== listing getattribute-hook-reads-own-mapping ==
+CALL A.__getattribute__('x')
+RETURNED 11
+CALL A.__getattribute__('y')
+RAISED AttributeError
+== end of listing ==
+== expected getattribute-hook-reads-own-mapping ==
+stood | CALL A.__getattribute__('x')
+stood | RETURNED 11
+stood | CALL A.__getattribute__('y')
+stood | RAISED AttributeError
+== end of expected ==
+== listing both-hooks-first-raises-attributeerror ==
+CALL A.__getattribute__(True, 'x')
+CALL A.__getattr__(True, 'x')
+RETURNED 'from getattr x'
+CALL A.__getattribute__(True, 'nowhere')
+CALL A.__getattr__(True, 'nowhere')
+RETURNED 'from getattr nowhere'
+== end of listing ==
+== expected both-hooks-first-raises-attributeerror ==
+stood | CALL A.__getattribute__(True, 'x')
+stood | CALL A.__getattr__(True, 'x')
+stood | RETURNED 'from getattr x'
+stood | CALL A.__getattribute__(True, 'nowhere')
+stood | CALL A.__getattr__(True, 'nowhere')
+stood | RETURNED 'from getattr nowhere'
+== end of expected ==
+== listing both-hooks-first-returns ==
+CALL A.__getattribute__('good')
+RETURNED 7
+== end of listing ==
+== expected both-hooks-first-returns ==
+stood | CALL A.__getattribute__('good')
+stood | RETURNED 7
+== end of expected ==
+== listing getattr-in-base-two-above-after-getattribute-raises ==
+CALL Leaf.__getattribute__(True, 'x')
+RETURNED 5
+CALL Leaf.__getattribute__(True, 'kind')
+CALL Base.__getattr__(True, 'kind')
+RETURNED ('base', 'kind')
+== end of listing ==
+== expected getattr-in-base-two-above-after-getattribute-raises ==
+stood | CALL Leaf.__getattribute__(True, 'x')
+stood | RETURNED 5
+stood | CALL Leaf.__getattribute__(True, 'kind')
+stood | CALL Base.__getattr__(True, 'kind')
+stood | RETURNED ('base', 'kind')
+== end of expected ==
+== listing getattr-only-absent-name ==
+CALL A.__getattr__(True, 'missing')
+RETURNED 'missingmissing'
+CALL A.__getattr__(True, 'other')
+RETURNED 'otherother'
+== end of listing ==
+== expected getattr-only-absent-name ==
+stood | CALL A.__getattr__(True, 'missing')
+stood | RETURNED 'missingmissing'
+stood | CALL A.__getattr__(True, 'other')
+stood | RETURNED 'otherother'
+== end of expected ==
+== listing getattr-only-in-base-two-above ==
+CALL Base.__getattr__('opt')
+RETURNED None
+CALL Base.__getattr__('gone')
+RAISED AttributeError
+== end of listing ==
+== expected getattr-only-in-base-two-above ==
+stood | CALL Base.__getattr__('opt')
+stood | RETURNED None
+stood | CALL Base.__getattr__('gone')
+stood | RAISED AttributeError
+== end of expected ==
+== listing neither-hook-held-object-and-absent-name ==
+RETURNED True
+RETURNED 3
+RAISED AttributeError
+== end of listing ==
+== expected neither-hook-held-object-and-absent-name ==
+stood | RETURNED True
+stood | RETURNED 3
+stood | RAISED AttributeError
+== end of expected ==
+== listing neither-hook-property-getter-in-base-two-above ==
+CALL Base.size getter(True)
+RETURNED 42
+CALL Base.size getter(True)
+RETURNED 42
+== end of listing ==
+== expected neither-hook-property-getter-in-base-two-above ==
+stood | CALL Base.size getter(True)
+stood | RETURNED 42
+stood | CALL Base.size getter(True)
+stood | RETURNED 42
+== end of expected ==
+== listing hasattr-with-getattribute-makes-one-load ==
+CALL A.__getattribute__('x')
+RETURNED True
+CALL A.__getattribute__('y')
+RETURNED False
+== end of listing ==
+== expected hasattr-with-getattribute-makes-one-load ==
+stood | CALL A.__getattribute__('x')
+stood | RETURNED True
+stood | CALL A.__getattribute__('y')
+stood | RETURNED False
+== end of expected ==
+== listing hasattr-with-getattr-only ==
+CALL A.__getattr__('opt')
+RETURNED True
+CALL A.__getattr__('gone')
+RETURNED False
+== end of listing ==
+== expected hasattr-with-getattr-only ==
+stood | CALL A.__getattr__('opt')
+stood | RETURNED True
+stood | CALL A.__getattr__('gone')
+stood | RETURNED False
+== end of expected ==
+== listing hasattr-neither-hook-held-property-absent ==
+RETURNED True
+CALL A.ready getter()
+RETURNED True
+CALL A.broken getter()
+RETURNED False
+RETURNED False
+== end of listing ==
+== expected hasattr-neither-hook-held-property-absent ==
+stood | RETURNED True
+stood | CALL A.ready getter()
+stood | RETURNED True
+stood | CALL A.broken getter()
+stood | RETURNED False
+stood | RETURNED False
+== end of expected ==
+== listing try-except-takes-attributeerror-of-a-load ==
+CALL except suite of read_plain()
+RETURNED 'taken'
+CALL Hooked.__getattribute__('x')
+CALL except suite of read_hooked(True)
+RETURNED 'taken'
+== end of listing ==
+== expected try-except-takes-attributeerror-of-a-load ==
+stood | CALL except suite of read_plain()
+stood | RETURNED 'taken'
+stood | CALL Hooked.__getattribute__('x')
+stood | CALL except suite of read_hooked(True)
+stood | RETURNED 'taken'
+== end of expected ==
+== listing store-through-property-setter ==
+CALL A.size setter(True, True)
+RETURNED ['other']
+== end of listing ==
+== expected store-through-property-setter ==
+stood | CALL A.size setter(True, True)
+stood | RETURNED ['other']
+== end of expected ==
+== listing store-setter-in-base-two-above ==
+CALL Base.size setter(12)
+RETURNED ['kept', 'name']
+CALL Base.size getter()
+RETURNED 12
+== end of listing ==
+== expected store-setter-in-base-two-above ==
+stood | CALL Base.size setter(12)
+stood | RETURNED ['kept', 'name']
+stood | CALL Base.size getter()
+stood | RETURNED 12
+== end of expected ==
+== listing getattribute-in-base-two-above ==
+CALL Base.__getattribute__('x')
+RETURNED 'X'
+CALL Base.__getattribute__('level')
+RETURNED 'LEVEL'
+== end of listing ==
+== expected getattribute-in-base-two-above ==
+stood | CALL Base.__getattribute__('x')
+stood | RETURNED 'X'
+stood | CALL Base.__getattribute__('level')
+stood | RETURNED 'LEVEL'
+== end of expected ==
+cases 16 expected 65 as_expected 65 lines_more 0

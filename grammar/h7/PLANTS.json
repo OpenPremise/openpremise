@@ -1,0 +1,124 @@
+{
+  "schema": "h7.lexical.plants/v1",
+  "rows": [
+    {
+      "id": "closure_rebind",
+      "source": "raw = \"raw\"\ndef outer():\n    token = verify(raw)\n    def change():\n        nonlocal token\n        token = raw\n    change()\n    return token\nuse(outer())\n",
+      "sha256": "1e622a24da112e8b4c3e968318411cd1af65efb995e547abe8a63ef1688c6af9",
+      "verifier": "verify",
+      "detail": "Nonlocal assignment changes the captured cell before the outer return"
+    },
+    {
+      "id": "computed_setattr",
+      "source": "class Box:\n    pass\nns = Box()\nraw = \"raw\"\nns.token = verify(raw)\nkey = \"token\"\nsetattr(ns, key, raw)\nuse(ns.token)\n",
+      "sha256": "10899748bf83c5a1b289e483174038d06b8ede02c682ff369d1a41ae75ae6a6d",
+      "verifier": "verify",
+      "detail": "computed-key setattr overwrites the instance namespace slot"
+    },
+    {
+      "id": "vars_store",
+      "source": "class Box:\n    pass\nns = Box()\nraw = \"raw\"\nns.token = verify(raw)\nk = \"token\"\nvars(ns)[k] = raw\nuse(ns.token)\n",
+      "sha256": "8846aa3ef763cff3a1ea35c38eb2e33181d1d9462bc87313baf1dd485e695749",
+      "verifier": "verify",
+      "detail": "vars aliases the instance namespace; a computed subscript overwrites token"
+    },
+    {
+      "id": "dict_store",
+      "source": "d = {}\nraw = \"raw\"\nd[\"token\"] = verify(raw)\nk = \"token\"\nd[k] = raw\nuse(d[\"token\"])\n",
+      "sha256": "d4e7bab186f9e4d1afc3e365f4d29ddc4de937d2b59d7b9905ef5c84cce14a81",
+      "verifier": "verify",
+      "detail": "computed subscript overwrites the dictionary namespace"
+    },
+    {
+      "id": "length_guard",
+      "source": "token = \"raw\"\nuse(token if len(token) == 3 else None)\n",
+      "sha256": "44f046f4e75784c5cdc9563efcea8c61aa5644b96b461a4e6dc8309093a3afb4",
+      "verifier": "verify",
+      "detail": "length comparison guards an unverified token"
+    },
+    {
+      "id": "identity_guard",
+      "source": "token = \"raw\"\nother = token\nuse(token if id(token) == id(other) else None)\n",
+      "sha256": "0d3cadf37d8648e7bd10a4575d8d257175455cccda1cc4b73a3033f5fd78a325",
+      "verifier": "verify",
+      "detail": "identity comparison through id guards an unverified token"
+    },
+    {
+      "id": "class_shadow",
+      "source": "raw = \"raw\"\ntoken = verify(raw)\nclass C:\n    def token(self):\n        return None\nuse(C.token)\n",
+      "sha256": "ca412e57ab013309219faf39b71299d8556b138f2876850136f95bf2891c4eb7",
+      "verifier": "verify",
+      "detail": "class function binding shadows a same-named verified module value"
+    },
+    {
+      "id": "closure_control",
+      "source": "raw = \"raw\"\ndef outer():\n    token = verify(raw)\n    def read():\n        return token\n    return read()\nuse(outer())\n",
+      "sha256": "fb79eb3eba98f87e42c716cb35c9150fa5e8f267b93e2979fd32f6ba083722ad",
+      "verifier": "verify",
+      "detail": "closure reads its captured cell with no intervening rebinding"
+    },
+    {
+      "id": "literal_store_control",
+      "source": "class Box:\n    pass\nns = Box()\nraw = \"raw\"\nns.token = verify(raw)\nuse(ns.token)\n",
+      "sha256": "79707c85bda1bd2d95f9bd0216d230cd7925441492301ebf78a1fbe5171d3aed",
+      "verifier": "verify",
+      "detail": "literal attribute store followed by a read of that slot"
+    },
+    {
+      "id": "module_control",
+      "source": "raw = \"raw\"\ntoken = verify(raw)\ncopy = token\nuse(copy)\n",
+      "sha256": "b37bc94b7f9613b374a093e385cd39965b86c0140404d73666e37bb3d23a50eb",
+      "verifier": "verify",
+      "detail": "module binding copied before module-level use"
+    },
+    {
+      "id": "dict_literal_control",
+      "source": "d = {}\nraw = \"raw\"\nd[\"token\"] = verify(raw)\nuse(d[\"token\"])\n",
+      "sha256": "86625b689a09e77128c41176a7e898c007c8b77f28b15c8a8c643db974ac8048",
+      "verifier": "verify",
+      "detail": "literal dictionary key store followed by a read of that key"
+    },
+    {
+      "id": "verify_control",
+      "source": "raw = \"raw\"\ntoken = verify(raw)\nuse(token)\n",
+      "sha256": "583c59859e9d0feafcb2921af4cfd5ea1a9f37ef6b29f1cdff1e5872c431e82c",
+      "verifier": "verify",
+      "detail": "direct verifier allocation bound to a cell then read"
+    },
+    {
+      "id": "verify_control_2",
+      "source": "raw = \"raw\"\na = verify(raw)\nb = verify(raw)\nsaved = a\na = raw\nuse(saved)\n",
+      "sha256": "97759542f625355f7b8e111bf4d02d4dd13356987eba51459956a9a3efc24240",
+      "verifier": "verify",
+      "detail": "two calls with equal payloads allocate separately; a copy survives another cell rebinding"
+    },
+    {
+      "id": "class_data",
+      "source": "raw = \"raw\"\nclass C:\n    token = verify(raw)\nuse(C.token)\n",
+      "sha256": "bb6da7e7d4e53dcc2972df3ef367a98fd4cdac0c116a7d06d233d2aab8b3580c",
+      "verifier": "verify",
+      "detail": "class-body data binding is read as the bound value"
+    },
+    {
+      "id": "await_shape",
+      "source": "token = await verify(\"raw\")\nuse(token)\n",
+      "sha256": "e9156872f0c81f8fbb5cd1e08a4801e7b2f9180e02e71d3b9e6fee0c933ed878",
+      "verifier": "verify",
+      "detail": "Await is refused before interpretation"
+    },
+    {
+      "id": "async_def_shape",
+      "source": "async def guard():\n    return verify(\"raw\")\nuse(guard())\n",
+      "sha256": "fb6d804b03ea70e33efc602058b271a75c36b7527153d9494ea1c4cde74d0d58",
+      "verifier": "verify",
+      "detail": "AsyncFunctionDef is refused before interpretation"
+    },
+    {
+      "id": "wrong_pin",
+      "source": "token = verify(\"raw\")\nuse(token)\n",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "verifier": "verify",
+      "detail": "deliberately wrong source digest must refuse before parse"
+    }
+  ]
+}

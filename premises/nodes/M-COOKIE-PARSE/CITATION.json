@@ -1,0 +1,393 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-COOKIE-PARSE",
+  "lean": {
+    "file": "grammar/CookieParse.lean",
+    "module": "grammar.CookieParse",
+    "namespace": "Assure.CookieParse",
+    "sha256": "b7b9188e76d7330e3ec15aadacafd18db757252060f8efaa4c568ae4d35fe5a2",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "npm",
+    "package": "cookie"
+  },
+  "surface": "cookie's parse(str, opt), the module's export: what it returns and what it throws for a header string and an option, from the test of the header's kind, the short header and the choice of decoder, through the search for each pair's = and ;, the step back over a part with no =, the trimming of the name and the value, the first assignment of a name and the skipping of every later one, the removal of one pair of double quotes, what it does with the decoder's answer and with its throw, and the name __proto__, to the end of the loop",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call parse(str, opt) of the function the module's own lines define under that name and export, as the module is loaded with nothing on the module path but its own file, in a process in which, from the loading of the module to the end of the call, the names the cited lines read from the module and from the language's built-in names, decodeURIComponent apart, are bound as the release's own lines and the language bind them, and the objects so bound, Object.prototype, String.prototype, Function.prototype and the function the module holds as __hasOwnProperty among them, are as those lines and the language made them. Strings are JavaScript strings, taken as their UTF-16 code units, and every position is a code-unit index from 0. str is a string, or a value of any other kind, one whose typeof is not 'string', a String wrapper object among them. opt is left out or is another falsy value, of which nothing is read, or is a truthy value whose member decode, read once, is falsy, or is an object whose own data member decode is a function that, called with one string, returns a string or throws. The decoder asked on a value is one call: the call the module's tryDecode makes of the caller's decode function with that value, or the call the module's own decode makes, with that value, of what the global name decodeURIComponent holds when it is called; what that call returns or throws is taken as given. The decoder gives one value one answer at each of its calls in a call of parse. The returned object is read by its own properties, each a key with its value, listed with the keys ascending by code units, a proper prefix first. Clauses 1 and 2 stand first, in the order the call runs them, and clause 3 says which decoder clause 10 asks; clauses 4 to 12 describe one iteration of the loop, from a start position that is 0 in the first iteration, in the order the iteration runs them; each clause speaks only of a call and an iteration that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When str is not a string, the call throws TypeError with the message \"argument str must be a string\" and reads nothing of opt."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise, when str has fewer than two code units, the call returns an object with no own property and asks no decoder."
+    },
+    {
+      "clause": "C3",
+      "text": "Otherwise the decoder in effect is opt.decode when opt is truthy and that member is truthy, and is otherwise the module's own decode, which returns its argument unchanged when the argument holds no % and otherwise returns what decodeURIComponent returns for it, or throws what it throws."
+    },
+    {
+      "clause": "C4",
+      "text": "Each iteration first finds the first = at or after the start, and when there is none the call returns the object built so far."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise the iteration finds the first ; at or after the start, and when there is none the pair ends at the end of str, and otherwise at that ;."
+    },
+    {
+      "clause": "C6",
+      "text": "When that ; stands before the =, the iteration assigns nothing and asks no decoder, and the next start is one after the last ; that stands before the =."
+    },
+    {
+      "clause": "C7",
+      "text": "Otherwise the name is the code units from the start up to the =, with every leading and every trailing space (code unit 32) and tab (code unit 9) removed."
+    },
+    {
+      "clause": "C8",
+      "text": "When the object already has an own property of that name, the iteration assigns nothing and asks no decoder."
+    },
+    {
+      "clause": "C9",
+      "text": "Otherwise the trimmed value is the code units after the = up to the pair's end with every leading and every trailing space and tab removed, and the raw value is the trimmed value itself, or, when the trimmed value's first code unit and its last are both the double quote (code unit 34), the trimmed value with one code unit removed from each end, so that a trimmed value of one double quote alone gives an empty raw value."
+    },
+    {
+      "clause": "C10",
+      "text": "The value assigned is what the decoder in effect returns for the raw value, or the raw value itself when the decoder throws, whatever it throws."
+    },
+    {
+      "clause": "C11",
+      "text": "The assignment gives the object an own property of that name holding that value, except under the name __proto__, for which the setter the object inherits ignores a string and the object gains no own property, the decoder having been asked all the same."
+    },
+    {
+      "clause": "C12",
+      "text": "After an iteration that reached clause 8, the next start is one after the pair's end, and the call returns the object built so far when that next start is not below the length of str, and otherwise the next iteration begins at it; after clause 6 the next iteration always begins at clause 6's next start, which is at most the position of the = and so is below the length."
+    }
+  ],
+  "releases": [
+    {
+      "release": "0.7.2",
+      "artefact": {
+        "kind": "registry tarball",
+        "url": "https://registry.npmjs.org/cookie/-/cookie-0.7.2.tgz",
+        "sha256": "76b160f8251c630a116a2e0acf03557b0758975b2c0df800607248fc9aae9e20",
+        "registry_digest": "sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w=="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "15-15"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "24-24"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "100-100"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "102-102"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "105-105"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "110-110"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "111-111"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "115-115"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "134-134"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "304-308"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "329-335"
+        },
+        {
+          "clause": "C1",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "101-103"
+        },
+        {
+          "clause": "C2",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "105-108"
+        },
+        {
+          "clause": "C3",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "110-110"
+        },
+        {
+          "clause": "C3",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "304-308"
+        },
+        {
+          "clause": "C4",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "116-117"
+        },
+        {
+          "clause": "C4",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "150-150"
+        },
+        {
+          "clause": "C5",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "119-122"
+        },
+        {
+          "clause": "C6",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "123-126"
+        },
+        {
+          "clause": "C7",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "129-131"
+        },
+        {
+          "clause": "C7",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "153-159"
+        },
+        {
+          "clause": "C7",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "161-167"
+        },
+        {
+          "clause": "C8",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "133-134"
+        },
+        {
+          "clause": "C9",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "135-143"
+        },
+        {
+          "clause": "C9",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "153-159"
+        },
+        {
+          "clause": "C9",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "161-167"
+        },
+        {
+          "clause": "C10",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "144-144"
+        },
+        {
+          "clause": "C10",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "329-335"
+        },
+        {
+          "clause": "C11",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "24-24"
+        },
+        {
+          "clause": "C11",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "105-105"
+        },
+        {
+          "clause": "C11",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "134-134"
+        },
+        {
+          "clause": "C11",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "144-144"
+        },
+        {
+          "clause": "C12",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "125-126"
+        },
+        {
+          "clause": "C12",
+          "file": "package/index.js",
+          "sha256": "a88f6d7257e3403b727b90a2f3f5c03591e14eaa0b217c501b7071074f080e42",
+          "lines": "147-150"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.CookieParse.Parses",
+    "function": "Assure.CookieParse.parse",
+    "join": "Assure.CookieParse.parse_iff",
+    "domain": "Assure.CookieParse.inDomain",
+    "asked": "Assure.CookieParse.parseAsked",
+    "asked_sound": "Assure.CookieParse.parseAsked_sound",
+    "asked_total": "Assure.CookieParse.parseAsked_total",
+    "entry": "Assure.CookieParse.parseRun",
+    "entry_sound": "Assure.CookieParse.parseRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The decoder asked (the parameter Params.dec): what the interpreter's decodeURIComponent returns or throws for a string holding % (called at line 306 of index.js, inside the module's own decode); what a caller's opt.decode does (called at line 331 of index.js, inside tryDecode) is the caller's own, has no line in the tarball, and no model closes it.",
+      "work": "For decodeURIComponent: a node for the interpreter's decodeURIComponent over M-UTF8, with the escapes it refuses stated. For a caller's opt.decode: none in a model; a run can only record it."
+    },
+    {
+      "what": "A caller's decoder that returns something other than a string (a number, undefined, an object): the value is assigned as it is, and an object or null assigned under the name __proto__ replaces the prototype of the returned object, so that later assignments can meet the new prototype's setters; the model's answer holds a string or a throw.",
+      "work": "An answer kind for each such value, a field of the outcome for the prototype, and cases."
+    },
+    {
+      "what": "An opt.decode that is truthy and not a function: every call of it throws inside tryDecode, so every value is kept raw, which the model gives for a decoder that throws on every question.",
+      "work": "An input kind for it and cases; a run cannot record the answers of a value that is not a function."
+    },
+    {
+      "what": "An opt whose member decode is a getter, a member of a Proxy, or an inherited member: line 110 of index.js, in parse, reads it once, and a getter that throws leaves the call with its exception, which the model has no outcome for.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A caller's decoder that is not a function of its argument, which can answer two pairs of one raw value two ways: the model asks one question for both.",
+      "work": "None in a model; a run counts such a case void."
+    },
+    {
+      "what": "The engine's own rules, which the clauses lean on and no cited line carries: that typeof gives 'string' for a string and for no other value, a String wrapper object included, that && and || read undefined, null, false, zero, NaN and the empty string as falsy and every object and function as truthy, that length counts code units, that indexOf finds the first position at or after its second argument, and lastIndexOf the last position at or before its second argument, that holds the code unit, that charCodeAt past the end gives NaN and NaN equals no code unit, that slice with its start past its end gives the empty string, that hasOwnProperty sees own properties only, that the inherited __proto__ accessor's setter ignores a value that is no object and no null, and that a catch with a name catches every thrown value; the cited lines carry the calls, and their meaning is the engine's.",
+      "work": "A cited reading of the language's specification at the edition that engine implements, the engine being the release a run names, or a model of those operations."
+    },
+    {
+      "what": "A process in which Object.prototype was changed (an accessor or a non-writable property under a name a header holds, or the __proto__ accessor removed or changed by a runtime option): the assignment of line 144 then meets that property; and a process in which String.prototype was changed (its indexOf, lastIndexOf, charCodeAt or slice replaced): lines 116, 119, 125, 131, 138, 143, 155, 163 and 305 read each of those by name at every call.",
+      "work": "A scope clause and cases for such a process."
+    },
+    {
+      "what": "A process in which the member call that line 134 of index.js reads on the function the module took at line 24 is not the language's own (replaced on Function.prototype, or given to that function as an own member), or in which the global name TypeError that line 102 reads was rebound, or in which any of these, or one of the three prototypes clause 0 names, is changed while the call runs, by the caller's decoder or otherwise: clause 0 leaves it out.",
+      "work": "A parameter for each, or a scope clause and cases."
+    },
+    {
+      "what": "The prototype of the returned object: it is Object.prototype for every call in the statement's scope, and the model's outcome does not carry it.",
+      "work": "A field of the outcome and cases; a run checks it."
+    },
+    {
+      "what": "The order of the object's own keys: the engine lists keys that are array indexes first, in ascending numeric order, and the rest in the order of their first assignment; the model lists the entries by key ascending in code units.",
+      "work": "An outcome that carries the assignment order, with the engine's key order stated; a run sorts what it observes by key ascending in code units."
+    },
+    {
+      "what": "A str of any other kind, by kind: the model has one input kind for every value that is not a string (Header.notString). This is the type restriction of the header argument: an argument of any other type is one constructor.",
+      "work": "None; the call reads nothing else of it, and a run reads only the class and the message of the throw."
+    },
+    {
+      "what": "The callers of parse, and serialize at line 185 of index.js, which writes a header and is not read here.",
+      "work": "A node for each."
+    },
+    {
+      "what": "Any release of the package but 0.7.2: the statement is written from the lines of 0.7.2 alone.",
+      "work": "That release's own tarball pinned, its lines cited, and its own statement, in its own node."
+    },
+    {
+      "what": "That the run observes the decoder by putting a recorder in the place of the global decodeURIComponent after the module is loaded, under the module's own decode: line 306 reads that global name at every call, so this changes nothing only if the engine reads it where the run replaced it.",
+      "work": "Recording from the engine's own call events."
+    },
+    {
+      "what": "A header of more than 8192 code units (the domain's first conjunct): the theorems hold at every length, and the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay at larger sizes."
+    },
+    {
+      "what": "A code unit of 65536 or more (the domain's second conjunct): no JavaScript string holds one, and the model's List Nat can.",
+      "work": "None for a string; the bound is the type restriction stated as a conjunct."
+    },
+    {
+      "what": "A decoder that gives one value two answers at two of its calls: clause 0 leaves it out, the model's parameter being one function of the value, which the entry point reads from one table.",
+      "work": "A parameter for each call in its order, or a scope clause and cases."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

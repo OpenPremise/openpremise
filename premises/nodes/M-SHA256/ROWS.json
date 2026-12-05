@@ -1,0 +1,102 @@
+{
+ "schema": "assure-core.premise-node-rows/v1",
+ "note": "A proposal only: every row is premised and none carries a refinement edge. Ids are tree_check's content key of {pin, statement}. The ledger change (refined_by, depth) is a later unit.",
+ "model": "M-SHA256",
+ "rows": [
+  {
+   "parent": {
+    "alias": "P-K1-SHA256",
+    "id": "8e6b5629bced6029dfaa423734ee3dd969d05fd288bbab72a0978aacdf8958c8"
+   },
+   "plan_child": "The Lean FIPS 180-4 SHA-256 model with hex as 64 lowercase digits equals hashlib.sha256(..).hexdigest() of CPython 3.14.8 (both name the standard).",
+   "plan_kind": "external-pin",
+   "bottom": "external pin: FIPS PUB 180-4 (August 2015) and CPython 3.14.8",
+   "backed_by": [
+    "Assure.Sha256.pad_spec",
+    "Assure.Sha256.pad_lengthField",
+    "Assure.Sha256.pad_inj",
+    "Assure.Sha256.blocks_spec",
+    "Assure.Sha256.schedule_spec",
+    "Assure.Sha256.digest_blocks",
+    "Assure.Sha256.Reader.stream",
+    "Assure.Sha256.length_digest",
+    "Assure.Sha256.length_hex_digest",
+    "Assure.Sha256.hex_chars",
+    "Assure.Sha256.hex_inj"
+   ],
+   "evidence": "the conformance examples at the end of grammar/Sha256.lean (FIPS 180-4 example values, the empty message, CPython 3.14.8 outputs at lengths 55, 56, 63, 64, 65, 119, 120)",
+   "row": {
+    "alias": "P-K1-SHA256-MODEL-PIN",
+    "artefact": {
+     "kind": "file",
+     "path": "grammar/Sha256.lean",
+     "sha": "610e3a9862b75189e56053557eb03e965cb1f9942eba513d56f38baa2adbc8e8"
+    },
+    "id": "6177243c73db2b8c565eda18663e0b1f2660e5dc46a265f0d2f7ab51a74bf3c2",
+    "proof": null,
+    "scope": "kernel/k1",
+    "source": "proposed from the M-SHA256 model: the external-pin child of P-K1-SHA256 (the old-core equality clause, through the standard)",
+    "statement": "For every byte string m, grammar/Sha256.lean's Assure.Sha256.hexDigest m (Assure.Sha256.hex (Assure.Sha256.digest m)) is CPython 3.14.8's hashlib.sha256(m).hexdigest(): both are FIPS 180-4 (August 2015) SHA-256, the model stated from its sections 4.1.2, 4.2.2, 5.1.1, 5.2.1, 5.3.3 and 6.2.2, with the 32 digest bytes written as 64 lowercase hexadecimal digits, high nibble first.",
+    "status": "premised"
+   }
+  },
+  {
+   "parent": {
+    "alias": "P-K1-SHA256",
+    "id": "8e6b5629bced6029dfaa423734ee3dd969d05fd288bbab72a0978aacdf8958c8"
+   },
+   "plan_child": "sha256.rs's digest and hex are, under the Lean semantics of Rust 1.99.1, the Lean SHA-256 model (padding, schedule, rounds, feed-forward, big-endian output, nibble order).",
+   "plan_kind": "open",
+   "bottom": null,
+   "backed_by": [
+    "Assure.Sha256.RustMeetsModel",
+    "Assure.Sha256.rustMeetsModel_iff",
+    "Assure.Sha256.digest_eq"
+   ],
+   "needs": "M-RUST-SEM",
+   "row": {
+    "alias": "P-K1-SHA256-RUST-MODEL",
+    "artefact": {
+     "kind": "file",
+     "path": "kernel/src/sha256.rs",
+     "sha": "1d38c7e28b9f89fe98e491033c1629a11c911f3be46c6fece1c5d26dff5a5365"
+    },
+    "id": "7204c2e9f83f450b273fb501d40a28f172ebd02e56d36b06d3f610ff8ebe3006",
+    "proof": null,
+    "scope": "kernel/k1",
+    "source": "proposed from the M-SHA256 model: the open child of P-K1-SHA256 (P-K1-SHA256-ROUNDS restated against a named model)",
+    "statement": "Under the Lean semantics of Rust 1.99.1, the meanings of kernel/src/sha256.rs's digest and hex satisfy Assure.Sha256.RustMeetsModel (grammar/Sha256.lean): on every input, digest pads (FIPS 180-4 5.1.1), parses into 64-byte blocks (5.2.1), compresses each block from H(0) (5.3.3) with the schedule, the 64 rounds and the feed-forward (6.2.2) and writes the eight words big-endian, and hex writes each byte of that digest as two lowercase hexadecimal digits, high nibble first; that is, they are Assure.Sha256.digest and Assure.Sha256.hexDigest on every input (Assure.Sha256.rustMeetsModel_iff).",
+    "status": "premised"
+   }
+  },
+  {
+   "parent": {
+    "alias": "P-K1-DECODE",
+    "id": "32f2b49d17e40fdb09663d01e6da2e08f08fb71809e7c95aca8376c27ada9b8f"
+   },
+   "plan_child": "read_snapshot (mod.rs:53-115) gives the file map the snapshot lists, each entry checked against its base64 and sha256 -- under the Lean semantics of Rust 1.99.1, given M-B64 and M-SHA256.",
+   "plan_kind": "open",
+   "bottom": null,
+   "backed_by": [
+    "Assure.Sha256.hexDigest",
+    "Assure.Sha256.hex_inj",
+    "Assure.Sha256.length_hex_digest"
+   ],
+   "needs": "M-RUST-SEM, M-B64",
+   "row": {
+    "alias": "P-K1-DECODE-SNAPSHOT-SHA256",
+    "artefact": {
+     "kind": "git-tree",
+     "path": "kernel/src/k1",
+     "sha": "dd6481f0da0077e94e37cede02261aa795d24f25"
+    },
+    "id": "7cfc8f225117a63f0f83904751a3bba8bd0ae4f01ece8fe4f280ce1a25d2c044",
+    "proof": null,
+    "scope": "kernel/k1",
+    "source": "proposed from the M-SHA256 model: the snapshot sha256 clause of P-K1-DECODE's read_snapshot child (the base64 half is M-B64's)",
+    "statement": "Under the Lean semantics of Rust 1.99.1, kernel/src/k1/mod.rs's read_snapshot (:61-131) accepts an entry's sha256 text only when it equals Assure.Sha256.hexDigest b (grammar/Sha256.lean), b the bytes its content_b64 decodes to (:116-124), and otherwise returns the setup failure that the entry's sha256 or bytes disagree with its content (:125-127); given P-K1-SHA256-RUST-MODEL, the comparison sha256::hex(&data) is Assure.Sha256.hexDigest of those bytes.",
+    "status": "premised"
+   }
+  }
+ ]
+}

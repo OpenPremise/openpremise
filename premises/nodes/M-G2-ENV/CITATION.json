@@ -1,0 +1,43 @@
+{
+  "schema": "assure-core.model-citation/v1",
+  "model": "M-G2-ENV",
+  "library": "the G2 envelope builder record: grammar/G2.lean, grammar/G2/MODES.json and grammar/G2/SCHEDULE.json (assure-core), read through M-K1-JSON",
+  "version": "assure-core 8b2966f165339dfcdf30e1ebcd79191e61b22fe0: grammar/G2 git tree ac7e5ec74b38ebfcad1c76c6e3057964c345b2fe, MODES.json sha256 14ec272aada7b8467dd8336835d14228ac407b2de394f21a9f69208562ac7146, SCHEDULE.json sha256 31ebc581aa1b34608dc971528cb1b6c187f647473d6ff950e0ba5a4809524de4, grammar/G2.lean sha256 de22b26de110b80a9ebd0344f540af0163ac20a80677d1ec64b70c30509501c4; Lean 4.35.0 (leanprover/lean4:v4.35.0)",
+  "source": "grammar/G2/MODES.json and grammar/G2/SCHEDULE.json in the tree at that commit; their line cites name serve/envelope.py at the old-core commit 668d7a3e3b6b06436abfd831dba606ce0061f5c2, whose bytes are not in the tree and were not read",
+  "lean": {
+    "files": ["grammar/G2Env.lean", "grammar/G2EnvRecord.lean", "grammar/G2EnvRun.lean"],
+    "modules": ["grammar.G2Env", "grammar.G2EnvRecord", "grammar.G2EnvRun"],
+    "namespaces": ["Assure.G2Env", "Assure.G2EnvRecord"]
+  },
+  "sources": [
+    {
+      "title": "grammar/G2/SCHEDULE.json (assure-core.g2.schedule/v1)",
+      "release": "sha256 31ebc581aa1b34608dc971528cb1b6c187f647473d6ff950e0ba5a4809524de4",
+      "sections": [
+        "legend (reads: profile, envelope.profile, arg:<name>, any other name an envelope field)",
+        "steps[].id, steps[].writes, steps[].reads (the 22 schedule steps, in order)"
+      ]
+    },
+    {
+      "title": "grammar/G2/MODES.json (assure-core.g2.modes/v1)",
+      "release": "sha256 14ec272aada7b8467dd8336835d14228ac407b2de394f21a9f69208562ac7146",
+      "sections": [
+        "modes[].steps, source, own_steps[] (id, writes, reads, when), step_reads, guard, in_place_of",
+        "modes[replay]: reads, dirty, never, own_steps[replay.unchanged].writes = []",
+        "modes[degrade]: dirty (the 16 fields), within, own_steps[degrade.readings, degrade.warnings]"
+      ]
+    },
+    {
+      "title": "grammar/G2.lean (Assure.G2), the certificate file this model is checked against",
+      "release": "sha256 de22b26de110b80a9ebd0344f540af0163ac20a80677d1ec64b70c30509501c4",
+      "sections": ["Mode, Source, Step, Profile, Envelope, schedule, recipe, Step.apply, run"]
+    },
+    {
+      "title": "M-K1-JSON (grammar/K1Json.lean), the JSON reader the data-file statement uses",
+      "release": "Assure.K1Json.parseUnique, Assure.K1Json.Value",
+      "sections": ["premises/nodes/M-K1-JSON/CITATION.json"]
+    }
+  ],
+  "verified_against_text": true,
+  "verification_note": "Every read set, write set, guard, recipe and dirty list in grammar/G2Env.lean was transcribed from the two JSON files at the sha256 above, read in this unit; recipe_toG2 checks the recipes and sources against grammar/G2.lean, and RECORD-RUN.txt checks the files' bytes against G2.lean's constants through the Lean reader. The old-core line numbers in doc comments are the files' own cites, not a reading of serve/envelope.py."
+}

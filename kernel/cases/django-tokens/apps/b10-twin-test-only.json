@@ -1,0 +1,42 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  ""
+ ],
+ "proj/tests/test_tokens.py": [
+  "from django.conf import settings",
+  "import jwt",
+  "",
+  "def test_roundtrip(tok):",
+  "    return jwt.decode(tok, settings.SECRET_KEY, algorithms=[\"HS256\"])",
+  ""
+ ],
+ "proj/tokens.py": [
+  "from datetime import UTC, datetime, timedelta",
+  "from django.conf import settings",
+  "import jwt",
+  "",
+  "def issue(user_id):",
+  "    return jwt.encode({\"sub\": user_id, \"exp\": datetime.now(UTC) + timedelta(minutes=15)}, settings.SECRET_KEY, algorithm=\"HS256\")",
+  "",
+  "def read_api(tok):",
+  "    return jwt.decode(tok, settings.SECRET_KEY, algorithms=[\"HS256\"])",
+  ""
+ ],
+ "proj/urls.py": [
+  "urlpatterns = []",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  "PyJWT==2.15.1",
+  ""
+ ]
+}

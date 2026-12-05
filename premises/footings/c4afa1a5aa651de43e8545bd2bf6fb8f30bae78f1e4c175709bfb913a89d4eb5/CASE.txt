@@ -1,0 +1,159 @@
+A footing case for one premise about Flask (a guarded view with any body after its guard, and a guard that ends by abort, by a redirect, or by a return of a text with a status). Written before the run.
+interpreter: CPython, at the release the result names in its first line
+called: one gateway call for each request: the application object is called with an environment and a start function; each application is imported once, in a process of its own; a send line that ends with cookie: and a text carries that text as its Cookie header, and no other request carries one; no request carries a body or a query
+hash seeds: each application is run once under each of the values 0, 1 and 2 of the interpreter's per-process hash seed, and every expected line is expected under each
+an answer's words: entered, the functions of the application's own file that were called during the request, in order, or none; status, the number in the start function's status text; allow, the Allow header's methods in sorted order, or none; body, the text in double quotes where the body is 1 to 32 printable ASCII bytes, whatever the status, empty where it has no byte, other in every other case (so a guard's own text sent with any status is written in quotes, and the framework's page of an error or of a redirect, which is longer, is written other); no other header is reported, the Location header among them
+== application A, module app.py
+| from flask import Flask, abort, redirect, session
+|
+| app = Flask(__name__, static_folder=None)
+| app.secret_key = "case-three-value-a"
+|
+|
+| @app.route("/health", methods=["GET"])
+| def health():
+|     return "ok"
+|
+|
+| @app.route("/login", methods=["GET"])
+| def doorway():
+|     return "login"
+|
+|
+| @app.route("/account", methods=["GET", "POST"])
+| def account():
+|     if not session.get("user_id"):
+|         abort(401)
+|     user = session["user_id"]
+|
+|     def label():
+|         return "account"
+|
+|     text = label()
+|     for part in [user]:
+|         text = text + str(part)
+|     return text
+|
+|
+| @app.get("/settings")
+| def settings():
+|     if "user_id" not in session:
+|         return redirect("/login")
+|     with open("settings.txt") as handle:
+|         data = handle.read()
+|     return data
+|
+|
+| @app.route("/report", methods=["GET", "POST"])
+| def report():
+|     if session.get("role") is None:
+|         return "denied", 403
+|     try:
+|         count = int(session["role"])
+|     except ValueError as err:
+|         count = len(str(err))
+|     return str(count)
+== application B, module app.py
+| from flask import Flask, abort, redirect, session
+| import json
+|
+| LIMIT = 10
+| app = Flask(__name__, static_folder=None)
+|
+|
+| @app.route("/items", methods=["GET"])
+| def items():
+|     return "items"
+|
+|
+| @app.route("/users/<int:user_id>", methods=["GET"])
+| def user(user_id):
+|     if session.get("visitor") is None:
+|         return redirect("/sign-in/form_2")
+|     rows = []
+|     while len(rows) < LIMIT:
+|         rows.append(user_id)
+|     return json.dumps(rows)
+|
+|
+| @app.put("/files/<name>")
+| def put_file(name):
+|     if not session.get("owner"):
+|         return "nope", 401
+|     import os
+|     path = os.path.join("files", name)
+|     return path
+|
+|
+| @app.delete("/notes/<name>")
+| def remove_note(name):
+|     if "owner" not in session:
+|         abort(403)
+|
+|     class Note:
+|         title = name
+|
+|     del name
+|     return [Note.title for _ in range(1)][0]
+|
+|
+| if __name__ == "__main__":
+|     app.run()
+== requests to A (the signing entry set by an assignment to the application's attribute; the first ending, abort with 401, after the first form of the test, with a rest that defines and calls a function; the second ending, a redirect, after the second form of the test, with a rest that holds a with statement; the third ending, a text with 403, after the third form of the test, with a rest that holds a try statement; the controls: two plain views)
+A1 send: GET /health
+A1 expect: entered health; status 200; allow none; body "ok"
+A2 send: GET /login
+A2 expect: entered doorway; status 200; allow none; body "login"
+A3 send: GET /account
+A3 expect: entered account; status 401; allow none; body other
+A4 send: GET /account cookie: session=notsigned
+A4 expect: entered account; status 401; allow none; body other
+A5 send: POST /account cookie: session=made.up.word
+A5 expect: entered account; status 401; allow none; body other
+A6 send: HEAD /account
+A6 expect: entered account; status 401; allow none; body empty
+A7 send: GET /settings
+A7 expect: entered settings; status 302; allow none; body other
+A8 send: GET /settings cookie: session=notsigned
+A8 expect: entered settings; status 302; allow none; body other
+A9 send: HEAD /settings cookie: session=
+A9 expect: entered settings; status 302; allow none; body empty
+A10 send: GET /report
+A10 expect: entered report; status 403; allow none; body "denied"
+A11 send: POST /report cookie: session=made.up.word
+A11 expect: entered report; status 403; allow none; body "denied"
+A12 send: HEAD /report cookie: session=notsigned
+A12 expect: entered report; status 403; allow none; body empty
+A13 send: OPTIONS /settings
+A13 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A14 send: POST /settings
+A14 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A15 send: GET /health cookie: session=notsigned
+A15 expect: entered health; status 200; allow none; body "ok"
+A16 send: GET /nothing
+A16 expect: entered none; status 404; allow none; body other
+== requests to B (no signing entry; the second ending, a redirect to a location of two pieces, after the third form of the test, on a rule with an integer part, with a rest that holds a while statement and reads an imported module and a literal's name; the third ending, a text with 401, after the first form of the test, with a rest that holds an import statement; the first ending, abort with 403, after the second form of the test, with a rest that holds a class statement, a del statement and a comprehension; a standard import, a literal and the main guard; the control: one plain view)
+B1 send: GET /items
+B1 expect: entered items; status 200; allow none; body "items"
+B2 send: GET /users/7
+B2 expect: entered user; status 302; allow none; body other
+B3 send: HEAD /users/42
+B3 expect: entered user; status 302; allow none; body empty
+B4 send: GET /users/7 cookie: session=notsigned
+B4 expect: entered user; status 302; allow none; body other
+B5 send: GET /users/abc
+B5 expect: entered none; status 404; allow none; body other
+B6 send: PUT /files/report
+B6 expect: entered put_file; status 401; allow none; body "nope"
+B7 send: PUT /files/report_2 cookie: session=made.up.word
+B7 expect: entered put_file; status 401; allow none; body "nope"
+B8 send: GET /files/report
+B8 expect: entered none; status 405; allow OPTIONS,PUT; body other
+B9 send: DELETE /notes/memo
+B9 expect: entered remove_note; status 403; allow none; body other
+B10 send: DELETE /notes/memo cookie: session=
+B10 expect: entered remove_note; status 403; allow none; body other
+B11 send: OPTIONS /notes/memo
+B11 expect: entered none; status 200; allow DELETE,OPTIONS; body empty
+B12 send: HEAD /items cookie: session=notsigned
+B12 expect: entered items; status 200; allow none; body empty

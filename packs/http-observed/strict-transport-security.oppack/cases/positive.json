@@ -1,0 +1,37 @@
+{
+ "id": "oppack/http-observed/strict-transport-security/positive",
+ "plant": "oppack/http-observed/strict-transport-security/positive",
+ "tool": "kernel_oppack",
+ "fixture": {
+  "kind": "git-tree",
+  "overlay": {
+   "COLLECTION-SIDECAR.json": "{\"redaction_withheld\":[{\"file\":\"raw/response-heads/endpoint-001.txt\",\"line\":3,\"logical_unit_id\":\"o2\",\"reason\":\"HEADER-SENSITIVE\",\"identity_status\":\"allowlisted:strict-transport-security\"}]}\n",
+   "HTTP-FACTS.json": "{\"selected_scope\":{\"endpoint_tokens\":{\"endpoint-001\":\"t\"}},\"endpoints\":[{\"endpoint_id\":\"endpoint-001\",\"capture_status\":\"observed\",\"policy_status\":\"observed\",\"metadata\":{\"complete_head\":true,\"field_identity_coverage\":\"complete\"},\"fields\":[{\"identity_status\":\"allowlisted:x-content-type-options\",\"occurrence_id\":\"o1\"},{\"identity_status\":\"allowlisted:strict-transport-security\",\"occurrence_id\":\"o2\"}],\"facts\":{\"header_coverage\":\"complete\",\"status_code\":200,\"nosniff\":[{\"status\":\"observed\",\"value\":\"nosniff\",\"source\":{\"occurrence_id\":\"o1\"}}],\"hsts\":[{\"status\":\"observed\",\"syntax\":\"valid\",\"max_age\":31536000,\"include_subdomains\":false,\"preload\":false,\"source\":{\"file\":\"response-head.txt\",\"occurrence_id\":\"o2\",\"physical_lines\":[3]}}]},\"scheme\":\"https\"}]}\n",
+   "INTAKE.json": "{\"word\": \"accepts\", \"intake_sha256\": \"429f34b09de70c7622e66929d77b8e34842809e98e279f3d70fa969f3fd34f23\", \"helper_sha256\": \"64889563b2b974c736dab5f45f66c9cf1be464a9a16e81cb17e3508f2220be8c\"}\n"
+  }
+ },
+ "args": [
+  "check",
+  "--profile",
+  "http-observed",
+  "--pinned",
+  "{{laid}}/http-observed",
+  "--out",
+  "{{state}}/claims.json",
+  "--sidecar",
+  "{{tree}}/COLLECTION-SIDECAR.json",
+  "--facts-file",
+  "{{tree}}/HTTP-FACTS.json",
+  "--intake",
+  "{{tree}}/INTAKE.json"
+ ],
+ "expect": {
+  "exit": 0,
+  "state_count": 4,
+  "claim_words": {
+   "HTTP-HSTS-PRESENT": "holds"
+  }
+ },
+ "formal": "none yet",
+ "fixture_sha256": "925a23b830a4aa4057cad9c5e178aa272abf7b1fada8a2f29c611b0a93168ea4"
+}

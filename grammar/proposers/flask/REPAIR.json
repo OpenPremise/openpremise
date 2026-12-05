@@ -1,0 +1,230 @@
+{
+  "schema": "assure-core.proposer.repair/v1",
+  "stack": "python/flask",
+  "old_core": {
+    "path": "assure/checkers/identity/proposal/python_flask.py",
+    "commit": "668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "sha256": "d6aa4e71cc89167441bf5b9b5d24e345db33d483fdfa5d15f6af505b1665fd74"
+  },
+  "rules": [
+    {
+      "id": "drop-locate-parent",
+      "rule": "The tokens of the pointer are decoded and the parent is the node at all but the last token.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3355-3356 at 668d7a3e"
+    },
+    {
+      "id": "node-lookup",
+      "rule": "A node is found by walking the tokens: a list takes the token as an integer index, a dict takes it as a key.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3346-3349 at 668d7a3e"
+    },
+    {
+      "id": "drop-record-before-mutation",
+      "rule": "The dropped record is appended before the declaration is changed, and its pointer is the one in force at the drop.",
+      "record_keys": [
+        "pointer",
+        "value",
+        "reason"
+      ],
+      "reason_template": {
+        "template": "{kind}: {message}",
+        "fstring": true
+      },
+      "appended_before_mutation": true,
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3357-3358 at 668d7a3e"
+    },
+    {
+      "id": "drop-head",
+      "rule": "The head is a slash followed by the parent's tokens joined by a slash when there is more than one token, else the empty string.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3359 at 668d7a3e"
+    },
+    {
+      "id": "drop-list-parent",
+      "rule": "When the parent is a list the item at the index is deleted; a key equal to the pointer or under it followed by a slash is removed; a key under the head whose next segment is a digit string greater than the index has that segment decremented by one; every other key is unchanged.",
+      "removed_if": "the key equals the pointer or starts with the pointer and a slash",
+      "decrement_if": "the key starts with the head and a slash, its next segment is a digit string, and that integer is greater than the index",
+      "unchanged": "every other key",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3360-3371 at 668d7a3e"
+    },
+    {
+      "id": "drop-dict-parent",
+      "rule": "When the parent is a dict the key is deleted; only the pointer and keys under it followed by a slash are removed, and every other key is unchanged.",
+      "removed_if": "the key equals the pointer or starts with the pointer and a slash",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3372-3376 at 668d7a3e"
+    },
+    {
+      "id": "drop-rewrite-sources-and-confirm",
+      "rule": "Sources keys are rewritten by the same map, a removed key is popped and a rewritten key is re-inserted with its value, then confirm entries are rewritten by the same map and the removed ones are dropped, so the declaration, sources and confirm move together.",
+      "atomic_with": [
+        "declaration",
+        "sources",
+        "confirm"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3377-3383 at 668d7a3e"
+    },
+    {
+      "id": "repair-max-passes",
+      "rule": "Repair makes at most 500 passes.",
+      "max_passes": 500,
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3393 at 668d7a3e"
+    },
+    {
+      "id": "repair-absent-schema",
+      "rule": "Nothing is repaired when the schema file is absent; the empty list of dropped records is returned.",
+      "repairs_when_schema_absent": false,
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3391-3392 at 668d7a3e"
+    },
+    {
+      "id": "repair-first-error",
+      "rule": "Each pass validates the declaration and acts on the first error that is not skipped, then breaks to validate again; a pass that acts on nothing ends the repair.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3394-3407 at 668d7a3e"
+    },
+    {
+      "id": "repair-skip-set",
+      "rule": "An error is skipped when the pointer has no tokens, and an error of one of the listed kinds is skipped when its last token is not a digit.",
+      "skipped_when_last_token_not_digit": [
+        "required",
+        "dependentRequired",
+        "then",
+        "else",
+        "minItems",
+        "oneOf"
+      ],
+      "skipped_when_no_tokens": true,
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3396 at 668d7a3e"
+    },
+    {
+      "id": "repair-required-on-list-item",
+      "rule": "A required error on a list item (its last token a digit) drops the whole item.",
+      "drops": "the whole item",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3403-3404 at 668d7a3e"
+    },
+    {
+      "id": "repair-max-items",
+      "rule": "A maxItems error drops the last item of the list.",
+      "drops_template": {
+        "template": "{path}/{n - 1}",
+        "fstring": true
+      },
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3398-3400 at 668d7a3e"
+    },
+    {
+      "id": "repair-unique-items",
+      "rule": "A uniqueItems error is skipped.",
+      "skipped": true,
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3401-3402 at 668d7a3e"
+    },
+    {
+      "id": "repair-other-kinds",
+      "rule": "Any other error drops the node at its path.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3403-3404 at 668d7a3e"
+    },
+    {
+      "id": "draft-sources-prefilter",
+      "rule": "Before repair, sources keep only the keys whose pointer resolves in the declaration.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3601 at 668d7a3e"
+    },
+    {
+      "id": "draft-pre-dropped-unread-guards",
+      "rule": "The dropped list starts with the unread_guards records and then the records repair adds.",
+      "order": [
+        "unread_guards",
+        "repair"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3602 at 668d7a3e"
+    },
+    {
+      "id": "unread-guards-built",
+      "rule": "An unread_guards record is built for each guard of the ordered list that is not among the drafted guards; its pointer index is counted over the ordered list, not over the drafted guards list.",
+      "index_counted_over": "ordered",
+      "not_over": "the drafted guards list",
+      "pointer_template": {
+        "template": "/guards/{i}",
+        "fstring": true
+      },
+      "cite": "assure/checkers/identity/proposal/python_flask.py:2826-2838 at 668d7a3e"
+    },
+    {
+      "id": "draft-sources-postfilter",
+      "rule": "After repair, sources again keep only the keys whose pointer resolves.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3603 at 668d7a3e"
+    },
+    {
+      "id": "draft-unconfirmed-libraries",
+      "rule": "When the declaration has libraries, unconfirmed_libraries is added as a copy of them after repair, so it is never validated, with each entry's source taken from the library's own source and each entry listed in confirm.",
+      "added_after_repair": true,
+      "validated": false,
+      "pointer_template": {
+        "template": "/unconfirmed_libraries/{i}",
+        "fstring": true
+      },
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3607-3611 at 668d7a3e"
+    },
+    {
+      "id": "draft-config-surfaces",
+      "rule": "A config premise is added to config_surfaces after repair, so it is never validated, as an entry with key, value false and where, each field with the premise's where as its source and listed in confirm.",
+      "added_after_repair": true,
+      "validated": false,
+      "entry_keys": [
+        "key",
+        "value",
+        "where"
+      ],
+      "entry_value": false,
+      "pointer_template": {
+        "template": "/config_surfaces/{i}/{k}",
+        "fstring": true
+      },
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3614-3623 at 668d7a3e"
+    },
+    {
+      "id": "config-surfaces-where-bound",
+      "rule": "A where longer than 64 characters is removed from the entry.",
+      "max_where_length": 64,
+      "over_bound": "the where field is deleted",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3616-3617 at 668d7a3e"
+    },
+    {
+      "id": "draft-record-assembly",
+      "rule": "The record is assembled from the schema marker, stack, declaration, sources and confirm, and a to_confirm list is added when it has rows.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3624-3633 at 668d7a3e"
+    }
+  ],
+  "validator_keywords": {
+    "value": [
+      "const",
+      "enum",
+      "type",
+      "pattern",
+      "minItems",
+      "maxItems",
+      "uniqueItems",
+      "items",
+      "required",
+      "additionalProperties",
+      "properties",
+      "dependentRequired",
+      "oneOf",
+      "if",
+      "then",
+      "else",
+      "allOf",
+      "x-assure-member",
+      "x-assure-disjoint"
+    ],
+    "py": "list",
+    "note": "Source order of the validator's own list; if/then/else is one entry in the source's docstring.",
+    "cite": "assure/checkers/identity/proposal/python_flask.py:3286-3339 at 668d7a3e"
+  },
+  "validator_types": {
+    "value": [
+      "object",
+      "array",
+      "string",
+      "boolean",
+      "null"
+    ],
+    "py": "dict keys, in order",
+    "note": "No integer.",
+    "cite": "assure/checkers/identity/proposal/python_flask.py:3283 at 668d7a3e"
+  }
+}

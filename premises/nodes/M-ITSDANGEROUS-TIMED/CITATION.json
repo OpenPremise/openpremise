@@ -1,0 +1,443 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-ITSDANGEROUS-TIMED",
+ "lean": {
+  "file": "grammar/ItsdangerousTimed.lean",
+  "module": "grammar.ItsdangerousTimed",
+  "namespace": "Assure.ItsdangerousTimed",
+  "sha256": "bcc024d5fcfd37d53f80fe5471434dd7148d9a441ee61c83710028619218d56c",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "itsdangerous"
+ },
+ "surface": "itsdangerous TimestampSigner.unsign: when the timed signer returns a value and what it raises otherwise, from the parent signer's answer, the split of the timestamp field, the decoded field, the two age tests and the conversion of the timestamp to a datetime",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `unsign(signed_value, max_age, return_timestamp)` on a `TimestampSigner` as its constructor returns it from a `sep` argument that is bytes or a text (by default the one byte `.`), so its separator is bytes, is not empty and is no contiguous run of the library's alphabet (the letters a to z, then A to Z, the ten digits, then `-_=`). `signed_value` is bytes. `max_age` is None or an int of class exactly `int`, and its decimal text and the age's are within the interpreter's limit for writing an int as text. `return_timestamp` is an object whose truth test returns, and only its truth value is read. The clock is the instance's `get_timestamp()` and the conversion is its `timestamp_to_datetime(t)` on the decoded timestamp t. What the parent call answers, what the timestamp field decodes to, the clock's one reading and what the conversion does are taken as given. A refusal the parent call raises is taken to carry a payload that is bytes or None, to count as true when its truth value is tested and to give a text when its text is taken; every exception of the library's classes `BadData`, `BadSignature`, `BadTimeSignature` and `SignatureExpired` counts as true, none of them defining a truth value of its own. Clauses 1 to 10 stand in the order the call runs them, and clause 11 says what ends the call in the place of clause 5, 6, 8, 9 or 10 when the conversion raises as it describes. Each of clauses 2 to 10 speaks only of a call that no earlier clause has ended and that clause 11 has not ended in the place of an earlier clause. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "The first action is the parent call `Signer.unsign(signed_value)`, and an exception from it that is no instance of `BadSignature` leaves `unsign` unchanged."
+  },
+  {
+   "clause": "C2",
+   "text": "When the parent call returns, its result is the working value and no refusal is kept; when it raises an instance of `BadSignature`, a subclass included, the refusal is kept and the working value is the refusal's payload, or the empty bytes when that payload is None or empty."
+  },
+  {
+   "clause": "C3",
+   "text": "When the separator does not occur in the working value, a kept refusal is raised again as the same exception object, and with no kept refusal `BadTimeSignature` is raised with the message `timestamp missing` and the working value as its payload."
+  },
+  {
+   "clause": "C4",
+   "text": "Otherwise the working value is split at the last occurrence of the separator, the one that starts latest, into the value before it and the timestamp field after it, and the field is decoded by `bytes_to_int(base64_decode(field))`, an exception of any `Exception` class from which leaves the timestamp unknown."
+  },
+  {
+   "clause": "C5",
+   "text": "With a kept refusal and a known timestamp whose conversion raises an instance of `ValueError`, `OSError` or `OverflowError`, a subclass included, `BadTimeSignature` is raised from that exception, which is its cause, with the message `Malformed timestamp`, the value as its payload and no `date_signed`."
+  },
+  {
+   "clause": "C6",
+   "text": "Otherwise, with a kept refusal and a timestamp that is unknown or whose conversion returns, `BadTimeSignature` is raised with the kept refusal's text as its message (for the library's classes that text is the refusal's own message), the value as its payload, and as `date_signed` the converted datetime, or None when the timestamp is unknown."
+  },
+  {
+   "clause": "C7",
+   "text": "With no kept refusal and an unknown timestamp, `BadTimeSignature` is raised with the message `Malformed timestamp`, the value as its payload, no `date_signed` and no cause."
+  },
+  {
+   "clause": "C8",
+   "text": "With no kept refusal and a known timestamp, when `max_age` is not None the clock is read once, the age is that reading minus the timestamp, and when the age is greater than `max_age` and the conversion returns, `SignatureExpired` is raised with the message `Signature age {age} > {max_age} seconds`, the value as its payload and the converted datetime as `date_signed`."
+  },
+  {
+   "clause": "C9",
+   "text": "Otherwise, when `max_age` is not None, the age is below zero and the conversion returns, `SignatureExpired` is raised with the message `Signature age {age} < 0 seconds`, the value as its payload and the converted datetime as `date_signed`."
+  },
+  {
+   "clause": "C10",
+   "text": "Otherwise, with `return_timestamp` false the call returns the value and does not call the conversion, and with `return_timestamp` true and a conversion that returns, the call returns the pair of the value and the converted datetime."
+  },
+  {
+   "clause": "C11",
+   "text": "When the conversion raises where every condition but the conversion's return holds of clause 8, of clause 9, or of clause 10 with `return_timestamp` true, whatever the class of the exception, or raises with a kept refusal and a known timestamp an exception that is no instance of the three classes of clause 5, that exception leaves `unsign` unchanged."
+  }
+ ],
+ "releases": [
+  {
+   "release": "2.2.0",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/9c/cb/8ac0172223afbccb63986cc25049b154ecfb5e85932587206f42317be31d/itsdangerous-2.2.0.tar.gz",
+    "sha256": "e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173",
+    "registry_digest": "sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "22-22"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "72-77"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "95-95"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+     "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+     "lines": "129-151"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/encoding.py",
+     "sha256": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+     "lines": "11-17"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/encoding.py",
+     "sha256": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+     "lines": "41-42"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "7-19"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "22-33"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "60-63"
+    },
+    {
+     "clause": "C1",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "88-93"
+    },
+    {
+     "clause": "C1",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "22-33"
+    },
+    {
+     "clause": "C2",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "88-93"
+    },
+    {
+     "clause": "C2",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "22-33"
+    },
+    {
+     "clause": "C3",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "95-95"
+    },
+    {
+     "clause": "C3",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "102-106"
+    },
+    {
+     "clause": "C3",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C4",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "108-115"
+    },
+    {
+     "clause": "C5",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "119-128"
+    },
+    {
+     "clause": "C5",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C6",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "119-130"
+    },
+    {
+     "clause": "C6",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "7-19"
+    },
+    {
+     "clause": "C6",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C7",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "134-135"
+    },
+    {
+     "clause": "C7",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C8",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "138-146"
+    },
+    {
+     "clause": "C8",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C8",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "60-63"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "138-139"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "148-153"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "60-63"
+    },
+    {
+     "clause": "C10",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "155-158"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "121-123"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "145-145"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "152-152"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "156-156"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.ItsdangerousTimed.Unsigns",
+  "function": "Assure.ItsdangerousTimed.unsign",
+  "join": "Assure.ItsdangerousTimed.unsign_iff",
+  "domain": "Assure.ItsdangerousTimed.inDomain",
+  "asked": "Assure.ItsdangerousTimed.unsignAsked",
+  "asked_sound": "Assure.ItsdangerousTimed.unsignAsked_sound",
+  "asked_total": "Assure.ItsdangerousTimed.unsignAsked_total",
+  "entry": "Assure.ItsdangerousTimed.unsignRun",
+  "entry_sound": "Assure.ItsdangerousTimed.unsignRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The parent call (parameter `parent`; its lines: `src/itsdangerous/signer.py` 244-256, `Signer.unsign`): that `Signer.unsign` returns exactly for a value whose signature verifies under a key of the list.",
+   "work": "The node M-ITSDANGEROUS-UNSIGN, composed with this one by a theorem that puts its function in this parameter's place."
+  },
+  {
+   "what": "A refusal from the parent call whose payload is neither bytes nor None, whose class defines a truth value of its own that can be false, or whose text cannot be taken (a message that is no text, or a class whose own text conversion raises): clause 3 tests the kept refusal by its truth value and the later clauses by identity with None, and the two agree for every exception of the library's own classes; clause 6 takes the refusal's text.",
+   "work": "The parent node's statement of the classes, payloads and messages it raises, or an outcome for each."
+  },
+  {
+   "what": "The decode of the timestamp field (parameter `decode`; its lines: `src/itsdangerous/encoding.py` 28-38, `base64_decode`, and 44-54, `bytes_to_int`): the padding arithmetic, what the interpreter's URL-safe base64 decoder accepts, and the big-endian read of at most eight bytes.",
+   "work": "A node for `base64_decode` and `bytes_to_int` over the tree's base64 model, with the decoder's leniency stated."
+  },
+  {
+   "what": "The clock (parameter `now`; its lines: `src/itsdangerous/timed.py` 29-33, `get_timestamp`): that `get_timestamp` is the system time in whole seconds.",
+   "work": "None in a model; a run can only record it."
+  },
+  {
+   "what": "The conversion (parameter `conv`; its lines: `src/itsdangerous/timed.py` 35-43, `timestamp_to_datetime`): for which timestamps the interpreter's `datetime.fromtimestamp` returns and for which it raises, and with which class.",
+   "work": "A cited reading of the pinned interpreter's conversion, or a drawn case set over the timestamp range."
+  },
+  {
+   "what": "A conversion that raises an exception outside the three classes of clause 5: the model carries that answer (`Conv.other`) and its exit under clause 11, and no case has the conversion give it, since the class's own conversion is not known to raise such an exception for a natural below 2 to the 64; it would change the outcome only with a kept refusal, where the three classes give clause 5's exit.",
+   "work": "A cited reading of the pinned interpreter's conversion, or cases on an instance whose conversion is replaced."
+  },
+  {
+   "what": "The datetime itself: the model carries the timestamp whose datetime is returned or attached as `date_signed`, and not the datetime.",
+   "work": "A model of the conversion's value."
+  },
+  {
+   "what": "The message text of clause 6 and of the refusal raised again under clause 3: the model says the message is the kept refusal's and does not carry the text.",
+   "work": "The parent node's two message forms as data in both nodes: the form of the refusal that carries a payload for clause 6, both forms for clause 3."
+  },
+  {
+   "what": "The class and the message of the exception that leaves under clauses 1 and 11: the model says only that it is the parent call's own exception or the conversion's.",
+   "work": "The parent node's outcomes for clause 1; a cited reading of the interpreter's conversion for clause 11."
+  },
+  {
+   "what": "The cause and the context an exception carries: clause 5's exception has the conversion's exception as its cause, the model has no field for it, and the run reads it only where the map names it: present for clause 5's exit, absent for clause 6's and clause 7's.",
+   "work": "A field on the outcome and cases."
+  },
+  {
+   "what": "A `signed_value` that is not bytes: a text, which the parent encodes, and what it encodes to is the parent's; a bytearray or a memoryview, which the call takes and the model's input type (`List UInt8`, read as bytes) cannot hold.",
+   "work": "The parent node's encoding clause and a case set with texts; an input kind and cases for the others."
+  },
+  {
+   "what": "A `max_age` that is neither None nor an int of class exactly `int`: a bool, another subclass of int, a float, or a value that cannot be ordered against an int, which raises `TypeError` at the first age test after every earlier test has passed; the model's input type (`Option Int`) holds an integer or nothing.",
+   "work": "An input kind for it and cases."
+  },
+  {
+   "what": "An age or a `max_age` of more decimal digits than the interpreter's limit for writing an int as text (4300 digits by default), where the message of clause 8 or 9 has to write it: the library raises `ValueError` while it builds that message, before the conversion is called and before any exception of its own is raised, and the model has no outcome for it; inside the domain it takes a clock reading of at least that many digits, which `nowInScope` refuses, so that such a case is outside the environment in which agreement with the library is claimed.",
+   "work": "An outcome for the message's construction with the limit as a parameter, and cases beyond the limit."
+  },
+  {
+   "what": "A `return_timestamp` whose truth test raises: the model's flag (`Bool`) is its truth value.",
+   "work": "An input kind for it and a case."
+  },
+  {
+   "what": "A `sep` argument to the constructor that is neither bytes nor a text: the constructor stores it as it is, so an int from 0 to 255 whose byte is outside the alphabet, or a bytearray that is no run of the alphabet, passes its test and the instance's separator is not bytes; the model's separator is `List UInt8`, read as bytes.",
+   "work": "An input kind for it and cases."
+  },
+  {
+   "what": "An instance whose `sep`, `get_timestamp` or `timestamp_to_datetime` was replaced after construction or by a subclass, other than by the run's recorders, which have their own item below; an empty separator and one that occurs in the alphabet are among these.",
+   "work": "A scope clause and cases for a subclass."
+  },
+  {
+   "what": "`validate`, `TimedSerializer.loads` and `loads_unsafe`, which call this function.",
+   "work": "A node for each."
+  },
+  {
+   "what": "Signing: `TimestampSigner.sign`, which writes the value, the separator, the encoded clock reading, the separator and the signature; nothing here says that a value it writes is accepted.",
+   "work": "A model of `sign` and a round-trip theorem with this function, as the node M-ITSDANGEROUS-UNSIGN has for the parent."
+  },
+  {
+   "what": "That the run observes the parent call, the decode, the clock and the conversion by putting recording functions in their place after construction, no argument of the constructor or of the call carrying any of them, which changes nothing only if the library reads them where the run replaced them.",
+   "work": "Recording from the interpreter's own call events."
+  },
+  {
+   "what": "That the clock's reading is one the run set and not one observed from the system's clock, in every case that reads the clock but those of the one class run on the real clock.",
+   "work": "Further classes on the real clock whose exit is the same at any reading it gives, a timestamp far in the future among them; an age on a threshold can be had only from a set reading."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  },
+  {
+   "what": "The empty separator (the domain's conjunct `sep ≠ []`): the constructor refuses it and no case can hold it.",
+   "work": "None for an instance as its constructor returns it; an instance given one after construction falls under the item on replaced attributes."
+  },
+  {
+   "what": "A separator above 16 bytes (the domain's conjunct `sep.length ≤ 16`): the theorems hold at every length, and the bound is where agreement with the library is claimed; it is the bound the node M-ITSDANGEROUS-UNSIGN gives its separator, so the two nodes compose over one domain.",
+   "work": "A run and a kernel replay with longer separators."
+  },
+  {
+   "what": "A separator that occurs in the alphabet as a contiguous run (the domain's conjunct on `occursIn sep alphabet`): the constructor refuses it and no case can hold it.",
+   "work": "None for an instance as its constructor returns it; an instance given one after construction falls under the item on replaced attributes."
+  },
+  {
+   "what": "A signed value above 2048 bytes (the domain's conjunct `signed.length ≤ 2048`): the theorems hold at every length, and the bound is where agreement with the library is claimed; it is the bound the node M-ITSDANGEROUS-UNSIGN gives its bytes input, so the two nodes compose over one domain.",
+   "work": "A run and a kernel replay at larger sizes."
+  },
+  {
+   "what": "A `max_age` below minus 2 to the 63 or above 2 to the 63 (the domain's conjunct on `maxAge`): the theorems hold for every integer, and the bound is where agreement with the library is claimed; it takes in every count of seconds a signed 64-bit integer holds and keeps the `max_age` that the message of clause 8 writes far inside the interpreter's limit for writing an int as text; the age that the messages of clauses 8 and 9 write is bounded through the clock's reading, which the domain does not read and `nowInScope` bounds.",
+   "work": "A run and a kernel replay with larger integers."
+  },
+  {
+   "what": "A clock reading below minus 2 to the 63 or above 2 to the 63 (`nowInScope`): the theorems hold for every integer reading, and the bound is where agreement with the library is claimed; with a timestamp below 2 to the 64 (the decode's integer read takes at most eight bytes) it keeps the age that the messages of clauses 8 and 9 write within 20 decimal digits, far inside the interpreter's limit for writing an int as text; a case whose reading fails `nowInScope` is recorded as outside the environment in which agreement with the library is claimed and not as agreement.",
+   "work": "A run and a kernel replay with larger readings."
+  }
+ ]
+}

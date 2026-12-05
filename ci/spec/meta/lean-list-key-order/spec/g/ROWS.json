@@ -1,0 +1,64 @@
+[
+ {
+  "id": "meta/lean-key-order",
+  "plant": "selftest_meta.py#b",
+  "tool": "lean",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "Cert/UsesBad.lean": "import premises.Bad\ntheorem a_one : (1 : Nat) = 2 := absurd Premises.bad2 id\ntheorem b_two : (2 : Nat) = 3 := absurd Premises.bad2 id\n",
+    "premises/Bad.lean": "namespace Premises\naxiom bad2 : False\nend Premises\n"
+   }
+  },
+  "args": [],
+  "expect": {
+   "exit": 1,
+   "refused": [],
+   "results": [
+    [
+     "premises/Bad.lean",
+     "fail",
+     "axioms_outside",
+     [
+      "axioms_outside"
+     ],
+     true,
+     null,
+     null,
+     null,
+     null,
+     {
+      "Premises.bad2": [
+       "Premises.bad2"
+      ]
+     },
+     false
+    ],
+    [
+     "Cert/UsesBad.lean",
+     "fail",
+     "axioms_outside",
+     [
+      "axioms_outside"
+     ],
+     true,
+     null,
+     null,
+     null,
+     null,
+     {
+      "b_two": [
+       "Premises.bad2"
+      ],
+      "a_one": [
+       "Premises.bad2"
+      ]
+     },
+     false
+    ]
+   ]
+  },
+  "formal": "none yet",
+  "fixture_sha256": "f1ecede3918ea5b281f3ca9f7498fd300a5ddca850a0db2927e98405a623f007"
+ }
+]

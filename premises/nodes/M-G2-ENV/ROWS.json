@@ -1,0 +1,68 @@
+{
+ "schema": "assure-core.premise-node-rows/v1",
+ "node": "M-G2-ENV",
+ "note": "A proposal only: every row premised, none with a refinement edge or refined_by. Rows 1 and 2 are the plan's proof children of P-G2-REPLAY-STORED and P-G2-DEGRADE-PRESERVES, backed by the theorems their statements name; row 3 is the RECORD child of P-G2-OLDCORE-MODES, whose proposed kind is checked (see proposed_check). Ids are tree_check's content key over {pin, statement}.",
+ "rows": [
+  {
+   "alias": "P-G2-REPLAY-STORED-MODEL",
+   "artefact": {
+    "kind": "file",
+    "path": "grammar/G2Env.lean",
+    "sha": "b25bc9a7d5e4e635cc011a63b883bfb05fdd2e05fd7621564ff641e59b3d6143"
+   },
+   "id": "78d2eceec8d8689d1bbc8703d0928d2baaa46e4652785ac29e827660615535c9",
+   "proof": null,
+   "scope": "grammar/G2/",
+   "source": "M-G2-ENV model node (premises/nodes/M-G2-ENV/NOTES.md), the plan's proof child of P-G2-REPLAY-STORED",
+   "statement": "In Assure.G2Env (grammar/G2Env.lean), for every model instance I, live profiles p₁ p₂, arguments a₁ a₂ and stored envelopes e₁ e₂ that agree on replayFields (vocabulary, machines, rows, readings, profile, input.files, obligation_words, bias, completion.snapshot, schema, policy, not_established, scope_observed) with a₁ fail_on = a₂ fail_on, the replay runs agree on replayFields and on every other field either agree or each keep their stored value (replay_noninterference); the replay run is the same under any two live profiles (replay_live_independent), no replay step or guard reads the live profile (replay_reads_no_live), no field outside MODES.json replay dirty changes and an absent one stays absent (replay_frame, replay_no_fill), and when the replay guard fails not_established and undecided_by_cause stay as stored (replay_guard_off); and when the stored envelope is not a verdict or already carries this fail-on the run returns it as it is (replay_early_return), replay.unchanged's step being the identity (apply_replayUnchanged).",
+   "status": "premised"
+  },
+  {
+   "alias": "P-G2-DEGRADE-PRESERVES-MODEL",
+   "artefact": {
+    "kind": "file",
+    "path": "grammar/G2Env.lean",
+    "sha": "b25bc9a7d5e4e635cc011a63b883bfb05fdd2e05fd7621564ff641e59b3d6143"
+   },
+   "id": "b96d574239f16dd56a7d7605f01f73b62568f8aa458df4c208293fe351035434",
+   "proof": null,
+   "scope": "grammar/G2/",
+   "source": "M-G2-ENV model node (premises/nodes/M-G2-ENV/NOTES.md), the plan's proof child of P-G2-DEGRADE-PRESERVES",
+   "statement": "In Assure.G2Env (grammar/G2Env.lean), for every model instance I, live profile p, arguments a and stored envelope e, the degrade run changes no field outside rows, counts, readings, machines, outcome, machines_refused, bias.prove_unproven, not_established, undecided_by_cause, warnings, bounds.coverage, colour, policy.exit, policy.reason, completion and why (degrade_frame, degrade_writes_dirty); its readings are the stored readings with each key of extra set to null, so a machine not in extra keeps its reading and one in extra that the stored readings carry reads null (degrade_readings, degrade_nulls_only_extra); every stored declared_ignored warning and every stored dynamic_registration warning of a machine not in extra is in the result (degrade_keeps_declared_ignored, degrade_keeps_dynamic_registration); and the completion step reads the stored snapshot's collected_at and loaded_state and no argument, and the result keeps both (degrade_completion).",
+   "status": "premised"
+  },
+  {
+   "alias": "P-G2-OLDCORE-MODES-RECORD",
+   "artefact": {
+    "kind": "git-tree",
+    "path": "grammar/G2",
+    "sha": "ac7e5ec74b38ebfcad1c76c6e3057964c345b2fe"
+   },
+   "id": "059a14904e9a8c22b1d24e138feb15ebf88be8ef8a1b041a74370f9b51848b43",
+   "proof": null,
+   "scope": "grammar/G2/",
+   "source": "M-G2-ENV model node (premises/nodes/M-G2-ENV/NOTES.md), the plan's proof child of P-G2-OLDCORE-MODES",
+   "statement": "The gate runs `Assure.G2EnvRecord.recordCheck` (grammar/G2EnvRecord.lean, whose `recordCheck_sound` proves that a true check is `RecordGoal`) over the bytes of grammar/G2/MODES.json (sha256 14ec272aada7b8467dd8336835d14228ac407b2de394f21a9f69208562ac7146) and grammar/G2/SCHEDULE.json (sha256 31ebc581aa1b34608dc971528cb1b6c187f647473d6ff950e0ba5a4809524de4) and reads true: Assure.K1Json.parseUnique of the two files yields values whose row readers give Assure.G2.schedule and Assure.G2.recipe m for every mode m.",
+   "status": "premised"
+  }
+ ],
+ "proposed_check": {
+  "row": "059a14904e9a8c22b1d24e138feb15ebf88be8ef8a1b041a74370f9b51848b43",
+  "status": "checked",
+  "check": {
+   "entry": "grammar/G2EnvRun.lean",
+   "theorem": "Assure.G2EnvRecord.recordCheck_sound",
+   "command": "lean --run grammar/G2EnvRun.lean grammar/G2/MODES.json grammar/G2/SCHEDULE.json",
+   "expect": {
+    "stdout": "RECORD true",
+    "exit": 0
+   },
+   "inputs_sha256": {
+    "grammar/G2/MODES.json": "14ec272aada7b8467dd8336835d14228ac407b2de394f21a9f69208562ac7146",
+    "grammar/G2/SCHEDULE.json": "31ebc581aa1b34608dc971528cb1b6c187f647473d6ff950e0ba5a4809524de4"
+   },
+   "evidence": "premises/nodes/M-G2-ENV/RECORD-RUN.txt"
+  },
+  "note": "the ledger has no checked status yet; a ci/ gate that runs the entry is a later unit"
+ }
+}

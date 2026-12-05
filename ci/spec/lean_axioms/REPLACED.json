@@ -1,0 +1,59 @@
+[
+ {
+  "row": {
+   "id": "lean_axioms/sorryax-by-name",
+   "plant": "lean_check.py#axiom-outside-by-name",
+   "tool": "lean",
+   "fixture": {
+    "kind": "git-tree",
+    "overlay": {
+     "Cert/Model.lean": "theorem model_ok : (2 : Nat) + 2 = 4 := rfl\n",
+     "PlantSorryAx.lean": "theorem plant_sorryax : (1 : Nat) = 2 := sorryAx _ false\n"
+    }
+   },
+   "args": [],
+   "expect": {
+    "exit": 1,
+    "refused": [],
+    "results": [
+     [
+      "Cert/Model.lean",
+      "pass",
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false
+     ],
+     [
+      "PlantSorryAx.lean",
+      "fail",
+      "axioms_outside",
+      [
+       "axioms_outside"
+      ],
+      true,
+      null,
+      null,
+      null,
+      null,
+      {
+       "plant_sorryax": [
+        "sorryAx"
+       ]
+      },
+      false
+     ]
+    ]
+   },
+   "formal": "none yet",
+   "fixture_sha256": "d068312ad16b8d6a4b931a083365d0cfdaa77cf53e9034387b29ed2bd44e90bd"
+  },
+  "by": "lean_axioms/sorryax-name-raw",
+  "why": "The old row showed that the axiom list after Lean refuses the placeholder's constant by name; that name is now refused in the raw text before Lean, so the new row shows that refusal over a file that states True."
+ }
+]

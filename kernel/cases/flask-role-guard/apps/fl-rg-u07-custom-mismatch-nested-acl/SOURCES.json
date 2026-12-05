@@ -1,0 +1,29 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2\n"
+ ],
+ "app.py": [
+  "from functools import wraps\n",
+  "from flask import Flask, abort\n",
+  "from flask_login import current_user\n",
+  "\n",
+  "app = Flask(__name__)\n",
+  "\n",
+  "def has_domain_access(name):\n",
+  "    return False\n",
+  "\n",
+  "def can_access_domain(f):\n",
+  "    @wraps(f)\n",
+  "    def wrapper(*args, **kwargs):\n",
+  "        if not current_user.is_admin:\n",
+  "            if not has_domain_access(kwargs.get(\"name\")):\n",
+  "                abort(403)\n",
+  "        return f(*args, **kwargs)\n",
+  "    return wrapper\n",
+  "\n",
+  "@app.route(\"/domain/<name>\")\n",
+  "@can_access_domain\n",
+  "def domain_view(name):\n",
+  "    return name\n"
+ ]
+}

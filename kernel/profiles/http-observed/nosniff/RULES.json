@@ -1,0 +1,1778 @@
+[
+ {
+  "rule_id": "admission",
+  "profile": "http-observed",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 0,
+  "input_kind": [
+   "ho.raw_file"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "ho.raw_file",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [
+    {
+     "field": {
+      "name": "file"
+     },
+     "key_type": "string"
+    }
+   ],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "file"
+        },
+        "value": "http_facts"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "object"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "file"
+        },
+        "value": "collection_sidecar"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "state"
+        },
+        "value": "object"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 3,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "area"
+      },
+      "from_field": null,
+      "literal": "m4"
+     },
+     {
+      "out": {
+       "name": "check"
+      },
+      "from_field": null,
+      "literal": "admission"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 2,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "hoa.admission_part",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "doc_coverage",
+  "profile": "http-observed",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 1,
+  "input_kind": [
+   "ho.doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "ho.doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [
+    {
+     "field": {
+      "name": "doc"
+     },
+     "key_type": "string"
+    }
+   ],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "selection_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "records_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "withheld_read"
+        },
+        "value": "complete"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "area"
+      },
+      "from_field": null,
+      "literal": "m4"
+     },
+     {
+      "out": {
+       "name": "check"
+      },
+      "from_field": null,
+      "literal": "coverage"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 1,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "hoa.doc_part",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "nosniff",
+  "profile": "http-observed",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 2,
+  "input_kind": [
+   "ho.endpoint"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "ho.endpoint",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [
+    {
+     "field": {
+      "name": "endpoint"
+     },
+     "key_type": "string"
+    }
+   ],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "records_read"
+        },
+        "set": [
+         "unread",
+         "item_unreadable",
+         "id_twice",
+         "not_selected"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "record"
+        },
+        "value": "endpoints_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "capture"
+        },
+        "value": "endpoints_not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "record"
+        },
+        "value": "absent"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "capture"
+        },
+        "set": [
+         "not_observed",
+         "other",
+         "no_record"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "head_word"
+        },
+        "set": [
+         "not_complete",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "header_coverage"
+        },
+        "set": [
+         "unknown",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "status_code"
+        },
+        "set": [
+         "405",
+         "501",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "policy_status"
+        },
+        "set": [
+         "not_observed",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "withheld_read"
+        },
+        "set": [
+         "unread",
+         "row_unreadable",
+         "row_twice"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "any_unknown"
+        },
+        "value": "found_unknown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "entries_read"
+        },
+        "set": [
+         "unread",
+         "item_unreadable"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "name_fields"
+        },
+        "value": "unread"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "ns_rep"
+        },
+        "value": "found"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "entries_read"
+        },
+        "value": "listed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "ns_obs"
+        },
+        "value": "found"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "entries_read"
+        },
+        "value": "listed"
+       },
+       {
+        "kind": "member",
+        "field": {
+         "name": "name_fields"
+        },
+        "set": [
+         "each_listed",
+         "one_unlisted"
+        ]
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "records_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "record"
+        },
+        "value": "present"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "capture"
+        },
+        "value": "observed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "head_word"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "header_coverage"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "status_code"
+        },
+        "value": "other"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "policy_status"
+        },
+        "value": "observed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "withheld_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "any_unknown"
+        },
+        "value": "none_unknown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "ns_held"
+        },
+        "value": "withheld"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "name_fields"
+        },
+        "value": "one_unlisted"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "ns_obs"
+        },
+        "value": "none_found"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "entries_read"
+        },
+        "value": "listed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "name_fields"
+        },
+        "value": "each_listed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "ns_held"
+        },
+        "value": "none_withheld"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "records_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "record"
+        },
+        "value": "present"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "capture"
+        },
+        "value": "observed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "head_word"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "header_coverage"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "status_code"
+        },
+        "value": "other"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "policy_status"
+        },
+        "value": "observed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "withheld_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "any_unknown"
+        },
+        "value": "none_unknown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "deviates"
+     },
+     {
+      "rank": 19,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "entries_read"
+        },
+        "value": "empty"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "name_fields"
+        },
+        "value": "none_named"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "ns_held"
+        },
+        "value": "none_withheld"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "records_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "record"
+        },
+        "value": "present"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "capture"
+        },
+        "value": "observed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "head_word"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "header_coverage"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "status_code"
+        },
+        "value": "other"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "policy_status"
+        },
+        "value": "observed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "withheld_read"
+        },
+        "value": "complete"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "any_unknown"
+        },
+        "value": "none_unknown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "deviates"
+     },
+     {
+      "rank": 20,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "area"
+      },
+      "from_field": null,
+      "literal": "m4"
+     },
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "HTTP-NOSNIFF-PRESENT"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 16,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "hoa.nosniff",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "fold.http-nosniff-present.admission",
+  "profile": "http-observed",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 1,
+  "source_order": 3,
+  "input_kind": [
+   "hoa.admission_part"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "hoa.admission_part",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "deviates"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "deviates"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "representation"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "not_observed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "collector_cannot_tell_cause"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "collector_cannot_tell_cause"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "missing_baseline"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_baseline"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "needs_intent"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "needs_intent"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "vacuous"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "for"
+      },
+      "from_field": null,
+      "literal": "HTTP-NOSNIFF-PRESENT"
+     },
+     {
+      "out": {
+       "name": "part"
+      },
+      "from_field": null,
+      "literal": "admission"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "admission",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "area"
+        },
+        "from_field": null,
+        "literal": "m4"
+       },
+       {
+        "out": {
+         "name": "check"
+        },
+        "from_field": null,
+        "literal": "admission"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 64,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "hoa.fold_part",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "fold.http-nosniff-present.doc",
+  "profile": "http-observed",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 1,
+  "source_order": 4,
+  "input_kind": [
+   "hoa.doc_part"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "hoa.doc_part",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "deviates"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "deviates"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "representation"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "not_observed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "collector_cannot_tell_cause"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "collector_cannot_tell_cause"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "missing_baseline"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_baseline"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "needs_intent"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "needs_intent"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "vacuous"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "for"
+      },
+      "from_field": null,
+      "literal": "HTTP-NOSNIFF-PRESENT"
+     },
+     {
+      "out": {
+       "name": "part"
+      },
+      "from_field": null,
+      "literal": "doc"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "doc_coverage",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "area"
+        },
+        "from_field": null,
+        "literal": "m4"
+       },
+       {
+        "out": {
+         "name": "check"
+        },
+        "from_field": null,
+        "literal": "coverage"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 64,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "hoa.fold_part",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "fold.http-nosniff-present.nosniff",
+  "profile": "http-observed",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 1,
+  "source_order": 5,
+  "input_kind": [
+   "hoa.nosniff"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "hoa.nosniff",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "deviates"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "deviates"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "representation"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "not_observed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "collector_cannot_tell_cause"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "collector_cannot_tell_cause"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "missing_baseline"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_baseline"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "needs_intent"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "needs_intent"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "vacuous"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "for"
+      },
+      "from_field": null,
+      "literal": "HTTP-NOSNIFF-PRESENT"
+     },
+     {
+      "out": {
+       "name": "part"
+      },
+      "from_field": null,
+      "literal": "nosniff"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "nosniff",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "area"
+        },
+        "from_field": null,
+        "literal": "m4"
+       },
+       {
+        "out": {
+         "name": "obligation"
+        },
+        "from_field": null,
+        "literal": "HTTP-NOSNIFF-PRESENT"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 64,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "hoa.fold_part",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "fold.http-nosniff-present",
+  "profile": "http-observed",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 2,
+  "source_order": 6,
+  "input_kind": [
+   "hoa.fold_part"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "hoa.fold_part",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [
+    {
+     "field": {
+      "name": "for"
+     },
+     "key_type": "string"
+    }
+   ],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "deviates"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "deviates"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "representation"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "not_observed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "collector_cannot_tell_cause"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "collector_cannot_tell_cause"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "missing_baseline"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_baseline"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "needs_intent"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "needs_intent"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "vacuous"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "HTTP-NOSNIFF-PRESENT"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "fold.http-nosniff-present.admission",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "for"
+        },
+        "from_field": null,
+        "literal": "HTTP-NOSNIFF-PRESENT"
+       },
+       {
+        "out": {
+         "name": "part"
+        },
+        "from_field": null,
+        "literal": "admission"
+       }
+      ]
+     }
+    },
+    {
+     "rule_id": "fold.http-nosniff-present.doc",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "for"
+        },
+        "from_field": null,
+        "literal": "HTTP-NOSNIFF-PRESENT"
+       },
+       {
+        "out": {
+         "name": "part"
+        },
+        "from_field": null,
+        "literal": "doc"
+       }
+      ]
+     }
+    },
+    {
+     "rule_id": "fold.http-nosniff-present.nosniff",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "for"
+        },
+        "from_field": null,
+        "literal": "HTTP-NOSNIFF-PRESENT"
+       },
+       {
+        "out": {
+         "name": "part"
+        },
+        "from_field": null,
+        "literal": "nosniff"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 64,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "hoa.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

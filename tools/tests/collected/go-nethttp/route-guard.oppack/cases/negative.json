@@ -1,0 +1,31 @@
+{
+ "id": "oppack/go-nethttp/route-guard/negative",
+ "plant": "oppack/go-nethttp/route-guard/negative",
+ "tool": "kernel_oppack",
+ "formal": "none yet",
+ "fixture_sha256": "af8412b47816e241baffe57a4cef5bdfc61830f76957d5fe506b7581eb58ca34",
+ "fixture": {
+  "kind": "git-tree",
+  "overlay": {
+   "ROUTES-FACTS.json": "[\n {\n  \"certificate\": null,\n  \"evidence\": [],\n  \"id\": \"gn.route:4ba43f8876b0311b41155d4ed7c8294d3ee637a2a033987eefa6dc15f188436b\",\n  \"kind\": \"gn.route\",\n  \"producer\": \"go_nethttp_routes\",\n  \"reason\": null,\n  \"status\": \"known\",\n  \"values\": {\n   \"site\": \"main.go:22\",\n   \"pattern\": \"/healthz\",\n   \"declared_public\": true,\n   \"wrapped_by_guard\": false\n  }\n },\n {\n  \"certificate\": null,\n  \"evidence\": [],\n  \"id\": \"gn.route:dec472db58b299de24356c39d975f40e6720a2f7807665662cfa3c383f3b90d0\",\n  \"kind\": \"gn.route\",\n  \"producer\": \"go_nethttp_routes\",\n  \"reason\": null,\n  \"status\": \"known\",\n  \"values\": {\n   \"site\": \"main.go:23\",\n   \"pattern\": \"/admin/users\",\n   \"declared_public\": false,\n   \"wrapped_by_guard\": true\n  }\n },\n {\n  \"certificate\": null,\n  \"evidence\": [],\n  \"id\": \"gn.route:1d546e4a7b556555a19ae8d5e7e4008150665e6152dd61294fa2748821184d66\",\n  \"kind\": \"gn.route\",\n  \"producer\": \"go_nethttp_routes\",\n  \"reason\": null,\n  \"status\": \"known\",\n  \"values\": {\n   \"site\": \"main.go:24\",\n   \"pattern\": \"/admin/export\",\n   \"declared_public\": false,\n   \"wrapped_by_guard\": false\n  }\n }\n]\n"
+  }
+ },
+ "args": [
+  "check",
+  "--profile",
+  "go/nethttp",
+  "--pinned",
+  "{{laid}}/go/nethttp",
+  "--out",
+  "{{state}}/claims.json",
+  "--facts-file",
+  "{{tree}}/ROUTES-FACTS.json"
+ ],
+ "expect": {
+  "exit": 0,
+  "state_count": 4,
+  "claim_words": {
+   "GO-NETHTTP-ROUTE-GUARD": "disproven"
+  }
+ }
+}

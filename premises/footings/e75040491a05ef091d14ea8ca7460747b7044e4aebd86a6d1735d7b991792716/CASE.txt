@@ -1,0 +1,346 @@
+COMPILE PRINT CASE
+release: 3.14.8
+compile: the built-in compile, mode exec, no flag inherited, optimization level 0; listed by the interpreter's own dis module with no adaptive form: each code object, each instruction with its offset, name, source line and the offset a jump goes to, each row of the exception table as start, end, target, depth and the last-instruction flag
+== source app/server.py ==
+"""A small application of our own on the standard library's HTTP server. Not customer code."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+ROUTES = {
+    "/healthz": ("GET",),
+    "/items": ("GET", "POST"),
+}
+
+
+class Refused(Exception):
+    """Raised by the guard. It leaves the handler; the server closes the connection."""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.dispatch()
+
+    def do_POST(self):
+        self.dispatch()
+
+    def require_key(self):
+        value = self.headers.get("X-Api-Key")
+        if not value:
+            raise Refused("no key")
+
+    def dispatch(self):
+        template = self.path
+        try:
+            methods = ROUTES[template]
+        except KeyError:
+            return self.send_error(404)
+        if self.command not in methods:
+            return self.send_error(405)
+        if template == "/healthz" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"ok\n")
+            return
+        self.require_key()
+        if template == "/items" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b"[]\n")
+            return
+        if template == "/items" and self.command == "POST":
+            self.send_response(201)
+            self.end_headers()
+            return
+        self.send_error(404)
+
+
+def main():
+    HTTPServer(("127.0.0.1", 8080), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
+== end of source ==
+== expected app/server.py ==
+CODE <module> first line 1
+  0 RESUME line 0 jump -
+  2 LOAD_CONST line 1 jump -
+  4 STORE_NAME line 1 jump -
+  6 LOAD_SMALL_INT line 2 jump -
+  8 LOAD_CONST line 2 jump -
+  10 IMPORT_NAME line 2 jump -
+  12 IMPORT_FROM line 2 jump -
+  14 STORE_NAME line 2 jump -
+  16 IMPORT_FROM line 2 jump -
+  18 STORE_NAME line 2 jump -
+  20 POP_TOP line 2 jump -
+  22 LOAD_CONST line 5 jump -
+  24 LOAD_CONST line 5 jump -
+  26 LOAD_CONST line 6 jump -
+  28 LOAD_CONST line 6 jump -
+  30 BUILD_MAP line 4 jump -
+  32 STORE_NAME line 4 jump -
+  34 LOAD_BUILD_CLASS line 10 jump -
+  36 PUSH_NULL line 10 jump -
+  38 LOAD_CONST line 10 jump -
+  40 MAKE_FUNCTION line 10 jump -
+  42 LOAD_CONST line 10 jump -
+  44 LOAD_NAME line 10 jump -
+  46 CALL line 10 jump -
+  54 STORE_NAME line 10 jump -
+  56 LOAD_BUILD_CLASS line 14 jump -
+  58 PUSH_NULL line 14 jump -
+  60 LOAD_CONST line 14 jump -
+  62 MAKE_FUNCTION line 14 jump -
+  64 LOAD_CONST line 14 jump -
+  66 LOAD_NAME line 14 jump -
+  68 CALL line 14 jump -
+  76 STORE_NAME line 14 jump -
+  78 LOAD_CONST line 54 jump -
+  80 MAKE_FUNCTION line 54 jump -
+  82 STORE_NAME line 54 jump -
+  84 LOAD_NAME line 58 jump -
+  86 LOAD_CONST line 58 jump -
+  88 COMPARE_OP line 58 jump -
+  92 POP_JUMP_IF_FALSE line 58 jump 116
+  96 NOT_TAKEN line 58 jump -
+  98 LOAD_NAME line 59 jump -
+  100 PUSH_NULL line 59 jump -
+  102 CALL line 59 jump -
+  110 POP_TOP line 59 jump -
+  112 LOAD_CONST line 59 jump -
+  114 RETURN_VALUE line 59 jump -
+  116 LOAD_CONST line 58 jump -
+  118 RETURN_VALUE line 58 jump -
+CODE Refused first line 10
+  0 RESUME line 10 jump -
+  2 LOAD_NAME line 10 jump -
+  4 STORE_NAME line 10 jump -
+  6 LOAD_CONST line 10 jump -
+  8 STORE_NAME line 10 jump -
+  10 LOAD_SMALL_INT line 10 jump -
+  12 STORE_NAME line 10 jump -
+  14 LOAD_CONST line 11 jump -
+  16 STORE_NAME line 11 jump -
+  18 LOAD_CONST line 11 jump -
+  20 STORE_NAME line 11 jump -
+  22 LOAD_CONST line 11 jump -
+  24 RETURN_VALUE line 11 jump -
+CODE Handler first line 14
+  0 MAKE_CELL line - jump -
+  2 RESUME line 14 jump -
+  4 LOAD_NAME line 14 jump -
+  6 STORE_NAME line 14 jump -
+  8 LOAD_CONST line 14 jump -
+  10 STORE_NAME line 14 jump -
+  12 LOAD_SMALL_INT line 14 jump -
+  14 STORE_NAME line 14 jump -
+  16 LOAD_LOCALS line 14 jump -
+  18 STORE_DEREF line 14 jump -
+  20 LOAD_CONST line 15 jump -
+  22 MAKE_FUNCTION line 15 jump -
+  24 STORE_NAME line 15 jump -
+  26 LOAD_CONST line 18 jump -
+  28 MAKE_FUNCTION line 18 jump -
+  30 STORE_NAME line 18 jump -
+  32 LOAD_CONST line 21 jump -
+  34 MAKE_FUNCTION line 21 jump -
+  36 STORE_NAME line 21 jump -
+  38 LOAD_CONST line 26 jump -
+  40 MAKE_FUNCTION line 26 jump -
+  42 STORE_NAME line 26 jump -
+  44 LOAD_CONST line 26 jump -
+  46 STORE_NAME line 26 jump -
+  48 LOAD_FAST_BORROW line 26 jump -
+  50 STORE_NAME line 26 jump -
+  52 LOAD_CONST line 26 jump -
+  54 RETURN_VALUE line 26 jump -
+CODE main first line 54
+  0 RESUME line 54 jump -
+  2 LOAD_GLOBAL line 55 jump -
+  12 LOAD_CONST line 55 jump -
+  14 LOAD_GLOBAL line 55 jump -
+  24 CALL line 55 jump -
+  32 LOAD_ATTR line 55 jump -
+  52 CALL line 55 jump -
+  60 POP_TOP line 55 jump -
+  62 LOAD_CONST line 55 jump -
+  64 RETURN_VALUE line 55 jump -
+CODE Handler.do_GET first line 15
+  0 RESUME line 15 jump -
+  2 LOAD_FAST_BORROW line 16 jump -
+  4 LOAD_ATTR line 16 jump -
+  24 CALL line 16 jump -
+  32 POP_TOP line 16 jump -
+  34 LOAD_CONST line 16 jump -
+  36 RETURN_VALUE line 16 jump -
+CODE Handler.do_POST first line 18
+  0 RESUME line 18 jump -
+  2 LOAD_FAST_BORROW line 19 jump -
+  4 LOAD_ATTR line 19 jump -
+  24 CALL line 19 jump -
+  32 POP_TOP line 19 jump -
+  34 LOAD_CONST line 19 jump -
+  36 RETURN_VALUE line 19 jump -
+CODE Handler.require_key first line 21
+  0 RESUME line 21 jump -
+  2 LOAD_FAST_BORROW line 22 jump -
+  4 LOAD_ATTR line 22 jump -
+  24 LOAD_ATTR line 22 jump -
+  44 LOAD_CONST line 22 jump -
+  46 CALL line 22 jump -
+  54 STORE_FAST line 22 jump -
+  56 LOAD_FAST_BORROW line 23 jump -
+  58 TO_BOOL line 23 jump -
+  66 POP_JUMP_IF_TRUE line 23 jump 94
+  70 NOT_TAKEN line 23 jump -
+  72 LOAD_GLOBAL line 24 jump -
+  82 LOAD_CONST line 24 jump -
+  84 CALL line 24 jump -
+  92 RAISE_VARARGS line 24 jump -
+  94 LOAD_CONST line 23 jump -
+  96 RETURN_VALUE line 23 jump -
+CODE Handler.dispatch first line 26
+  0 RESUME line 26 jump -
+  2 LOAD_FAST_BORROW line 27 jump -
+  4 LOAD_ATTR line 27 jump -
+  24 STORE_FAST line 27 jump -
+  26 NOP line 28 jump -
+  28 LOAD_GLOBAL line 29 jump -
+  38 LOAD_FAST_BORROW line 29 jump -
+  40 BINARY_OP line 29 jump -
+  52 STORE_FAST line 29 jump -
+  54 LOAD_FAST line 32 jump -
+  56 LOAD_ATTR line 32 jump -
+  76 LOAD_FAST line 32 jump -
+  78 CONTAINS_OP line 32 jump -
+  82 POP_JUMP_IF_FALSE line 32 jump 122
+  86 NOT_TAKEN line 32 jump -
+  88 LOAD_FAST line 33 jump -
+  90 LOAD_ATTR line 33 jump -
+  110 LOAD_CONST line 33 jump -
+  112 CALL line 33 jump -
+  120 RETURN_VALUE line 33 jump -
+  122 LOAD_FAST line 34 jump -
+  124 LOAD_CONST line 34 jump -
+  126 COMPARE_OP line 34 jump -
+  130 POP_JUMP_IF_FALSE line 34 jump 330
+  134 NOT_TAKEN line 34 jump -
+  136 LOAD_FAST line 34 jump -
+  138 LOAD_ATTR line 34 jump -
+  158 LOAD_CONST line 34 jump -
+  160 COMPARE_OP line 34 jump -
+  164 POP_JUMP_IF_FALSE line 34 jump 330
+  168 NOT_TAKEN line 34 jump -
+  170 LOAD_FAST line 35 jump -
+  172 LOAD_ATTR line 35 jump -
+  192 LOAD_SMALL_INT line 35 jump -
+  194 CALL line 35 jump -
+  202 POP_TOP line 35 jump -
+  204 LOAD_FAST line 36 jump -
+  206 LOAD_ATTR line 36 jump -
+  226 LOAD_CONST line 36 jump -
+  228 LOAD_CONST line 36 jump -
+  230 CALL line 36 jump -
+  238 POP_TOP line 36 jump -
+  240 LOAD_FAST line 37 jump -
+  242 LOAD_ATTR line 37 jump -
+  262 CALL line 37 jump -
+  270 POP_TOP line 37 jump -
+  272 LOAD_FAST line 38 jump -
+  274 LOAD_ATTR line 38 jump -
+  294 LOAD_ATTR line 38 jump -
+  314 LOAD_CONST line 38 jump -
+  316 CALL line 38 jump -
+  324 POP_TOP line 38 jump -
+  326 LOAD_CONST line 39 jump -
+  328 RETURN_VALUE line 39 jump -
+  330 LOAD_FAST line 40 jump -
+  332 LOAD_ATTR line 40 jump -
+  352 CALL line 40 jump -
+  360 POP_TOP line 40 jump -
+  362 LOAD_FAST line 41 jump -
+  364 LOAD_CONST line 41 jump -
+  366 COMPARE_OP line 41 jump -
+  370 POP_JUMP_IF_FALSE line 41 jump 570
+  374 NOT_TAKEN line 41 jump -
+  376 LOAD_FAST line 41 jump -
+  378 LOAD_ATTR line 41 jump -
+  398 LOAD_CONST line 41 jump -
+  400 COMPARE_OP line 41 jump -
+  404 POP_JUMP_IF_FALSE line 41 jump 570
+  408 NOT_TAKEN line 41 jump -
+  410 LOAD_FAST line 42 jump -
+  412 LOAD_ATTR line 42 jump -
+  432 LOAD_SMALL_INT line 42 jump -
+  434 CALL line 42 jump -
+  442 POP_TOP line 42 jump -
+  444 LOAD_FAST line 43 jump -
+  446 LOAD_ATTR line 43 jump -
+  466 LOAD_CONST line 43 jump -
+  468 LOAD_CONST line 43 jump -
+  470 CALL line 43 jump -
+  478 POP_TOP line 43 jump -
+  480 LOAD_FAST line 44 jump -
+  482 LOAD_ATTR line 44 jump -
+  502 CALL line 44 jump -
+  510 POP_TOP line 44 jump -
+  512 LOAD_FAST line 45 jump -
+  514 LOAD_ATTR line 45 jump -
+  534 LOAD_ATTR line 45 jump -
+  554 LOAD_CONST line 45 jump -
+  556 CALL line 45 jump -
+  564 POP_TOP line 45 jump -
+  566 LOAD_CONST line 46 jump -
+  568 RETURN_VALUE line 46 jump -
+  570 LOAD_FAST line 47 jump -
+  572 LOAD_CONST line 47 jump -
+  574 COMPARE_OP line 47 jump -
+  578 POP_JUMP_IF_FALSE line 47 jump 688
+  582 NOT_TAKEN line 47 jump -
+  584 LOAD_FAST line 47 jump -
+  586 LOAD_ATTR line 47 jump -
+  606 LOAD_CONST line 47 jump -
+  608 COMPARE_OP line 47 jump -
+  612 POP_JUMP_IF_FALSE line 47 jump 688
+  616 NOT_TAKEN line 47 jump -
+  618 LOAD_FAST line 48 jump -
+  620 LOAD_ATTR line 48 jump -
+  640 LOAD_SMALL_INT line 48 jump -
+  642 CALL line 48 jump -
+  650 POP_TOP line 48 jump -
+  652 LOAD_FAST line 49 jump -
+  654 LOAD_ATTR line 49 jump -
+  674 CALL line 49 jump -
+  682 POP_TOP line 49 jump -
+  684 LOAD_CONST line 50 jump -
+  686 RETURN_VALUE line 50 jump -
+  688 LOAD_FAST line 51 jump -
+  690 LOAD_ATTR line 51 jump -
+  710 LOAD_CONST line 51 jump -
+  712 CALL line 51 jump -
+  720 POP_TOP line 51 jump -
+  722 LOAD_CONST line 51 jump -
+  724 RETURN_VALUE line 51 jump -
+  726 PUSH_EXC_INFO line - jump -
+  728 LOAD_GLOBAL line 30 jump -
+  738 CHECK_EXC_MATCH line 30 jump -
+  740 POP_JUMP_IF_FALSE line 30 jump 786
+  744 NOT_TAKEN line 30 jump -
+  746 POP_TOP line 30 jump -
+  748 LOAD_FAST line 31 jump -
+  750 LOAD_ATTR line 31 jump -
+  770 LOAD_CONST line 31 jump -
+  772 CALL line 31 jump -
+  780 SWAP line 31 jump -
+  782 POP_EXCEPT line 31 jump -
+  784 RETURN_VALUE line 31 jump -
+  786 RERAISE line 30 jump -
+  788 COPY line - jump -
+  790 POP_EXCEPT line - jump -
+  792 RERAISE line - jump -
+  TABLE 28 54 726 0 0
+  TABLE 726 782 788 1 1
+  TABLE 786 788 788 1 1
+== end of expected ==

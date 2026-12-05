@@ -1,0 +1,248 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-ITSDANGEROUS-TIMED",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "2.2.0",
+   "row": {
+    "alias": "P-LIB-ITSDANGEROUS-TIMED-2-2-0",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173"
+    },
+    "id": "58eb2315943b99ca4f795079289d63f2904bb8fd2e6e5ac64bbc7747b956cf4f",
+    "proof": null,
+    "scope": "library/pypi/itsdangerous",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call `unsign(signed_value, max_age, return_timestamp)` on a `TimestampSigner` as its constructor returns it from a `sep` argument that is bytes or a text (by default the one byte `.`), so its separator is bytes, is not empty and is no contiguous run of the library's alphabet (the letters a to z, then A to Z, the ten digits, then `-_=`). `signed_value` is bytes. `max_age` is None or an int of class exactly `int`, and its decimal text and the age's are within the interpreter's limit for writing an int as text. `return_timestamp` is an object whose truth test returns, and only its truth value is read. The clock is the instance's `get_timestamp()` and the conversion is its `timestamp_to_datetime(t)` on the decoded timestamp t. What the parent call answers, what the timestamp field decodes to, the clock's one reading and what the conversion does are taken as given. A refusal the parent call raises is taken to carry a payload that is bytes or None, to count as true when its truth value is tested and to give a text when its text is taken; every exception of the library's classes `BadData`, `BadSignature`, `BadTimeSignature` and `SignatureExpired` counts as true, none of them defining a truth value of its own. Clauses 1 to 10 stand in the order the call runs them, and clause 11 says what ends the call in the place of clause 5, 6, 8, 9 or 10 when the conversion raises as it describes. Each of clauses 2 to 10 speaks only of a call that no earlier clause has ended and that clause 11 has not ended in the place of an earlier clause. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The first action is the parent call `Signer.unsign(signed_value)`, and an exception from it that is no instance of `BadSignature` leaves `unsign` unchanged. C2. When the parent call returns, its result is the working value and no refusal is kept; when it raises an instance of `BadSignature`, a subclass included, the refusal is kept and the working value is the refusal's payload, or the empty bytes when that payload is None or empty. C3. When the separator does not occur in the working value, a kept refusal is raised again as the same exception object, and with no kept refusal `BadTimeSignature` is raised with the message `timestamp missing` and the working value as its payload. C4. Otherwise the working value is split at the last occurrence of the separator, the one that starts latest, into the value before it and the timestamp field after it, and the field is decoded by `bytes_to_int(base64_decode(field))`, an exception of any `Exception` class from which leaves the timestamp unknown. C5. With a kept refusal and a known timestamp whose conversion raises an instance of `ValueError`, `OSError` or `OverflowError`, a subclass included, `BadTimeSignature` is raised from that exception, which is its cause, with the message `Malformed timestamp`, the value as its payload and no `date_signed`. C6. Otherwise, with a kept refusal and a timestamp that is unknown or whose conversion returns, `BadTimeSignature` is raised with the kept refusal's text as its message (for the library's classes that text is the refusal's own message), the value as its payload, and as `date_signed` the converted datetime, or None when the timestamp is unknown. C7. With no kept refusal and an unknown timestamp, `BadTimeSignature` is raised with the message `Malformed timestamp`, the value as its payload, no `date_signed` and no cause. C8. With no kept refusal and a known timestamp, when `max_age` is not None the clock is read once, the age is that reading minus the timestamp, and when the age is greater than `max_age` and the conversion returns, `SignatureExpired` is raised with the message `Signature age {age} > {max_age} seconds`, the value as its payload and the converted datetime as `date_signed`. C9. Otherwise, when `max_age` is not None, the age is below zero and the conversion returns, `SignatureExpired` is raised with the message `Signature age {age} < 0 seconds`, the value as its payload and the converted datetime as `date_signed`. C10. Otherwise, with `return_timestamp` false the call returns the value and does not call the conversion, and with `return_timestamp` true and a conversion that returns, the call returns the pair of the value and the converted datetime. C11. When the conversion raises where every condition but the conversion's return holds of clause 8, of clause 9, or of clause 10 with `return_timestamp` true, whatever the class of the exception, or raises with a kept refusal and a known timestamp an exception that is no instance of the three classes of clause 5, that exception leaves `unsign` unchanged.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "22-22"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "72-77"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "95-95"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/signer.py",
+     "sha256": "60ed0257b341bc703a8f9e3d4441c91548d4a23c36a47ab0714a509d4ef23584",
+     "lines": "129-151"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/encoding.py",
+     "sha256": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+     "lines": "11-17"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/encoding.py",
+     "sha256": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+     "lines": "41-42"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "7-19"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "22-33"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C0",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "60-63"
+    },
+    {
+     "clause": "C1",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "88-93"
+    },
+    {
+     "clause": "C1",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "22-33"
+    },
+    {
+     "clause": "C2",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "88-93"
+    },
+    {
+     "clause": "C2",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "22-33"
+    },
+    {
+     "clause": "C3",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "95-95"
+    },
+    {
+     "clause": "C3",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "102-106"
+    },
+    {
+     "clause": "C3",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C4",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "108-115"
+    },
+    {
+     "clause": "C5",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "119-128"
+    },
+    {
+     "clause": "C5",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C6",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "119-130"
+    },
+    {
+     "clause": "C6",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "7-19"
+    },
+    {
+     "clause": "C6",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C7",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "134-135"
+    },
+    {
+     "clause": "C7",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C8",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "138-146"
+    },
+    {
+     "clause": "C8",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C8",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "60-63"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "138-139"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "148-153"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "36-57"
+    },
+    {
+     "clause": "C9",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/exc.py",
+     "sha256": "46bddec68d0c44511c3d996dc1e7322b5e955756c4d8af7f175f9dfa58dc527e",
+     "lines": "60-63"
+    },
+    {
+     "clause": "C10",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "155-158"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "121-123"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "145-145"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "152-152"
+    },
+    {
+     "clause": "C11",
+     "file": "itsdangerous-2.2.0/src/itsdangerous/timed.py",
+     "sha256": "e91bc332a36e9863317f4f8796969974df4f51042646fad01a994a871ba2bd4b",
+     "lines": "156-156"
+    }
+   ]
+  }
+ ]
+}

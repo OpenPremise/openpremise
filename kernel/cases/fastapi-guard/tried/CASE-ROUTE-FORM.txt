@@ -1,0 +1,241 @@
+premise: P-LIB-FASTAPI-ROUTE-FORM-0-162-0
+kind: application
+releases: fastapi 0.162.0 run with starlette 1.10.0, in CPython 3.14.8.
+interpreter: 3.14.8
+request class: starlette.requests.Request
+written before the run. Each answer expected is in the words the result uses.
+how called: the module below is imported once in a new process; for each request, in order, the run makes a new scope (type http; asgi version 3.0 and spec_version 2.3; http_version 1.1; the method; scheme http; the path; raw_path, its bytes; query_string, empty; root_path, empty; headers, the pairs sent as bytes; client 127.0.0.1 and 50000; server 127.0.0.1 and 80) and runs app(scope, receive, send) under the standard library's event loop; receive gives one http.request message with an empty body; send keeps each message.
+the words: entered, the functions of the module whose bodies started to run, in order, or none; responses, how many messages of type http.response.start were sent; status; first-header, the first header of the response as name, colon, space, value; content-type; body, the bytes sent decoded as UTF-8; given, what the registration's function was handed, as name, colon, value; request, of the objects the guards were handed: their class, whether each one's scope is the call's scope object, and whether they are one object.
+each request is run under three values of the interpreter's hash seed, in three new processes: 0, 1 and 2.
+== the module, whole, as the run imports it ==
+from fastapi import FastAPI
+
+ENTERED = []
+
+app = FastAPI()
+
+
+@app.get("/items")
+async def list_items():
+    ENTERED.append("list_items")
+    return {"ok": "list_items"}
+
+
+@app.post("/items")
+async def create_item():
+    ENTERED.append("create_item")
+    return {"ok": "create_item"}
+
+
+@app.put("/items/a-1")
+async def put_item():
+    ENTERED.append("put_item")
+    return {"ok": "put_item"}
+
+
+@app.patch("/a/b/c/d/e/f")
+async def patch_deep():
+    ENTERED.append("patch_deep")
+    return {"ok": "patch_deep"}
+
+
+@app.delete("/x_y")
+async def delete_x():
+    ENTERED.append("delete_x")
+    return {"ok": "delete_x"}
+
+
+@app.get("/")
+async def root():
+    ENTERED.append("root")
+    return {"ok": "root"}
+
+
+@app.get("/Items")
+async def upper_items():
+    ENTERED.append("upper_items")
+    return {"ok": "upper_items"}
+== end of the module ==
+== under hash seed 0 ==
+note: clause 1
+send: {"method": "GET", "path": "/items", "headers": []}
+expect: entered=list_items
+note: clause 1, the second registration at one path
+send: {"method": "POST", "path": "/items", "headers": []}
+expect: entered=create_item
+note: clause 1
+send: {"method": "PUT", "path": "/items/a-1", "headers": []}
+expect: entered=put_item
+note: clause 1, six segments
+send: {"method": "PATCH", "path": "/a/b/c/d/e/f", "headers": []}
+expect: entered=patch_deep
+note: clause 1
+send: {"method": "DELETE", "path": "/x_y", "headers": []}
+expect: entered=delete_x
+note: clause 1, the single slash
+send: {"method": "GET", "path": "/", "headers": []}
+expect: entered=root
+note: clause 1, a path that differs from another by case
+send: {"method": "GET", "path": "/Items", "headers": []}
+expect: entered=upper_items
+note: clause 2: a control, the path registered and the method not
+send: {"method": "DELETE", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "HEAD", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2, the first of two registrations at the path
+send: {"method": "PUT", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "OPTIONS", "path": "/x_y", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: DELETE; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "GET", "path": "/x_y", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: DELETE; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 3: a control, no registration at the path
+send: {"method": "GET", "path": "/nothing", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path with a segment more
+send: {"method": "GET", "path": "/items/a-1/extra", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path in another case
+send: {"method": "GET", "path": "/ITEMS", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path with a segment less
+send: {"method": "GET", "path": "/a/b/c/d/e", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a slash at the end and no registration without it
+send: {"method": "GET", "path": "/nothing/", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a slash at the end of a registered path
+send: {"method": "GET", "path": "/items/", "headers": []}
+expect: entered=none; responses=1; status=307; body=
+note: clause 3, the same under a method the path is not registered for
+send: {"method": "POST", "path": "/x_y/", "headers": []}
+expect: entered=none; responses=1; status=307; body=
+note: clause 1 again, after the calls above
+send: {"method": "GET", "path": "/items", "headers": []}
+expect: entered=list_items
+== under hash seed 1 ==
+note: clause 1
+send: {"method": "GET", "path": "/items", "headers": []}
+expect: entered=list_items
+note: clause 1, the second registration at one path
+send: {"method": "POST", "path": "/items", "headers": []}
+expect: entered=create_item
+note: clause 1
+send: {"method": "PUT", "path": "/items/a-1", "headers": []}
+expect: entered=put_item
+note: clause 1, six segments
+send: {"method": "PATCH", "path": "/a/b/c/d/e/f", "headers": []}
+expect: entered=patch_deep
+note: clause 1
+send: {"method": "DELETE", "path": "/x_y", "headers": []}
+expect: entered=delete_x
+note: clause 1, the single slash
+send: {"method": "GET", "path": "/", "headers": []}
+expect: entered=root
+note: clause 1, a path that differs from another by case
+send: {"method": "GET", "path": "/Items", "headers": []}
+expect: entered=upper_items
+note: clause 2: a control, the path registered and the method not
+send: {"method": "DELETE", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "HEAD", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2, the first of two registrations at the path
+send: {"method": "PUT", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "OPTIONS", "path": "/x_y", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: DELETE; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "GET", "path": "/x_y", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: DELETE; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 3: a control, no registration at the path
+send: {"method": "GET", "path": "/nothing", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path with a segment more
+send: {"method": "GET", "path": "/items/a-1/extra", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path in another case
+send: {"method": "GET", "path": "/ITEMS", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path with a segment less
+send: {"method": "GET", "path": "/a/b/c/d/e", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a slash at the end and no registration without it
+send: {"method": "GET", "path": "/nothing/", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a slash at the end of a registered path
+send: {"method": "GET", "path": "/items/", "headers": []}
+expect: entered=none; responses=1; status=307; body=
+note: clause 3, the same under a method the path is not registered for
+send: {"method": "POST", "path": "/x_y/", "headers": []}
+expect: entered=none; responses=1; status=307; body=
+note: clause 1 again, after the calls above
+send: {"method": "GET", "path": "/items", "headers": []}
+expect: entered=list_items
+== under hash seed 2 ==
+note: clause 1
+send: {"method": "GET", "path": "/items", "headers": []}
+expect: entered=list_items
+note: clause 1, the second registration at one path
+send: {"method": "POST", "path": "/items", "headers": []}
+expect: entered=create_item
+note: clause 1
+send: {"method": "PUT", "path": "/items/a-1", "headers": []}
+expect: entered=put_item
+note: clause 1, six segments
+send: {"method": "PATCH", "path": "/a/b/c/d/e/f", "headers": []}
+expect: entered=patch_deep
+note: clause 1
+send: {"method": "DELETE", "path": "/x_y", "headers": []}
+expect: entered=delete_x
+note: clause 1, the single slash
+send: {"method": "GET", "path": "/", "headers": []}
+expect: entered=root
+note: clause 1, a path that differs from another by case
+send: {"method": "GET", "path": "/Items", "headers": []}
+expect: entered=upper_items
+note: clause 2: a control, the path registered and the method not
+send: {"method": "DELETE", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "HEAD", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2, the first of two registrations at the path
+send: {"method": "PUT", "path": "/items", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "OPTIONS", "path": "/x_y", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: DELETE; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 2
+send: {"method": "GET", "path": "/x_y", "headers": []}
+expect: entered=none; responses=1; status=405; first-header=allow: DELETE; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 3: a control, no registration at the path
+send: {"method": "GET", "path": "/nothing", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path with a segment more
+send: {"method": "GET", "path": "/items/a-1/extra", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path in another case
+send: {"method": "GET", "path": "/ITEMS", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a registered path with a segment less
+send: {"method": "GET", "path": "/a/b/c/d/e", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a slash at the end and no registration without it
+send: {"method": "GET", "path": "/nothing/", "headers": []}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3, a slash at the end of a registered path
+send: {"method": "GET", "path": "/items/", "headers": []}
+expect: entered=none; responses=1; status=307; body=
+note: clause 3, the same under a method the path is not registered for
+send: {"method": "POST", "path": "/x_y/", "headers": []}
+expect: entered=none; responses=1; status=307; body=
+note: clause 1 again, after the calls above
+send: {"method": "GET", "path": "/items", "headers": []}
+expect: entered=list_items

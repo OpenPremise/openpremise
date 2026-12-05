@@ -1,0 +1,40 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"proj.apps.ReadyConfig\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  ""
+ ],
+ "proj/tokens.py": [
+  "from django.core import signing",
+  "",
+  "def read(pk, other):",
+  "    signed = signing.dumps(pk)",
+  "    return signing.loads(signed, max_age=3600)",
+  ""
+ ],
+ "proj/urls.py": [
+  "urlpatterns = []",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ],
+ "proj/apps.py": [
+  "from django.apps import AppConfig",
+  "from proj import tokens",
+  "",
+  "class ReadyConfig(AppConfig):",
+  "    name = \"proj\"",
+  "",
+  "    def ready(self):",
+  "        return tokens.read(1, 2)",
+  ""
+ ]
+}

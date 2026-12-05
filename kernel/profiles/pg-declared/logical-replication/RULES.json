@@ -1,0 +1,2419 @@
+[
+ {
+  "rule_id": "lr.lr-1",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 0,
+  "input_kind": [
+   "pd.lr_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.lr_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "sources"
+        },
+        "set": [
+         "roles_not_shown",
+         "publications_not_shown",
+         "publication_rels_not_shown",
+         "publication_namespaces_not_shown",
+         "subscriptions_not_shown",
+         "objects_not_shown",
+         "memberships_not_shown"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "access_handed"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles_read"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "lr_decl"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "pubs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "subs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object",
+         "withheld"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "pub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "rels_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "objects_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read",
+         "name_twice"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "owners_read"
+        },
+        "value": "not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_named"
+        },
+        "value": "4",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "roles_named"
+        },
+        "value": "5",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_absent"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader"
+        },
+        "value": "absent"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "ns_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "all_tables"
+        },
+        "value": "not_shown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 19,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "all_tables"
+        },
+        "value": "some_true"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 20,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "rel_tables"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 21,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "14",
+         "15"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 22,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "hba_read"
+        },
+        "value": "not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 23,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "others_connect"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 24,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "others_connect"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 25,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "LR-1"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "lr.lr-1-scope",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 1,
+  "input_kind": [
+   "pd.lr_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.lr_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "sources"
+        },
+        "set": [
+         "roles_not_shown",
+         "publications_not_shown",
+         "publication_rels_not_shown",
+         "publication_namespaces_not_shown",
+         "subscriptions_not_shown",
+         "objects_not_shown",
+         "memberships_not_shown"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "access_handed"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles_read"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "lr_decl"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "pubs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "subs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object",
+         "withheld"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "pub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "rels_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "objects_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read",
+         "name_twice"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "owners_read"
+        },
+        "value": "not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_named"
+        },
+        "value": "4",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "roles_named"
+        },
+        "value": "5",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_absent"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "ns_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "all_tables"
+        },
+        "value": "not_shown"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "all_tables"
+        },
+        "value": "some_true"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 19,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "rel_tables"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 20,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "intended_declared"
+        },
+        "set": [
+         "absent",
+         "not_of_type",
+         "item_over_length"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 21,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "outside_intended"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 22,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "outside_intended"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 23,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "LR-1-SCOPE"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "lr.lr-2",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 2,
+  "input_kind": [
+   "pd.lr_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.lr_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "sources"
+        },
+        "set": [
+         "roles_not_shown",
+         "publications_not_shown",
+         "publication_rels_not_shown",
+         "publication_namespaces_not_shown",
+         "subscriptions_not_shown",
+         "objects_not_shown",
+         "memberships_not_shown"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "access_handed"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles_read"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "lr_decl"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "pubs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "subs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object",
+         "withheld"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "pub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "rels_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "objects_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read",
+         "name_twice"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "owners_read"
+        },
+        "value": "not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_named"
+        },
+        "value": "4",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "roles_named"
+        },
+        "value": "5",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_absent"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 17,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "LR-2"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "lr.lr-2-apply",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 3,
+  "input_kind": [
+   "pd.lr_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.lr_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "sources"
+        },
+        "set": [
+         "roles_not_shown",
+         "publications_not_shown",
+         "publication_rels_not_shown",
+         "publication_namespaces_not_shown",
+         "subscriptions_not_shown",
+         "objects_not_shown",
+         "memberships_not_shown"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "access_handed"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles_read"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "lr_decl"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "pubs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "subs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object",
+         "withheld"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "pub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "rels_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "objects_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read",
+         "name_twice"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "owners_read"
+        },
+        "value": "not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_named"
+        },
+        "value": "4",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "roles_named"
+        },
+        "value": "5",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_absent"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 17,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "LR-2-APPLY"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "lr.lr-3",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 4,
+  "input_kind": [
+   "pd.lr_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.lr_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "sources"
+        },
+        "set": [
+         "roles_not_shown",
+         "publications_not_shown",
+         "publication_rels_not_shown",
+         "publication_namespaces_not_shown",
+         "subscriptions_not_shown",
+         "objects_not_shown",
+         "memberships_not_shown"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "access_handed"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles_read"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "lr_decl"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "pubs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "subs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object",
+         "withheld"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "pub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "rels_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "objects_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read",
+         "name_twice"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "owners_read"
+        },
+        "value": "not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_named"
+        },
+        "value": "4",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "roles_named"
+        },
+        "value": "5",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_absent"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "14",
+         "15"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 17,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "LR-3"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "lr.lr-4",
+  "profile": "pg-declared",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 5,
+  "input_kind": [
+   "pd.lr_doc"
+  ],
+  "bindings": [
+   {
+    "name": "over",
+    "fact_kind": "pd.lr_doc",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "over",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "lr_major"
+        },
+        "set": [
+         "outside",
+         "not_a_major",
+         "not_integer",
+         "absent",
+         "unread"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "sources"
+        },
+        "set": [
+         "roles_not_shown",
+         "publications_not_shown",
+         "publication_rels_not_shown",
+         "publication_namespaces_not_shown",
+         "subscriptions_not_shown",
+         "objects_not_shown",
+         "memberships_not_shown"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "access_handed"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "missing_premise"
+     },
+     {
+      "rank": 4,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "roles_read"
+        },
+        "set": [
+         "unread",
+         "row_no_name",
+         "name_twice",
+         "no_role"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 5,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "lr_decl"
+        },
+        "value": "not_of_type"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 6,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "pubs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 7,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "subs_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_object",
+         "withheld"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 8,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "pub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       },
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "0",
+        "op": "le"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "vacuous"
+     },
+     {
+      "rank": 9,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "sub_rows"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 10,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "rels_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 11,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "objects_read"
+        },
+        "set": [
+         "unread",
+         "not_of_type",
+         "row_not_read",
+         "name_twice"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 12,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "owners_read"
+        },
+        "value": "not_read"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 13,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_named"
+        },
+        "value": "4",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 14,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "roles_named"
+        },
+        "value": "5",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "our_limit"
+     },
+     {
+      "rank": 15,
+      "when": [
+       {
+        "kind": "cmp",
+        "field": {
+         "name": "tables_absent"
+        },
+        "value": "1",
+        "op": "ge"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "representation"
+     },
+     {
+      "rank": 16,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "reader"
+        },
+        "set": [
+         "absent",
+         "unlisted",
+         "not_read",
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 17,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "allow_super"
+        },
+        "set": [
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 18,
+      "when": [
+       {
+        "kind": "member",
+        "field": {
+         "name": "allow_bypass"
+        },
+        "set": [
+         "not_of_type"
+        ]
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     },
+     {
+      "rank": 19,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_super"
+        },
+        "value": "true"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "allow_super"
+        },
+        "value": "not_allowed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 20,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_bypass"
+        },
+        "value": "true"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "allow_bypass"
+        },
+        "value": "not_allowed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 21,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_super"
+        },
+        "value": "false"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_bypass"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 22,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_super"
+        },
+        "value": "false"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_bypass"
+        },
+        "value": "true"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "allow_bypass"
+        },
+        "value": "allowed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 23,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_super"
+        },
+        "value": "true"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "allow_super"
+        },
+        "value": "allowed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_bypass"
+        },
+        "value": "false"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 24,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_super"
+        },
+        "value": "true"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "allow_super"
+        },
+        "value": "allowed"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "reader_bypass"
+        },
+        "value": "true"
+       },
+       {
+        "kind": "literal",
+        "field": {
+         "name": "allow_bypass"
+        },
+        "value": "allowed"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 25,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "not_observed"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "obligation"
+      },
+      "from_field": null,
+      "literal": "LR-4"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 4096,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pda.obligation",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

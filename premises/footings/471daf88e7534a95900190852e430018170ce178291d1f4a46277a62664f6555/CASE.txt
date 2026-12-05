@@ -1,0 +1,52 @@
+CASE OF A RUN, written before the run, for the premise P-PG-RLS-ACL-LETTERS: the parts of its page that are this premise's.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19, 16.15, 17.12 and 18.7 (written in the footing record as 140024, 150019, 160015, 170012 and 180007), a fresh cluster for each release, the server run in its ordinary multi-user mode.
+One run, its page a case of three parts run in the page's order in one cluster a release: part L is this premise's; its other two parts are other statements'. The state and its two controls (0.2, 0.3) are the state every part rests on: their expected lines are shown below as "state" lines and are counted in no record, and a record is made only where both controls read as expected at every release.
+Lines that begin "page: " are the page's own words as written before the run.
+A line "expect ID: exactly TEXT" is the one line the job's return holds for that statement where the server prints TEXT and nothing else (where the server prints several lines the return joins them with " | ", and TEXT is written so); "expect ID: refused" a refusal, whatever its words; "expect ID: one item G=LETTERS" a list printed that holds exactly one item beginning "G=", its letters between "=" and "/" exactly LETTERS. Each at each release.
+A line "state ID: exactly TEXT" is a control of the state, read as an expect line is read and not counted.
+A statement of the page with no expect line is recorded as the server answered it; it is not counted.
+
+run 1
+page: ## How it is run
+page: `owner` is the cluster's first account. A statement marked `owner` is run by it; a statement marked `app` or `colr` is run IN A SESSION OPENED AS THAT ROLE INTO `d_pin` (its own login), not by a superuser taking the role. Each statement is recorded on its own line as the server answers it, unaligned, a refusal with its SQLSTATE and its own words. A REFUSAL IS AN ANSWER: record it and go on. Run the parts and their lines in the order written. "exactly" means the line the server prints is that text and nothing else; "refused" means the server refuses the statement, whatever its words; "one item" means the list printed holds exactly one item beginning with the text named, and that item's privilege letters (between `=` and `/`) are exactly the letters named.
+page: ## The state, made once on a fresh cluster by the owner
+page: 0.1 `CREATE ROLE app LOGIN;` `CREATE ROLE colr LOGIN;` `CREATE DATABASE d_pin;` Every later statement is in `d_pin`.
+page: 0.2 `SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname IN ('app', 'colr') ORDER BY 1;` EXPECTED: exactly two lines, `app|f|f` and `colr|f|f`.
+page: 0.3 `SHOW row_security;` as `app`. EXPECTED: exactly `on`.
+
+page: ## Part L: the letters (S-LETTERS)
+page: By the owner: `CREATE TABLE t_n (tenant text, v int);` `CREATE TABLE t_r (tenant text, v int);` `CREATE TABLE t_a (tenant text, v int);` `CREATE TABLE t_w (tenant text, v int);` `CREATE TABLE t_d (tenant text, v int);` `CREATE TABLE t_c (tenant text, v int);` `INSERT INTO t_c VALUES ('a', 1);`
+page: L1 owner: `SELECT relacl IS NULL FROM pg_class WHERE relname = 't_n';` EXPECTED: exactly `t`.
+page: L2 app: `SELECT count(*) FROM t_n;` EXPECTED: refused.
+page: L3 owner: `GRANT SELECT ON t_r TO app;` then `SELECT relacl::text[] FROM pg_class WHERE relname = 't_r';` EXPECTED: one item beginning `app=`, its letters exactly `r`.
+page: L4 owner: `GRANT INSERT ON t_a TO app;` then the same read of `t_a`. EXPECTED: one item beginning `app=`, its letters exactly `a`.
+page: L5 owner: `GRANT UPDATE ON t_w TO app;` then the same read of `t_w`. EXPECTED: one item beginning `app=`, its letters exactly `w`.
+page: L6 owner: `GRANT DELETE ON t_d TO app;` then the same read of `t_d`. EXPECTED: one item beginning `app=`, its letters exactly `d`.
+page: L7 owner: `GRANT SELECT (v) ON t_c TO colr;` then `SELECT attacl::text[] FROM pg_attribute WHERE attrelid = 't_c'::regclass AND attname = 'v';` EXPECTED: one item beginning `colr=`, its letters exactly `r`.
+page: L8 owner: `GRANT INSERT (v) ON t_c TO colr;` then the same read. EXPECTED: one item beginning `colr=`, its letters exactly `ar`.
+page: L9 owner: `GRANT UPDATE (v) ON t_c TO colr;` then the same read. EXPECTED: one item beginning `colr=`, its letters exactly `arw`.
+page: L10 owner: `GRANT REFERENCES (v) ON t_c TO colr;` then the same read. EXPECTED: one item beginning `colr=`, its letters exactly `arwx`.
+page: L11 owner: `GRANT DELETE (v) ON t_c TO colr;` EXPECTED: refused.
+page: L12 owner: `SELECT relacl IS NULL FROM pg_class WHERE relname = 't_c';` EXPECTED: exactly `t` (no item of the table itself was made by the grants on a column).
+page: L13 colr: `SELECT v FROM t_c;` EXPECTED: exactly `1`.
+page: L14 colr: `SELECT tenant FROM t_c;` EXPECTED: refused.
+page: L15 colr: `DELETE FROM t_c;` EXPECTED: refused.
+
+state 0.2: exactly app|f|f | colr|f|f
+state 0.3: exactly on
+expect L1: exactly t
+expect L2: refused
+expect L3.2: one item app=r
+expect L4.2: one item app=a
+expect L5.2: one item app=w
+expect L6.2: one item app=d
+expect L7.2: one item colr=r
+expect L8.2: one item colr=ar
+expect L9.2: one item colr=arw
+expect L10.2: one item colr=arwx
+expect L11: refused
+expect L12: exactly t
+expect L13: exactly 1
+expect L14: refused
+expect L15: refused
+Added after run 1, no step and no expectation changed: run 2, the same page run again at 17.12 and 18.7.

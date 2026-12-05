@@ -1,0 +1,349 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-SIMPLEWEBAUTHN-AUTHN-COUNTER",
+ "lean": {
+  "file": "grammar/SimplewebauthnAuthnCounter.lean",
+  "module": "grammar.SimplewebauthnAuthnCounter",
+  "namespace": "Assure.SimplewebauthnAuthnCounter",
+  "sha256": "b4c5e9434603279c00ae2130227b81c8dc75d5a26f45fbbcb79507d54b228ac9",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "npm",
+  "package": "@simplewebauthn/server"
+ },
+ "surface": "@simplewebauthn/server verifyAuthenticationResponse, the part of the exported sign-in function that decides what a caller acts on: whether the call resolves, with verified true or false and which newCounter, or what it rejects with, from the decode and the parse of the response's authenticatorData to the return: the parse, the RP ID match, the user presence and user verification tests under the two rule sets, the counter rule against the stored credential.counter, the backup-flags test, and the signature check whose answer becomes verified; the front of the function is fixed by clause 0",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call verifyAuthenticationResponse(options) of the function as the package's CommonJS entry exports it, whose returned promise settles; it speaks of how the promise settles, a throw in the function being a rejection with that exception. Of what the tests of the function's front read, everything but the two texts response.response.authenticatorData and response.response.signature is fixed for every call: response.id and response.rawId are one non-empty string, response.type is 'public-key', response.response.clientDataJSON is the base64url text of a UTF-8 JSON object whose type is 'webauthn.get', whose challenge is a string equal to expectedChallenge and whose origin is a string equal to expectedOrigin, with no tokenBinding member, and response.response.userHandle and expectedType are left out; credential.id, which the returned object carries, is a fixed string too. So every test of the front passes when the two texts pass its base64url test, which clause 0 takes of every text inside the domain. The free inputs are those two texts, each a string; expectedRPID, a string or an array of strings; requireUserVerification, a boolean or left out, in which case it is true; advancedFIDOConfig, left out or an object, of which only userVerification is read; credential.counter, a number that is a non-negative integer; and credential.publicKey, a Uint8Array. A string, here and in every clause, is a primitive string and no String object. The objects options, response, response.response and credential and, where it is given, advancedFIDOConfig have data members alone as their own members, none of them is a proxy and the prototype of each is Object.prototype, which has no member beyond those the platform gave it, so each read the cited lines make of a member gives the value the object holds; an array of strings is an array as an array literal makes one, with a primitive string at every index below its length. From the loading of the module to the settling of the returned promise, each name the cited lines read from the module is bound as the module's own lines bind it and each built-in name as the platform binds it, and the functions and classes so bound are as those lines and the platform made them, but the parse, the match and the check, whose answers are taken as given. The parse, the match and the check are taken as given. The parse raises or returns an object whose rpIdHash is a Uint8Array, whose flags holds up, uv, be and bs, each a boolean, and whose counter is a number that is a non-negative integer; the match rejects or resolves to a string; the check rejects or resolves to a boolean; and no read the cited lines make of those results raises. Five calls of the scope are taken as returning: the decode of the device data text before the parse, and, after the flag tests and before the counter rule, the decode of the client data text, the digest of its result, the concatenation of the device data with that digest, and the decode of the signature text. InvalidBackupFlags is the library's class of that name, a subclass of Error whose constructor sets name to 'InvalidBackupFlags', and the Error of clauses 4, 6, 7 and 8 is the engine's own class. Clauses 1 to 11 stand in the order the call runs them; clause 2 says how clause 3's list is formed, clause 5 names the setting under which no flag is tested, and each of clauses 3 to 11 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "After the decode isoBase64URL.toBuffer(authenticatorData) the scope's first step is the parse, parseAuthenticatorData on the decoded bytes, and an exception from the parse leaves the function as the rejection, unchanged; otherwise its result gives rpIdHash, flags and counter."
+  },
+  {
+   "clause": "C2",
+   "text": "The list of expected RP IDs is [expectedRPID] when expectedRPID is a string and expectedRPID itself otherwise."
+  },
+  {
+   "clause": "C3",
+   "text": "Then matchExpectedRPID(rpIdHash, expectedRPIDs) is awaited, before any flag is read, and an exception from it leaves the function unchanged; otherwise the RP ID it resolves to is kept."
+  },
+  {
+   "clause": "C4",
+   "text": "When advancedFIDOConfig is not undefined and its userVerification is 'required', the call rejects with an Error whose message is 'User verification required, but user could not be verified' when flags.uv is false, and flags.up is not read."
+  },
+  {
+   "clause": "C5",
+   "text": "When advancedFIDOConfig is not undefined and its userVerification is anything other than 'required', 'preferred' and 'discouraged' included, neither flags.up nor flags.uv is tested."
+  },
+  {
+   "clause": "C6",
+   "text": "When advancedFIDOConfig is undefined and flags.up is false, the call rejects with an Error whose message is 'User not present during authentication'."
+  },
+  {
+   "clause": "C7",
+   "text": "Otherwise, when advancedFIDOConfig is undefined, requireUserVerification is true and flags.uv is false, the call rejects with an Error whose message is 'User verification required, but user could not be verified'."
+  },
+  {
+   "clause": "C8",
+   "text": "After the flag tests, when (counter > 0 || credential.counter > 0) && counter <= credential.counter, the call rejects with an Error whose message is the template `Response counter value ${counter} was lower than expected ${credential.counter}`, so a parsed counter of 0 passes against a stored counter of 0 and any other counter passes only above the stored one."
+  },
+  {
+   "clause": "C9",
+   "text": "Otherwise parseBackupFlags(flags) rejects the call with InvalidBackupFlags and the message 'Single-device credential indicated that it was backed up, which should be impossible.' exactly when flags.be is false and flags.bs is true."
+  },
+  {
+   "clause": "C10",
+   "text": "Otherwise verifySignature({ signature, data: signatureBase, credentialPublicKey: credential.publicKey }) is awaited, and an exception from it leaves the function unchanged."
+  },
+  {
+   "clause": "C11",
+   "text": "Otherwise the call resolves with an object whose verified is the boolean the check resolved to, whose authenticationInfo.newCounter is the parsed counter, whose authenticationInfo.userVerified is flags.uv and whose authenticationInfo.rpID is the RP ID of clause 3, so a check that resolves to false gives a resolved call with verified false and no rejection."
+  }
+ ],
+ "releases": [
+  {
+   "release": "13.3.3",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/@simplewebauthn/server/-/server-13.3.3.tgz",
+    "sha256": "1a41ed2adbae34321321ce4c02bc24e509e0a55ff73875d43224b2b435b107e8",
+    "registry_digest": "sha512-LelX/lcy5cjc15A86i/aNxHhB5eU7dd20QsbP0VLAf9e38+SLlsnqCCyecx3xqfGofhmX05h1J9fKRYWxw+luA=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "26-28"
+    },
+    {
+     "clause": "C0",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "30-103"
+    },
+    {
+     "clause": "C0",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "144-146"
+    },
+    {
+     "clause": "C0",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "164-164"
+    },
+    {
+     "clause": "C0",
+     "file": "package/script/helpers/parseBackupFlags.js",
+     "sha256": "3210d252ca1b48aa181df7a3cc05e89b11cf52f4736a11c1a048b664417f1e2b",
+     "lines": "24-29"
+    },
+    {
+     "clause": "C1",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "103-105"
+    },
+    {
+     "clause": "C2",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "107-113"
+    },
+    {
+     "clause": "C3",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "114-114"
+    },
+    {
+     "clause": "C4",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "115-125"
+    },
+    {
+     "clause": "C5",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "115-130"
+    },
+    {
+     "clause": "C6",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "115-115"
+    },
+    {
+     "clause": "C6",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "131-138"
+    },
+    {
+     "clause": "C7",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "115-115"
+    },
+    {
+     "clause": "C7",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "139-143"
+    },
+    {
+     "clause": "C8",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "147-154"
+    },
+    {
+     "clause": "C9",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "155-155"
+    },
+    {
+     "clause": "C9",
+     "file": "package/script/helpers/parseBackupFlags.js",
+     "sha256": "3210d252ca1b48aa181df7a3cc05e89b11cf52f4736a11c1a048b664417f1e2b",
+     "lines": "13-29"
+    },
+    {
+     "clause": "C10",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "144-146"
+    },
+    {
+     "clause": "C10",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "156-161"
+    },
+    {
+     "clause": "C11",
+     "file": "package/script/authentication/verifyAuthenticationResponse.js",
+     "sha256": "8e007e7b3c75e51ea44a8b11f370e013473532198fd89c9b4b52a9878299bea3",
+     "lines": "156-173"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.SimplewebauthnAuthnCounter.VerifiesResponse",
+  "function": "Assure.SimplewebauthnAuthnCounter.verifyResponse",
+  "join": "Assure.SimplewebauthnAuthnCounter.verifyResponse_iff",
+  "domain": "Assure.SimplewebauthnAuthnCounter.inDomain",
+  "asked": "Assure.SimplewebauthnAuthnCounter.verifyResponseAsked",
+  "asked_sound": "Assure.SimplewebauthnAuthnCounter.verifyResponseAsked_sound",
+  "asked_total": "Assure.SimplewebauthnAuthnCounter.verifyResponseAsked_total",
+  "entry": "Assure.SimplewebauthnAuthnCounter.verifyResponseRun",
+  "entry_sound": "Assure.SimplewebauthnAuthnCounter.verifyResponseRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The parse: what parseAuthenticatorData returns for a buffer and when it raises (fewer than 37 bytes, leftover bytes and a CBOR item it cannot decode are among the ways, and the reads at its lines 37-40 stand behind no test of the length), and that isoBase64URL.toBuffer gives the buffer the text encodes (package/script/helpers/parseAuthenticatorData.js 10-103). The model takes the parse as the parameter parse.",
+   "work": "A node for parseAuthenticatorData at this release with the CBOR dependency pinned, composed with this one by a theorem that puts its function in this parameter's place."
+  },
+  {
+   "what": "The match: that matchExpectedRPID resolves to the first to fulfil of the expected RP IDs whose bytes have the SHA-256 digest rpIdHash, and rejects with UnexpectedRPIDHash when none has, an empty list included; an RP ID's bytes are those isoUint8Array.fromASCIIString makes of it, one for each UTF-16 code unit, which a Uint8Array keeps the low eight bits of, so for an RP ID holding a code unit above 127 they are not its UTF-8 bytes, and two different RP IDs can have the same bytes, in which case the one the match resolves to is the one the engine settles first (package/script/helpers/matchExpectedRPID.js 12-44; package/script/helpers/iso/isoUint8Array.js 81-83). The model takes the match as the parameter rpMatch.",
+   "work": "A node for matchExpectedRPID over the tree's SHA-256 model, M-SHA256, with the byte conversion and the order in which the engine settles the promises stated."
+  },
+  {
+   "what": "The check: that verifySignature resolves to true exactly when the signature verifies over the device data followed by the SHA-256 digest of the client data's bytes under the COSE key credential.publicKey decodes to, and when it raises (package/script/helpers/verifySignature.js 11-32). The model takes the check as the parameter check.",
+   "work": "A node for verifySignature with the COSE decoding and each signature algorithm, the dependencies pinned."
+  },
+  {
+   "what": "The five calls clause 0 takes as returning, isoBase64URL.toBuffer on the device data text and, after the flag tests, isoBase64URL.toBuffer on the client data text, toHash on its result, isoUint8Array.concat, and isoBase64URL.toBuffer on the signature text (package/script/authentication/verifyAuthenticationResponse.js 103 and 144-146; package/script/helpers/toHash.js 9-15; package/script/helpers/iso/isoBase64URL.js 27-30; package/script/helpers/iso/isoUint8Array.js 54-63): the model has no outcome for an exception from any of them; one on the device data text would end the call before the parse is called, and one of the four after the flag tests would end it after the flag tests and before the counter rule; the value of the first is the parse's argument and a part of the check's, the values of the other four reach only the check's argument, and the parse's question and the check's are keyed by the texts that fix those values.",
+   "work": "An outcome for an exception at each place with a case, a recorder on isoBase64URL.toBuffer, and the digest composed with M-SHA256."
+  },
+  {
+   "what": "The front, package/script/authentication/verifyAuthenticationResponse.js lines 30-102: the scope fixes every value its tests read but the two texts, so fifteen of its seventeen throw statements are not reached, the two at lines 86 and 89 are not reached where the two texts pass the test of lines 85-90 (the next item), and the decode of the client data at line 47 runs at every call, on the one fixed text, and is taken as returning the object clause 0 describes; the model's input holds none of response.id, response.rawId, response.type, clientDataJSON, userHandle, expectedChallenge (a string or a function), expectedOrigin (a string or an array) or expectedType.",
+   "work": "A node for lines 30-102, composed with this one on the calls that pass it."
+  },
+  {
+   "what": "The base64url test at lines 85-90 and the decodes at lines 103, 144 and 146 of package/script/authentication/verifyAuthenticationResponse.js hand the text to @hexagon/base64, a dependency the tarball does not carry (package/package.json lines 51-60): that its validate accepts every text b64urlText passes, so that every call in the domain passes lines 85-90, is the reading of this model and is not cited.",
+   "work": "Pin the dependency's release the run uses and cite its validate and toArrayBuffer."
+  },
+  {
+   "what": "A response.response.authenticatorData or a response.response.signature that is not a string: the model's two texts are lists of code units and can hold no other value; line 85 or line 88 hands the value to isBase64URL, which calls its replace before the dependency sees it (package/script/helpers/iso/isoBase64URL.js 75-85).",
+   "work": "The node for lines 30-102, with an input kind for a value that is no string, and cases."
+  },
+  {
+   "what": "The five other members of authenticationInfo, credentialID, credentialDeviceType, credentialBackedUp, authenticatorExtensionResults and origin: the outcome does not carry them.",
+   "work": "Outcome fields, a model of the parse's extension data, and cases."
+  },
+  {
+   "what": "A requireUserVerification that is neither a boolean nor left out: line 140 reads its truth value, and null does not take the default of line 27; the model's Bool holds only the two booleans.",
+   "work": "An input kind for it with JavaScript's truth value stated, and cases."
+  },
+  {
+   "what": "An advancedFIDOConfig that is null or not an object, whose userVerification cannot be read at line 116, or whose read runs code of its own; the model's Option FidoUV holds only an absent setting or an object's userVerification by its kind.",
+   "work": "An input kind for it and cases."
+  },
+  {
+   "what": "An expectedRPID that is neither a string nor an array of strings: line 112 hands it to the match as it is; the model's RPIDArg holds only those two kinds.",
+   "work": "An input kind and the match's behaviour on it."
+  },
+  {
+   "what": "A stored counter of another kind. Clause 0 takes credential.counter as a number that is a non-negative integer, and the model holds it as a natural number; a value of another kind is outside the input type.",
+   "work": "A wider input type for the stored counter, with its own statement."
+  },
+  {
+   "what": "A credential.publicKey that is not a Uint8Array, or is absent: the model's List UInt8 holds only bytes.",
+   "work": "An input kind and the check's behaviour on it."
+  },
+  {
+   "what": "The ES module build, which the package's import entry serves (package/esm/authentication/verifyAuthenticationResponse.js): its function's text equals the cited text once each call of the form (0, X_js_1.X) is read as X, the prefix index_js_1. is dropped and the word export is added before the function, by a reading made by program, and no run calls it.",
+   "work": "A run through the ES module build, whose imports a recorder cannot replace by name, observing from the engine's own call events."
+  },
+  {
+   "what": "The engine's own rules, which clauses 0 to 11 lean on and no cited line carries: that typeof, !==, ===, !, &&, ||, > and <= act as the language states on the values the scope takes in, that the default at line 27 is taken exactly where the member is left out or is undefined, that a template writes a non-negative integer of at most 2 to the 53 minus 1 in decimal, and that a throw in an async function rejects its promise with that exception; the release the run names is the engine's, and package/package.json lines 38-40 ask for Node.js 20 or later.",
+   "work": "A cited reading of the engine's specification for these operations, or the run repeated on each engine release."
+  },
+  {
+   "what": "That the run observes the parse, the match and the check by putting recorders in place of the exported names parseAuthenticatorData, matchExpectedRPID and verifySignature on their modules' export objects, no argument of the call carrying any of them, which changes nothing only if the function reads each name from the export object at the call, as the CommonJS lines 104, 114 and 157 do.",
+   "work": "Recording from the engine's own call events."
+  },
+  {
+   "what": "The entry point's arguments are the unit's Call structure and three tables whose answers are the unit's Parsed, Matched and Checked, not lists of naturals decoded by the entry point; a checker drawing cases by input type draws them over those types.",
+   "work": "None needed for agreement; a decoding entry point over plain lists, with a theorem that it equals verifyResponseRun on the decoded values, if a checker needs one."
+  },
+  {
+   "what": "An empty device data text or signature text (the domain's first conjunct of b64urlText): no non-empty byte string encodes to one, and what the dependency's validate says of it is not cited.",
+   "work": "A case with each, recorded, and an outcome for the rejection at line 86 or 89."
+  },
+  {
+   "what": "A device data text or a signature text whose length is one more than a multiple of four (b64urlText's second conjunct): no byte string encodes to such a text, and what the dependency's validate and toArrayBuffer do with one is not cited.",
+   "work": "The dependency pinned and cited, and cases."
+  },
+  {
+   "what": "A device data text or a signature text above 4096 code units (b64urlText's third conjunct): the theorems hold at every length, and the bound is where agreement with the library is claimed; it takes in device data far longer than the 37 bytes that come before its optional parts, and a signature of up to 3072 bytes, which is an RSA signature under a modulus of up to 24576 bits.",
+   "work": "A run and a kernel replay with longer texts."
+  },
+  {
+   "what": "A device data text or a signature text holding a code unit outside the letters, the digits, the hyphen and the underscore (b64urlText's fourth conjunct), the padding = (code point 61) included, which isBase64URL removes before its test (package/script/helpers/iso/isoBase64URL.js 75-85): what the dependency accepts is not cited.",
+   "work": "The dependency pinned and cited, and cases with padding and with other units."
+  },
+  {
+   "what": "An RP ID above 255 code units (rpIDText's first conjunct): the theorems hold at every length, and the bound is where agreement with the library is claimed; it takes in the longest domain name, of 253 characters.",
+   "work": "A run and a kernel replay with longer RP IDs."
+  },
+  {
+   "what": "A code unit at or above 65536 in an RP ID (rpIDText's second conjunct): no JavaScript string holds one, since its units are 16-bit, and no case can.",
+   "work": "None."
+  },
+  {
+   "what": "An expectedRPID array above 16 members (inDomain's bound on the array): the theorems hold at every length, and the bound is where agreement with the library is claimed.",
+   "work": "A run and a kernel replay with longer arrays."
+  },
+  {
+   "what": "A credential.counter above 2 to the 53 minus 1 (9007199254740991, inDomain's bound on the stored counter): the theorems hold for every natural number, and the bound is where agreement with the library is claimed; up to it every integer is a JavaScript number exactly and the template at line 153 writes it in decimal, and above it a number need not be the integer the caller meant.",
+   "work": "An input kind for a JavaScript number with its comparisons and its decimal text stated, and cases above the bound."
+  },
+  {
+   "what": "A credential.publicKey above 1024 bytes (inDomain's bound on the key): the theorems hold at every length, and the bound is where agreement with the library is claimed; it takes in an RSA key whose modulus is of 4096 bits and not one whose modulus is of 8192 bits or more, since an RSA key holds its modulus, which the check reads from it (package/script/helpers/iso/isoCrypto/verifyRSA.js line 17), and it takes in the far shorter EC2 and OKP keys.",
+   "work": "A run and a kernel replay with longer keys."
+  },
+  {
+   "what": "A call that clause 0 leaves out by its conditions on the values and on the process: a value it calls a string that is a String object; an object among options, response, response.response, credential and advancedFIDOConfig that is a proxy, holds an accessor member or has a prototype other than Object.prototype; an Object.prototype that holds a member the platform did not give it; or a name of the module or a built-in name bound otherwise than the module's own lines and the platform bind it.",
+   "work": "A node whose clause 0 takes those calls, stated by the reads and the tests the cited lines make of such values."
+  },
+  {
+   "what": "A call in which an answer of the parse, of the match or of the check is of another kind than clause 0 says, or in which a read the cited lines make of such an answer raises: clause 0 leaves such a call out.",
+   "work": "A node whose clause 0 takes those answers, stated by the reads and the tests the cited lines make of them."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

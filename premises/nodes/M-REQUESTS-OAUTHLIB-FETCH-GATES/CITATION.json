@@ -1,0 +1,311 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-REQUESTS-OAUTHLIB-FETCH-GATES",
+  "lean": {
+    "file": "grammar/RequestsOauthlibFetchGates.lean",
+    "module": "grammar.RequestsOauthlibFetchGates",
+    "namespace": "Assure.RequestsOauthlibFetchGates",
+    "sha256": "e470b32d6540e2a98fd514a6154b8c21e8e538232b5f9de81f7ec91108ed847f",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "requests-oauthlib"
+  },
+  "surface": "requests_oauthlib.OAuth2Session.fetch_token, its opening up to the end of line 280 of requests_oauthlib/oauth2_session.py: the transport check on its token_url argument and its refusal, the hand-off of authorization_response to the session's client together with the session's stored state, and the fallback to the client's own code attribute with its refusal; when that opening refuses and with which code the call goes on otherwise",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call of the function the lines of the class `OAuth2Session` bind to the name `fetch_token`, with a session as its `self`, with the arguments `token_url`, `code` and `authorization_response`, and with every other argument left at its default. The session is an instance of the class `OAuth2Session` and of no subclass, the class being as the release's own lines made it, built with its constructor's `pkce` argument None; from the start of the call to the end of the `if` statement that settles the code, its own dictionary holds under `_client` what its constructor's own lines stored there and under `_state` what its constructor's own lines or a later call of `new_state` stored there, and each read `self._client` and the read `self._state` that the cited lines make gives what that dictionary holds under that name. In that call `token_url` is a str of class exactly `str`, `code` and `authorization_response` are each None or a str of class exactly `str`, and the session's `_state` is None or a str of class exactly `str`. In the process, from the loading of the module to the end of that `if` statement, the names the cited lines read from their own module and from the language's built-in names are bound as the release's own lines and the language bind them: `is_secure_transport`, `InsecureTransportError` and `WebApplicationClient` to what the module's own import lines bind them to from `oauthlib.oauth2`, and `isinstance` and `ValueError` to the language's own objects, which are as the language made them. Of the three imported objects the statement takes this: the call `is_secure_transport(token_url)` returns, and what it returns is a value of class exactly `bool`; `InsecureTransportError` is a class of exceptions whose call with no argument returns an instance of it; and the class test `isinstance(self._client, WebApplicationClient)`, where the call makes it, returns True or False. The client is the object those reads of `self._client` give. The statement names no class for it and says of it what the cited lines' reads, test and call of it give: in the callback branch the read `self._client.parse_request_uri_response` returns a callable object, and the call of that object with `authorization_response` and `state=self._state` returns or raises; and each of the two reads `code = self._client.code`, the one after that call and the one in the fallback branch, returns, where the call makes it, None or a str of class exactly `str`. Whether the client is an instance of `WebApplicationClient` is what that class test returns; the client's `code` attribute of clause 4 is what the read after that call returns, and the client's `code` attribute of clauses 5 and 6 is what the read in the fallback branch returns; and what the client's `parse_request_uri_response` does is what that call returns or raises. The session's state of clause 1 and the session's stored `_state` of clause 3 are one: what the read `self._state` gives, which the callback branch passes as the `state` argument of that call. The client is read where the cited lines read `self._client`: in that call, in that class test and in the two reads `code = self._client.code`; of the cited lines, only those two reads read the client's `code` attribute, and only that call reads its `parse_request_uri_response`. The transport check's answer is what the call `is_secure_transport(token_url)` returns, and the truth value of that answer is read by the test `not is_secure_transport(token_url)` that opens the call. The tests the call runs, it runs in this order: that test of the answer, the test `not code and authorization_response`, the test `not code and isinstance(self._client, WebApplicationClient)`, and the test `not code` of the code the fallback read returned. The truth test of None is false, and the truth test of a str of class exactly `str` is true exactly when the str is not empty. What the transport check answers, and what the client's `parse_request_uri_response` does, together with what the read after it returns, are taken as given. The statement covers the call from its start to the end of the `if` statement that settles the code, and says nothing of what the call does after that: \"goes on with c\" means that the call reaches the end of that `if` statement, having raised nothing, with c as its local `code`. Clause 1 comes first and the others stand in the order the call runs its tests; each of clauses 2 to 6 speaks only of a call that no earlier clause has ended or sent on. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "The first action is the call `is_secure_transport(token_url)`, and when its answer is false `InsecureTransportError()` is raised before `code`, `authorization_response`, the session's state or the client is read."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise, when `code` is true, the call goes on with that code, and neither the client's `parse_request_uri_response` nor its `code` attribute is read."
+    },
+    {
+      "clause": "C3",
+      "text": "Otherwise, when `authorization_response` is true, the client's `parse_request_uri_response(authorization_response, state=self._state)` is called once, with the session's stored `_state` as its `state` argument, and an exception it raises leaves `fetch_token` unchanged."
+    },
+    {
+      "clause": "C4",
+      "text": "When that call returns, the call goes on with the client's `code` attribute as it then stands, whether that value is true or false, since the only later tests of the code inside the cited lines stand in the other branch of the same `if` statement and are not run."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise, when the client is an instance of `WebApplicationClient`, a subclass included, and its `code` attribute is false, `ValueError` is raised with the message \"Please supply either code or authorization_response parameters.\"."
+    },
+    {
+      "clause": "C6",
+      "text": "Otherwise, the call goes on with the client's `code` attribute when the client is an instance of `WebApplicationClient`, and with `code` as passed, None or the empty str, when it is not."
+    }
+  ],
+  "releases": [
+    {
+      "release": "2.0.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/42/f2/05f29bc3913aea15eb670be136045bf5c5bbf4b99ecb839da9b422bb2c85/requests-oauthlib-2.0.0.tar.gz",
+        "sha256": "b3dffaebd884d8cd778494369603a9e7b58d29111bf6b41bdc2dcd87203af4e9",
+        "registry_digest": "sha256:b3dffaebd884d8cd778494369603a9e7b58d29111bf6b41bdc2dcd87203af4e9"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "4-4"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "6-6"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "18-18"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "47-47"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "77-77"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "78-78"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "83-83"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "87-87"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "120-128"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "202-221"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "267-267"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "270-277"
+        },
+        {
+          "clause": "C1",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "267-268"
+        },
+        {
+          "clause": "C2",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "270-270"
+        },
+        {
+          "clause": "C2",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "275-275"
+        },
+        {
+          "clause": "C3",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "270-273"
+        },
+        {
+          "clause": "C4",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "270-280"
+        },
+        {
+          "clause": "C5",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "275-280"
+        },
+        {
+          "clause": "C6",
+          "file": "requests-oauthlib-2.0.0/requests_oauthlib/oauth2_session.py",
+          "sha256": "2b85ed769353894e83abc26f12c8fc694a4c75abd6482640b9339cff1859701c",
+          "lines": "275-277"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.RequestsOauthlibFetchGates.FetchGates",
+    "function": "Assure.RequestsOauthlibFetchGates.fetchGates",
+    "join": "Assure.RequestsOauthlibFetchGates.fetchGates_iff",
+    "domain": "Assure.RequestsOauthlibFetchGates.inDomain",
+    "asked": "Assure.RequestsOauthlibFetchGates.fetchGatesAsked",
+    "asked_sound": "Assure.RequestsOauthlibFetchGates.fetchGatesAsked_sound",
+    "asked_total": "Assure.RequestsOauthlibFetchGates.fetchGatesAsked_total",
+    "entry": "Assure.RequestsOauthlibFetchGates.fetchGatesRun",
+    "entry_sound": "Assure.RequestsOauthlibFetchGates.fetchGatesRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The transport check (the parameter secure): what `is_secure_transport`, which line 6 imports from `oauthlib.oauth2` and line 267 calls with `token_url`, answers for a URL; its answer is the parameter's.",
+      "work": "A model of `oauthlib.oauth2.is_secure_transport`, the name line 6 imports, at each `oauthlib` release co-installed with requests-oauthlib 2.0.0, with every input it reads."
+    },
+    {
+      "what": "A transport check that raises: the model's answer for it is a Bool, so a call in which `is_secure_transport` raised for a str `token_url` has no outcome, and clause 0 takes the check to return.",
+      "work": "A cited reading of oauthlib's function at each co-installed release, or an answer kind and an outcome for the exception."
+    },
+    {
+      "what": "A transport check whose answer is of a class other than exactly `bool`: line 267 runs that answer's own truth test, and clause 0 leaves it out.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "The callback parse (the parameter parse): what the client's `parse_request_uri_response`, which lines 271-273 call with `authorization_response` and `state=self._state`, returns or raises; its answer is the parameter's.",
+      "work": "A model of `WebApplicationClient.parse_request_uri_response` and of `oauthlib.oauth2.rfc6749.parameters.parse_authorization_code_response` at each co-installed `oauthlib` release, composed with this node by a theorem that puts its function in this parameter's place."
+    },
+    {
+      "what": "The two reads of the client's `code` attribute, at line 274 after the callback parse, which this node folds into the parse's answer, and at line 276 in the fallback: a client whose `code` attribute is missing or raises when read raises there, and the model has no outcome for that.",
+      "work": "An outcome for the attribute read and cases with such a client."
+    },
+    {
+      "what": "A client on which the read `self._client.parse_request_uri_response` of line 271 raises or returns what is not callable, or whose class test at line 275 raises: clause 0 leaves it out, and the model has no outcome for such a raise.",
+      "work": "An outcome for each of those raises and cases with such a client."
+    },
+    {
+      "what": "A client `code` attribute that is neither None nor a str, at the read in the fallback branch or at the read after the callback parse: clause 0 leaves it out; its truth test is its own, and the model's input and the parse's answer hold None or a str (a type restriction of the input `clientCode` and of the answer `Parse.returned`).",
+      "work": "An input kind for it with its truth test, and cases."
+    },
+    {
+      "what": "A `token_url`, a `code`, an `authorization_response`, a session `_state` or a client `code` attribute that is a str of a subclass of `str`: clause 0 leaves it out, and the model's type cannot hold it (a type restriction). The truth tests of lines 270, 275 and 277 would run the own code of such a `code`, of such an `authorization_response` and of such a code returned by the fallback read; no cited line runs code of a `token_url`, of a session `_state` or of the code the read after the callback parse returned.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "How the session's `_state` came to hold its value: under `_state` the constructor stores its `state` argument as it is (line 83), and under `state` it stores that argument when its truth test is true and `generate_token` when it is false (line 82); `new_state` stores under `_state` the result of calling the session's `state` or, on `TypeError`, the session's `state` itself (lines 120-128); and `authorization_url` calls `new_state` only when its own `state` argument is false (line 183), so a true `state` handed to it is not stored and the state the callback parse is asked with need not be the one `authorization_url` returned; this node takes `_state` as an input.",
+      "work": "A model of the constructor at lines 82-83, `new_state` at lines 120-128 and `authorization_url` at line 183, composed with this node."
+    },
+    {
+      "what": "A session `_state` that is neither None nor a str: the constructor stores its `state` argument as it is, and its own doc text allows a callable, which is then handed to the callback parse as the expected state; the model's input `st` holds None or a str (a type restriction).",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A `code` or an `authorization_response` that is neither None nor a str (bytes, a number or another object), whose truth test is its own: the model's inputs hold None or a str (a type restriction).",
+      "work": "An input kind for each with its truth test, and cases."
+    },
+    {
+      "what": "A `token_url` that is not a str: what the transport check does with it is the parameter's, and the model's input holds a str (a type restriction).",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A session built with its constructor's `pkce` argument set; a session of a subclass of `OAuth2Session`; a session whose own dictionary, at the start of the call or at any point up to the end of the `if` statement that settles the code, holds under `_client` or `_state` other than what its constructor's own lines and `new_state` stored there; and a session on which a read `self._client` or `self._state` of the cited lines gives another object than its own dictionary holds under that name (a class it inherits from that answers the read itself, for one; line 18 names `requests.Session` as the one base, and this node pins no release of `requests`): clause 0 leaves it out.",
+      "work": "A scope clause and a statement for each, and for the last a pinned release of `requests` with a cited reading of its `Session`."
+    },
+    {
+      "what": "A process in which a name the cited lines read from their own module or from the language's built-in names (`is_secure_transport`, `InsecureTransportError`, `WebApplicationClient`, `isinstance`, `ValueError`), or a name of the class `OAuth2Session`, was rebound or its object changed in place between the loading of the module and the end of the `if` statement that settles the code, the run's recorders included, which have their own item.",
+      "work": "A parameter for each, or a scope clause and cases."
+    },
+    {
+      "what": "A session whose client is an instance of `LegacyApplicationClient`: lines 267-280 make no test of that class, and the clauses speak of such a call up to the end of the `if` statement that settles the code; with `username` and `password` at their defaults a call that goes on raises at lines 301-311, before lines 352-358, where the code the call goes on with is handed to the client's `prepare_request_body`.",
+      "work": "An outcome for the checks at lines 301-311, or cases that give both arguments, or the observation of the local `code` from the interpreter's own line events."
+    },
+    {
+      "what": "A call that gives any argument beyond `token_url`, `code` and `authorization_response`: lines 267-280 read none of the others, and clause 0 leaves each at its default.",
+      "work": "Cases that give each of them, or the observation of the local `code` from the interpreter's own line events."
+    },
+    {
+      "what": "Everything `fetch_token` does after line 280: the code verifier check at 282-287, the `LegacyApplicationClient` checks at 301-311, the merge of `username` and `password` at 313-317, the client identity proof at 319-350, the body at 352-358, the default headers at 360-363, the emptying of the session's stored grant at 364, the method check at 366-373, the request hooks at 375-379, the request at 381-391, the log lines at 393-401, the response hooks and the response parse at 402-409, and the later requests of `OAuth2Session.request` at 502-568 that carry the result.",
+      "work": "One node for each of the request built and sent, the response parse, and the later requests."
+    },
+    {
+      "what": "That the run observes \"goes on with c\" as the `code` keyword argument of the client's `prepare_request_body` call at lines 352-358, which the call's public result does not show: lines 282-351 assign no local `code` and, for a session with `pkce` None and a client that is no `LegacyApplicationClient`, raise nothing of their own, which is this node's reading of those lines and not a clause, so agreement on `proceeds c` is agreement with that reading of the library's inside at this release; where the client's `client_id` is true they call `requests.auth.HTTPBasicAuth`, which line 344 names; what it does is not among the cited lines.",
+      "work": "A model of lines 282-358, with a cited reading of that constructor."
+    },
+    {
+      "what": "The `oauthlib` release under requests-oauthlib 2.0.0: the library's metadata requires `oauthlib>=3.0.0` (`setup.py` line 47, sha256 `4aaea076872babf22590aafe1f687396626db8f8ed39d7741e4e09c89a89837d`). The transport check is oauthlib's; the client is oauthlib's where the session's constructor made it (line 78) or was handed an object of one of oauthlib's classes; and the three objects lines 4 and 6 import are oauthlib's. Of those three clause 0 takes that the transport check returns a value of class exactly `bool`, that `InsecureTransportError` is a class of exceptions whose call with no argument returns an instance of it, and that the class test against `WebApplicationClient` returns True or False; an `oauthlib` in which one of these is not so is left out.",
+      "work": "Pin the `oauthlib` releases installed beside requests-oauthlib 2.0.0 and run the cases under each."
+    },
+    {
+      "what": "That the run observes through recording functions put in three places: the name `is_secure_transport` in the module `requests_oauthlib.oauth2_session`, replaced after import, no argument of the constructor or of the call carrying it; and the methods `parse_request_uri_response` and `prepare_request_body` on the client instance, replaced before that client goes in through the constructor's `client` argument; this changes nothing only if the library reads each where the run replaced it, and a client that carries two replaced methods is not a client as its own class builds it.",
+      "work": "Recording from the interpreter's own call events."
+    },
+    {
+      "what": "That two of the exits that raise are told apart from inside the call: where the callback parse raises an `InsecureTransportError`, the public outcome is an exception of the class clause 1's refusal raises, and the run tells the two apart, and reads `callbackRaised` at all, by the recorder on `parse_request_uri_response` (the very object it saw raised) and by the line the exception was raised at; agreement on `insecureTransport` and on `callbackRaised` is agreement with that reading of the library's inside at this release.",
+      "work": "A model of the client's parse that states what it raises, at each co-installed `oauthlib` release, or recording from the interpreter's own call events."
+    },
+    {
+      "what": "The interpreter's own rules, which clauses 0 to 6 lean on and no cited line carries: the truth test of None and of a str; that `not` gives the opposite truth value, that `and` reads its right side only when its left side is true, and that an `elif` test is run only when the `if` test before it was false; `isinstance` with a subclass; that an exception raised in a called function leaves the caller unchanged when no handler surrounds the call; that two adjacent str literals are one str, and that the text of a `ValueError` built from one str is that str; and that a module's global name is read anew at each call; the library's own metadata allows Python 3.4 and later (`setup.py` line 46, sha256 `4aaea076872babf22590aafe1f687396626db8f8ed39d7741e4e09c89a89837d`).",
+      "work": "A cited reading of the pinned interpreter's source for these rules, or a model of them; for another interpreter release, the run repeated on it."
+    },
+    {
+      "what": "Any release of the package but 2.0.0: the statement is written from the lines of 2.0.0 alone.",
+      "work": "That release's own sdist pinned, its lines cited, and its own statement, in its own node."
+    },
+    {
+      "what": "A str above 2048 code points, for any of `token_url`, `code`, `authorization_response`, the session's `_state` and the client's `code` attribute: the theorems hold at every length, and the bound is where agreement with the library is claimed (the first operand of the local `str` inside `inDomain`, which the domain applies to each of the five that is a str).",
+      "work": "A run and a kernel replay at larger sizes."
+    },
+    {
+      "what": "A list of naturals holding one above 1114111, for any of the five: no str of the language holds such a code point (the second operand of the local `str` inside `inDomain`, which the domain applies to each of the five that is a str).",
+      "work": "None; the input type is wider than the library's."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

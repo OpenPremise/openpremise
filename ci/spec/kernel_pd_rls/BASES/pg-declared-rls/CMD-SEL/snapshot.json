@@ -1,0 +1,78 @@
+{
+ "collection": {
+  "server_version_num": 180007,
+  "unreadable_views": []
+ },
+ "roles": [
+  {
+   "rolname": "postgres",
+   "rolsuper": true,
+   "bootstrap": true,
+   "rolcanlogin": true,
+   "rolinherit": true,
+   "rolbypassrls": true
+  },
+  {
+   "rolname": "app_user",
+   "rolsuper": false,
+   "bootstrap": false,
+   "rolcanlogin": true,
+   "rolinherit": true,
+   "rolbypassrls": false
+  }
+ ],
+ "memberships": [],
+ "objects": [
+  {
+   "schema": "public",
+   "relname": "orders",
+   "relkind": "r",
+   "owner": "postgres",
+   "relacl": [
+    "postgres=arwdDxtm/postgres",
+    "app_user=arwd/postgres"
+   ],
+   "relrowsecurity": true,
+   "relforcerowsecurity": true
+  }
+ ],
+ "policies": [
+  {
+   "schema": "public",
+   "polrelid": "orders",
+   "polname": "orders_insert_tenant",
+   "polcmd": "a",
+   "polroles": [
+    "app_user"
+   ],
+   "polpermissive": true,
+   "polqual": null,
+   "polwithcheck": "(tenant_name = 'North West'::text)"
+  },
+  {
+   "schema": "public",
+   "polrelid": "orders",
+   "polname": "orders_update_tenant",
+   "polcmd": "w",
+   "polroles": [
+    "app_user"
+   ],
+   "polpermissive": true,
+   "polqual": "(tenant_name = 'North West'::text)",
+   "polwithcheck": "(tenant_name = 'North West'::text)"
+  },
+  {
+   "schema": "public",
+   "polrelid": "orders",
+   "polname": "orders_select_all",
+   "polcmd": "r",
+   "polroles": [
+    "app_user"
+   ],
+   "polpermissive": true,
+   "polqual": "true",
+   "polwithcheck": null
+  }
+ ],
+ "inherits": []
+}

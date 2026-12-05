@@ -1,0 +1,28 @@
+CASE OF A RUN, written before the run, for the statement below.
+THE STATEMENT: R0. This statement speaks of the collector program whose file is this row's artefact, of its two functions for a text, structured_string and redact_string, and of sixteen texts, and of nothing else. The sixteen texts are the names pg_checkpoint, pg_create_subscription, pg_database_owner, pg_execute_server_program, pg_maintain, pg_monitor, pg_read_all_data, pg_read_all_settings, pg_read_all_stats, pg_read_server_files, pg_signal_autovacuum_worker, pg_signal_backend, pg_stat_scan_tables, pg_use_reserved_connections, pg_write_all_data and pg_write_server_files. R1. For each of the sixteen texts, the function structured_string returns false, and the function redact_string returns the text itself and notes nothing as removed. (Lines 1411 to 1427; 1430 to 1436.)
+The program: the collector program collect_pg.py as published in the assure-action repository, tags v0.1.7 and v0.1.8, path action/collector/collect_pg.py; one file of 3279 lines, sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a, the same bytes at both tags. One run was made, of those bytes.
+How it is called: the file's text is executed for its definitions only, under a module name that is not the main one, so that what stands under its main guard does not run; no collection is made and no server is asked anything. For each text the file's two functions for a text are then called, structured_string and redact_string.
+The texts: the sixteen names of the statement; and three made-up control texts, of the forms the rule's own description names: a URI with a scheme, a keyword and value of a connection text, and a plain word.
+The lines expected, written before the run, five:
+expect 1: check exit | 0
+expect 2: ROSTER NAMES 16 | kept 16 | withheld 0 | for every one of the 16 names: structured_string False, redact_string the same text
+expect 3: CONTROL a made-up URI with a scheme | structured_string True, the fixed text (the rule's description: any postgres URI)
+expect 4: CONTROL a made-up keyword and value of a connection text | structured_string True, the fixed text (the rule's description: a text that parses as keyword and value with a client-library keyword)
+expect 5: CONTROL a plain made-up word | structured_string False, the same text
+The calling program, whole:
+#!/usr/bin/env python3
+"""Loads the collector's file as a module (definitions only) and prints what its text rule says of each roster name and of three control texts."""
+import json, sys, types
+ns = {"__name__": "collect_pg_as_module", "__file__": sys.argv[1]}
+exec(compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec"), ns)   # definitions only: the entry stands under the main guard
+m = types.SimpleNamespace(**{k: ns[k] for k in ("WITHHELD_VALUE", "structured_string", "redact_string")})
+names = sorted({x for v in json.load(open(sys.argv[2]))["majors"].values() for x in v})
+print("WITHHELD_VALUE:", repr(m.WITHHELD_VALUE)); bad = 0
+for n in names:
+    s = m.structured_string(n); new, removed = m.redact_string(n); kept = (new == n and not removed and s is False)
+    bad += (not kept); print("ROSTER\t%s\tstructured_string %s\tredact_string %s\t%s" % (n, s, "the same text" if new == n else "CHANGED", "kept" if kept else "WITHHELD"))
+print("ROSTER NAMES %d | kept %d | withheld %d" % (len(names), len(names) - bad, bad))
+# controls: made-up texts of the forms the rule's own description names
+for label, text, want in (("a made-up URI with a scheme", "postgres://example.invalid/db", True), ("a made-up keyword and value of a connection text", "host=example.invalid dbname=db", True), ("a plain made-up word", "reporting_reader", False)):
+    s = m.structured_string(text); new, removed = m.redact_string(text)
+    print("CONTROL\t%s\tstructured_string %s\tredact_string %s\t%s" % (label, s, "the fixed text" if new == m.WITHHELD_VALUE else ("the same text" if new == text else "OTHER"), "as written first" if s is want else "NOT AS WRITTEN FIRST"))

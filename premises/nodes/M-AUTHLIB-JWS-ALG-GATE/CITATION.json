@@ -1,0 +1,824 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-AUTHLIB-JWS-ALG-GATE",
+ "lean": {
+  "file": "grammar/AuthlibJwsAlgGate.lean",
+  "module": "grammar.AuthlibJwsAlgGate",
+  "namespace": "Assure.AuthlibJwsAlgGate",
+  "sha256": "0bae24cea63fe85a65748127f87031b97acd70a42634d7158027674eda4fdabe",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "Authlib"
+ },
+ "surface": "JsonWebSignature.deserialize_compact in authlib/jose/rfc7515/jws.py, the algorithm and key gate: from the object it will return to the method's end, the call of _prepare_algorithm_key (the alg member test, the registry test, the allow-list or deprecated test, the key argument, the key preparation) and the return or the refusal on the verifier's answer.",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call deserialize_compact(s, key, decode) on a JsonWebSignature as its constructor returns it, from the point where the method has built the object it will return to the method's end: the size limit, the split, the decoding of the header, of the payload and of the signature, the critical-header test and, where the decode argument is a value that is true, its call on the payload have all passed, and the header, the payload, the signing input, the decoded signature and that object, a JWSObject holding the header and the payload, are taken as given. The header is the JWSHeader the method builds from the decoded protected header, a subclass of dict whose membership test and subscript are dict's own, and the gate itself reads only its member \"alg\": the member is absent, or it is a str, or it is a list or a dict, each as the standard library's json.loads, called with a JSON document and no other argument, builds one. The class's registry is the dict the class body makes. The allow-list is what the constructor stored from its algorithms argument: None, a list of class exactly list whose elements are each a str of class exactly str, or one such str. A str is read as the list of its code points. The key argument is taken by what the interpreter's callable answers for it. What the class's registry holds for a name, what a callable key argument does when it is called, what the algorithm's prepare_key does with a key and what its verify does with the signing input, the signature and a prepared key are taken as given, with one condition on the algorithm the registry holds for a name: it has a deprecated attribute whose truth value can be taken and prepare_key and verify attributes that can be called, and the value its verify returns has a truth value that can be taken. The registry holds the same for a name at the membership test and at the subscript that follows it. A key and a prepared key are any objects: the statement names each by a number and says nothing of what it holds. MissingAlgorithmError, UnsupportedAlgorithmError and BadSignatureError are the classes of those names that the module defining JsonWebSignature imports from authlib.jose.errors, each a subclass of the JoseError defined there, whose base AuthlibBaseError is imported there from authlib.common.errors, and JWSHeader and JWSObject are the classes the module defining JsonWebSignature imports from its package's models module. The tests run in the order of the clauses: each of clauses 2 to 11 speaks of a call that no earlier clause has ended, and the key argument, prepare_key and verify are called only as clauses 7, 8 and 9 say. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "When the key \"alg\" is not in the header, MissingAlgorithmError is raised with the message \"missing_algorithm: \", whatever the allow-list and the key argument are."
+  },
+  {
+   "clause": "C2",
+   "text": "With the member \"alg\" present and a list or a dict, the registry test alg not in self.ALGORITHMS_REGISTRY raises TypeError before it looks anything up, because the interpreter cannot hash such a value, and that exception leaves deserialize_compact, whatever the registry holds and whatever the allow-list and the key argument are."
+  },
+  {
+   "clause": "C3",
+   "text": "With the member \"alg\" present and a str, when it is not a key of the class's registry, UnsupportedAlgorithmError is raised with the message \"unsupported_algorithm: \"."
+  },
+  {
+   "clause": "C4",
+   "text": "With the member \"alg\" a str that is a key of the registry and the allow-list None, when the deprecated attribute of the registry's algorithm for that key is a value that is true, UnsupportedAlgorithmError is raised with the message \"unsupported_algorithm: \"."
+  },
+  {
+   "clause": "C5",
+   "text": "With the member \"alg\" a str that is a key of the registry and the allow-list a list, when no element of the list is equal to the member, UnsupportedAlgorithmError is raised with the message \"unsupported_algorithm: \", and the deprecated attribute is not read."
+  },
+  {
+   "clause": "C6",
+   "text": "With the member \"alg\" a str that is a key of the registry and the allow-list one str, the test alg not in self._algorithms is the interpreter's substring test, so when the member does not occur in that str as a contiguous run of code points, UnsupportedAlgorithmError is raised with the message \"unsupported_algorithm: \", while a member that is only a part of that str passes, and the deprecated attribute is not read."
+  },
+  {
+   "clause": "C7",
+   "text": "With the tests of clauses 1 to 6 passed, a key argument that is not callable is itself the key and is not called, and a callable one is called once with the header and the payload, its return value being the key and an exception that call raises leaving deserialize_compact as that exception."
+  },
+  {
+   "clause": "C8",
+   "text": "With the tests of clauses 1 to 6 passed and a key in hand, the prepare_key method of the registry's algorithm is called once on that key, and an exception it raises leaves deserialize_compact as that exception."
+  },
+  {
+   "clause": "C9",
+   "text": "With the tests of clauses 1 to 6 passed, a key in hand and its prepared key returned, _prepare_algorithm_key returns the algorithm and the prepared key, the algorithm's verify is called once on the signing input, the decoded signature and the prepared key, and an exception it raises leaves deserialize_compact as that exception."
+  },
+  {
+   "clause": "C10",
+   "text": "When, after the tests of clauses 1 to 6, the key of clause 7 and the prepared key of clause 8, verify returns a value that is false, BadSignatureError is raised with the message \"bad_signature: \" and, as its result, the object built before the gate."
+  },
+  {
+   "clause": "C11",
+   "text": "When, after the tests of clauses 1 to 6, the key of clause 7 and the prepared key of clause 8, verify returns a value that is true, the call returns the object built before the gate."
+  }
+ ],
+ "releases": [
+  {
+   "release": "1.9.1",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/c9/dc/087c08741a98d234c9b98beef8a28d3c309f814d14b6156422c5815bf6d6/authlib-1.9.1.tar.gz",
+    "sha256": "5c7d9848f47cac340f060f76ae0bc09b59f5c8e89cc1bb032d4370a0c55b5974",
+    "registry_digest": "sha256:5c7d9848f47cac340f060f76ae0bc09b59f5c8e89cc1bb032d4370a0c55b5974"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "111-115"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/models.py",
+     "sha256": "8fe4d79e743692d2de64bd0301acfceaad50cd8237d83f61bb2cae8768d29a3a",
+     "lines": "69-79"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "104-104"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/models.py",
+     "sha256": "8fe4d79e743692d2de64bd0301acfceaad50cd8237d83f61bb2cae8768d29a3a",
+     "lines": "36-66"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "40-40"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "42-44"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "5-5"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "9-10"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "15-16"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "1-1"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "12-12"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-16"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "20-20"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "261-262"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "12-13"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.9.1/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C2",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "264-265"
+    },
+    {
+     "clause": "C2",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "40-40"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "264-266"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.9.1/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "268-271"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.9.1/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "268-269"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "272-273"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.9.1/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "268-269"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "272-273"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.9.1/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C7",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "275-276"
+    },
+    {
+     "clause": "C8",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "277-277"
+    },
+    {
+     "clause": "C9",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "278-278"
+    },
+    {
+     "clause": "C9",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "112-113"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "113-113"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "115-115"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.9.1/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "20-25"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.9.1/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C11",
+     "file": "authlib-1.9.1/authlib/jose/rfc7515/jws.py",
+     "sha256": "6cb440905720000548c1fbefcc65f973ddad39e81db32f65c65b219ad5c3485b",
+     "lines": "113-114"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  },
+  {
+   "release": "1.7.2",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/36/98/7d93f30d029643c0275dbc0bd6d5a6f670661ee6c9a94d93af7ab4887600/authlib-1.7.2.tar.gz",
+    "sha256": "2cea25fefcd4e7173bdf1372c0afc265c8034b23a8cd5dcb6a9164b826c64231",
+    "registry_digest": "sha256:2cea25fefcd4e7173bdf1372c0afc265c8034b23a8cd5dcb6a9164b826c64231"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "113-117"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/models.py",
+     "sha256": "8fe4d79e743692d2de64bd0301acfceaad50cd8237d83f61bb2cae8768d29a3a",
+     "lines": "69-79"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "106-106"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/models.py",
+     "sha256": "8fe4d79e743692d2de64bd0301acfceaad50cd8237d83f61bb2cae8768d29a3a",
+     "lines": "36-66"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "40-40"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "42-44"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "5-5"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "9-10"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "15-16"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "1-1"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "12-12"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-16"
+    },
+    {
+     "clause": "C0",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "20-20"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "260-261"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "12-13"
+    },
+    {
+     "clause": "C1",
+     "file": "authlib-1.7.2/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C2",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "263-264"
+    },
+    {
+     "clause": "C2",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "40-40"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "263-265"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C3",
+     "file": "authlib-1.7.2/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "267-270"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C4",
+     "file": "authlib-1.7.2/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "267-268"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "271-272"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C5",
+     "file": "authlib-1.7.2/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "267-268"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "271-272"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "16-17"
+    },
+    {
+     "clause": "C6",
+     "file": "authlib-1.7.2/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C7",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "274-275"
+    },
+    {
+     "clause": "C8",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "276-276"
+    },
+    {
+     "clause": "C9",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "277-277"
+    },
+    {
+     "clause": "C9",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "114-115"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "115-115"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "117-117"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "4-5"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.7.2/authlib/jose/errors.py",
+     "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+     "lines": "20-25"
+    },
+    {
+     "clause": "C10",
+     "file": "authlib-1.7.2/authlib/common/errors.py",
+     "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+     "lines": "4-23"
+    },
+    {
+     "clause": "C11",
+     "file": "authlib-1.7.2/authlib/jose/rfc7515/jws.py",
+     "sha256": "89b282aa8c555a3b91c8dba6cad898f0a474af6d50c8e9d23ba3aa468369b6d7",
+     "lines": "115-116"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.AuthlibJwsAlgGate.Gates",
+  "function": "Assure.AuthlibJwsAlgGate.gate",
+  "join": "Assure.AuthlibJwsAlgGate.gate_iff",
+  "domain": "Assure.AuthlibJwsAlgGate.inDomain",
+  "asked": "Assure.AuthlibJwsAlgGate.gateAsked",
+  "asked_sound": "Assure.AuthlibJwsAlgGate.gateAsked_sound",
+  "asked_total": "Assure.AuthlibJwsAlgGate.gateAsked_total",
+  "entry": "Assure.AuthlibJwsAlgGate.gateRun",
+  "entry_sound": "Assure.AuthlibJwsAlgGate.gateRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The registry: which names the class's registry holds when the call runs, and with which truth value of deprecated; it is one dict on the class, shared by every instance and changed by every call of register_algorithm, and nothing here says that after the package's import it holds the fifteen names the library registers with only \"none\" marked.",
+   "work": "A node for the registrations, from authlib/jose/__init__.py 39-40, authlib/jose/rfc7518/__init__.py 14-16, the list in authlib/jose/rfc7518/jws_algs.py and authlib/jose/rfc8037/jws_eddsa.py 27-28, as a table composed with this node by a theorem that puts it in this parameter's place."
+  },
+  {
+   "what": "The key callable: what a callable key argument returns for a header and a payload, and when it raises; the callable that the decode method of the class defined at line 20 of authlib/jose/rfc7519/jwt.py builds, which for a set of keys looks one up by the header's \"kid\" member, is one such.",
+   "work": "A model of that method and of the callable it builds, composed with this one."
+  },
+  {
+   "what": "The key preparation: for which keys each algorithm's prepare_key returns and for which it raises, and with which class; for one key its answers can differ between the two releases, as for the empty bytes under an HS name, which authlib/jose/rfc7518/oct_key.py refuses at lines 69-70 in 1.9.1 and has no such test for in 1.7.2.",
+   "work": "A node for each key class's import, with its own citations for each release."
+  },
+  {
+   "what": "The verifier: that verify returns a true value exactly when the signature is the algorithm's signature of the signing input under the prepared key, and when it raises instead of returning.",
+   "work": "For the name HS256, a node for that algorithm's verify over the tree's HMAC model, M-PY-HMAC in grammar/PyHmac.lean, and its SHA-256 model, M-SHA256 in grammar/Sha256.lean, composed with this one; for the names HS384 and HS512, a model of SHA-384 and of SHA-512, neither of which the tree holds, and the HMAC over each; a cited reading of the cryptography release a run imports, or a drawn case set, for the others."
+  },
+  {
+   "what": "The keys: a key and a prepared key are carried as numbers, so the theorems speak of the key number a callable returned and of the prepared key number the preparation returned, and of nothing a key holds.",
+   "work": "A node for each key class's import, with the key objects as data."
+  },
+  {
+   "what": "An \"alg\" member that is a number, a bool or null (a type restriction of AlgMember): the registry test hashes it and compares it with the registry's keys, so that it is refused like an unknown name unless the registry holds a key equal to it, which is a question about the registry that the model's parameter, asked by name, cannot be put.",
+   "work": "An input kind for each, with the interpreter's hashing and equality of it stated and the registry's answer keyed by it, and cases."
+  },
+  {
+   "what": "The text of the TypeError of clause 2, which the interpreter builds from the member's type: the model keeps one kind for a list and a dict and does not carry the text.",
+   "work": "The two as kinds of their own, with the interpreter's text for each as data."
+  },
+  {
+   "what": "An allow-list of another kind (a type restriction of AllowList): a tuple, a set, a frozenset or a dict, each with its own membership test; an iterator or a generator, which the test uses up, so that a later call finds less in it; an object with no membership test for a str, for which TypeError leaves the call at the allow-list test; and a list with an element that is not a str.",
+   "work": "An input kind for each, with the interpreter's membership test on it stated, and cases."
+  },
+  {
+   "what": "An instance of a subclass of str, or an object with its own __eq__, __hash__ or __contains__, as the member, as a key of the registry, as the allow-list or as one of its elements.",
+   "work": "A scope clause and cases."
+  },
+  {
+   "what": "An algorithm object outside the condition of clause 0: one with no deprecated attribute, or one whose truth value raises; one with no prepare_key or no verify, or with one that cannot be called, for which AttributeError or TypeError leaves the call at that line with no call made; and a verify whose returned value raises when its truth value is taken.",
+   "work": "An answer shape for each, and cases with an algorithm the case registers."
+  },
+  {
+   "what": "The empty name: the registrations the package makes on import register no empty name, so with the registry as the import leaves it an empty member is refused by clause 3 and no call reaches clause 6 with one; the model answers as the interpreter's test does, the empty str occurring in every str.",
+   "work": "A case that registers an algorithm under the empty name through register_algorithm."
+  },
+  {
+   "what": "The deprecated truth value in the registry's answer where the library does not read it (clauses 5 and 6): the answer type carries the flag for every name the registry holds, and the model does not use it there.",
+   "work": "An answer that carries the flag only where the library read it; the named theorems hold for either value."
+  },
+  {
+   "what": "Everything before the gate: the size limit, the split at the dots, the base64url decoding of the header, of the payload and of the signature, the JSON decoding of the header and the test that it is an object, the critical-header test, and the call of the decode argument on the payload where that argument is a value that is true; so nothing here says for which compact signed values the gate is reached, nor that the header, the payload, the signing input and the signature it works with are those of the value. That a JSON string, array and object reach the gate as a str, a list and a dict is the parsing's (authlib/jose/util.py 9-22 and authlib/common/encoding.py 32-33, which no clause cites), and nothing here shows it.",
+   "work": "A model of each of those steps of deserialize_compact, with its own statement and run, composed with this one."
+  },
+  {
+   "what": "The object returned by clause 11 and carried by the refusal of clause 10: the outcome holds nothing of its header or its payload.",
+   "work": "A model of the steps before the gate, with the object as data."
+  },
+  {
+   "what": "What the key callable and the verifier are handed, how often each outside function is called, and which exception leaves: the model's answers of the callable and of the verifier are keyed by no header, payload, signing input or signature, a function's answer does not count its calls, and the three raised outcomes hold no exception, so no theorem says that the callable is called with the header and the payload, that verify is called with the signing input and the decoded signature in that order, that each of the three is called once and not more, or that the exception which leaves is the very one the call raised, with its class and message.",
+   "work": "Recorders that keep each call's arguments and count the calls, and a comparison by identity of the exception that left with the one the call raised; the arguments as data need a model of the steps before the gate."
+  },
+  {
+   "what": "The other paths to this gate and to its method: the three other callers of _prepare_algorithm_key (serialize_compact, serialize_json and _validate_json_jws, the reader of the JSON serialization, which does something else with the verifier's answer); deserialize, which hands a value on to deserialize_compact; the decode method of the class defined at line 20 of authlib/jose/rfc7519/jwt.py, which chooses deserialize_compact by the count of dots; and the encrypted path, which has gates of its own.",
+   "work": "A model of each, with its own statement and run."
+  },
+  {
+   "what": "An instance changed after construction or made by a subclass: _algorithms set again, ALGORITHMS_REGISTRY replaced by another object on the class, on a subclass or on the instance, _prepare_algorithm_key replaced.",
+   "work": "A scope clause and cases for a subclass."
+  },
+  {
+   "what": "How a run can observe the parameters: the registry's answer for a name can be had only by a lookup of the run's own in the class's registry, beside the library's; and no argument of the constructor or of the call carries prepare_key or verify, so a run can record them only by replacing those two attributes on the algorithm object the registry holds, which changes nothing only if the library reads them there.",
+   "work": "Recording from the interpreter's own call events."
+  },
+  {
+   "what": "A member of more than 64 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed; it takes in every name the library registers, the longest of which has 6 code points.",
+   "work": "A run and a kernel replay with longer members."
+  },
+  {
+   "what": "A list allow-list of more than 32 elements: the theorems hold at every count, and the bound is where agreement with the library is claimed; it takes in the list of 14 names that the package's own ready-made object is built with at lines 55-72 of authlib/jose/__init__.py.",
+   "work": "A run and a kernel replay with longer lists."
+  },
+  {
+   "what": "A list allow-list with an element of more than 64 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed; it is the member's bound, so an element equal to any member inside the domain is inside it too.",
+   "work": "A run and a kernel replay with longer elements."
+  },
+  {
+   "what": "A str allow-list of more than 256 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed; it takes in the fifteen registered names written one after another, which come to 75 code points.",
+   "work": "A run and a kernel replay with longer texts."
+  },
+  {
+   "what": "A key argument that is not callable whose key number is above 15: the number is the key's place in the case's list of keys, so the bound is a list of sixteen keys; the number of the key a callable returns is recorded with the callable's answer, is no input, and is not bounded here.",
+   "work": "A run with longer key lists."
+  },
+  {
+   "what": "A list of naturals that holds a number of 1114112 or more, as a member, an element or a str allow-list: it is the code points of no str, and the model treats it as it does any list.",
+   "work": "None is needed, since no str holds such a code point."
+  },
+  {
+   "what": "A registry that holds one thing for a name at the membership test and another at the subscript that follows it: clause 0 leaves it out, the model's parameter being one function of the name, which the entry point reads from one table.",
+   "work": "A parameter for each of the two reads, or a scope clause and cases."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

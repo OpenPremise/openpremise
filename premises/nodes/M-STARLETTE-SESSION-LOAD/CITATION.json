@@ -1,0 +1,943 @@
+{
+  "schema": "assure-core.model-citation/v2",
+  "model": "M-STARLETTE-SESSION-LOAD",
+  "lean": {
+    "file": "grammar/StarletteSessionLoad.lean",
+    "module": "grammar.StarletteSessionLoad",
+    "namespace": "Assure.StarletteSessionLoad",
+    "sha256": "f99084c541025a6ed7e2cfe1da98cf61e4fc908a7c6c40140cf63d82f5b4ca16",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "starlette"
+  },
+  "surface": "starlette.middleware.sessions.SessionMiddleware, the request side: the session an incoming request carries in scope[\"session\"] and the flag initial_session_was_empty the response side reads",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of one call `await middleware(scope, receive, send)` in CPython, up to the point where the call hands the scope to the application or an exception leaves it. `middleware` is of class exactly `SessionMiddleware`, made by the class's constructor; its `session_cookie` is of class exactly `str` and its `max_age` is None or of class exactly `int`, both as the constructor stored them, and its `app` is the caller's application, of which nothing is stated but that it is called. `scope` is of class exactly `dict`, and the value under its key `type` is of class exactly `str`. What the lookup yields is taken as given: the lines from the making of the connection to the encoding of the cookie's string either raise, or find no cookie under the stored name, or give the bytes of that cookie's string. From the import of the package to the end of that span, `SessionMiddleware.__call__`, `HTTPConnection` with its `cookies` and `headers`, `Headers`, `cookie_parser` and `BadSignature`, as the modules' own lines bound them, are the release's and the signer library's, replaced by nobody. The five parameters stand at four places: the signer's `unsign` is `self.signer.unsign`, the decoder is `b64decode`, the parser is `json.loads`, and the session class, called with no argument or with the parsed value, is `Session`, each as the method's lines evaluate it. At each the statement speaks of whatever callable stands there during the call, through its answers alone, on these conditions: it is called as the cited lines call it, each parameter at most once in a call; `unsign` and the decoder each return a value of class exactly `bytes` or raise; the parser returns a value or raises; the session class returns, or, when called with the parsed value, raises; and none changes the scope, the middleware or a name this clause fixes. From the start of the call to the end of that span, code that changes one of those names, the middleware, the scope or what stands at one of the places, another task's or thread's included, is left out, whatever it changes. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "A scope whose type is neither `http` nor `websocket` is handed to the application as received, with no connection built, no cookie lookup and no session set."
+    },
+    {
+      "clause": "C1a",
+      "text": "For an http or websocket scope, an exception raised while the session cookie is looked up or while that cookie's string is encoded to UTF-8 leaves the middleware with no session set and the application not called: no handler encloses the lookup or the encoding."
+    },
+    {
+      "clause": "C2",
+      "text": "When the lookup holds no cookie under the stored session cookie name, the session is the session class called with no argument and the flag `initial_session_was_empty` is true; the application is then called with that session in the scope."
+    },
+    {
+      "clause": "C3",
+      "text": "When the lookup holds a cookie under that name, the signer's `unsign` is called on the UTF-8 encoding of that cookie's string together with the stored age limit, passed on unchanged."
+    },
+    {
+      "clause": "C4",
+      "text": "When the signer returns bytes, the base64 decoder returns bytes for those, the JSON parser returns a value for those, and the session class returns a session for that value, that session is the one set and the flag is false; the application is then called with it in the scope."
+    },
+    {
+      "clause": "C5",
+      "text": "When, of those four calls taken in that order, the first not to return raises the signer library's bad-signature error or a subclass of it, the session is the session class called with no argument and the flag is true; the application is then called with that session in the scope."
+    },
+    {
+      "clause": "C6",
+      "text": "When, of those four calls taken in that order, the first not to return raises any other exception, the exception leaves the middleware with no session set and the application not called."
+    }
+  ],
+  "releases": [
+    {
+      "release": "1.10.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/48/bb/3d8757f21e9a53d9035c9eb039a777047139a16bfdbedfc7a58241c3d914/starlette-1.10.0.tar.gz",
+        "sha256": "b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b",
+        "registry_digest": "sha256:b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "8-9"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "12-12"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "16-16"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "29-32"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "42-59"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "92-92"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "95-95"
+        },
+        {
+          "clause": "C1",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "43-45"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "47-51"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "87-89"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "47-71"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "133-137"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "150-160"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.10.0/starlette/datastructures.py",
+          "sha256": "7df0564ee8944c485ca18453f57a59b678181ce4c603ce2b537bce1cc6fd2898",
+          "lines": "521-538"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.10.0/starlette/datastructures.py",
+          "sha256": "7df0564ee8944c485ca18453f57a59b678181ce4c603ce2b537bce1cc6fd2898",
+          "lines": "553-555"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "31-31"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "48-48"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "58-59"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "92-92"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "95-95"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "87-89"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "47-71"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "133-137"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "150-160"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/datastructures.py",
+          "sha256": "7df0564ee8944c485ca18453f57a59b678181ce4c603ce2b537bce1cc6fd2898",
+          "lines": "521-538"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.10.0/starlette/datastructures.py",
+          "sha256": "7df0564ee8944c485ca18453f57a59b678181ce4c603ce2b537bce1cc6fd2898",
+          "lines": "553-555"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "8-8"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "30-30"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "32-32"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "51-51"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "53-53"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "87-89"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "47-71"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "133-137"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/requests.py",
+          "sha256": "86da15ffa9b425831728bde97a8d56f5f80156dfa701ff1aff891e0882820454",
+          "lines": "150-160"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/datastructures.py",
+          "sha256": "7df0564ee8944c485ca18453f57a59b678181ce4c603ce2b537bce1cc6fd2898",
+          "lines": "521-538"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.10.0/starlette/datastructures.py",
+          "sha256": "7df0564ee8944c485ca18453f57a59b678181ce4c603ce2b537bce1cc6fd2898",
+          "lines": "553-555"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "53-55"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "92-92"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "95-95"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "48-48"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "52-52"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "53-54"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "56-57"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "92-92"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "95-95"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.10.0/starlette/middleware/sessions.py",
+          "sha256": "1eb1ccea4379d8f469fba034316a5ae923bf30cdc9e1a6229eff48062bc909a3",
+          "lines": "52-57"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    },
+    {
+      "release": "1.3.1",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/eb/e3/7c1dc7381d9f8ab7d854328ebfa884e62cb3f3d8549ddfd37c7814f42afa/starlette-1.3.1.tar.gz",
+        "sha256": "05d0213193f2fbaae60e2ecb593b4add4262ad4e46536b54abe36f11a71724e0",
+        "registry_digest": "sha256:05d0213193f2fbaae60e2ecb593b4add4262ad4e46536b54abe36f11a71724e0"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "8-9"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "12-12"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "16-16"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "28-31"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "39-56"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "88-88"
+        },
+        {
+          "clause": "C0",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "91-91"
+        },
+        {
+          "clause": "C1",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "40-42"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "44-48"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "86-88"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "46-70"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "132-136"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "149-159"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.3.1/starlette/datastructures.py",
+          "sha256": "f9e310036299d6a427443ca96ba118e58486e5927cd4c3bac0ffb815626e52cd",
+          "lines": "505-522"
+        },
+        {
+          "clause": "C1a",
+          "file": "starlette-1.3.1/starlette/datastructures.py",
+          "sha256": "f9e310036299d6a427443ca96ba118e58486e5927cd4c3bac0ffb815626e52cd",
+          "lines": "537-539"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "30-30"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "45-45"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "47-47"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "55-56"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "88-88"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "91-91"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "86-88"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "46-70"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "132-136"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "149-159"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/datastructures.py",
+          "sha256": "f9e310036299d6a427443ca96ba118e58486e5927cd4c3bac0ffb815626e52cd",
+          "lines": "505-522"
+        },
+        {
+          "clause": "C2",
+          "file": "starlette-1.3.1/starlette/datastructures.py",
+          "sha256": "f9e310036299d6a427443ca96ba118e58486e5927cd4c3bac0ffb815626e52cd",
+          "lines": "537-539"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "8-8"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "29-29"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "31-31"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "47-47"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "48-48"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "86-88"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "46-70"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "132-136"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/requests.py",
+          "sha256": "8691b01ae49ecfa085fe6419343678f73b77c92fc63a411106a77d8e9bf0ac44",
+          "lines": "149-159"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/datastructures.py",
+          "sha256": "f9e310036299d6a427443ca96ba118e58486e5927cd4c3bac0ffb815626e52cd",
+          "lines": "505-522"
+        },
+        {
+          "clause": "C3",
+          "file": "starlette-1.3.1/starlette/datastructures.py",
+          "sha256": "f9e310036299d6a427443ca96ba118e58486e5927cd4c3bac0ffb815626e52cd",
+          "lines": "537-539"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "50-52"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "88-88"
+        },
+        {
+          "clause": "C4",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "91-91"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "45-45"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "49-49"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "50-51"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "53-54"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "88-88"
+        },
+        {
+          "clause": "C5",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "91-91"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C6",
+          "file": "starlette-1.3.1/starlette/middleware/sessions.py",
+          "sha256": "91b4b366130df11da87ddaef31010ccf87b1e311215beb1349fb13290f524866",
+          "lines": "49-54"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.StarletteSessionLoad.Loads",
+    "function": "Assure.StarletteSessionLoad.load",
+    "join": "Assure.StarletteSessionLoad.load_iff",
+    "domain": "Assure.StarletteSessionLoad.inDomain"
+  },
+  "not_established": [
+    {
+      "what": "The signer (parameter `unsign`): what the timestamp signer built from the signing key with the signer library's defaults accepts, what it refuses, what an age limit of None means, and its reading of the clock; a theorem over one `unsign` speaks of one clock instant.",
+      "work": "M-ITSDANGEROUS-UNSIGN, a model proposed beside this one and not in the tree at this base, and a model of the signer's timestamp check, not yet written."
+    },
+    {
+      "what": "Which itsdangerous and which anyio release run under each Starlette release: both are named unpinned or by range, and a run fixes one release of each, named in its record.",
+      "work": "The run repeated with each release the declared ranges admit."
+    },
+    {
+      "what": "Which interpreter runs under each release: 1.10.0 declares Python 3.11 or later and 1.3.1 declares 3.10 or later, and a run fixes one interpreter, named in its record.",
+      "work": "The run repeated on each supported interpreter line."
+    },
+    {
+      "what": "The default, non-validating base64 decoder (parameter `b64`, `base64.b64decode` with its default arguments).",
+      "work": "A small node on top of M-B64, which models the validating decoder."
+    },
+    {
+      "what": "The JSON parser (parameter `json`, `json.loads` on bytes).",
+      "work": "M-PY-JSON, once its value domain is held against what a session cookie carries."
+    },
+    {
+      "what": "The session class called with no argument (parameter `empty`): the model takes its result as given.",
+      "work": "The same read or small node as the session class on a parsed value."
+    },
+    {
+      "what": "The session class on a parsed value (parameter `mk`): which JSON values the interpreter's dict constructor accepts and what session each gives.",
+      "work": "A read of the pinned interpreter's source, or a small node."
+    },
+    {
+      "what": "The cookie lookup and the UTF-8 encoding of the cookie's string: which header and which name=value piece win, the Latin-1 decoding, the interpreter's unquoting, and that the bytes are the UTF-8 encoding of the string found; the model takes the lookup's answer as an input and carries the bytes, never the string.",
+      "work": "A lookup node written from the cited `requests.py` and `datastructures.py` lines with the unquoting as its parameter, joined to M-UTF8."
+    },
+    {
+      "what": "The bad-signature error raised by the decoder, the parser or the session class (the three later-call constructors of clause 5): the model follows the handler, which covers them, and no case can reach them unless one of those three calls raises that error.",
+      "work": "A read of the three functions on each supported interpreter showing that none raises that class."
+    },
+    {
+      "what": "An encoding failure of the cookie's string (clause 1a's words on the encoding): the model's lookup answer `raised` covers it, and no case can reach it unless the cookie lookup finds a string the encoding refuses.",
+      "work": "The lookup node, which bounds the code points a cookie string can hold."
+    },
+    {
+      "what": "An exception from the connection's construction, which stands before the lookup and inside no handler: its one assertion repeats the scope test, which has passed by then, so no plain dict scope of plain data makes that assertion fail when assertions are on; what the class's two bases bring to the construction is the interpreter's and is not in the pinned files. The statement does not speak of it, and the model's lookup answer `raised` would cover it.",
+      "work": "The lookup node, started at the connection's construction and written from the cited constructor lines, with a read on each supported interpreter of what the class's two bases bring to the construction, showing that for a plain dict scope of plain data it cannot raise once the scope test has passed."
+    },
+    {
+      "what": "The accessed and modified marks of a session as loaded: they are not in the model, and they rest on the dict constructor not calling the session class's own mutators.",
+      "work": "A model of this middleware's response side, not yet written, which carries the marks."
+    },
+    {
+      "what": "A scope with no `type` key, which the scope test subscripts: outside the model's input type (`ScopeType` holds http, websocket and another type only).",
+      "work": "A fourth scope kind, one clause and one case."
+    },
+    {
+      "what": "A scope that arrives already holding a `session` key: the middleware accepts it, and the model's input holds of a scope only its type and its lookup answer, so it cannot tell such a scope apart. The outcome readings take no session set to mean the key is absent; for such a scope the key is left as it arrived when the scope is handed on (clause 1) and when an exception leaves (clauses 1a and 6).",
+      "work": "The readings changed to say the key is as it arrived, with one case each for clauses 1, 1a and 6 on a scope that arrives holding the key."
+    },
+    {
+      "what": "A scope that is not a plain dict of plain data: a mapping that refuses a write or answers a read differently the second time, or a `type` value that is not a str, whose comparison may raise or answer differently. The cited lines read the scope's `type` at the scope test and again in the connection's assertion, and write to the scope in the lookup and where the session is stored. The model's input holds of a scope only its type and its lookup answer, so it cannot tell such a scope apart.",
+      "work": "A case class with such a scope and an outcome for a failed write of the session."
+    },
+    {
+      "what": "An age limit that is neither None nor a natural number: the model passes any value on, and the entry point's input type (`Option Nat`) holds only those two kinds.",
+      "work": "The entry point widened to another age-limit type, with cases for it."
+    },
+    {
+      "what": "Releases 1.7.0 and 1.9.0.",
+      "work": "Their sdists pinned, their cited lines read, and the run repeated at each."
+    },
+    {
+      "what": "Inputs outside `inDomain`: a session cookie whose encoded string is above 4096 bytes. The bound's reason is the cost of evaluating the case in the kernel. The theorems hold at every size; the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay at larger sizes."
+    },
+    {
+      "what": "Lookup answers that no call gives: `inDomain` holds every byte list of at most 4096 bytes as a present cookie's bytes, while the middleware's bytes are only ever what the UTF-8 encoding returns for a string the cookie lookup found. A byte list of at most 4096 bytes outside that set is inside the domain and stands for no real call: the model gives it an outcome, and no run of the library can reach it or refute it. An exact conjunct needs the lookup node (the set of byte lists the lookup can return), which is this item's work.",
+      "work": "The lookup node joined to M-UTF8, which would say which byte lists the lookup and the encoding can give; the domain could then hold only those."
+    },
+    {
+      "what": "Which core definitions the entry point reaches, and that none is defined by well-founded recursion: `List.lookup`, `Option.getD`, the equality instances its table keys resolve to (the keys are byte lists and, for the signer's table, a pair of an optional natural number and a byte list), and whatever the match on the literals 0 and 1 in `scopeOf` elaborates to. `inDomain` reaches `List.length` and the decision of `\u2264` on natural numbers, also not printed. No print of those definitions was made.",
+      "work": "A print of every core definition the entry point and `inDomain` reach, each with its definition, under Lean 4.35.0, or the kernel replay of the cases, which fails on a definition it cannot unfold."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    },
+    {
+      "what": "That the cookie lookup also writes to the scope: it stores the scope's `headers` back as a list (datastructures.py 538 [522]), so the application receives a scope changed in that one value. The model's outcome holds the session and the flag only.",
+      "work": "The lookup node, which would state what the lookup leaves in the scope."
+    },
+    {
+      "what": "That the model asks a table no question the library did not ask, where the answer would not change the outcome. The entry point reads the signer, the decoder, the parser and the session class from the run's tables, and a key with no row answers a default the replay sets per case against the case's outcome: the refusing answer where the library ended in an error, the raising answer everywhere else. For each recorded row the replay holds one more equation, with the row taken out, that closes only if the outcome changes: all 140 close at each release, over 50 cases, so every recorded answer is shown to be asked for. The other 13 cases recorded no row. What no equation can show is a question beyond the recorded ones whose answer leaves the outcome as it is.",
+      "work": "An entry point in which a miss is its own answer, one the library never gives, so that no equation can close on it."
+    },
+    {
+      "what": "How the run records what the functions outside the cited lines answer: the travelling driver puts a recording object in the place of each such function and, where a function cannot be replaced, records one call up or by its own call after the library returned. A replaced object can change the path the library takes, so each table holds the answers on the path the driver's objects gave. In this unit's run the signer is recorded through a stand-in assigned to the middleware object's `signer` attribute after the constructor returns: the constructor builds the signer itself and takes none as an argument, and the stand-in calls the signer it built. The decoder, the parser, the session class and the connection class are recorded through stand-ins for those names in the library module's globals, and the signer reads its clock from a stand-in for `time` in its own module that answers the case's fixed instant. So each call the run observed was made on a middleware object whose `signer` attribute was assigned after construction; the statement takes the signer's answer as a parameter and says nothing of how the object came to hold it.",
+      "work": "Observation from the interpreter's own call and return events, with nothing put in a callable's place, under a call description that the base's own harness runs."
+    },
+    {
+      "what": "A middleware that is an instance of a subclass of `SessionMiddleware`, or whose `session_cookie` is not a `str` of exact class as the constructor stored it: clause 0 leaves each out; the method reads both attributes anew at each line that names them.",
+      "work": "A statement over what each read gives, with cases."
+    },
+    {
+      "what": "A callable at one of the four places that answers with another kind of value than clause 0 lists, or that changes the scope, the middleware or a name clause 0 fixes; a cited name bound again after import; and code that changes one of them while the call runs: clause 0 leaves each out, whatever it changes.",
+      "work": "A statement of the call over the state at each of its steps, with cases."
+    },
+    {
+      "what": "That the model agrees with the release's method called with every cited name its own. In every call the recorded runs made, the sessions module's `HTTPConnection` stood replaced by a recording subclass, so each recorded call stands outside clause 0, and the runs' figures are figures of calls made with that replacement.",
+      "work": "A run that makes, beside each recorded call, a plain call with nothing in the place of a cited name, and writes its record only where the two outcomes are equal."
+    }
+  ]
+}

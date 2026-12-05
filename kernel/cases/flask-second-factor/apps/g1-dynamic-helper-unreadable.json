@@ -1,0 +1,31 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "from flask import Flask, abort, request, session",
+  "from webapp.helpers import run_hook",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "",
+  "@app.route(\"/verify-2fa\", methods=[\"POST\"])",
+  "def verify_2fa():",
+  "    if not session.get(\"otp_ok\"):",
+  "        abort(403)",
+  "    run_hook(request.form.get(\"hook\", \"noop\"))",
+  "    session[\"user_id\"] = \"u1\"",
+  "    return {\"ok\": True}",
+  ""
+ ],
+ "webapp/helpers.py": [
+  "class Hooks:",
+  "    pass",
+  "",
+  "def run_hook(name):",
+  "    fn = getattr(Hooks(), name, None)",
+  "    if fn:",
+  "        fn()",
+  ""
+ ]
+}

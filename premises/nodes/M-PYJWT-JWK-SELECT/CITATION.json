@@ -1,0 +1,545 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-PYJWT-JWK-SELECT",
+ "lean": {
+  "file": "grammar/PyJwtJwkSelect.lean",
+  "module": "grammar.PyJwtJwkSelect",
+  "namespace": "Assure.PyJwtJwkSelect",
+  "sha256": "b5ead0fd4b27099d944855bbb0f2ed0768fd984e45650c113333c099a647bc2c",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "PyJWT"
+ },
+ "surface": "the choice of a key by its key id in PyJWKClient.get_signing_key, with the filter of get_signing_keys, the match of match_kid, the cooldown test and the one forced read",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of one run of the body of `get_signing_key(kid)`, made by a single caller, on an instance built by the constructor of the class `PyJWKClient` itself, whatever calls were made on it before, on which no method was replaced and no attribute assigned from outside the class's own lines. With `cache_keys` false, the default, every call `get_signing_key(kid)` on the instance is such a run; with it true the constructor stores in the method's place a wrapper that remembers answers, and the statement speaks only of a run that wrapper makes. `kid`, the key id sought, is None or a text, the empty text included. The key-set read is the instance's `get_jwk_set(refresh)`: it is asked first with `refresh` false and at most once more with `refresh` true, the forced read, and each answer is taken as given: it raised, or it returned a key set. Of a returned set the statement reads only the list of its keys in the set's order and, of each key, two values, its use and its key id, each a value the standard library's JSON parser returns (a text, an int, a float, a bool, None, a list or a dict), None standing also for a member the key's data does not have. The state the cooldown test reads is taken as it stands at the moment of the test, after the first read has returned: whether the set cache is enabled (the instance's `jwk_set_cache` is not None, which is how the constructor leaves it for a true `cache_jwk_set`, the default); the stamp of the last successful fetch (`_last_successful_fetch`: None, as the constructor leaves it, or a float); and the cooldown duration (`cooldown_duration`, 30 by default, which the constructor stores only when it is not below zero and is finite). The clock is `time.monotonic()`, called with no argument, and its one reading at the cooldown test is taken as given: a finite float whose class is exactly `float`, taken as the exact rational that float stands for, p/d in lowest terms with d a power of two, as the float's own integer ratio gives it. A stamp that is not None is a float of that class whose value is an integer, and the cooldown duration is an int whose class is exactly `int`. The statement speaks only of a run in which, where the cooldown test subtracts, p minus the stamp times d lies between minus and plus 2 to the 53: the reading less the stamp is then itself the value of a float, so the interpreter's float subtraction gives it without rounding. The interpreter compares a float with an int by their exact values, so the comparison of clause 6 is one of that difference with the integer duration: p minus the stamp times d against the duration times d. A text counts as true exactly when it is not empty, None counts as false, and a key object counts as true, its class defining neither a truth value nor a length of its own. The method's own lines write the stamp at one place: after a forced read whose filtered list is not empty the clock is read once more, apart from the cooldown test's reading and as the run's only reading where that test read none, and the stamp is set to that reading; the statement carries neither that reading nor the stamp a run leaves behind. Clauses 1 to 11 stand in the order the run takes them, and each of clauses 3 and 5 to 11 says what the run has passed when it is reached. Each sentence of this clause that says something is so of the run, of the process the run is made in, or of an answer the run is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of runs of which each is so, and says nothing of any other run."
+  },
+  {
+   "clause": "C1",
+   "text": "The first action inside the instance's lock is the first read, `get_jwk_set` with `refresh` false, made through `get_signing_keys()`, and an exception it raises, whatever its class, leaves `get_signing_key` as that same exception."
+  },
+  {
+   "clause": "C2",
+   "text": "When a read returns, `get_signing_keys` builds the read's filtered list, which holds, in the set's order, exactly the keys of the returned set whose use is None or equal to the text `sig` and whose key id counts as true, so that a key is kept exactly when its use is absent, null or the three code points of `sig` and its key id is a text that is not empty or a value of another kind that counts as true: an int or a float other than zero, the bool True, or a list or a dict that is not empty."
+  },
+  {
+   "clause": "C3",
+   "text": "With the first read returned, when its filtered list is empty, `PyJWKClientError` is raised with the message \"The JWKS endpoint did not contain any signing keys\", and neither the clock nor a second read is asked."
+  },
+  {
+   "clause": "C4",
+   "text": "`match_kid` walks a filtered list in its order and gives the first key whose key id equals `kid` by `==`, or None when no key's does, where, `kid` being None or a text and every key of a filtered list having a key id that counts as true, a key's id equals `kid` exactly when it is a text of the same code points as `kid`, so that no key matches a `kid` that is None or the empty text."
+  },
+  {
+   "clause": "C5",
+   "text": "With the first read returned and its filtered list not empty, when a key of that list matches, the call returns the first such key in the list's order, the very object the first read's set holds, and neither the clock nor a second read is asked."
+  },
+  {
+   "clause": "C6",
+   "text": "With the first read returned, its filtered list not empty and no key of it matching, the cooldown test is made, by which the run is cooling down exactly when the set cache is enabled, the stamp is not None and the clock's reading minus the stamp is less than the cooldown duration, a difference equal to the duration not being less, and the clock is read at this test, by `time.monotonic()` called with no argument, exactly when the cache is enabled and the stamp is not None, and then once."
+  },
+  {
+   "clause": "C7",
+   "text": "With the first read returned, its filtered list not empty and no key of it matching, when the run is cooling down, `PyJWKClientError` is raised with the message `Unable to find a signing key that matches: \"{kid}\"`, in which `{kid}` stands for the text of `kid` and for the four letters `None` when `kid` is None, and no second read is asked."
+  },
+  {
+   "clause": "C8",
+   "text": "With the first read returned, its filtered list not empty, no key of it matching and the run not cooling down, the forced read is asked, once, `get_jwk_set` with `refresh` true, made through `get_signing_keys(refresh=True)`, and an exception it raises, whatever its class, leaves `get_signing_key` as that same exception."
+  },
+  {
+   "clause": "C9",
+   "text": "With the forced read returned, when its filtered list is empty, `PyJWKClientError` is raised with the message \"The JWKS endpoint did not contain any signing keys\"."
+  },
+  {
+   "clause": "C10",
+   "text": "With the forced read returned and its filtered list not empty, when a key of that list matches, the call returns the first such key in the list's order, the very object the forced read's set holds."
+  },
+  {
+   "clause": "C11",
+   "text": "With the forced read returned, its filtered list not empty and no key of it matching, `PyJWKClientError` is raised with the message `Unable to find a signing key that matches: \"{kid}\"`, in which `{kid}` stands for the text of `kid` and for the four letters `None` when `kid` is None."
+  }
+ ],
+ "releases": [
+  {
+   "release": "2.15.1",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz",
+    "sha256": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8",
+    "registry_digest": "sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "35-46"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "113-113"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "117-128"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "130-139"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "141-145"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "263-263"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "277-277"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "282-287"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "290-290"
+    },
+    {
+     "clause": "C0",
+     "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+     "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+     "lines": "19-137"
+    },
+    {
+     "clause": "C1",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "277-278"
+    },
+    {
+     "clause": "C1",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "234-234"
+    },
+    {
+     "clause": "C1",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "247-247"
+    },
+    {
+     "clause": "C2",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "248-248"
+    },
+    {
+     "clause": "C2",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "250-256"
+    },
+    {
+     "clause": "C2",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "261-261"
+    },
+    {
+     "clause": "C2",
+     "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+     "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+     "lines": "123-137"
+    },
+    {
+     "clause": "C3",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "278-278"
+    },
+    {
+     "clause": "C3",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "248-248"
+    },
+    {
+     "clause": "C3",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "258-259"
+    },
+    {
+     "clause": "C3",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "1-6"
+    },
+    {
+     "clause": "C3",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "96-97"
+    },
+    {
+     "clause": "C4",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "315-316"
+    },
+    {
+     "clause": "C4",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "326-333"
+    },
+    {
+     "clause": "C4",
+     "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+     "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+     "lines": "123-129"
+    },
+    {
+     "clause": "C5",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "279-279"
+    },
+    {
+     "clause": "C5",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "281-281"
+    },
+    {
+     "clause": "C5",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "298-298"
+    },
+    {
+     "clause": "C5",
+     "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+     "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+     "lines": "19-137"
+    },
+    {
+     "clause": "C6",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "281-287"
+    },
+    {
+     "clause": "C7",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "288-288"
+    },
+    {
+     "clause": "C7",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "293-296"
+    },
+    {
+     "clause": "C7",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "1-6"
+    },
+    {
+     "clause": "C7",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "96-97"
+    },
+    {
+     "clause": "C8",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "288-289"
+    },
+    {
+     "clause": "C8",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "234-234"
+    },
+    {
+     "clause": "C8",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "247-247"
+    },
+    {
+     "clause": "C9",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "289-289"
+    },
+    {
+     "clause": "C9",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "248-248"
+    },
+    {
+     "clause": "C9",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "258-259"
+    },
+    {
+     "clause": "C9",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "1-6"
+    },
+    {
+     "clause": "C9",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "96-97"
+    },
+    {
+     "clause": "C10",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "291-291"
+    },
+    {
+     "clause": "C10",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "293-293"
+    },
+    {
+     "clause": "C10",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "298-298"
+    },
+    {
+     "clause": "C10",
+     "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+     "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+     "lines": "19-137"
+    },
+    {
+     "clause": "C11",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "291-291"
+    },
+    {
+     "clause": "C11",
+     "file": "pyjwt-2.15.1/jwt/jwks_client.py",
+     "sha256": "f67fdc9d770d0686d807fddff7da0ac8ca18ca4446a12053ce4e164881b12a57",
+     "lines": "293-296"
+    },
+    {
+     "clause": "C11",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "1-6"
+    },
+    {
+     "clause": "C11",
+     "file": "pyjwt-2.15.1/jwt/exceptions.py",
+     "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+     "lines": "96-97"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.PyJwtJwkSelect.Selects",
+  "function": "Assure.PyJwtJwkSelect.selectKey",
+  "join": "Assure.PyJwtJwkSelect.selectKey_iff",
+  "domain": "Assure.PyJwtJwkSelect.inDomain",
+  "asked": "Assure.PyJwtJwkSelect.selectKeyAsked",
+  "asked_sound": "Assure.PyJwtJwkSelect.selectKeyAsked_sound",
+  "asked_total": "Assure.PyJwtJwkSelect.selectKeyAsked_total",
+  "entry": "Assure.PyJwtJwkSelect.selectKeyRun",
+  "entry_sound": "Assure.PyJwtJwkSelect.selectKeyRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The read: what `get_jwk_set` does: when it serves the cached set and when it fetches, what the fetch and the parse raise and with which class (`PyJWKClientError`, its subclass for a failed connection, `PyJWKSetError` and `MissingCryptographyError`, neither of which is a subclass of it, and classes that are not the library's own), which members of the fetched document become keys and in which order, and that a returned set holds at least one key, which the model does not assume: for a returned list with no key it gives clause 3's or clause 9's error.",
+   "work": "A node for the read as a state machine over the cache, the fetch and the stamp, and a node for the parse of a key set, each composed with this one by a theorem that puts its function in this parameter's place; neither is in the tree at this base."
+  },
+  {
+   "what": "The class and the message of the exception that leaves under clauses 1 and 8: the model says only that it is the read's own exception, and which of the two reads raised it.",
+   "work": "The read node's outcomes."
+  },
+  {
+   "what": "The clock: that `time.monotonic()` returns, that what it returns is a finite float, and that it never runs backwards; the comparison of clause 6 is stated by multiplying each side by the reading's denominator, which is the comparison with the rational only for a denominator of at least 1, as a float's own integer ratio has.",
+   "work": "None in a model; a run can only record it."
+  },
+  {
+   "what": "A stamp that is not an integer: every stamp the class's own lines write is a reading of the clock (line 187 inside `fetch_data`, and line 290), a float that as a rule has a part below one second, and the model's input holds an integer, so the statement reaches an instance whose stamp the library wrote only where that stamp's value is an integer.",
+   "work": "The stamp carried as the exact rational of its float, as the reading is, with the bound on the difference stated for two denominators, and cases."
+  },
+  {
+   "what": "A cooldown duration that is a float, which the constructor takes: the comparison of clause 6 is then one of two floats, and the model's input holds an integer.",
+   "work": "An input kind for a float duration, carried as its exact rational, and cases."
+  },
+  {
+   "what": "A stamp or a cooldown duration of another class: a stamp that is an int; a bool, which the interpreter counts as 0 or 1; a value of a subclass of `float` or of `int`, whose arithmetic and comparison may be its own; or a duration that is a number of another class the constructor's two tests take (a `Fraction`, a `Decimal`); the model's inputs stand for a float stamp whose value is an integer and for an int duration.",
+   "work": "An input kind for each and cases."
+  },
+  {
+   "what": "Which stamp the first read leaves: `fetch_data` writes the stamp at line 187 whenever a fetch completes, so on an instance whose `fetch_data` is the library's own, whose cache is enabled and whose cache holds only what the instance's own reads stored, the stamp is never None when the cooldown test reads it, and a miss right after the first fetch, with less than the cooldown duration gone, is not followed by a forced read; the model takes the stamp as the case gives it, a stamp of None with the cache enabled included, which is reached only where `fetch_data` is replaced, the attribute is assigned, or the cache was filled from outside the client by a call of its `put`, after which the first read returns without a fetch.",
+   "work": "The read node's statement of the stamp it leaves, composed with this one."
+  },
+  {
+   "what": "The state a run leaves: the stamp written at line 290 after a forced read whose filtered list is not empty, the clock reading taken for it, and whatever the two reads wrote to the cache and to the stamp; in a run that reads the clock at the cooldown test and again for the stamp's write the library takes two readings and the model one, the cooldown test's; the model has no state after the call, so nothing here says what a later call finds.",
+   "work": "The stamp after the call as a field of the outcome with the reading taken for it as a second parameter, and the read node."
+  },
+  {
+   "what": "A clock read twice at the cooldown test: the model carries the reading as an option, a table of at most one row, so a case whose record counts two reads of `time.monotonic` at the cooldown test, which are the reads made after the first read returned and before any forced read is asked, is void, stays in the list and is counted as void; the cited lines call it once there, so no listed case is expected to be void.",
+   "work": "The reading as rows by occurrence, for a release whose test reads the clock twice."
+  },
+  {
+   "what": "The key returned: the model carries the position of the key in the list the read returned and which read that was, not the key object, its key material or its algorithm.",
+   "work": "The node for the parse of a key set, and a node for the calling method that composes the two."
+  },
+  {
+   "what": "The message texts: the model has one outcome for clause 3's and clause 9's error and one for clause 7's and clause 11's, and carries no text; the second message holds `kid` as the interpreter's formatting writes it.",
+   "work": "The message as a function of the key id in the outcome, with the formatting of a text and of None stated."
+  },
+  {
+   "what": "A use or a key id that is a value the standard JSON parser does not return: an object whose equality or truth test is its own, which a key set that an application builds from its own dicts can hold, and for which the tests of clauses 2 and 4 may answer otherwise or raise; the model's kinds are for the parser's values.",
+   "work": "An input kind for it and cases."
+  },
+  {
+   "what": "That a use is the text `sig`, and that a key id of a kind other than a text counts as true or as false: the run's map decides both with the interpreter's own tests and the model takes its answer, so the cases with a use that is another text and with a key id of another kind test the map together with the model and not the model alone.",
+   "work": "The use as its code points in the row, and a kind for each value the parser returns."
+  },
+  {
+   "what": "A `kid` that is neither None nor of class `str`: a value of a subclass of `str`, whose equality and formatting may be its own; an int, a float or a bool, which equals a key id that is an equal number (1, 1.0 and True are equal); a list or a dict; bytes; or an object whose equality is its own; the model's input holds None or a text.",
+   "work": "An input kind for it and cases."
+  },
+  {
+   "what": "The interpreter's own rules that the clauses state and no cited line shows: membership in a list of two items, by identity or equality; the truth value of each kind the JSON parser returns; that an object whose class defines neither a truth value nor a length counts as true; that `==` between a text and a value of another kind is false and between two texts compares their code points; that `==` between None and a value that is not None is false; `is not None`; that `and` stops at its first false operand; that the subtraction of two floats gives their exact difference where that difference is the value of a float; that a float is a binary64 value: that its own integer ratio has a power of two as its denominator, that it holds every integer of magnitude at most 2 to the 53, and that it holds every such integer over a power of two up to 2 to the 1074; that `<` between a float and an int compares their exact values; that a `for` over a list takes its items in order and `break` ends it; that `get` on a dict gives the member, or None where there is none; that an exception raised in a call passes through its callers and the `with` block unchanged; and how a text and None are written into the message.",
+   "work": "A model of each operator on these kinds, or the pinned interpreter's own lines cited."
+  },
+  {
+   "what": "The wrapper that remembers answers: with `cache_keys` true a call `get_signing_key(kid)` on the instance goes to the standard library's `functools.lru_cache` around the method, which may return a remembered key without a run of the body, a key that may be in no current set.",
+   "work": "A later node, on a statement of that standard-library function."
+  },
+  {
+   "what": "The calling method `get_signing_key_from_jwt` at lines 300-313, which reads the key id from the header of a signed value before any signature is checked and calls this method with it, or with None when the header has no key id.",
+   "work": "A node for it and for the header read, composed with this one."
+  },
+  {
+   "what": "Direct calls of `get_signing_keys` and of `match_kid`: the clauses state both as `get_signing_key` calls them, and no theorem here is about either alone.",
+   "work": "A statement and cases for each."
+  },
+  {
+   "what": "Threads: the lock is held for the whole body, both reads included, and the statement is of a single caller.",
+   "work": "A model of the lock and of two interleaved runs."
+  },
+  {
+   "what": "A subclass or an instance that replaces `get_signing_keys`, `match_kid`, the filter or `get_jwk_set`, and an instance whose `jwk_set_cache`, `cooldown_duration` or `_last_successful_fetch` was assigned after construction, other than by the run's recorders and settings, which have their own item below; a cooldown duration below zero is among these.",
+   "work": "A scope clause and cases for a subclass."
+  },
+  {
+   "what": "The constructor: its refusals (a URI whose scheme is neither `http` nor `https`, a cooldown duration below zero or not finite, a lifespan not above zero where the set cache is asked for), their class and messages, and what its two tests raise for a duration that is no number or is an int too large for a float; the statement starts at an instance the constructor returned, and no case holds a refused construction.",
+   "work": "A node for the constructor, composed with this one."
+  },
+  {
+   "what": "Any release of the package but 2.15.1: the statement is written from the lines of 2.15.1 alone.",
+   "work": "That release's own file pinned, its lines cited, and its own statement."
+  },
+  {
+   "what": "That the run gives the two documents by putting a function in the place of `fetch_data` on the instance, so that no request is made and line 187 never runs; records the read by putting a recording function in the place of `get_jwk_set` on the instance; sets the stamp by assigning the attribute; and sets the clock by putting a stand-in in the place of the module's name `time`: this changes nothing only if the library reads each where the run replaced it.",
+   "work": "Recording from the interpreter's own call events, and a run against a local endpoint."
+  },
+  {
+   "what": "That the clock's reading is set and not observed: in every case that reads the clock at the cooldown test, but those of the one class run on the real clock, the reading is the float the run gave its stand-in, and no exit of the method shows the reading the library took.",
+   "work": "The call at the cooldown test recorded from the interpreter's own call events, and further cases run on the real clock with the cache enabled, a stamp and a duration with no threshold near the clock's reading."
+  },
+  {
+   "what": "Key lists longer than those of the listed cases, and key ids longer than theirs: they are recorded answers, which the domain does not bound.",
+   "work": "As for agreement beyond the listed cases, a drawn case set of a stated size that holds longer lists and longer ids."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  },
+  {
+   "what": "A key id sought of more than 256 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed.",
+   "work": "A run and a kernel replay with longer texts."
+  },
+  {
+   "what": "A key id sought holding a number above 1114111: it is the code point of no text, and no case can hold it.",
+   "work": "None; the input type is wider than the texts."
+  },
+  {
+   "what": "A stamp below minus 2 to the 53 or above 2 to the 53: the theorems hold for every integer, and the bound is where agreement with the library is claimed; inside it every integer is the value of a float, so a case can hold every stamp of the domain, and beyond it not every integer is one.",
+   "work": "A run and a kernel replay with larger stamps that are the values of floats."
+  },
+  {
+   "what": "A cooldown duration below zero: the constructor refuses it and no case can hold it on an instance the constructor built.",
+   "work": "None for such an instance; an instance whose attribute was assigned afterwards falls under the item on replaced attributes."
+  },
+  {
+   "what": "A cooldown duration above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it lies far below the size at which the constructor's test for a finite duration raises for an int too large for a float.",
+   "work": "A run and a kernel replay with larger integers, and an outcome for the constructor's own raise."
+  },
+  {
+   "what": "A reading that fails `nowInScope`: one for which the reading less the stamp, counted in units of one over the reading's denominator, lies below minus 2 to the 53 or above 2 to the 53, or one whose denominator is 0, which no float's integer ratio has, or is no power of two up to 2 to the 53, as the denominator of a float below one half in magnitude can be; the theorems hold for every reading, and the predicate is where agreement with the library is claimed, because inside it the float subtraction of the cooldown test is exact; beyond the bound that subtraction may round, the library compares the rounded difference with the duration, and nothing here says on which side of the duration it falls; the test of the denominator is sufficient and not necessary, since for a float whose denominator is a larger power of two the subtraction is exact inside the bound all the same, and no agreement is claimed for such a reading; a case that fails `nowInScope` is recorded as outside the environment in which agreement with the library is claimed and not as agreement.",
+   "work": "The interpreter's float subtraction stated as a function of the reading and the stamp, or the difference taken as a recorded parameter, and cases; for the denominator, the test widened to every power of two a float's own integer ratio can have, and a case with a reading whose denominator is above 2 to the 53."
+  },
+  {
+   "what": "That a recorded reading is the value of a float: `nowInScope` tests the reading's denominator and the bound on the reading less the stamp, and not that the numerator over the denominator is a value a float holds, so a pair that is no float's value can pass it (2 to the 53 plus 1 over 1, against a stamp of 2 to the 53); the run writes the pair as the integer ratio of the float the library's call received, and the exact subtraction the predicate is there for rests on that.",
+   "work": "The float's form as a further conjunct of `nowInScope`, or the reading carried as the float's 64 bits and decoded in the model."
+  }
+ ]
+}

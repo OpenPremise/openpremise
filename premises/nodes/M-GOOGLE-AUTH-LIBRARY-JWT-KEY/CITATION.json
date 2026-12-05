@@ -1,0 +1,360 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-GOOGLE-AUTH-LIBRARY-JWT-KEY",
+ "lean": {
+  "file": "grammar/GoogleAuthLibraryJwtKey.lean",
+  "module": "grammar.GoogleAuthLibraryJwtKey",
+  "namespace": "Assure.GoogleAuthLibraryJwtKey",
+  "sha256": "38a9572c893a6c8fddc07613c45ba2023d70c478b0f34f0553593c66458a8bf2",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "npm",
+  "package": "google-auth-library"
+ },
+ "surface": "OAuth2Client.verifySignedJwtWithCertsAsync, its first decision: the cut of a JWT at its full stops and the test that it has three parts, the decode and the parse of the header and of the payload with the truth test of each, the conversion of the header's member kid to a property key, and the choice of the certificate by that key among the own properties of certs, up to the test of the header's member alg",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call verifySignedJwtWithCertsAsync(jwt, certs, requiredAudience, issuers, maxExpiry) on an OAuth2Client as its constructor returns it from no argument, in a Node.js process with no global window, so that the method's call of createCrypto() returns a NodeCrypto. The method is async, so where a clause says an exception is raised or leaves the call, the promise the call returns is rejected with it. jwt is a string, taken as its UTF-16 code units; certs is a plain object whose own properties are data properties holding strings, as Object.fromEntries makes one from pairs of strings with distinct keys; requiredAudience, issuers and maxExpiry are any values, and no exit of this statement reads them, the method replacing a falsy maxExpiry by the default and nothing more. The decode (crypto.decodeBase64StringUtf8 on a part) and the parse (JSON.parse on a decoded text, with the reads the method makes of the value it returns: its truth value, and the conversion of its member kid to a property key) are taken as given, the decode is taken to return, and so is JSON.stringify of the header where clause 7 writes it. The decode gives one part one answer at both of its calls, and the parse gives one decoded text one answer at both of its calls. Clauses 1 to 8 stand in the order the call runs them, and each of clauses 2 to 8 speaks only of a call that no earlier clause has ended; the statement ends where the call reaches the test of the header's member alg, and what the method does from there is outside it. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "The JWT is cut at every full stop, as jwt.split('.') cuts a string at each code unit 46, and when that does not give exactly three parts an Error is raised whose message is 'Wrong number of segments in token: ' followed by the JWT."
+  },
+  {
+   "clause": "C2",
+   "text": "Otherwise, when the parse of what the first part decodes to raises, that exception leaves the call, its message replaced, where it is an instance of Error, by the text \"Can't parse token envelope: \" followed by the first part, then a quote, a colon and a space, then the exception's own message."
+  },
+  {
+   "clause": "C3",
+   "text": "Otherwise, when the parsed header is falsy (null, false, a zero or the empty string), an Error is raised whose message is \"Can't parse token envelope: \" followed by the first part."
+  },
+  {
+   "clause": "C4",
+   "text": "Otherwise, when the parse of what the second part decodes to raises, that exception leaves the call, its message replaced, where it is an instance of Error, by the text \"Can't parse token payload '\" followed by the first part, which writes neither the second part nor the exception's own message."
+  },
+  {
+   "clause": "C5",
+   "text": "Otherwise, when the parsed payload is falsy, an Error is raised whose message is \"Can't parse token payload: \" followed by the second part."
+  },
+  {
+   "clause": "C6",
+   "text": "Otherwise, when converting the header's member kid to a property key raises, that exception leaves the call before certs is looked at, and it is a TypeError where the member is an object whose conversion to a primitive gets a primitive from neither its toString nor its valueOf, or an array holding such an object."
+  },
+  {
+   "clause": "C7",
+   "text": "Otherwise, when certs has no own property of that key (a key undefined where the header has no member kid, a header that is a number, a string, true or an array included, and an inherited name such as constructor included), an Error is raised whose message is 'No pem found for envelope: ' followed by JSON.stringify of the header."
+  },
+  {
+   "clause": "C8",
+   "text": "Otherwise the certificate is certs[envelope.kid], the value of that own property, and the call goes on to the test of the header's member alg with it, the third part, which the method takes as the signature, having decided no clause."
+  }
+ ],
+ "releases": [
+  {
+   "release": "9.15.1",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/google-auth-library/-/google-auth-library-9.15.1.tgz",
+    "sha256": "32fe2b64b2e8acebd08536935c13ce0c2a63e656f92964f74d1f5c93e5860d30",
+    "registry_digest": "sha512-Jb6Z0+nvECVz+2lzSMt9u98UsoakXxA2HGHMCxh+so3n90XgYWkq5dur19JAJV7ONiJY22yBTyJB1TSkvPq9Ng=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "648-652"
+    },
+    {
+     "clause": "C0",
+     "file": "package/build/src/crypto/crypto.js",
+     "sha256": "e9c84794462d77c57c87a9868419ee0c7bf8e48ce3e643d5ea5114c5f1061943",
+     "lines": "22-32"
+    },
+    {
+     "clause": "C1",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "653-656"
+    },
+    {
+     "clause": "C2",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "661-669"
+    },
+    {
+     "clause": "C3",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "670-672"
+    },
+    {
+     "clause": "C4",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "673-681"
+    },
+    {
+     "clause": "C5",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "682-684"
+    },
+    {
+     "clause": "C6",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "685-685"
+    },
+    {
+     "clause": "C7",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "685-688"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "658-658"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "a24cc3c3ea79c57f5f95c3fdc8f34d694b9d10b266f267af3d1136cd15aec2d6",
+     "lines": "689-689"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  },
+  {
+   "release": "10.9.1",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/google-auth-library/-/google-auth-library-10.9.1.tgz",
+    "sha256": "499530b85428ea27785a8ea1772458d6b821d2c917cbc1ae8f8843dca9b5327a",
+    "registry_digest": "sha512-i1ydyHrqcIxXkWh/uBmVkzCvIuq5yiK2ATndIe5XxKholrG/MTYP9xGYka4sQhrbIAgGjL2B6NOE7rFaiF3fXw=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "685-689"
+    },
+    {
+     "clause": "C0",
+     "file": "package/build/src/crypto/crypto.js",
+     "sha256": "6ad5f7a8cb78d5cb988eaa4232742f0614aef20ec694e91c04846d189288b715",
+     "lines": "43-53"
+    },
+    {
+     "clause": "C1",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "690-693"
+    },
+    {
+     "clause": "C2",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "698-706"
+    },
+    {
+     "clause": "C3",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "707-709"
+    },
+    {
+     "clause": "C4",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "710-718"
+    },
+    {
+     "clause": "C5",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "719-721"
+    },
+    {
+     "clause": "C6",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "722-722"
+    },
+    {
+     "clause": "C7",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "722-725"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "695-695"
+    },
+    {
+     "clause": "C8",
+     "file": "package/build/src/auth/oauth2client.js",
+     "sha256": "af1aeb78dcd8ac899f157686f07c7b492131605fbf940909890fe9a4eeb90fe1",
+     "lines": "726-726"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.GoogleAuthLibraryJwtKey.FindsPem",
+  "function": "Assure.GoogleAuthLibraryJwtKey.findPem",
+  "join": "Assure.GoogleAuthLibraryJwtKey.findPem_iff",
+  "domain": "Assure.GoogleAuthLibraryJwtKey.inDomain",
+  "asked": "Assure.GoogleAuthLibraryJwtKey.findPemAsked",
+  "asked_sound": "Assure.GoogleAuthLibraryJwtKey.findPemAsked_sound",
+  "asked_total": "Assure.GoogleAuthLibraryJwtKey.findPemAsked_total",
+  "entry": "Assure.GoogleAuthLibraryJwtKey.findPemRun",
+  "entry_sound": "Assure.GoogleAuthLibraryJwtKey.findPemRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "the decode (a parameter): what Node's Buffer.from(part, 'base64') accepts (both base64 alphabets, padding, characters it skips) and what toString('utf-8') makes of bytes that are not UTF-8; its body is build/src/crypto/node/crypto.js lines 37-39 in both releases, which no clause cites",
+   "work": "a model of Node's lenient base64 decoder and of its UTF-8 text decode at a pinned Node release; the tree's base64 and UTF-8 nodes state the standards' forms, not this decoder"
+  },
+  {
+   "what": "that the decode returns: a raise inside the decode would leave the call through the handler of build/src/auth/oauth2client.js lines 664-669 or 676-681 (10.9.1: 701-706 or 713-718), as a raise of the parse does, and clauses 2 and 4 speak of the parse alone, the model's decode answering a text and never raising; Buffer.from of a string inside the domain's size is not known to raise",
+   "work": "a cited reading of Node's Buffer.from for strings at the pinned release, or an answer that raises and cases"
+  },
+  {
+   "what": "the parse (a parameter): which texts JSON.parse refuses, the value it returns, that value's truth value, and the property key of its member kid (the engine's ToPropertyKey: a string as itself, a number in the engine's decimal form, null, true and false as their names, an absent member as undefined, an object or array through its conversion to a primitive); the cited lines call it at 662 and 674 (10.9.1: 699 and 711) and read its value at 670, 682, 685 and 689 (10.9.1: 707, 719, 722 and 726)",
+   "work": "a model of ECMA-262's JSON.parse over the tree's JSON nodes, and of ToPropertyKey over its values"
+  },
+  {
+   "what": "the conversions and the truth value: the method converts the member kid to a key twice, at line 685 and again at line 689 (10.9.1: 722 and 726), and the run's recorder converts it a third time, when the parse returns, which is where a row's key comes from; a row's truth value is likewise the recorder's own ! of the value and no reading of lines 670 and 682 (10.9.1: 707 and 719); the model takes one conversion and one truth value, and for a value JSON.parse returns they all agree",
+   "work": "a statement that ToPropertyKey of such a value is a function of the value, or recording from the engine's own call events"
+  },
+  {
+   "what": "a key conversion that raises anything but that TypeError: an array nested deep enough can exhaust the engine's stack inside its own conversion, which raises a RangeError, and the model has one outcome for a raise, kidRaised, which the run reads by the class and message its recorder's conversion raised",
+   "work": "an answer that carries the class of the raise, and cases at the depth where the pinned engine gives up"
+  },
+  {
+   "what": "a parse exception that is not an instance of Error: its message is not replaced; JSON.parse raises a SyntaxError, and the model has one outcome for a raise",
+   "work": "an answer for a raise of another kind and cases with a parse replaced"
+  },
+  {
+   "what": "the message tails the model does not carry: the parse's own message at the end of clause 2's text, JSON.stringify of the header in clause 7's, and the engine's text of clause 6's TypeError",
+   "work": "the parse's messages and the engine's serializer as data, and fields on the outcomes"
+  },
+  {
+   "what": "that the serializer returns: JSON.stringify of the header at line 687 (10.9.1: 724) is taken to return a text; no cited line bounds the header's depth, and on a header nested deep enough the engine may raise a RangeError there in place of clause 7's Error",
+   "work": "a cited reading of the pinned engine's serializer for a value JSON.parse returned inside the domain's size, or a case at the deepest header the domain's JWT can hold"
+  },
+  {
+   "what": "a jwt that is not a string: the caller passes any truthy value, a value with no split raises TypeError at line 653 (10.9.1: 690), and the model's input type holds UTF-16 code units only (List Nat)",
+   "work": "an input kind for it and cases"
+  },
+  {
+   "what": "a certs that is not a plain object of string data properties: an array, a Map, an object with accessor properties or with a prototype of its own, or values that are not strings, which the model's input type, a list of pairs of code-unit lists, cannot hold",
+   "work": "an input kind for it and cases"
+  },
+  {
+   "what": "the browser path: where a global window has a defined crypto.subtle, createCrypto returns a BrowserCrypto whose decode is not read (build/src/crypto/browser/crypto.js)",
+   "work": "a reading of that file in both releases and a second statement for that case"
+  },
+  {
+   "what": "that the run observes the decode, the parse and clause 8's certificate by putting recording functions in the places of NodeCrypto.prototype.decodeBase64StringUtf8, the global JSON.parse, NodeCrypto.prototype.verify (build/src/crypto/node/crypto.js lines 25-30, called at build/src/auth/oauth2client.js line 693, 10.9.1: 730) and formatEcdsa.joseToDer, the joseToDer of the module ecdsa-sig-formatter that build/src/auth/oauth2client.js line 20 (10.9.1: 20) requires as formatEcdsa, after import, no argument of the constructor or of the call carrying any of them, which changes nothing only if the method reads them where the run replaced them; and a process in which any of them was replaced otherwise, or in which String.prototype.split or Object.prototype.hasOwnProperty was replaced",
+   "work": "recording from the engine's own call events"
+  },
+  {
+   "what": "the conversion at line 691 (10.9.1: 728), joseToDer of ecdsa-sig-formatter (another distribution, named in package.json line 21 of 9.15.1 and line 25 of 10.9.1), which a header whose member alg is the text ES256 sends the third part through before verify is called: its own behaviour, what it makes of the third part and whether it raises, is not modelled here, and the run's recorder in its place returns a fixed buffer and observes none of it",
+   "work": "the node of the signature step, which states that conversion"
+  },
+  {
+   "what": "a client built otherwise than from no argument, or an instance of a subclass that defines the method anew: lines 648-689 (10.9.1: 685-726) read no property of the instance (line 651, 10.9.1: 688, reads the static member OAuth2Client.DEFAULT_MAX_TOKEN_LIFETIME_SECS_ of the class), and every case builds the client from no argument",
+   "work": "a cited reading of the constructor in both releases and cases on a client built from options"
+  },
+  {
+   "what": "the caller, OAuth2Client.verifyIdTokenAsync at build/src/auth/oauth2client.js lines 503-510 (10.9.1: 536-543): its guard at 504-506 (10.9.1: 537-539), the certificate fetch at 507 (10.9.1: 540) and its cache, and the arguments it passes at 508 (10.9.1: 541)",
+   "work": "a node for the fetch and its cache, and a node for the caller composed with this one by a theorem that puts the fetched map in the place of certs"
+  },
+  {
+   "what": "the rest of the method, from line 690 (10.9.1: 727): the conversion for ES256 and the signature check at 690-696, the claim tests at 697-752 and the value returned at 753 (10.9.1: 727-733, 734-789 and 790)",
+   "work": "a node for each, composed with this one at clause 8's outcome"
+  },
+  {
+   "what": "the engine's own rules, which clauses 0 to 8 state or lean on and no cited line carries: that split with a one-unit separator cuts at every occurrence, that length counts the parts, that hasOwnProperty converts its argument to a key before it reads its receiver and sees own properties only, that ! reads a value's truth value, and how a template literal writes its parts; the library's own metadata allows Node 14 and later in 9.15.1 and Node 18 and later in 10.9.1 (package.json line 7 in each)",
+   "work": "a cited reading of ECMA-262 at the edition the pinned Node implements, or the run repeated on each Node release"
+  },
+  {
+   "what": "a JWT above 8192 code units: the theorems hold at every length, and the bound is where agreement with the library is claimed",
+   "work": "a run and a kernel replay at larger sizes"
+  },
+  {
+   "what": "a code unit of 65536 or more, in the JWT, a key or a certificate: a JavaScript string holds none, and no case can hold one",
+   "work": "none for a string; the model's type is wider than the input"
+  },
+  {
+   "what": "a certs of more than 16 entries: the theorems hold at every length, and the bound is where agreement with the library is claimed",
+   "work": "a run and a kernel replay with more entries"
+  },
+  {
+   "what": "a key above 256 code units, or a certificate above 8192: the theorems hold at every length, and the bound is where agreement with the library is claimed",
+   "work": "a run and a kernel replay at larger sizes"
+  },
+  {
+   "what": "two entries of certs with one key: an object holds one own property of a key, Object.fromEntries keeps the last, and no case can hold two",
+   "work": "none for an object; the model's list is wider than the input, and its lookup takes the first"
+  },
+  {
+   "what": "a decode or a parse that gives one text two answers at its two calls: clause 0 leaves it out, each of the model's two parameters being one function of the text, which the entry point reads from one table",
+   "work": "a parameter for each of the two calls, or a scope clause and cases"
+  },
+  {
+   "what": "agreement beyond the listed cases",
+   "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+  }
+ ]
+}

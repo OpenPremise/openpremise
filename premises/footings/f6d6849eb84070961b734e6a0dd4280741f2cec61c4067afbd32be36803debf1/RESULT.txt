@@ -1,0 +1,157 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing chain-of-two-m-in-base ==
+CALL Child.m(True, 'w')
+CALL Base.m(True, 'w-up')
+RETURNED 'base'
+== end of listing ==
+== expected chain-of-two-m-in-base ==
+stood | CALL Child.m(True, 'w')
+stood | CALL Base.m(True, 'w-up')
+stood | RETURNED 'base'
+== end of expected ==
+== listing chain-of-three-m-only-in-base-of-base ==
+CALL Low.m(True, 'w')
+CALL Top.m(True, 'w')
+RETURNED 'top'
+== end of listing ==
+== expected chain-of-three-m-only-in-base-of-base ==
+stood | CALL Low.m(True, 'w')
+stood | CALL Top.m(True, 'w')
+stood | RETURNED 'top'
+== end of expected ==
+== listing chain-of-three-each-m-calls-up ==
+CALL Low.m(True, 'w')
+CALL Mid.m(True, 'w-low')
+CALL Top.m(True, 'w-low-mid')
+RETURNED 'top'
+== end of listing ==
+== expected chain-of-three-each-m-calls-up ==
+stood | CALL Low.m(True, 'w')
+stood | CALL Mid.m(True, 'w-low')
+stood | CALL Top.m(True, 'w-low-mid')
+stood | RETURNED 'top'
+== end of expected ==
+== listing nearest-m-is-called-and-not-the-one-above-it ==
+CALL Low.go(True, 'w')
+CALL Mid.m(True, 'w')
+RETURNED 'mid'
+== end of listing ==
+== expected nearest-m-is-called-and-not-the-one-above-it ==
+stood | CALL Low.go(True, 'w')
+stood | CALL Mid.m(True, 'w')
+stood | RETURNED 'mid'
+== end of expected ==
+== listing instance-of-a-class-below-that-binds-m ==
+CALL Mid.go(True, 'w')
+CALL Top.m(True, 'w')
+RETURNED 'top'
+== end of listing ==
+== expected instance-of-a-class-below-that-binds-m ==
+stood | CALL Mid.go(True, 'w')
+stood | CALL Top.m(True, 'w')
+stood | RETURNED 'top'
+== end of expected ==
+== listing instance-mapping-holds-m ==
+CALL Child.go(True, 'w')
+CALL Base.m(True, 'w')
+RETURNED 'base'
+== end of listing ==
+== expected instance-mapping-holds-m ==
+stood | CALL Child.go(True, 'w')
+stood | CALL Base.m(True, 'w')
+stood | RETURNED 'base'
+== end of expected ==
+== listing keyword-argument-and-def-called-through-the-class ==
+CALL Child.m(True, 'w')
+CALL Base.m(True, 'w', 2)
+RETURNED 'base'
+== end of listing ==
+== expected keyword-argument-and-def-called-through-the-class ==
+stood | CALL Child.m(True, 'w')
+stood | CALL Base.m(True, 'w', 2)
+stood | RETURNED 'base'
+== end of expected ==
+== listing classmethod-chain-of-two ==
+CALL Child.m(True, 'w')
+CALL Base.m(True, False, 'w')
+RETURNED 'base'
+== end of listing ==
+== expected classmethod-chain-of-two ==
+stood | CALL Child.m(True, 'w')
+stood | CALL Base.m(True, False, 'w')
+stood | RETURNED 'base'
+== end of expected ==
+== listing classmethod-chain-of-three-called-on-the-lowest ==
+CALL Mid.m(True, False, 'w')
+CALL Top.m(True, False, False, 'w')
+RETURNED 'top'
+== end of listing ==
+== expected classmethod-chain-of-three-called-on-the-lowest ==
+stood | CALL Mid.m(True, False, 'w')
+stood | CALL Top.m(True, False, False, 'w')
+stood | RETURNED 'top'
+== end of expected ==
+== listing classmethod-reached-through-an-instance-m-only-in-base-of-base ==
+CALL Low.m(True, 'w')
+CALL Top.m(True, False, 'w')
+RETURNED 'top'
+== end of listing ==
+== expected classmethod-reached-through-an-instance-m-only-in-base-of-base ==
+stood | CALL Low.m(True, 'w')
+stood | CALL Top.m(True, False, 'w')
+stood | RETURNED 'top'
+== end of expected ==
+== listing module-h-and-method-h-with-self-h-contrast ==
+CALL module-h()
+RETURNED 'module'
+CALL K.h()
+RETURNED 'method'
+== end of listing ==
+== expected module-h-and-method-h-with-self-h-contrast ==
+stood | CALL module-h()
+stood | RETURNED 'module'
+stood | CALL K.h()
+stood | RETURNED 'method'
+== end of expected ==
+== listing module-h-bound-after-the-class ==
+CALL module-h()
+RETURNED 'module'
+== end of listing ==
+== expected module-h-bound-after-the-class ==
+stood | CALL module-h()
+stood | RETURNED 'module'
+== end of expected ==
+== listing module-h-rebound-between-two-calls ==
+CALL first-module-h()
+RETURNED 1
+CALL second-module-h()
+RETURNED 2
+== end of listing ==
+== expected module-h-rebound-between-two-calls ==
+stood | CALL first-module-h()
+stood | RETURNED 1
+stood | CALL second-module-h()
+stood | RETURNED 2
+== end of expected ==
+== listing name-bound-only-in-the-class-body ==
+RAISED NameError
+== end of listing ==
+== expected name-bound-only-in-the-class-body ==
+stood | RAISED NameError
+== end of expected ==
+== listing built-in-name-and-method-of-that-name ==
+RETURNED 3
+== end of listing ==
+== expected built-in-name-and-method-of-that-name ==
+stood | RETURNED 3
+== end of expected ==
+== listing literal-in-class-body-and-module-value-of-that-name ==
+RETURNED 7
+RETURNED 5
+== end of listing ==
+== expected literal-in-class-body-and-module-value-of-that-name ==
+stood | RETURNED 7
+stood | RETURNED 5
+== end of expected ==
+cases 16 expected 45 as_expected 45 lines_more 0

@@ -1,0 +1,644 @@
+{
+  "schema": "assure-core.model-citation/v2",
+  "model": "M-PY-HMAC",
+  "lean": {
+    "file": "grammar/PyHmac.lean",
+    "module": "grammar.PyHmac",
+    "namespace": "Assure.PyHmac",
+    "sha256": "56ce53db4baa9df183ec438d5723f885f4ce95a9a9452971a64cce868785c46d",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "cpython",
+    "package": "cpython"
+  },
+  "surface": "CPython `hmac`: the RFC 2104 construction as the Python text of `_compute_digest_fallback` and of `HMAC._init_old`, `HMAC.update` and `HMAC.digest` on an object `_init_old` built computes it; not the public dispatch",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of calls that run the Python text of CPython's module hmac and of no other text: one call _compute_digest_fallback(key, msg, digest) of the function the module defines under that name, which is the one-shot construction; and, on one object of class exactly HMAC, one call _init_old(key, msg, digestmod) followed by calls update(m) and digest() of the methods the class hmac.HMAC defines under those names, which with the _current that digest calls is the class form. The class declares slots, and the names _init_old, update, _current and digest are none of them, so the object finds each of the four on its class; its _hmac is None, as _init_old leaves it. From the import of the module to the return of the last of those calls, _compute_digest_fallback, _get_digest_constructor, trans_5C, trans_36 and the class HMAC, with those four methods, its slots and its blocksize, are what the module's own lines bound, and callable, isinstance, hasattr, getattr, len, str, RuntimeWarning and the methods ljust and translate of bytes that the cited lines call are the interpreter's, each replaced by nobody. The key, the msg of the one-shot construction and each m are of class exactly bytes, the msg of _init_old is None or of class exactly bytes, and the digest argument is any object of which the isinstance test of _get_digest_constructor, where the lines reach it, returns. The hash stands at one place, the constructor that _get_digest_constructor makes of the digest argument, in the form its two tests fix: the argument itself where callable is true of it; otherwise, where it is an instance of str, the call hashlib.new(name, d) that the wrapper's lines make; and otherwise the call of the argument's attribute new with the data. In the second and third forms what stands there, hashlib.new or the argument's new, is read anew at each call of the wrapper. A second place is warnings.warn, as the lines of _init_old evaluate it on the module that the method's import statement binds. At each place the statement speaks of whatever callable stands there during those calls, through its answers alone, on these conditions: it is called as the cited lines call it; each call of the constructor, with no data or with the key, returns a hash object; each call the cited lines make of a hash object's update, copy and digest returns, digest() giving a value of class exactly bytes; the read of digest_size that _init_old makes on the inner hash object, before it reads the block size, returns; that import statement returns, and each evaluation of warnings.warn that the lines make gives a callable whose call returns; and none changes a name this clause fixes, the object, the key, a message piece, or what stands at the other place. The reads the cited lines make of a hash object's block_size are spoken of with the parameter bs below. Each hash object, other than the copy of 2d, is what the constructor returns when called with no data or with the key; the copy of 2d counts as given the bytes the outer hash object has been given. The hash enters as two parameters: H, the function from the bytes one hash object has been given (its constructor's data, then each update, in order) to what that object's digest() returns; and bs, the block_size attribute of its objects, one value for every object and every read, absent or a natural number at which the padded key can be built, so that the ljust call of 1c returns. From the start of the first of those calls to the return of the last, code that changes one of those names, the object, a hash object otherwise than by the calls the cited lines make, or what stands at one of the places, another thread's included, is left out, whatever it changes. Each sentence of this clause that says something is so of a call it names, of the process those calls are made in, or of an answer one of them is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of a one-shot construction, or a class form, of which each is so, and says nothing of any other."
+    },
+    {
+      "clause": "C1a",
+      "text": "The one-shot construction takes as its block size B the block_size of a hash object constructed with no data, and 64 when that object has no such attribute."
+    },
+    {
+      "clause": "C1b",
+      "text": "The one-shot construction replaces a key longer than B by the digest of a hash object constructed with the key as its data, and keeps a key of B bytes or fewer."
+    },
+    {
+      "clause": "C1c",
+      "text": "The one-shot construction passes the key from 1b through ljust(B, b'\\0'): shorter than B, it gains zero bytes on the right up to B bytes; at B bytes or more it is unchanged, so it is never shortened and a digest longer than B stays whole."
+    },
+    {
+      "clause": "C1d",
+      "text": "The one-shot construction gives one hash object the key from 1c translated through trans_36, the table whose entry x is x xor 0x36, and then the message."
+    },
+    {
+      "clause": "C1e",
+      "text": "The one-shot construction gives a second hash object the key from 1c translated through trans_5C, the table whose entry x is x xor 0x5C, and then the first object's digest, and its result is the second object's digest."
+    },
+    {
+      "clause": "C2a",
+      "text": "The class form takes as its block size B the hash object's block_size when it is present and 16 or more; when it is present and below 16, or absent, it calls warnings.warn with a RuntimeWarning and, that call having returned, B is the class's blocksize, which is 64 for hmac.HMAC."
+    },
+    {
+      "clause": "C2b",
+      "text": "The class form treats the key with that B as in 1b and 1c, and gives the outer hash object the result translated through trans_5C and the inner one the result translated through trans_36."
+    },
+    {
+      "clause": "C2c",
+      "text": "The class form makes a constructor msg that is not None the first update, and its update(m) gives m to the inner hash object and calls nothing on the outer one."
+    },
+    {
+      "clause": "C2d",
+      "text": "The class form's digest() takes a copy() of the outer hash object, gives the copy the inner object's digest(), and returns the copy's digest(); it calls no update on the inner or the outer object itself."
+    }
+  ],
+  "releases": [
+    {
+      "release": "3.14.8",
+      "artefact": {
+        "kind": "source tarball",
+        "url": "https://www.python.org/ftp/python/3.14.8/Python-3.14.8.tar.xz",
+        "sha256": "c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73",
+        "registry_digest": "sha256:c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "42-42"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "52-54"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "108-108"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "109-109"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "111-111"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "113-113"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "114-115"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "116-116"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "118-119"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "132-132"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "136-136"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "137-138"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "149-149"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "172-172"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "180-180"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "184-184"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "257-257"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "258-258"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "259-261"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "263-264"
+        },
+        {
+          "clause": "C0",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "265-267"
+        },
+        {
+          "clause": "C1a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C1a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C1a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "258-258"
+        },
+        {
+          "clause": "C1a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "259-259"
+        },
+        {
+          "clause": "C1a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "261-261"
+        },
+        {
+          "clause": "C1b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C1b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C1b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "258-258"
+        },
+        {
+          "clause": "C1b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "262-263"
+        },
+        {
+          "clause": "C1c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C1c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C1c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "264-264"
+        },
+        {
+          "clause": "C1d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C1d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C1d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "258-259"
+        },
+        {
+          "clause": "C1d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "265-265"
+        },
+        {
+          "clause": "C1d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "267-267"
+        },
+        {
+          "clause": "C1e",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C1e",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C1e",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "258-258"
+        },
+        {
+          "clause": "C1e",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "260-260"
+        },
+        {
+          "clause": "C1e",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "266-266"
+        },
+        {
+          "clause": "C1e",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "268-269"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "111-111"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "113-115"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "118-120"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "121-123"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "124-124"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "126-128"
+        },
+        {
+          "clause": "C2a",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "129-129"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "111-111"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "113-115"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "131-132"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "136-136"
+        },
+        {
+          "clause": "C2b",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "137-138"
+        },
+        {
+          "clause": "C2c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C2c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C2c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C2c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "111-111"
+        },
+        {
+          "clause": "C2c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "113-115"
+        },
+        {
+          "clause": "C2c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "139-140"
+        },
+        {
+          "clause": "C2c",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "149-152"
+        },
+        {
+          "clause": "C2d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "21-22"
+        },
+        {
+          "clause": "C2d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "29-39"
+        },
+        {
+          "clause": "C2d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "50-50"
+        },
+        {
+          "clause": "C2d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "111-111"
+        },
+        {
+          "clause": "C2d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "113-115"
+        },
+        {
+          "clause": "C2d",
+          "file": "Python-3.14.8/Lib/hmac.py",
+          "sha256": "10e8952ae06300f63a1a8f4898f7f828e8e5ad17bf29240d4e2d106418f0226b",
+          "lines": "172-192"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "lean_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        },
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": ""
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.PyHmac.IsHmac",
+    "function": "Assure.PyHmac.hmac",
+    "join": "Assure.PyHmac.hmac_iff",
+    "domain": "Assure.PyHmac.inDomain"
+  },
+  "not_established": [
+    {
+      "what": "Agreement of the real library with the model beyond the listed cases.",
+      "work": "A model of the cited source with a proof against it, or a drawn case set of a stated size."
+    },
+    {
+      "what": "Which text a public call runs: no clause states it (the dispatch in HMAC.__init and in hmac.digest). Read from the source: a digest argument that is neither a str nor an instance of the built-in function type fails both type tests and reaches the Python text whichever C modules import (through HMAC(...), once its key and digest checks pass: a bytes or bytearray key and a truthy digest argument). Not established: the text reached for a str or a built-in function, which depends on which C modules import and on what they raise.",
+      "work": "The dispatch node, with one kind of digest argument per case the type tests tell apart, and classes for a Python function, a name, a built-in function that the OpenSSL module does not hold as a constructor, and an interpreter without each C module."
+    },
+    {
+      "what": "The reading of a hash object as a store of the bytes it is given: a constructor called with data yields a fresh object given that data; two constructed objects do not affect each other; copy() yields an independent object given the same bytes; digest() returns H of the bytes given and changes nothing; and the object has a digest_size (without one the class form raises AttributeError where the one-shot form returns a value). IsHashObj states the constructor-and-update part for a pure object.",
+      "work": "For each hash, a read of the pinned source of its object; the conformance run is evidence."
+    },
+    {
+      "what": "That the interpreter's SHA-256, called once on a message, is the SHA-256 node's digest. An external pin, already a proposed row of that node (P-K1-SHA256-MODEL-PIN), which states the one-call hex digest and nothing else.",
+      "work": "As that row says; the run is evidence."
+    },
+    {
+      "what": "That the interpreter's SHA-256 object reports block_size 64 and meets the reading of the hash-object item with H the SHA-256 node's digest (constructor data, several update calls, copy(), a repeated digest()). The SHA-256 node's one-call pin does not state this.",
+      "work": "A read of the pinned C source of that object, proposed as its own pin; the run is evidence."
+    },
+    {
+      "what": "That the OpenSSL and the built-in HMAC implementations, one-shot and streaming, return the value of clauses 1 and 2 on every input (external pins).",
+      "work": "A model of either C path."
+    },
+    {
+      "what": "Every hash other than SHA-256, the SHA-1, SHA-384 and SHA-512 instances among them.",
+      "work": "A model of each hash; the construction is reused unchanged."
+    },
+    {
+      "what": "That len, the length comparison against the block size, bytes.ljust and bytes.translate are as clauses 1b to 1e read them; and a key that is a bytearray rather than bytes.",
+      "work": "A read of the pinned C source (stringlib_ljust_impl in Objects/stringlib/transmogrify.h, bytes_translate_impl in Objects/bytesobject.c, and the bytearray counterparts; these names are given as received, not read in this unit), with classes for a bytearray key."
+    },
+    {
+      "what": "A block_size that is negative, not an integer, or too large for the padded key to be built.",
+      "work": "An integer-valued block size in the model (a negative value makes the length test true for every key, the empty one included), an outcome for the padding call raising, and wrapper classes at -1 and above the platform's size limit."
+    },
+    {
+      "what": "Construction when warnings.warn raises (a filter that turns RuntimeWarning into an error): the class form then raises where the one-shot form returns a value.",
+      "work": "An outcome type with a raised case, a parameter for whether the call returns, and a class under an error filter."
+    },
+    {
+      "what": "A hash object whose constructor, update, copy or digest raises; a message that is not bytes; a subclass of HMAC with another blocksize.",
+      "work": "An outcome type carrying the exception, and a class for each."
+    },
+    {
+      "what": "Inputs outside `inDomain`: a block size above 256, a key above 1024 bytes, more than 16 pieces, or more than 1024 message bytes. The theorems hold at every size; the bound is where agreement with the library is claimed, and it is set by the cost of evaluating a case in the kernel.",
+      "work": "A run and a kernel replay at larger sizes."
+    },
+    {
+      "what": "The parameter bs as one value: that every hash object a constructor returns reports the same block_size, and the same on each read. The one-shot construction reads it once, from the first object it constructs; the class form tests for it and then reads it, on the second object it constructs. A constructor whose objects report different block sizes is accepted by the Python text and cannot be held by one bs.",
+      "work": "A block size per object and per read in the model, with wrapper classes whose objects report different block sizes; and for each hash, a read of the pinned source of its object."
+    },
+    {
+      "what": "A key that is neither bytes nor bytearray: the Lean key is a list of bytes, and neither text checks the key's type (the check on the key is in HMAC.__init__, which no clause speaks of). Expected from the Python text, and not established: a memoryview key no longer than the block reaches the padding call, which raises AttributeError since a memoryview has no ljust; a longer one is first replaced by the digest of a hash object constructed with it, and where that digest is bytes a value is returned.",
+      "work": "A key type in the model and an outcome type with a raised case, with classes for a memoryview key on each side of the block size and for the other buffer types."
+    },
+    {
+      "what": "That bytes((x ^ 0x5C) for x in range(256)) and bytes((x ^ 0x36) for x in range(256)) build the 256-entry tables that clauses 1d, 1e and 2b name, and that getattr with the default 64 and hasattr tell an absent block_size from a present one as clauses 1a and 2a read them. A block_size that is a property whose read raises an exception other than AttributeError, and, for the class form, a digest_size whose read raises, are outside the statement.",
+      "work": "A read of the pinned C source of the bytes constructor, range, the integer xor, getattr and hasattr (not read in this unit), or a model of the interpreter's evaluation of these expressions, with an outcome for an attribute read that raises; the conformance run is evidence."
+    },
+    {
+      "what": "A hash object whose digest() returns a value that is not bytes (a str, a bytearray, None): the model's `H` returns a byte list and cannot carry the value's type.",
+      "work": "A result type for H that carries the kind of value, an outcome type with a raised case, and wrapper classes for each kind."
+    },
+    {
+      "what": "`update` and `digest` on an object that `HMAC.copy` built (hmac.py 160-169), which the statement does not speak of.",
+      "work": "A clause for `HMAC.copy` and a case class that copies between updates."
+    },
+    {
+      "what": "A key, a message piece or a digest() value that is an instance of a subclass of bytes overriding __len__, ljust or translate: the Python text calls the override, and the model's byte lists cannot hold it.",
+      "work": "Wrapper classes for each, with an outcome for what the override returns."
+    },
+    {
+      "what": "That the interpreter a run uses is a build of the pinned source tarball. A run checks the bytes of the Lib/hmac.py it imports against the cited file's sha256 and records the interpreter's version line; it does not re-hash the tarball, so the artefact's sha256 in a run's record is the pinned value and not one the run computed.",
+      "work": "A build of the interpreter from the pinned tarball inside the run, or a published record of the build that ties the interpreter in use to that tarball."
+    },
+    {
+      "what": "That a case's equation would fail if the model asked the hash for a key the library did not give it, shown by an equation and not only read. No recorded function raised in any of the 148 cases, so no case closes on a recorded raise: 0 of 148. In the 72 cases whose hash is a recording wrapper, a key the run's table lacks answers the empty digest, and each of the 247 recorded digests is 32 bytes, so a miss at a case's last lookup cannot give the library's digest. That a miss at an earlier lookup cannot either is read from the construction, where the earlier digest is part of the later key; no equation removes a row to show it.",
+      "work": "A replay with one more equation for each recorded row, the row taken out and the outcome required to change; or an entry point in which a miss is its own answer."
+    },
+    {
+      "what": "How the run records what the functions outside the cited lines answer: the travelling driver puts a recording object in the place of each such function and, where a function cannot be replaced, records one call up or by its own call after the library returned. A replaced object can change the path the library takes, so each table holds the answers on the path the driver's objects gave.",
+      "work": "Observation from the interpreter's own call and return events, with nothing put in a callable's place, under a call description that the base's own harness runs."
+    },
+    {
+      "what": "A call that clause 0 leaves out by its sentences on the names, on the digest argument, on the two places and on other code: a name it fixes bound otherwise than the module's own lines and the interpreter bind it; a digest argument on which the isinstance test raises; an import of warnings in _init_old that raises, or a warn that is no callable; a callable at a place that changes such a name, the object, the key, a message piece or what stands at the other place; other code that changes one of them during the calls; or an object of a subclass of HMAC.",
+      "work": "A node whose clause 0 takes such a call, stated by the reads and the calls the cited lines make."
+    },
+    {
+      "what": "That every recorded call of the run stands inside the conditions clause 0 puts on the two places (each constructor call returning a hash object, each digest() a value of class exactly bytes, warnings.warn returning), shown by a program over the recorded cases and not only read from the account of the run above.",
+      "work": "A program that holds each case's recorded answers against each condition of clause 0, or the tree's own footing job on this statement."
+    }
+  ]
+}

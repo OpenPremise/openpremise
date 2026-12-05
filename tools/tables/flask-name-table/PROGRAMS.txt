@@ -1,0 +1,626 @@
+===== BEGIN make_flask_name_table.py =====
+#!/usr/bin/env python3
+"""Make the Flask name table from release archives held by sum, read as text.
+
+usage: make_flask_name_table.py FLASK_TGZ WERKZEUG_TGZ OUT_TSV OUT_JSON
+
+The archives' members are read as text and parsed with ast; nothing of them is
+imported or run.  THE RULE (stated again in the outputs):
+  P (the path): start at Flask.__call__.  In each method on the path, a name N
+  of a listed class is on the path where the method CALLS it (self.N(...),
+  app.N(...), <a name>.app.N(...): a setup state's application), INSTANTIATES it (a class held at N called),
+  ITERATES or INDEXES it and calls what it holds (a loop or subscript of N
+  whose element is called or handed to ensure_sync), or calls a method ON it
+  (N.m(...), N's class then followed: session_interface ->
+  SecureCookieSessionInterface/SessionInterface, url_map -> Map).  A method on
+  the path is followed.  Methods of RequestContext and AppContext that the path
+  calls are followed (their own names are not listed: their classes are not
+  read for the table) for what they call on the application.
+  W (the writers): a method of a listed class whose body stores to, or calls a
+  mutating method on, a name in P, or calls a method of W, is on the table: it
+  alters what the path calls.
+  A name the path only READS as data (no call, no iteration to call; a method
+  called on it counts only where it holds a listed class: session_interface,
+  url_map; a property is read as data) is not on the table.  A name of a
+  method of Python's own dict, list, set or str (get, pop, update...) is not
+  listed as a name of its own: it is read as a mutating method on a listed
+  name.  __init__ is no writer (it builds; it does not alter).
+  A name subscripted in a method on the path, where the subscript's value
+  flows to that method's return and the path calls what it returns (the
+  error handler found in error_handler_spec), is iterated.
+  Module names of flask/signals.py whose .send the path calls are on the table.
+Classes: M5 signals (bound in flask/signals.py); M1 a name of
+  SessionInterface/SecureCookieSessionInterface, or whose text holds
+  "session"; M3 a name of Map, or one that stores to, calls or reads
+  url_map/view_functions/url_rule_class, or "route"/"endpoint"/"url_rule" in
+  its text; a writer takes M1 or M3 where what it writes is M1 or M3; M4 __call__, wsgi_app, request_class, response_class,
+  request_context, app_context, make_response; M2 every other name.
+"""
+import ast, hashlib, io, json, sys, tarfile
+
+CLASSES = [("flask", "src/flask/app.py", "Flask"),
+           ("flask", "src/flask/sansio/app.py", "App"),
+           ("flask", "src/flask/sansio/scaffold.py", "Scaffold"),
+           ("flask", "src/flask/blueprints.py", "Blueprint"),
+           ("flask", "src/flask/sansio/blueprints.py", "Blueprint"),
+           ("flask", "src/flask/sansio/blueprints.py", "BlueprintSetupState"),
+           ("flask", "src/flask/sessions.py", "SessionInterface"),
+           ("flask", "src/flask/sessions.py", "SecureCookieSessionInterface"),
+           ("werkzeug", "src/werkzeug/routing/map.py", "Map")]
+FOLLOW_ONLY = [("flask", "src/flask/ctx.py", "RequestContext"),
+               ("flask", "src/flask/ctx.py", "AppContext")]
+APP_MRO = ["Flask", "App", "Scaffold"]
+BP_MRO = ["Blueprint", "Scaffold"]
+HELD_CLASS = {"session_interface": ["SecureCookieSessionInterface", "SessionInterface"],
+              "url_map": ["Map"]}
+MUTATORS = {"append", "extend", "insert", "update", "setdefault", "add", "__setitem__", "pop", "clear"}
+APP_RECV = {"self", "app", "current_app"}
+M4 = {"__call__", "wsgi_app", "request_class", "response_class", "request_context", "app_context", "make_response"}
+
+
+def read_members(tgz):
+    out = {}
+    with tarfile.open(tgz, "r:gz") as t:
+        for m in t.getmembers():
+            if m.isfile() and m.name.endswith(".py"):
+                parts = m.name.split("/", 1)
+                if len(parts) == 2:
+                    out[parts[1]] = t.extractfile(m).read()
+    return out
+
+
+class Cls:
+    def __init__(self, pkg, path, node):
+        self.pkg, self.path, self.name, self.node = pkg, path, node.name, node
+        self.methods, self.attrs = {}, {}
+        for st in node.body:
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                self.methods.setdefault(st.name, st)
+            elif isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
+                self.attrs.setdefault(st.target.id, st.lineno)
+            elif isinstance(st, ast.Assign):
+                for tg in st.targets:
+                    if isinstance(tg, ast.Name):
+                        self.attrs.setdefault(tg.id, st.lineno)
+        init = self.methods.get("__init__")
+        if init:
+            for sub in ast.walk(init):
+                tgs = sub.targets if isinstance(sub, ast.Assign) else [sub.target] if isinstance(sub, ast.AnnAssign) else []
+                for tg in tgs:
+                    if isinstance(tg, ast.Attribute) and isinstance(tg.value, ast.Name) and tg.value.id == "self":
+                        self.attrs.setdefault(tg.attr, tg.lineno)
+
+    def where(self, n):
+        if n in self.methods:
+            return self.methods[n].lineno
+        return self.attrs.get(n)
+
+
+def app_attr(node):
+    """N where node is self.N / app.N / current_app.N / self.app.N; else None."""
+    if not isinstance(node, ast.Attribute):
+        return None
+    v = node.value
+    if isinstance(v, ast.Name) and v.id in APP_RECV:
+        return node.attr
+    if isinstance(v, ast.Attribute) and v.attr == "app" and isinstance(v.value, ast.Name):
+        return node.attr
+    return None
+
+
+returns_called = set()
+SUBSCRIPTED = {}
+
+
+def subscripted(fn):
+    """Names N of the app whose subscript is bound to a local that flows to a return."""
+    src = {}
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.Assign) and len(sub.targets) == 1 and isinstance(sub.targets[0], ast.Name):
+            names = set()
+            for x in ast.walk(sub.value):
+                if isinstance(x, ast.Subscript):
+                    b = x
+                    while isinstance(b, ast.Subscript):
+                        b = b.value
+                    if app_attr(b):
+                        names.add(app_attr(b))
+                if isinstance(x, ast.Name) and x.id in src:
+                    names |= src[x.id]
+            if names:
+                src.setdefault(sub.targets[0].id, set()).update(names)
+    out = set()
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.Return) and sub.value is not None:
+            for x in ast.walk(sub.value):
+                if isinstance(x, ast.Name) and x.id in src:
+                    out |= src[x.id]
+    return out
+
+
+def is_property(fn):
+    for d in fn.decorator_list:
+        n = d.id if isinstance(d, ast.Name) else d.attr if isinstance(d, ast.Attribute) else None
+        if n in ("property", "cached_property"):
+            return True
+    return False
+
+
+BUILTIN_METHODS = set(dir(dict)) | set(dir(list)) | set(dir(set)) | set(dir(str))
+
+
+def uses(fn):
+    """(called, iterated, method_on, stored, mutated, read) sets of app names in fn's body."""
+    called, iterated, on, stored, mutated, read = set(), set(), {}, set(), set(), set()
+    loopvars = {}
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.For):
+            srcs = {app_attr(x) for x in ast.walk(sub.iter)} - {None}
+            for tv in ast.walk(sub.target):
+                if isinstance(tv, ast.Name):
+                    loopvars.setdefault(tv.id, set()).update(srcs)
+        if isinstance(sub, (ast.Assign, ast.AnnAssign, ast.NamedExpr)):
+            val = sub.value
+            if val is not None:
+                srcs = {app_attr(x) for x in ast.walk(val)} - {None}
+                tgs = sub.targets if isinstance(sub, ast.Assign) else [sub.target]
+                for tg in tgs:
+                    for tv in ast.walk(tg):
+                        if isinstance(tv, ast.Name) and srcs:
+                            loopvars.setdefault(tv.id, set()).update(srcs)
+    alias = {}
+    retcall = set()
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.Assign) and len(sub.targets) == 1 and isinstance(sub.targets[0], ast.Name):
+            n = app_attr(sub.value)
+            if n:
+                alias[sub.targets[0].id] = n
+            if isinstance(sub.value, ast.Call) and app_attr(sub.value.func):
+                retcall.add((sub.targets[0].id, app_attr(sub.value.func)))
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and isinstance(sub.func.value, ast.Name) \
+                and sub.func.value.id in alias:
+            on.setdefault(alias[sub.func.value.id], set()).add(sub.func.attr)
+        if isinstance(sub, ast.Call):
+            t0 = sub.func
+            if isinstance(t0, ast.Call) and app_attr(t0.func) == "ensure_sync" and t0.args:
+                t0 = t0.args[0]
+            if isinstance(t0, ast.Name):
+                for v, m in retcall:
+                    if v == t0.id:
+                        returns_called.add(m)
+    for sub in ast.walk(fn):
+        if isinstance(sub, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+            tgs = sub.targets if isinstance(sub, ast.Assign) else [sub.target]
+            for tg in tgs:
+                base = tg
+                while isinstance(base, ast.Subscript):
+                    base = base.value
+                n = app_attr(base)
+                if n:
+                    (stored if base is tg else mutated).add(n)
+        if isinstance(sub, ast.Attribute):
+            n = app_attr(sub)
+            if n:
+                read.add(n)
+        if isinstance(sub, ast.Call):
+            f = sub.func
+            n = app_attr(f)
+            if n:
+                called.add(n)
+            if isinstance(f, ast.Attribute):
+                inner = app_attr(f.value)
+                if inner:
+                    on.setdefault(inner, set()).add(f.attr)
+                    if f.attr in MUTATORS:
+                        mutated.add(inner)
+                if isinstance(f.value, ast.Subscript):
+                    b = f.value
+                    while isinstance(b, ast.Subscript):
+                        b = b.value
+                    if app_attr(b) and f.attr in MUTATORS:
+                        mutated.add(app_attr(b))
+            # a subscript called, or a call of the result of ensure_sync(x)
+            tgt = f
+            if isinstance(f, ast.Call) and app_attr(f.func) == "ensure_sync" and f.args:
+                tgt = f.args[0]
+            base = tgt
+            while isinstance(base, ast.Subscript):
+                base = base.value
+            if base is not tgt and app_attr(base):
+                iterated.add(app_attr(base))
+            if isinstance(tgt, ast.Name) and tgt.id in loopvars:
+                iterated.update(loopvars[tgt.id])
+            for a in sub.args:
+                if isinstance(a, ast.Name) and a.id in loopvars and app_attr(f) == "ensure_sync":
+                    iterated.update(loopvars[a.id])
+    return called, iterated, on, stored, mutated, read
+
+
+def main():
+    flask_tgz, wz_tgz, out_tsv, out_json = sys.argv[1:5]
+    src = {"flask": read_members(flask_tgz), "werkzeug": read_members(wz_tgz)}
+    sums = {k: hashlib.sha256(open(p, "rb").read()).hexdigest() for k, p in (("flask", flask_tgz), ("werkzeug", wz_tgz))}
+    classes = {}
+    follow = {}
+    for pkg, path, cname in CLASSES + FOLLOW_ONLY:
+        tree = ast.parse(src[pkg][path].decode("utf-8"), filename=path)
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef) and node.name == cname:
+                c = Cls(pkg, path, node)
+                key = (cname, path)
+                (classes if (pkg, path, cname) in CLASSES else follow)[key] = c
+    by_name = {}
+    for (cname, path), c in classes.items():
+        by_name.setdefault(cname, []).append(c)
+    def lookup(mro, n):
+        for cn in mro:
+            for c in by_name.get(cn, []):
+                if n in c.methods or n in c.attrs:
+                    return c
+        return None
+    # signals
+    sig_path = "src/flask/signals.py"
+    sig_tree = ast.parse(src["flask"][sig_path].decode("utf-8"))
+    signals = {}
+    for st in sig_tree.body:
+        if isinstance(st, ast.Assign):
+            for tg in st.targets:
+                if isinstance(tg, ast.Name):
+                    signals[tg.id] = st.lineno
+    # path closure
+    on_path = {}   # (cname, path, name) -> set(reasons)
+    work = [("Flask", "__call__", APP_MRO)]
+    seen = set()
+    sig_hits = {}
+    def mark(c, n, why):
+        on_path.setdefault((c.name, c.path, n), set()).add(why)
+    while work:
+        cname, m, mro = work.pop()
+        c = lookup(mro, m) if cname in APP_MRO else None
+        if cname not in APP_MRO:
+            cands = [x for x in classes.values() if x.name == cname and m in x.methods] + \
+                    [x for x in follow.values() if x.name == cname and m in x.methods]
+            c = cands[0] if cands else None
+        if c is None or m not in c.methods or (c.name, c.path, m) in seen:
+            continue
+        seen.add((c.name, c.path, m))
+        fn = c.methods[m]
+        if (c.name, c.path) in classes:
+            mark(c, m, "call")
+        called, iterated, on, stored, mutated, read = uses(fn)
+        # inside a held class (session interface, Map), self is that class, not the app
+        own_mro = mro
+        if c.name in ("SessionInterface", "SecureCookieSessionInterface", "Map"):
+            for n in called:
+                cc = lookup([c.name, "SessionInterface"] if c.name != "Map" else ["Map"], n)
+                if cc:
+                    mark(cc, n, "call"); work.append((cc.name, n, [cc.name]))
+            continue
+        if c.name in ("RequestContext", "AppContext"):
+            # self.app.N: the app's; self.N: the context's own (followed, not listed)
+            for sub in ast.walk(fn):
+                if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute):
+                    f = sub.func
+                    if isinstance(f.value, ast.Name) and f.value.id == "self":
+                        work.append((c.name, f.attr, None))
+            called = {n for n in called if lookup(APP_MRO, n)}
+        for n in called | iterated | set(on):
+            cc = lookup(APP_MRO, n)
+            if cc is None:
+                continue
+            if n not in called and n not in iterated and n not in HELD_CLASS:
+                continue
+            if n in cc.methods and is_property(cc.methods[n]) and n not in HELD_CLASS:
+                continue
+            why = "call" if n in called else "iterate" if n in iterated else "method"
+            if n in cc.attrs and n in called:
+                why = "instantiate"
+            mark(cc, n, why)
+            if n in cc.methods:
+                work.append(("Flask", n, APP_MRO))
+            for held in HELD_CLASS.get(n, []):
+                for mm in on.get(n, set()):
+                    hc = lookup([held, "SessionInterface"] if held != "Map" else ["Map"], mm)
+                    if hc:
+                        mark(hc, mm, "call"); work.append((hc.name, mm, [hc.name]))
+        # contexts called by the app
+        for sub in ast.walk(fn):
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in ("RequestContext", "AppContext"):
+                for mm in ("push", "pop", "__init__", "__enter__", "__exit__", "match_request"):
+                    work.append((sub.func.id, mm, None))
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and sub.func.attr == "send" \
+                    and isinstance(sub.func.value, ast.Name) and sub.func.value.id in signals:
+                sig_hits[sub.func.value.id] = signals[sub.func.value.id]
+        # ctx.push() / ctx.pop() on locals made by request_context/app_context
+        for sub in ast.walk(fn):
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and isinstance(sub.func.value, ast.Name) \
+                    and sub.func.value.id in ("ctx", "app_ctx") and sub.func.attr in ("push", "pop", "match_request"):
+                work.append(("RequestContext", sub.func.attr, None))
+                work.append(("AppContext", sub.func.attr, None))
+    for (cname, path, m) in list(on_path):
+        c = classes[(cname, path)]
+        if m in returns_called and m in c.methods:
+            for n in subscripted(c.methods[m]):
+                cc = lookup(APP_MRO, n)
+                if cc:
+                    mark(cc, n, "iterate")
+    on_path = {k: v for k, v in on_path.items() if k[2] not in BUILTIN_METHODS or k[2].startswith("__")}
+    P = {n for (_, _, n) in on_path}
+    # writers
+    writers = {}
+    changed = True
+    while changed:
+        changed = False
+        for (cname, path), c in classes.items():
+            if c.name in ("SessionInterface", "SecureCookieSessionInterface", "Map"):
+                continue
+            for m, fn in c.methods.items():
+                if (cname, path, m) in on_path or (cname, path, m) in writers or m == "__init__" \
+                        or m in BUILTIN_METHODS:
+                    continue
+                called, iterated, on, stored, mutated, read = uses(fn)
+                hit = (stored | mutated) & P
+                via = {n for n in called if any(k[2] == n for k in writers)}
+                for sub in ast.walk(fn):
+                    if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) \
+                            and any(k[2] == sub.func.attr for k in writers):
+                        via.add(sub.func.attr)
+                # BlueprintSetupState / Blueprint: self.app.N(...) handled by app_attr
+                if hit or via:
+                    writers[(cname, path, m)] = sorted(hit | via)
+                    changed = True
+    rows = []
+    def klass(cname, n, touches):
+        if cname in ("SessionInterface", "SecureCookieSessionInterface") or "session" in n:
+            return "M1"
+        if cname == "Map" or any(s in n for s in ("route", "endpoint", "url_rule", "url_map", "view_functions", "blueprint")) \
+                or touches & {"url_map", "view_functions", "url_rule_class"}:
+            return "M3"
+        if n in M4:
+            return "M4"
+        return "M2"
+    for (cname, path, n), whys in on_path.items():
+        c = classes[(cname, path)]
+        fn = c.methods.get(n)
+        t = set()
+        if fn is not None:
+            cl, it, on, st, mu, rd = uses(fn)
+            t = cl | it | set(on) | st | mu
+        pkg = c.pkg
+        rows.append((n, f"{pkg}/{path}", c.where(n), cname, "path:" + "+".join(sorted(whys)), klass(cname, n, t)))
+    part_of = {r[0]: r[5] for r in rows}
+    for _ in range(4):
+        for (cname, path, n), hit in writers.items():
+            ps = {part_of.get(h) for h in hit}
+            k = klass(cname, n, set(hit))
+            part_of[n] = "M1" if "M1" in ps else "M3" if "M3" in ps else k
+    for (cname, path, n), hit in writers.items():
+        c = classes[(cname, path)]
+        rows.append((n, f"{c.pkg}/{path}", c.where(n), cname, "writes:" + "+".join(hit), part_of[n]))
+    for n, ln in sig_hits.items():
+        rows.append((n, f"flask/{sig_path}", ln, "-", "path:send", "M5"))
+    rows.sort(key=lambda r: (r[0], r[1], r[2]))
+    rule = __doc__.split("THE RULE (stated again in the outputs):", 1)[1].strip()
+    with open(out_tsv, "w", encoding="utf-8") as f:
+        f.write("# Flask name table, made by program from flask-3.1.2 (sha256 %s) and werkzeug-3.1.5 (sha256 %s)\n" % (sums["flask"], sums["werkzeug"]))
+        for line in rule.splitlines():
+            f.write("# " + line.strip() + "\n")
+        f.write("name\tfile\tline\tclass\twhy\tpart\n")
+        for r in rows:
+            f.write("\t".join(str(x) for x in r) + "\n")
+    names = sorted({r[0] for r in rows})
+    doc = {"schema": "assure.flask-name-table/v1",
+           "rule": " ".join(l.strip() for l in rule.splitlines()),
+           "releases": {"flask-3.1.2.tar.gz": sums["flask"], "werkzeug-3.1.5.tar.gz": sums["werkzeug"]},
+           "rows": [{"name": r[0], "file": r[1], "line": r[2], "class": r[3], "why": r[4], "part": r[5]} for r in rows],
+           "names": {n: sorted({r[5] for r in rows if r[0] == n})[0] for n in names}}
+    with open(out_json, "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    print(f"rows {len(rows)} names {len(names)}")
+
+
+main()
+===== END make_flask_name_table.py =====
+===== BEGIN make_path_classes.py =====
+#!/usr/bin/env python3
+"""Add the path classes and the allowed list to the Flask name table, from release archives held by sum, read as text.
+
+usage: make_path_classes.py FLASK_TGZ WERKZEUG_TGZ TABLE_IN TABLE_OUT
+
+The archives' members are read as text and parsed with ast; nothing of them is imported or run.  THE RULE (stated
+again in the output's `subclass_rule`):
+  The PATH CLASSES are the classes the request's path runs through (PATH below): the application and blueprint
+  classes, the two contexts, the request and response, the map, its adapter and its rule, the session interface and
+  the sessions, and the JSON provider.  For each, `names` holds every name its class body defines or binds (a def,
+  an async def, a class, an assignment or an annotated assignment to a name, at the body's top level or inside an
+  `if`/`try` of it), and those of every base the release itself defines, followed through the release's own imports
+  (a base outside the release is not followed).  `aliases` holds the class's qualified name at its defining module
+  and at every module of the release whose top level imports it from there by `from ... import` (one hop).  `part`
+  is the machinery part a sink on the class is of where its name has no part of its own in `names` of the table.
+  `subclass_allowed` is the short list of names a subclass may bind with no sink, each footed to its binding in the
+  release by file and line.
+"""
+import ast, json, sys, tarfile
+
+PATH = [  # (package, file under the package's folder, class, part)
+    ("flask", "src/flask/app.py", "Flask", "M2"),
+    ("flask", "src/flask/blueprints.py", "Blueprint", "M2"),
+    ("flask", "src/flask/ctx.py", "AppContext", "M4"),
+    ("flask", "src/flask/ctx.py", "RequestContext", "M4"),
+    ("flask", "src/flask/wrappers.py", "Request", "M4"),
+    ("flask", "src/flask/wrappers.py", "Response", "M4"),
+    ("werkzeug", "src/werkzeug/wrappers/request.py", "Request", "M4"),
+    ("werkzeug", "src/werkzeug/wrappers/response.py", "Response", "M4"),
+    ("werkzeug", "src/werkzeug/routing/map.py", "Map", "M3"),
+    ("werkzeug", "src/werkzeug/routing/map.py", "MapAdapter", "M3"),
+    ("werkzeug", "src/werkzeug/routing/rules.py", "Rule", "M3"),
+    ("flask", "src/flask/sessions.py", "SessionInterface", "M1"),
+    ("flask", "src/flask/sessions.py", "SecureCookieSessionInterface", "M1"),
+    ("flask", "src/flask/sessions.py", "SessionMixin", "M1"),
+    ("flask", "src/flask/sessions.py", "SecureCookieSession", "M1"),
+    ("flask", "src/flask/sessions.py", "NullSession", "M1"),
+    ("flask", "src/flask/json/provider.py", "JSONProvider", "M2"),
+    ("flask", "src/flask/json/provider.py", "DefaultJSONProvider", "M2"),
+]
+ALLOWED = [  # (package, file, class, name, why)
+    ("flask", "src/flask/wrappers.py", "Response", "default_mimetype",
+     "the mimetype a response is given where the view names none; the path calls nothing by it"),
+    ("flask", "src/flask/json/provider.py", "DefaultJSONProvider", "sort_keys",
+     "whether the JSON text's keys are sorted; the path calls nothing by it"),
+    ("flask", "src/flask/json/provider.py", "DefaultJSONProvider", "ensure_ascii",
+     "whether the JSON text escapes what is not ASCII; the path calls nothing by it"),
+]
+RULE = ("A class of the input whose written base resolves to one of `path_classes` (by an alias) and whose body "
+        "defines or binds a name of that class's `names` is a sink of that class: the name's part in `names`, else "
+        "the class's `part`, `e5_not_read`, unless the name is on `subclass_allowed`. Names are every name the class "
+        "body and the release's own bases define or bind; aliases are the defining module's qualified name and each "
+        "module of the release importing it from there by `from ... import` (one hop).")
+
+
+def read_members(tgz, pkg):
+    out = {}
+    with tarfile.open(tgz, "r:gz") as t:
+        for m in t.getmembers():
+            if m.isfile() and m.name.endswith(".py"):
+                parts = m.name.split("/", 1)
+                if len(parts) == 2 and parts[1].startswith("src/"):
+                    out[(pkg, parts[1])] = t.extractfile(m).read()
+    return out
+
+
+def module_of(path):
+    q = path[len("src/"):-len(".py")].replace("/", ".")
+    return q[: -len(".__init__")] if q.endswith(".__init__") else q
+
+
+def file_of(mod, files):
+    for (pkg, p) in files:
+        if module_of(p) == mod:
+            return (pkg, p)
+    return None
+
+
+def body_names(stmts, out):
+    for st in stmts:
+        if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            out.setdefault(st.name, st.lineno)
+        elif isinstance(st, ast.Assign):
+            for tg in st.targets:
+                for n in ([tg] if isinstance(tg, ast.Name) else getattr(tg, "elts", [])):
+                    if isinstance(n, ast.Name):
+                        out.setdefault(n.id, st.lineno)
+        elif isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
+            out.setdefault(st.target.id, st.lineno)
+        elif isinstance(st, ast.If):
+            body_names(st.body, out)
+            body_names(st.orelse, out)
+        elif isinstance(st, ast.Try):
+            body_names(st.body, out)
+            for h in st.handlers:
+                body_names(h.body, out)
+            body_names(st.orelse, out)
+            body_names(st.finalbody, out)
+
+
+def imports_of(tree, mod, is_pkg):
+    """name bound at the module's top level by `from X import Y [as Z]` -> (module X absolute, Y)."""
+    out = {}
+    base = mod.split(".") if is_pkg else mod.split(".")[:-1]
+    for st in tree.body:
+        if isinstance(st, ast.ImportFrom):
+            if st.level:
+                up = base[: len(base) - (st.level - 1)] if st.level > 1 else base
+                src = ".".join(up + ([st.module] if st.module else []))
+            else:
+                src = st.module or ""
+            for a in st.names:
+                out[a.asname or a.name] = (src, a.name)
+    return out
+
+
+def main():
+    flask_tgz, werk_tgz, tin, tout = sys.argv[1:5]
+    files = {}
+    files.update(read_members(flask_tgz, "flask"))
+    files.update(read_members(werk_tgz, "werkzeug"))
+    trees = {k: ast.parse(v.decode("utf-8")) for k, v in files.items()}
+    classes = {}
+    for k, tr in trees.items():
+        for st in tr.body:
+            if isinstance(st, ast.ClassDef):
+                classes[(k, st.name)] = st
+
+    def resolve(k, expr):
+        """The release's (file, class) a base expression names, or None."""
+        mod = module_of(k[1])
+        imps = imports_of(trees[k], mod, k[1].endswith("__init__.py"))
+        if isinstance(expr, ast.Subscript):
+            expr = expr.value
+        if isinstance(expr, ast.Name):
+            if (k, expr.id) in classes:
+                return (k, expr.id)
+            if expr.id in imps:
+                src, nm = imps[expr.id]
+                f = file_of(src, files)
+                for _ in range(4):  # a re-export followed
+                    if f is None:
+                        return None
+                    if (f, nm) in classes:
+                        return (f, nm)
+                    i2 = imports_of(trees[f], src, f[1].endswith("__init__.py"))
+                    if nm not in i2:
+                        return None
+                    src, nm = i2[nm]
+                    f = file_of(src, files)
+        return None
+
+    def names_of(key, seen):
+        if key in seen:
+            return {}
+        seen.add(key)
+        node = classes[key]
+        out = {}
+        body_names(node.body, out)
+        own = {n: {"file": "%s/%s" % (key[0][0], key[0][1]), "line": ln, "class": key[1]} for n, ln in out.items()}
+        for b in node.bases:
+            r = resolve(key[0], b)
+            if r:
+                for n, v in names_of(r, seen).items():
+                    own.setdefault(n, v)
+        return own
+
+    path_classes = []
+    for pkg, path, cls, part in PATH:
+        key = ((pkg, path), cls)
+        node = classes[key]
+        names = names_of(key, set())
+        mod = module_of(path)
+        aliases = {"%s.%s" % (mod, cls)}
+        for k, tr in trees.items():
+            m2 = module_of(k[1])
+            for nm, (src, orig) in imports_of(tr, m2, k[1].endswith("__init__.py")).items():
+                if src == mod and orig == cls:
+                    aliases.add("%s.%s" % (m2, nm))
+        path_classes.append({"class": "%s.%s" % (mod, cls), "file": "%s/%s" % (pkg, path), "line": node.lineno,
+                             "part": part, "aliases": sorted(aliases), "names": sorted(names)})
+    allowed = []
+    for pkg, path, cls, name, why in ALLOWED:
+        out = {}
+        body_names(classes[((pkg, path), cls)].body, out)
+        allowed.append({"name": name, "class": "%s.%s" % (module_of(path), cls), "file": "%s/%s" % (pkg, path),
+                        "line": out[name], "why": why})
+    with open(tin, encoding="utf-8") as f:
+        doc = json.load(f)
+    doc["path_classes"] = path_classes
+    doc["subclass_allowed"] = allowed
+    doc["subclass_rule"] = RULE
+    with open(tout, "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    print("path classes %d names %d allowed %d" % (len(path_classes), sum(len(c["names"]) for c in path_classes), len(allowed)))
+
+
+main()
+===== END make_path_classes.py =====

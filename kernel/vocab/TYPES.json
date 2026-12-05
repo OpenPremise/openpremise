@@ -1,0 +1,841 @@
+{
+ "schema": "assure-core.vocab.types/v1",
+ "note": "The operators' contract types: each type's fields in machine form (type, pattern, enum, range via min, ref; nullable and required_when where they apply) and the earliest stratum that may produce it. Every type OPERATORS.json names is here, and every field names a type here or a primitive (string, int, bool). Types the operators name come first.",
+ "primitives": [
+  "bool",
+  "int",
+  "string"
+ ],
+ "types": [
+  {
+   "name": "AggregateKind",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "the aggregate asked",
+   "fields": {
+    "kind": {
+     "enum": [
+      "count",
+      "exists",
+      "all"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Certificate",
+   "min_stratum": "closure",
+   "used_by_operators": true,
+   "note": "a coverage certificate: it binds producer, options, snapshot, domain and caps",
+   "fields": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "producer": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "options_ref": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "snapshot": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "domain": {
+     "type": "DomainRef"
+    },
+    "caps": {
+     "type": "List<int>"
+    }
+   }
+  },
+  {
+   "name": "ChoosePolicy",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "first or unique",
+   "fields": {
+    "policy": {
+     "enum": [
+      "first",
+      "unique"
+     ]
+    }
+   }
+  },
+  {
+   "name": "CompositionEdge",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "one composition event with its prefix, original position and entry context",
+   "fields": {
+    "parent": {
+     "type": "NodeRef"
+    },
+    "child": {
+     "type": "NodeRef"
+    },
+    "prefix": {
+     "type": "string",
+     "nullable": true
+    },
+    "position": {
+     "type": "int",
+     "min": 0
+    },
+    "context": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "CompositionPolicy",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a pinned existing prefix/method/dependency/context policy",
+   "fields": {
+    "policy_ref": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "Decision",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a scoped selection, a withheld or refused disposition, or an emission instruction",
+   "fields": {
+    "kind": {
+     "enum": [
+      "selection",
+      "withheld",
+      "refused",
+      "emit"
+     ]
+    },
+    "selection": {
+     "type": "Selection",
+     "nullable": true
+    },
+    "disposition": {
+     "type": "Disposition",
+     "nullable": true
+    },
+    "emit": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9]{0,7}\\.[a-z][a-z0-9_]{0,63}$",
+     "nullable": true
+    }
+   }
+  },
+  {
+   "name": "Dependencies",
+   "min_stratum": "closure",
+   "used_by_operators": true,
+   "note": "positive and negative dependencies with their certificates; unresolved translation stays unresolved",
+   "fields": {
+    "positive": {
+     "type": "List<NodeRef>"
+    },
+    "negative": {
+     "type": "List<NodeRef>"
+    },
+    "reads": {
+     "type": "List<NodeRef>"
+    },
+    "certificates": {
+     "type": "List<NodeRef>"
+    },
+    "unresolved": {
+     "type": "List<NodeRef>"
+    }
+   }
+  },
+  {
+   "name": "DomainRef",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a named finite universe",
+   "fields": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "DuplicatePolicy",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "how duplicates collapse; provenance is always kept",
+   "fields": {
+    "policy": {
+     "enum": [
+      "keep_all",
+      "collapse_keep_first"
+     ]
+    },
+    "keep_provenance": {
+     "enum": [
+      true
+     ]
+    }
+   }
+  },
+  {
+   "name": "EdgeKind",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "an admitted edge kind; traversal does not invent edges",
+   "fields": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "Expected",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "an entry of a decision's expected list: the rule id of a row that emits the relation's kind, with that row's whole stamp",
+   "fields": {
+    "rule_id": {
+     "type": "string"
+    },
+    "stamp": {
+     "type": "FieldMap"
+    }
+   }
+  },
+  {
+   "name": "Field",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a field name of a fact or record",
+   "fields": {
+    "name": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "FieldMap",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a closed field/literal mapping; no recomputation",
+   "fields": {
+    "entries": {
+     "type": "List<FieldMapEntry>"
+    }
+   }
+  },
+  {
+   "name": "FrameMap",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "an explicit coordinate-frame mapping",
+   "fields": {
+    "entries": {
+     "type": "List<FrameMapEntry>"
+    }
+   }
+  },
+  {
+   "name": "Graph",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a supplied finite typed graph",
+   "fields": {
+    "nodes": {
+     "type": "List<NodeRef>"
+    },
+    "edges": {
+     "type": "List<GraphEdge>"
+    }
+   }
+  },
+  {
+   "name": "Group",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "one group of a relation",
+   "fields": {
+    "key": {
+     "type": "List<Capture>"
+    },
+    "members": {
+     "type": "Relation"
+    }
+   }
+  },
+  {
+   "name": "Groups",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "the finite groups of a relation",
+   "fields": {
+    "groups": {
+     "type": "List<Group>"
+    }
+   }
+  },
+  {
+   "name": "IdentityKey",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a typed identity key; same spelling or an approximate locator is not identity",
+   "fields": {
+    "field": {
+     "type": "Field"
+    },
+    "key_type": {
+     "enum": [
+      "string",
+      "int",
+      "locator",
+      "identity"
+     ]
+    }
+   }
+  },
+  {
+   "name": "InventoryRef",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a producer-bound inventory or selector",
+   "fields": {
+    "producer": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "selector": {
+     "type": "List<Predicate>"
+    },
+    "snapshot": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "JoinPredicate",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a typed join predicate",
+   "fields": {
+    "left": {
+     "type": "IdentityKey"
+    },
+    "right": {
+     "type": "IdentityKey"
+    }
+   }
+  },
+  {
+   "name": "KeyTuple",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a declared ordering key",
+   "fields": {
+    "fields": {
+     "type": "List<Field>",
+     "min_items": 1
+    }
+   }
+  },
+  {
+   "name": "NodeRef",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a graph node: a fact id or a locator",
+   "fields": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_.:/-]{1,256}$"
+    }
+   }
+  },
+  {
+   "name": "OrderedBindings",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "matching bindings in order",
+   "fields": {
+    "rows": {
+     "type": "List<Binding>"
+    }
+   }
+  },
+  {
+   "name": "OrderedGroup",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a group in a declared order",
+   "fields": {
+    "key": {
+     "type": "List<Capture>"
+    },
+    "members": {
+     "type": "OrderedRelation"
+    }
+   }
+  },
+  {
+   "name": "OrderedRelation",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a relation in a declared order",
+   "fields": {
+    "facts": {
+     "type": "List<Fact>"
+    },
+    "order": {
+     "enum": [
+      "source",
+      "registration",
+      "precedence",
+      "witness"
+     ]
+    },
+    "key": {
+     "type": "KeyTuple"
+    },
+    "tie": {
+     "type": "TiePolicy"
+    }
+   }
+  },
+  {
+   "name": "PrecedenceTable",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a finite precedence table in its current rule order",
+   "fields": {
+    "rows": {
+     "type": "List<PrecedenceRow>",
+     "min_items": 1
+    }
+   }
+  },
+  {
+   "name": "Predicate",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a closed literal, member, type or cmp predicate; never an executable string. value is a literal's text or a cmp bound's canonical decimal; set is a member predicate's literals; op is a cmp predicate's order. A predicate carries exactly its kind's fields: literal and type carry kind, field and value; member carries kind, field and set; cmp carries kind, field, value and op",
+   "fields": {
+    "kind": {
+     "enum": [
+      "literal",
+      "member",
+      "type",
+      "cmp"
+     ]
+    },
+    "field": {
+     "type": "Field"
+    },
+    "value": {
+     "type": "string"
+    },
+    "set": {
+     "type": "List<string>"
+    },
+    "op": {
+     "enum": [
+      "lt",
+      "le",
+      "eq",
+      "ge",
+      "gt"
+     ],
+     "nullable": true
+    }
+   }
+  },
+  {
+   "name": "PurposeKey",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "attribution caps stay separate from cycle-safe diagnostic discovery",
+   "fields": {
+    "purpose": {
+     "enum": [
+      "attribution",
+      "diagnostic"
+     ]
+    },
+    "context": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "Reach",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "visited facts, frontier and coverage; truncation never means complete empty",
+   "fields": {
+    "visited": {
+     "type": "List<NodeRef>"
+    },
+    "frontier": {
+     "type": "List<NodeRef>"
+    },
+    "truncated": {
+     "type": "bool"
+    },
+    "coverage": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$",
+     "nullable": true
+    }
+   }
+  },
+  {
+   "name": "Relation",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a finite fact relation; the order kinds stay distinct",
+   "fields": {
+    "facts": {
+     "type": "List<Fact>"
+    },
+    "order": {
+     "enum": [
+      "source",
+      "registration",
+      "precedence",
+      "witness",
+      "unordered"
+     ]
+    }
+   }
+  },
+  {
+   "name": "ScalarFact",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "an aggregate's answer; a count without the domain's closure is a lower bound (exact false)",
+   "fields": {
+    "kind": {
+     "type": "AggregateKind"
+    },
+    "value": {
+     "type": "string",
+     "pattern": "^(true|false|[0-9]{1,18})$"
+    },
+    "exact": {
+     "type": "bool"
+    },
+    "domain": {
+     "type": "DomainRef"
+    },
+    "certificate": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$",
+     "nullable": true
+    }
+   }
+  },
+  {
+   "name": "Selection",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "a chosen row, an ambiguity, an empty selection (needs closure) or a disposition",
+   "fields": {
+    "kind": {
+     "enum": [
+      "row",
+      "ambiguous",
+      "empty",
+      "disposition"
+     ]
+    },
+    "row": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_.:-]{1,256}$",
+     "nullable": true
+    },
+    "disposition": {
+     "type": "Disposition",
+     "nullable": true
+    }
+   }
+  },
+  {
+   "name": "TerminationPolicy",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "the exact existing termination policy: caps, cycles and order explicit",
+   "fields": {
+    "depth_cap": {
+     "type": "int",
+     "min": 1,
+     "nullable": true
+    },
+    "on_cycle": {
+     "enum": [
+      "stop_at_seen"
+     ]
+    },
+    "order": {
+     "enum": [
+      "breadth_first",
+      "depth_first",
+      "source_order"
+     ]
+    }
+   }
+  },
+  {
+   "name": "TiePolicy",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "ties keep their original order; another tie policy is a semantic change",
+   "fields": {
+    "policy": {
+     "enum": [
+      "original_order"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Worklist",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": true,
+   "note": "closure needs it empty and not truncated",
+   "fields": {
+    "pending": {
+     "type": "List<NodeRef>"
+    },
+    "truncated": {
+     "type": "bool"
+    }
+   }
+  },
+  {
+   "name": "Binding",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "one match: its parent fact and captured values",
+   "fields": {
+    "parent": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
+    "captures": {
+     "type": "List<Capture>"
+    }
+   }
+  },
+  {
+   "name": "Capture",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "a captured value; omitted, null and empty stay distinct",
+   "fields": {
+    "field": {
+     "type": "Field"
+    },
+    "value": {
+     "type": "string"
+    },
+    "presence": {
+     "enum": [
+      "present",
+      "omitted",
+      "null",
+      "empty"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Disposition",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "the reader's exact reason, class, stage, locator and scope (a separate payload from status)",
+   "fields": {
+    "kind": {
+     "enum": [
+      "withheld",
+      "refused"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "refusal_class": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$",
+     "nullable": true
+    },
+    "stage": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "locator": {
+     "type": "NodeRef",
+     "nullable": true
+    },
+    "scope": {
+     "enum": [
+      "scoped",
+      "global"
+     ]
+    }
+   }
+  },
+  {
+   "name": "Fact",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "one typed fact: known, absent over a closed domain (with its certificate), or uncertain with a reason",
+   "fields": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_.:-]{1,256}$"
+    },
+    "kind": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9]{0,7}\\.[a-z][a-z0-9_]{0,63}$",
+     "ref": "FACT-KINDS.id"
+    },
+    "status": {
+     "enum": [
+      "known",
+      "absent",
+      "uncertain"
+     ]
+    },
+    "reason": {
+     "enum": [
+      "unread",
+      "ambiguous",
+      "unsupported",
+      "parse_failed",
+      "bound_exhausted",
+      "missing_input",
+      "incomplete_traversal"
+     ],
+     "nullable": true,
+     "required_when": "status = uncertain"
+    },
+    "certificate": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$",
+     "nullable": true,
+     "required_when": "status = absent"
+    },
+    "evidence": {
+     "type": "List<NodeRef>"
+    },
+    "producer": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "values": {
+     "type": "Object<Value>"
+    }
+   }
+  },
+  {
+   "name": "FieldMapEntry",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "one output field from an input field or a literal, exactly one of the two",
+   "fields": {
+    "out": {
+     "type": "Field"
+    },
+    "from_field": {
+     "type": "Field",
+     "nullable": true
+    },
+    "literal": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  {
+   "name": "FrameMapEntry",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "one frame translation",
+   "fields": {
+    "source_frame": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "target_frame": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   }
+  },
+  {
+   "name": "GraphEdge",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "one typed edge",
+   "fields": {
+    "source": {
+     "type": "NodeRef"
+    },
+    "target": {
+     "type": "NodeRef"
+    },
+    "kind": {
+     "type": "EdgeKind"
+    }
+   }
+  },
+  {
+   "name": "PrecedenceRow",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "one precedence row; unknown branches are explicit",
+   "fields": {
+    "rank": {
+     "type": "int",
+     "min": 0
+    },
+    "when": {
+     "type": "List<Predicate>"
+    },
+    "outcome": {
+     "enum": [
+      "selection",
+      "withheld",
+      "refused",
+      "emit",
+      "unknown"
+     ]
+    },
+    "reason_ref": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]{0,63}$",
+     "nullable": true
+    }
+   }
+  },
+  {
+   "name": "Value",
+   "min_stratum": "source_snapshot",
+   "used_by_operators": false,
+   "note": "one scalar a fact carries for an operand its kind declares: a string, an integer, a boolean or null; no list, no record, no float. Its bounds are the evaluator's value form's two caps, value.string_bytes and value.integer_magnitude",
+   "fields": {}
+  }
+ ]
+}

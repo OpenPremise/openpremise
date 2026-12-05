@@ -1,0 +1,83 @@
+{
+  "schema": "assure-core.model-citation/v1",
+  "model": "M-E1-SCHED",
+  "library": "assure-core kernel vocabulary (kernel/vocab), with Assure.Vocab (grammar/Vocab.lean) and M-K1-JSON (grammar/K1Json.lean)",
+  "version": "assure-core 8b2966f165339dfcdf30e1ebcd79191e61b22fe0, tree kernel/vocab eb6c9cd5f4b91225a91f3279c717e6a330866140",
+  "source": "kernel/vocab/ROW-SCHEMA.json, kernel/vocab/STRATA.json, kernel/vocab/OPERATORS.json, kernel/vocab/FACT-KINDS.json at that commit; kernel/src/eval/rows.rs and schedule.rs (tree e80f2b6500e9558eef5e36cedd6c86d0eff6d57b) read only to settle what a sentence means",
+  "lean": {
+    "files": [
+      "grammar/E1Sched.lean",
+      "grammar/E1SchedRead.lean",
+      "grammar/E1SchedOrder.lean",
+      "grammar/E1SchedLoad.lean",
+      "grammar/E1SchedCycle.lean",
+      "grammar/E1SchedPerm.lean",
+      "grammar/E1SchedExamples.lean"
+    ],
+    "modules": [
+      "grammar.E1Sched",
+      "grammar.E1SchedRead",
+      "grammar.E1SchedOrder",
+      "grammar.E1SchedLoad",
+      "grammar.E1SchedCycle",
+      "grammar.E1SchedPerm",
+      "grammar.E1SchedExamples"
+    ],
+    "namespace": "Assure.E1Sched"
+  },
+  "sources": [
+    {
+      "title": "kernel/vocab/ROW-SCHEMA.json (the rule-table row)",
+      "release": "schema assure-core.vocab.row-schema/v1, sha256 11e03586e96605db6237444bbeb0e00b79f1d3393f0a5e187aed352b392596b5",
+      "url": null,
+      "sections": [
+        "note (keys in this order, not sorted; no floats)",
+        "columns[*]: name, type, constraint (pattern, enum, range, ref, items, fields, min_items, keys_ref, values), nullable, required_when, unique_within"
+      ]
+    },
+    {
+      "title": "kernel/vocab/STRATA.json (evaluation strata, spec choice S-5)",
+      "release": "schema assure-core.vocab.strata/v1, sha256 0d4a951529e6982c3068893492d5e07f3110ffd064254dba1c7671b401f2691d",
+      "url": null,
+      "sections": [
+        "note (total order, rank 1 runs first; absence rows only at the closure stratum or later)",
+        "strata[*].id, rank"
+      ]
+    },
+    {
+      "title": "kernel/vocab/OPERATORS.json (O01-O13)",
+      "release": "schema assure-core.vocab.operators/v1, sha256 df3985c85540bc6d146a6f87e702403c63a6d085b2ed26f1b6cf145e51d6b523",
+      "url": null,
+      "sections": [
+        "operators[*].id, inputs[*].name (the keys_ref target of parameters)"
+      ]
+    },
+    {
+      "title": "kernel/vocab/FACT-KINDS.json (fact kinds)",
+      "release": "schema assure-core.vocab.fact-kinds/v1, sha256 d1201484adf3828c2025d8532092892d94d4ba6bf81705410541128f4ef06534",
+      "url": null,
+      "sections": [
+        "kinds[*].id (the ref target of input_kind, bindings.fact_kind, emit)"
+      ]
+    },
+    {
+      "title": "grammar/Vocab.lean (Assure.Vocab.Row, Row.valid, Stratum.rank, Op.closureStratum, Op.coverageRequired, Op.capRequired, Op.asksQuestion, Question.closureConditional)",
+      "release": "assure-core 8b2966f165339dfcdf30e1ebcd79191e61b22fe0",
+      "url": null,
+      "sections": [
+        "Row (:187-211)",
+        "Row.valid (:217-228)"
+      ]
+    },
+    {
+      "title": "M-K1-JSON (grammar/K1Json.lean), the value a profile row is read as",
+      "release": "Assure.K1Json.Value at assure-core 8b2966f165339dfcdf30e1ebcd79191e61b22fe0",
+      "url": null,
+      "sections": [
+        "premises/nodes/M-K1-JSON/CITATION.json"
+      ]
+    }
+  ],
+  "verified_against_text": true,
+  "verification_note": "The vocabulary files were read in this unit at the commit named; the constants rowSchema, stratumOf, opOf, opInputs and Vocabulary.pinned are transcriptions of them, read against the JSON by an ad-hoc script (NOTES.md), not yet by a gate. No theorem evaluates a transcribed constant: the reader and scheduler theorems quantify over every row list and, of the vocabulary, over the value V alone (the fact kinds and the input names); the row schema, the strata, the operator map and the enum maps are fixed constants transcribed from kernel/vocab/*.json, whose agreement with those files rests on reading."
+}

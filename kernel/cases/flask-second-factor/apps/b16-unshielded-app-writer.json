@@ -1,0 +1,29 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "from flask import Blueprint, Flask, abort, session",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "pages = Blueprint(\"pages\", __name__)",
+  "",
+  "@pages.before_request",
+  "def block_page():",
+  "    return \"closed\", 403",
+  "",
+  "@pages.post(\"/page\")",
+  "def page():",
+  "    session[\"user_id\"] = \"page\"",
+  "    return \"page\"",
+  "",
+  "@app.post(\"/verify\")",
+  "def verify_2fa():",
+  "    session[\"user_id\"] = \"u1\"",
+  "    return \"ok\"",
+  "",
+  "app.register_blueprint(pages)",
+  ""
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  "PyJWT==2.15.1",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "from flask import Flask, request",
+  "import jwt",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "SIGN_KEY = \"case-placeholder-key\"",
+  "",
+  "@app.route(\"/api/swallow\")",
+  "def swallow_view():",
+  "    hdr = request.headers.get(\"Authorization\", \"\")",
+  "    tok = hdr.replace(\"Bearer \", \"\")",
+  "    sub = None",
+  "    try:",
+  "        sub = jwt.decode(tok, SIGN_KEY, algorithms=[\"HS256\"]).get(\"sub\")",
+  "    except Exception:",
+  "        sub = None",
+  "    return {\"sub\": sub}",
+  ""
+ ]
+}

@@ -1,0 +1,194 @@
+{
+  "schema": "assure-core.proposer.repair/v1",
+  "stack": "python/fastapi",
+  "old_core": {
+    "path": "assure/checkers/identity/proposal/python_fastapi.py",
+    "commit": "668d7a3e3b6b06436abfd831dba606ce0061f5c2",
+    "sha256": "59a5c38dbe73f3b2754af73647b207de877af4d06520f72094b993819159ee54"
+  },
+  "max_passes": {
+    "value": 500,
+    "py": "int",
+    "cite": "assure/checkers/identity/proposal/python_fastapi.py:2433 at 668d7a3e"
+  },
+  "validator_keywords": {
+    "value": [
+      "const",
+      "enum",
+      "type",
+      "pattern",
+      "minLength",
+      "maxLength",
+      "minimum",
+      "maximum",
+      "minItems",
+      "maxItems",
+      "uniqueItems",
+      "items",
+      "properties",
+      "required",
+      "additionalProperties",
+      "maxProperties",
+      "dependentRequired",
+      "oneOf",
+      "not"
+    ],
+    "py": "list",
+    "note": "keywords `_validate` reads, in the order the source reads them; it reads no if/then/else, allOf, x-assure-member or x-assure-disjoint",
+    "cite": "assure/checkers/identity/proposal/python_fastapi.py:2376-2426 at 668d7a3e"
+  },
+  "validator_error_kinds": {
+    "value": [
+      "const",
+      "enum",
+      "type",
+      "pattern",
+      "length",
+      "range",
+      "minItems",
+      "maxItems",
+      "uniqueItems",
+      "required",
+      "additionalProperties",
+      "maxProperties",
+      "dependentRequired",
+      "oneOf",
+      "not"
+    ],
+    "py": "list",
+    "note": "the kind field of each error `_validate` returns, in source order",
+    "cite": "assure/checkers/identity/proposal/python_fastapi.py:2376-2426 at 668d7a3e"
+  },
+  "json_types": {
+    "value": {
+      "object": "dict",
+      "array": "list",
+      "string": "str",
+      "boolean": "bool",
+      "integer": "int",
+      "null": "type(None)"
+    },
+    "py": "dict",
+    "note": "values are the Python type expressions as source text",
+    "cite": "assure/checkers/identity/proposal/python_fastapi.py:2367 at 668d7a3e"
+  },
+  "integer_test": {
+    "value": "integer excludes bool",
+    "py": "prose (a rule, not a source literal)",
+    "cite": "assure/checkers/identity/proposal/python_fastapi.py:2370-2373 at 668d7a3e"
+  },
+  "rules": [
+    {
+      "id": "no-schema-no-repair",
+      "rule": "Nothing is repaired when the schema file is absent (the fallback path): repair returns the empty dropped list.",
+      "repairs_without_schema": false,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2431-2432 at 668d7a3e"
+    },
+    {
+      "id": "pass-loop",
+      "rule": "Repair makes at most 500 passes; each pass validates the declaration and acts on the first error that is not skipped, then breaks to validate again; a pass with no actable error ends the loop.",
+      "max_passes": 500,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2433-2448 at 668d7a3e"
+    },
+    {
+      "id": "skip-always",
+      "rule": "An error whose pointer has no tokens is skipped, and an error of kind `required` is always skipped, so `required` on a list item never drops the item.",
+      "skipped_always": [
+        "required"
+      ],
+      "required_on_list_item": "never",
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2436 at 668d7a3e"
+    },
+    {
+      "id": "skip-when-last-token-not-digit",
+      "rule": "An error of one of these kinds is skipped when the last token of its pointer is not a digit.",
+      "skipped_when_last_token_not_digit": [
+        "dependentRequired",
+        "then",
+        "minItems",
+        "oneOf",
+        "not"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2437 at 668d7a3e"
+    },
+    {
+      "id": "max-items",
+      "rule": "A maxItems error drops the last item of the list, at `{path}/{n - 1}` with n the list's length.",
+      "template": "{path}/{n - 1}",
+      "fstring": true,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2439-2441 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:2440-2441 at 668d7a3e"
+    },
+    {
+      "id": "unique-items",
+      "rule": "A uniqueItems error is skipped.",
+      "skipped": true,
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2442-2443 at 668d7a3e"
+    },
+    {
+      "id": "other-kinds",
+      "rule": "Any other actable error drops the node at the error's own pointer.",
+      "drops": "the node at the error pointer",
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2444-2445 at 668d7a3e"
+    },
+    {
+      "id": "drop-tokens-parent",
+      "rule": "To drop a node, decode its pointer into tokens; the parent is the node at all but the last token.",
+      "borrowed_from": "python_flask.py `_drop`",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3355-3356 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:2441-2445 at 668d7a3e"
+    },
+    {
+      "id": "drop-record-before-mutate",
+      "rule": "The drop is recorded before anything changes, as an entry with the pointer in force at the drop, the node's value, and the reason `{kind}: {message}`.",
+      "entry_fields": [
+        "pointer",
+        "value",
+        "reason"
+      ],
+      "reason_template": "{kind}: {message}",
+      "fstring": true,
+      "recorded_before_mutation": true,
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3357-3358 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:2441-2445 at 668d7a3e"
+    },
+    {
+      "id": "drop-list-parent",
+      "rule": "When the parent is a list, delete index i; a key equal to the pointer or under `pointer/` is removed; a key under the parent whose next segment is all digits and greater than i has that segment decremented by one; every other key is unchanged.",
+      "digit_test": "isdigit",
+      "removes": "the key equal to the pointer or under pointer/",
+      "decrements": "a later digit segment, by one",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3359-3371 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:2441-2445 at 668d7a3e"
+    },
+    {
+      "id": "drop-dict-parent",
+      "rule": "When the parent is a dict, delete the key; only the pointer and keys under `pointer/` are removed.",
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3372-3376 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:2441-2445 at 668d7a3e"
+    },
+    {
+      "id": "drop-rewrite-sources-then-confirm",
+      "rule": "Source keys are rewritten by the same map, then confirm entries are, dropping the removed ones; sources and confirm move together with the declaration.",
+      "order": [
+        "sources",
+        "confirm"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_flask.py:3377-3383 at 668d7a3e",
+      "borrowed_cite": "assure/checkers/identity/proposal/python_fastapi.py:2441-2445 at 668d7a3e"
+    },
+    {
+      "id": "draft-ordering",
+      "rule": "The draft fills and filters sources and confirm to leaves first, then repairs, then filters again to the surviving leaves, and returns the record with the dropped list.",
+      "steps": [
+        "leaves of the declaration (2540)",
+        "sources filtered to leaves and unread-filled (2541-2543)",
+        "confirm expanded and de-duplicated (2544)",
+        "repair (2545)",
+        "leaves recomputed, sources then confirm filtered to survivors (2546-2548)",
+        "record returned with dropped (2549)"
+      ],
+      "cite": "assure/checkers/identity/proposal/python_fastapi.py:2540-2549 at 668d7a3e"
+    }
+  ]
+}

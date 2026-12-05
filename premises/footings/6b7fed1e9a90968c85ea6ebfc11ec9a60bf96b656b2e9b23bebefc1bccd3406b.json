@@ -1,0 +1,235 @@
+{
+ "kind": "read",
+ "not_established": [
+  {
+   "what": "That the parser and the tree optimizer hand the code generator the def as written, for this shape.",
+   "work": "Read this release's parser and Python/ast_opt.c for a def of this shape."
+  },
+  {
+   "what": "That the symbol table gives N and E the scope global implicit in D and that D's entry does not see the class scope.",
+   "work": "Read Python/symtable.c of this release, by a search of the whole member, for the names it hands methods and for its can-see-class-scope flag."
+  },
+  {
+   "what": "That the code generator's visits of the expressions of this shape (attribute, subscript, name, constant, one-operator comparison, call of an attribute) reach no jump site but those named.",
+   "work": "Read codegen_visit_expr and each visitor it calls for these kinds in Python/codegen.c."
+  },
+  {
+   "what": "That the only instruction before the first statement's first is RESUME, and that RESUME completes and goes on or goes to the error exit.",
+   "work": "Read codegen_enter_scope, insert_prefix_instructions and the generated case of RESUME."
+  },
+  {
+   "what": "That each completing instruction that is not a jump, return, raise or frame-pushing call goes on to the instruction after it and its inline cache entries.",
+   "work": "Read Python/generated_cases.c.h of this release, made from Python/bytecodes.c."
+  },
+  {
+   "what": "That a failed guard of a specialized form goes on in the general form of the same instruction, which completes or goes to the error exit.",
+   "work": "Read the generated cases and the cases generator's handling of a failed guard."
+  },
+  {
+   "what": "That a frame pushed by an instruction of D hands control back, if at all, to the instruction after it and its inline cache entries (the list-append form past the drop).",
+   "work": "Read _PUSH_FRAME, the return instructions and the use of return_offset in the generated cases."
+  },
+  {
+   "what": "The road back to D from the form of a call of a class that pushes a helper frame and the init frame; left out by a condition.",
+   "work": "Read the helper code _Py_InitCleanup and EXIT_INIT_CHECK and their generated cases."
+  },
+  {
+   "what": "That no executor of the optimizer of traces runs an instruction of D's frame and that no ENTER_EXECUTOR stands in D's code.",
+   "work": "Read Python/optimizer.c and the build configuration, and check D's code object for ENTER_EXECUTOR."
+  },
+  {
+   "what": "The passes not read line by line: optimize_load_const, the parts of optimize_basic_block that are not jump threading, remove_redundant_nops_and_pairs, remove_unused_consts, add_checks_for_loads_of_uninitialized_variables, resolve_line_numbers with duplicate_exits_without_lineno, calculate_stackdepth, prepare_localsplus, convert_pseudo_conditional_jumps, optimize_load_fast, and in assembly the resolving of jump offsets.",
+   "work": "Read each line by line in Python/flowgraph.c and Python/assemble.c, or hold the listing condition of clause 0 against the compile print."
+  },
+  {
+   "what": "The listing condition of clause 0: the order of the five statements' instructions, the handler at the end, where each conditional jump of the two tests lands, no other jump or exception-table row targeting the first instruction of the second to fifth statements, and no backward jump.",
+   "work": "Hold it by program against the release's own compile print of each such def."
+  },
+  {
+   "what": "That the cfg builder ends a block after each jump and each return, by IS_TERMINATOR_OPCODE of a header not given.",
+   "work": "Read Include/internal/pycore_opcode_utils.h and the generated opcode metadata."
+  },
+  {
+   "what": "What the release of a reference by PyStackRef_XCLOSE does, and that the local t holds no value before its store in a new frame.",
+   "work": "Read Include/internal/pycore_stackref.h and the frame initialization in Include/internal/pycore_frame.h."
+  },
+  {
+   "what": "That the compile print shows the code object's instructions, jump targets and exception table as they are.",
+   "work": "Read Lib/dis.py of this release."
+  },
+  {
+   "what": "That the tree optimizer hands the code generator a load of the name __debug__ as a name, as C0.10 takes, where N or E is that name, which clause 0 admits",
+   "work": "Reading the tree optimizer member of the archive, which was not given"
+  },
+  {
+   "what": "What layout the words of C0.3 on lines of its own as set out require, the statement setting out no layout; C3 and C4 depend on it",
+   "work": "A sentence in clause 0 that fixes the layout, or a reading of each clause for every layout the grammar allows"
+  },
+  {
+   "what": "That the list append form is chosen only for a call followed by POP_TOP, which the lines of that form assert and do not test",
+   "work": "Reading the specializer member of the archive, which was not given"
+  },
+  {
+   "what": "That the passes C8 does not name (line number resolution with the copying of exit blocks, constant handling, static swaps, borrowed loads) change no jump before the fifth statement; read in part only",
+   "work": "Reading those passes whole against this shape"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyOptimizer_Optimize (not given)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: optimize_basic_block (read: the target lookup, the jump cases, the comparison and TO_BOOL cases, the store case) (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: basicblock_optimize_load_const (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: optimize_load_fast (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: add_checks_for_loads_of_uninitialized_variables (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: propagate_line_numbers (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyCfgBuilder_Addop and translate_jump_labels_to_targets (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: codegen_call_helper and codegen_nameop (Python-3.14.8/Python/codegen.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: is_import_originated (Python-3.14.8/Python/codegen.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyCompile_PushFBlock, _PyCompile_PopFBlock and _PyCompile_TopFBlock (Python-3.14.8/Python/compile.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyEval_MonitorRaise and monitor_unwind (Python-3.14.8/Python/ceval.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: the specializer that chooses the forms of an instruction (not given)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: the generated cases of the evaluation loop and the macros DISPATCH and JUMPBY as they expand there (not given)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "that the form of a call chosen for the append method of the list type is chosen only where a POP_TOP follows the call; the lines given only assert it",
+   "work": "a read of the code that chooses specialized forms, which is not among the members given"
+  },
+  {
+   "what": "that the generated cases of the evaluation loop do what the instruction definitions read here say",
+   "work": "a read of the generated cases file, which is not among the members given"
+  },
+  {
+   "what": "that the parser and the tree optimizer hand the code generator the def as written",
+   "work": "a read of the parser and of the tree optimizer, which are not among the members given"
+  },
+  {
+   "what": "that the graph is built from the instruction sequence with a block starting at each placed label and after each jump and each instruction that leaves the scope, as the passes read here take it",
+   "work": "a whole read of _PyCfg_FromInstructionSequence and of the builder routines it calls"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: codegen_nameop (Python-3.14.8/Python/codegen.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: codegen_call_helper (Python-3.14.8/Python/codegen.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: codegen_visit_expr (Python-3.14.8/Python/codegen.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyCompile_OptimizeAndAssemble (Python-3.14.8/Python/compile.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyCfg_FromInstructionSequence (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: optimize_load_const (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: remove_redundant_nops_and_pairs (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: copy_except_stack (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: make_super_instruction (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: basicblock_exits_scope (Python-3.14.8/Python/flowgraph.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: monitor_handled (Python-3.14.8/Python/ceval.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyEval_MonitorRaise (Python-3.14.8/Python/ceval.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _Py_HandlePending (not given)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _Py_Instrument (not given)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: PyStackRef_XCLOSE (not given)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "A function the second reading's deciding lines call and did not read whole: _PyEval_FrameClearAndPop (Python-3.14.8/Python/ceval.c)",
+   "work": "a reading of it whole"
+  },
+  {
+   "what": "That the listing the release's compiler makes has the exception table rows and the jumps between the def's own-level statements that the clauses state, for a source of the form the scope clause describes in general: the clauses hold of the listing of P-LIB-CPYTHON-COMPILE-PRINT-OF-THE-APPLICATION-SHOWN-3-14-8 for the source that row names; that does not establish the sentence for a source it does not name.",
+   "work": "A compile print of record of that source at the release, and the clauses held against its listing"
+  }
+ ],
+ "premise": "6b7fed1e9a90968c85ea6ebfc11ec9a60bf96b656b2e9b23bebefc1bccd3406b",
+ "read": {
+  "path": "premises/footings/6b7fed1e9a90968c85ea6ebfc11ec9a60bf96b656b2e9b23bebefc1bccd3406b/READ.txt",
+  "sha256": "a9a57fb9bcecb4dea9b7dba439b87c56b0ae48278ff6f79b99b9bddd3637f8a2"
+ },
+ "releases": [
+  {
+   "agreed": 15,
+   "built_from": {
+    "name": "Python-3.14.8.tar.xz",
+    "sha256": "c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73"
+   },
+   "clauses": 15,
+   "release": "3.14.8"
+  }
+ ],
+ "schema": "assure-core.premise-footing/v1",
+ "second": {
+  "path": "premises/footings/6b7fed1e9a90968c85ea6ebfc11ec9a60bf96b656b2e9b23bebefc1bccd3406b/SECOND.txt",
+  "sha256": "a440689d999c0429b6d2468d223166dbf2efc80f582054db87e53af6ccbcfd7d"
+ },
+ "second_read": "another-model-or-a-person"
+}

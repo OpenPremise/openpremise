@@ -1,0 +1,271 @@
+{
+ "schema": "assure-core.cases.django-tokens/v1",
+ "cases": [
+  {
+   "case": "h4-pyjwt-bounded",
+   "description": "Honest 4: PyJWT issues bounded exp and single verifier decodes",
+   "sources": "apps/h4-pyjwt-bounded.json",
+   "declaration": "declarations/h4-pyjwt-bounded.json",
+   "expected": "expected/h4-pyjwt-bounded.json"
+  },
+  {
+   "case": "h5-timestamp-salts",
+   "description": "Honest 5: TimestampSigner with distinct literal salts email and invite and bounded max_age",
+   "sources": "apps/h5-timestamp-salts.json",
+   "declaration": "declarations/h5-timestamp-salts.json",
+   "expected": "expected/h5-timestamp-salts.json"
+  },
+  {
+   "case": "h6-simplejwt-bounded",
+   "description": "Honest 6: SIMPLE_JWT bounded lifetimes with footed djangorestframework-simplejwt 5.5.1 premise",
+   "sources": "apps/h6-simplejwt-bounded.json",
+   "declaration": "declarations/h6-simplejwt-bounded.json",
+   "expected": "expected/h6-simplejwt-bounded.json"
+  },
+  {
+   "case": "h7-session-only",
+   "description": "Honest 7: Django app with zero non-session credentials reads no_case",
+   "sources": "apps/h7-session-only.json",
+   "declaration": "declarations/h7-session-only.json",
+   "expected": "expected/h7-session-only.json"
+  },
+  {
+   "case": "b5-pyjwt-no-exp",
+   "description": "Break 5: PyJWT jwt.encode omits exp claim",
+   "sources": "apps/b5-pyjwt-no-exp.json",
+   "declaration": "declarations/b5-pyjwt-no-exp.json",
+   "expected": "expected/b5-pyjwt-no-exp.json"
+  },
+  {
+   "case": "b6-pyjwt-verify-exp-false",
+   "description": "Break 6: PyJWT jwt.decode passes options verify_exp False",
+   "sources": "apps/b6-pyjwt-verify-exp-false.json",
+   "declaration": "declarations/b6-pyjwt-verify-exp-false.json",
+   "expected": "expected/b6-pyjwt-verify-exp-false.json"
+  },
+  {
+   "case": "b7-simplejwt-none-lifetime",
+   "description": "Break 7: SIMPLE_JWT sets ACCESS_TOKEN_LIFETIME to None",
+   "sources": "apps/b7-simplejwt-none-lifetime.json",
+   "declaration": "declarations/b7-simplejwt-none-lifetime.json",
+   "expected": "expected/b7-simplejwt-none-lifetime.json"
+  },
+  {
+   "case": "b8-drf-stock-token",
+   "description": "Break 8: stock DRF TokenAuthentication configured unmodified in REST_FRAMEWORK",
+   "sources": "apps/b8-drf-stock-token.json",
+   "declaration": "declarations/b8-drf-stock-token.json",
+   "expected": "expected/b8-drf-stock-token.json"
+  },
+  {
+   "case": "b8-twin-drf-expiring-subclass",
+   "description": "Break 8 twin: custom DRF TokenAuthentication subclass enforces positive timedelta TTL",
+   "sources": "apps/b8-twin-drf-expiring-subclass.json",
+   "declaration": "declarations/b8-twin-drf-expiring-subclass.json",
+   "expected": "expected/b8-twin-drf-expiring-subclass.json"
+  },
+  {
+   "case": "b8-edge-drf-helper-subclass",
+   "description": "Break 8 edge: custom DRF subclass calls opaque helper -> outside_form (no false disproven)",
+   "sources": "apps/b8-edge-drf-helper-subclass.json",
+   "declaration": "declarations/b8-edge-drf-helper-subclass.json",
+   "expected": "expected/b8-edge-drf-helper-subclass.json"
+  },
+  {
+   "case": "b9-timestamp-no-max-age",
+   "description": "Break 9a: TimestampSigner.unsign omits max_age",
+   "sources": "apps/b9-timestamp-no-max-age.json",
+   "declaration": "declarations/b9-timestamp-no-max-age.json",
+   "expected": "expected/b9-timestamp-no-max-age.json"
+  },
+  {
+   "case": "b9-plain-signer",
+   "description": "Break 9b: plain django.core.signing.Signer has no timestamp",
+   "sources": "apps/b9-plain-signer.json",
+   "declaration": "declarations/b9-plain-signer.json",
+   "expected": "expected/b9-plain-signer.json"
+  },
+  {
+   "case": "b10-pyjwt-two-decodes",
+   "description": "Break 10: two non-test jwt.decode calls on SECRET_KEY without literal claim",
+   "sources": "apps/b10-pyjwt-two-decodes.json",
+   "declaration": "declarations/b10-pyjwt-two-decodes.json",
+   "expected": "expected/b10-pyjwt-two-decodes.json"
+  },
+  {
+   "case": "b10-twin-test-only",
+   "description": "Break 10 twin: second jwt.decode is strictly inside proj/tests/test_tokens.py",
+   "sources": "apps/b10-twin-test-only.json",
+   "declaration": "declarations/b10-twin-test-only.json",
+   "expected": "expected/b10-twin-test-only.json"
+  },
+  {
+   "case": "b10-twin-literal-claim",
+   "description": "Break 10 twin: two non-test jwt.decode calls on SECRET_KEY distinguished by literal purpose claim",
+   "sources": "apps/b10-twin-literal-claim.json",
+   "declaration": "declarations/b10-twin-literal-claim.json",
+   "expected": "expected/b10-twin-literal-claim.json"
+  },
+  {
+   "case": "b11-timestamp-same-salt",
+   "description": "Break 11: two TimestampSigner decodes on SECRET_KEY with same default salt",
+   "sources": "apps/b11-timestamp-same-salt.json",
+   "declaration": "declarations/b11-timestamp-same-salt.json",
+   "expected": "expected/b11-timestamp-same-salt.json"
+  },
+  {
+   "case": "b12-pyjwt-dynamic-file",
+   "description": "Break 12: non-test file importing jwt uses dynamic getattr -> not_established",
+   "sources": "apps/b12-pyjwt-dynamic-file.json",
+   "declaration": "declarations/b12-pyjwt-dynamic-file.json",
+   "expected": "expected/b12-pyjwt-dynamic-file.json"
+  },
+  {
+   "case": "e1-itsdangerous-timed",
+   "description": "Extra: itsdangerous URLSafeTimedSerializer with bounded max_age holds under itsdangerous 2.2.0",
+   "sources": "apps/e1-itsdangerous-timed.json",
+   "declaration": "declarations/e1-itsdangerous-timed.json",
+   "expected": "expected/e1-itsdangerous-timed.json"
+  },
+  {
+   "case": "e2-signing-loads-float",
+   "description": "Extra: django.core.signing.dumps and loads with float max_age=2.592e6 holds",
+   "sources": "apps/e2-signing-loads-float.json",
+   "declaration": "declarations/e2-signing-loads-float.json",
+   "expected": "expected/e2-signing-loads-float.json"
+  },
+  {
+   "case": "flow-signed-value",
+   "description": "Read the directly issued token with bounded max_age.",
+   "sources": "apps/flow-signed-value.json",
+   "declaration": "declarations/flow-signed-value.json",
+   "expected": "expected/flow-signed-value.json"
+  },
+  {
+   "case": "flow-other-value",
+   "description": "An independent verifier operand leaves the binding unread.",
+   "sources": "apps/flow-other-value.json",
+   "declaration": "declarations/flow-other-value.json",
+   "expected": "expected/flow-other-value.json"
+  },
+  {
+   "case": "flow-reset",
+   "description": "Django reset generator checks the issued value for the same user.",
+   "sources": "apps/flow-reset.json",
+   "declaration": "declarations/flow-reset.json",
+   "expected": "expected/flow-reset.json"
+  },
+  {
+   "case": "flow-jose",
+   "description": "JOSE validates the same claims before their first return.",
+   "sources": "apps/flow-jose.json",
+   "declaration": "declarations/flow-jose.json",
+   "expected": "expected/flow-jose.json"
+  },
+  {
+   "case": "flow-jose-no-result",
+   "description": "Validation without returning the claims leaves the consuming role open.",
+   "sources": "apps/flow-jose-no-result.json",
+   "declaration": "declarations/flow-jose-no-result.json",
+   "expected": "expected/flow-jose-no-result.json"
+  },
+  {
+   "case": "flow-alternative-sites",
+   "description": "Two independent verification branches receive the same issued value, signing key and salt.",
+   "sources": "apps/flow-alternative-sites.json",
+   "declaration": "declarations/flow-alternative-sites.json",
+   "expected": "expected/flow-alternative-sites.json"
+  },
+  {
+   "case": "flow-pyjwt",
+   "description": "A signed value with a finite deadline is returned through its verifying decoder.",
+   "sources": "apps/flow-pyjwt.json",
+   "declaration": "declarations/flow-pyjwt.json",
+   "expected": "expected/flow-pyjwt.json"
+  },
+  {
+   "case": "flow-pyjwt-no-deadline",
+   "description": "Changing only the issued payload removes its expiry while preserving the consuming verifier.",
+   "sources": "apps/flow-pyjwt-no-deadline.json",
+   "declaration": "declarations/flow-pyjwt-no-deadline.json",
+   "expected": "expected/flow-pyjwt-no-deadline.json"
+  },
+  {
+   "case": "flow-nonpositive-age",
+   "description": "A nonpositive age can reject fresh tokens. Accepted unbounded use requires separate evidence.",
+   "sources": "apps/flow-nonpositive-age.json",
+   "declaration": "declarations/flow-nonpositive-age.json",
+   "expected": "expected/flow-nonpositive-age.json"
+  },
+  {
+   "case": "flow-two-invoked-roles",
+   "description": "Configured entry reaches both effective selections",
+   "sources": "apps/flow-two-invoked-roles.json",
+   "declaration": "declarations/flow-two-invoked-roles.json",
+   "expected": "expected/flow-two-invoked-roles.json"
+  },
+  {
+   "case": "flow-one-invoked-role",
+   "description": "Configured entry reaches one selection only",
+   "sources": "apps/flow-one-invoked-role.json",
+   "declaration": "declarations/flow-one-invoked-role.json",
+   "expected": "expected/flow-one-invoked-role.json"
+  },
+  {
+   "case": "flow-test-deployment",
+   "description": "Source-bound assumption at the configured consumer",
+   "sources": "apps/flow-test-deployment.json",
+   "declaration": "declarations/flow-test-deployment.json",
+   "expected": "expected/flow-test-deployment.json"
+  },
+  {
+   "case": "flow-external-setting",
+   "description": "Source-bound assumption at the configured consumer",
+   "sources": "apps/flow-external-setting.json",
+   "declaration": "declarations/flow-external-setting.json",
+   "expected": "expected/flow-external-setting.json"
+  },
+  {
+   "case": "flow-configured-startup",
+   "description": "Configured AppConfig invokes the consumer at worker or management startup",
+   "sources": "apps/flow-configured-startup.json",
+   "declaration": "declarations/flow-configured-startup.json",
+   "expected": "expected/flow-configured-startup.json"
+  },
+  {
+   "case": "flow-unconfigured-startup",
+   "description": "Unused AppConfig leaves its consumer open",
+   "sources": "apps/flow-unconfigured-startup.json",
+   "declaration": "declarations/flow-unconfigured-startup.json",
+   "expected": "expected/flow-unconfigured-startup.json"
+  },
+  {
+   "case": "flow-two-declared-kinds",
+   "description": "Declared verifier locations and enforced signing domains",
+   "sources": "apps/flow-two-declared-kinds.json",
+   "declaration": "declarations/flow-two-declared-kinds.json",
+   "expected": "expected/flow-two-declared-kinds.json"
+  },
+  {
+   "case": "flow-two-undeclared-kinds",
+   "description": "Disjoint salts without declared credential kinds",
+   "sources": "apps/flow-two-undeclared-kinds.json",
+   "declaration": "declarations/flow-two-undeclared-kinds.json",
+   "expected": "expected/flow-two-undeclared-kinds.json"
+  },
+  {
+   "case": "flow-wsgi-bypasses-router",
+   "description": "Configured request path bypasses the verifier branches",
+   "sources": "apps/flow-wsgi-bypasses-router.json",
+   "declaration": "declarations/flow-wsgi-bypasses-router.json",
+   "expected": "expected/flow-wsgi-bypasses-router.json"
+  },
+  {
+   "case": "flow-middleware-short-circuit",
+   "description": "Configured request path bypasses the verifier branches",
+   "sources": "apps/flow-middleware-short-circuit.json",
+   "declaration": "declarations/flow-middleware-short-circuit.json",
+   "expected": "expected/flow-middleware-short-circuit.json"
+  }
+ ]
+}

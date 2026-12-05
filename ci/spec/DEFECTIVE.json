@@ -1,0 +1,205 @@
+{
+ "schema": "assure-core.spec.defective/v1",
+ "entries": [
+  {
+   "plant": "selftest_boundary.py#pack.own-manifest",
+   "reason": "the pack passes under its own manifest: on every green run of the rebuild-boundary step 'Open package reaches no closed path' the tree's manifest is byte-identical to the pinned base manifest (manifest_changed otherwise), so the pack is judged under its own manifest there",
+   "replacement": {
+    "kind": "dropped"
+   },
+   "ruling_sha256": "d1e6753a9088f020f646e64d9373940762dc873ee86f2d3f6732e96f36709a7c"
+  },
+  {
+   "plant": "selftest_boundary.py#pack.pinned-manifest",
+   "reason": "the pack passes under the pinned manifest: the rebuild-boundary step 'Open package reaches no closed path' runs the base gate over the whole repository with the base manifest pinned",
+   "replacement": {
+    "kind": "dropped"
+   },
+   "ruling_sha256": "d1e6753a9088f020f646e64d9373940762dc873ee86f2d3f6732e96f36709a7c"
+  },
+  {
+   "plant": "lean_check.py#axiom-check-incomplete",
+   "reason": "no plant: lean_check writes the axiom check file itself and the pinned Lean always completes it, so no tree a row can carry makes it stop early; the code is named here until a shim plant (a Lean stand-in that ends the check early) lands as its own unit and replaces this entry with a row",
+   "replacement": {
+    "kind": "tool-change",
+    "step": "a shim plant for axiom_check_incomplete, its own unit"
+   }
+  },
+  {
+   "plant": "py_ast_snapshot.py#entry-cannot-be-read",
+   "reason": "no row can make an entry of the listing unreadable: a fixture's files and folders carry no mode",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, as a user that is not the superuser, running the base's and the head's tools/py_ast_snapshot.py under python3.14 -I -B: an input folder holding a.py and b.py, each x = 1, with b.py at mode 000; --input that folder --out a new file; the head's exit 4, standard output empty, standard error the one line py_ast_snapshot: refused, entry 2 of the listing cannot be read, and no file written"
+   }
+  },
+  {
+   "plant": "py_ast_snapshot.py#output-cannot-be-written",
+   "reason": "no row can make the output fail: the view fixes --out",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, as a user that is not the superuser, running the base's and the head's tools/py_ast_snapshot.py under python3.14 -I -B: --out a path in a folder that does not exist; the head's exit 5, standard output empty, standard error the one line py_ast_snapshot: failed, the output file cannot be written, and no file left at the path; and --out a path the write cannot finish (the tool alone in a subshell under a file-size limit of one block, over an input of 1000 lines): the head's exit 2, standard output empty, standard error the one line py_ast_snapshot: refused, the input's snapshot is larger than the file-size limit, and no file left at the path; and the same limit with --out a link to a file of 8 bytes and with --out a second name of a file of 8 bytes: the head's exit 2 and that line, the name given removed and the file behind it left at 0 bytes"
+   }
+  },
+  {
+   "plant": "py_ast_snapshot.py#name-not-utf-8",
+   "reason": "no row can hold the name: a row's JSON text cannot carry a byte that is not UTF-8, and the runner's value scan encodes each value as UTF-8",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, as a user that is not the superuser, running the base's and the head's tools/py_ast_snapshot.py under python3.14 -I -B: an input folder holding one file whose name is the byte n, the byte FF, then m.py; the head's exit 2, standard output empty, standard error the one line py_ast_snapshot: refused, entry 1 of the listing has a name that is not UTF-8 (outside the snapshot's subset)"
+   }
+  },
+  {
+   "plant": "py_ast_snapshot.py#interpreter-not-pinned",
+   "reason": "no row can start the tool under another interpreter: the row runner starts it with its own interpreter",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running a copy of the head's tools/py_ast_snapshot.py with its pinned release moved by one, under python3.14 -I -B: --input x --out o.json; the head's exit 2, standard output empty, standard error the one line py_ast_snapshot: refused, CPython 3.14.7 is pinned, this is cpython 3.14.8, and no file written"
+   }
+  },
+  {
+   "plant": "declaration_rows_check.py#output-stream-fails",
+   "reason": "no row can make the tool's standard output fail: the row runner holds it open and reads it",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/declaration_rows_check.py under python3.14 -I -B on a rows file it refuses, --out a new file, three times: standard output closed, standard output the full device, standard output a pipe with no reader; exit 2 each, no byte on standard error, and no report left at --out"
+   }
+  },
+  {
+   "plant": "declaration_rows_check.py#out-names-an-input",
+   "reason": "no row can give --out the path of an input: the view fixes --rows and --out",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/declaration_rows_check.py under python3.14 -I -B twice: with --out the path given with --rows, then with --out the path given with --source; exit 2 each, standard output the one line declaration_rows_check: setup: --out names the file given with --rows: followed by the path in the first run and the one line declaration_rows_check: setup: --out names the file given with --source: followed by the path in the second, nothing on standard error, and each input the same after as before"
+   }
+  },
+  {
+   "plant": "declaration_rows_check.py#out-not-a-regular-file",
+   "reason": "no row can put a link, a pipe or a folder at --out: the view fixes --out at the runner's own report place",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/declaration_rows_check.py under python3.14 -I -B with, at --out, a link to a regular file that is not an input of the run, then a named pipe, then a folder; exit 2 each, standard output the one line declaration_rows_check: setup: --out is not a regular file: followed by the path, nothing on standard error, no file left beside --out, and what stood at --out the same after as before"
+   }
+  },
+  {
+   "plant": "lean_judge_run.py#build-module-form-host",
+   "reason": "no row can hand the tool a module name with a character outside that form, or the empty name: the row runner holds each value a row passes to its view's form and refuses any other before the tool runs",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/lean_judge_run.py under python3.14 -I -B, each call with the mode word first and no other option than those written: build --module=NAME --seconds=60 --memory-mb=1000, once for each NAME: a name that holds a slash, one that holds a blank, one that holds a colon, one that holds a plus sign, one that holds a line feed, one that holds a letter outside ASCII, and the empty name; each call ends exit 2 with standard output empty and standard error the one line lean_judge_run: a --module is not of the closed module form, which holds no part of the name, and no file the command line names is read, no file is written and no process is started"
+   }
+  },
+  {
+   "plant": "lean_judge_run.py#build-seconds-forms-host",
+   "reason": "no row can hand the tool a bound that holds a sign, a blank or a line feed: the row runner holds each value a row passes to its view's form and refuses any other before the tool runs",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/lean_judge_run.py under python3.14 -I -B, each call with the mode word first and no other option than those written: build --module=Corvalith --seconds=VALUE --memory-mb=1000, once for each VALUE: 1 after a plus sign, 1 after a minus sign, 1 after a blank, and 1 before a line feed; each call ends exit 2 with standard output empty and standard error the one line lean_judge_run: --seconds is not a whole number above zero, and no file the command line names is read, no file is written and no process is started"
+   }
+  },
+  {
+   "plant": "lean_judge_run.py#build-memory-forms-host",
+   "reason": "no row can hand the tool a bound that holds a sign, or the empty value: the row runner holds each value a row passes to its view's form and refuses any other before the tool runs",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/lean_judge_run.py under python3.14 -I -B, each call with the mode word first and no other option than those written: build --module=Corvalith --seconds=60 --memory-mb=VALUE, once for each VALUE: 1 after a minus sign, and the empty value; each call ends exit 2 with standard output empty and standard error the one line lean_judge_run: --memory-mb is not a whole number above zero, and no file the command line names is read, no file is written and no process is started"
+   }
+  },
+  {
+   "plant": "lean_judge_run.py#build-options-not-taken-host",
+   "reason": "no row can hand the tool an option its view does not list: the row runner holds each value a row passes to its view's form and refuses any other before the tool runs",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/lean_judge_run.py under python3.14 -I -B, each call with the mode word first and no other option than those written: build --module=Corvalith --seconds=60 --memory-mb=1000 and one more option, once for each of --lakefile=x, --checkers=x, --listing-program=x, --allowed=x, --base=x, --export=x, --reference=x, --other=x, --result=x, --spec=x, --group=x, --report=x and --jobs=1; each call ends exit 2 with standard output empty and standard error the one line lean_judge_run: the build mode takes no --NAME, NAME the option given, and no file the command line names is read, no file is written and no process is started"
+   }
+  },
+  {
+   "plant": "lean_judge_run.py#build-option-before-other-mode-host",
+   "reason": "no row can write an option before the mode word: each view of the row runner writes its mode word first",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/lean_judge_run.py under python3.14 -I -B, six calls: for each OPTION of --module, --seconds and --memory-mb, the two words OPTION build and then the word places with --out and a path in the job's own folder at which no file stands, and the two words OPTION build and then the word agree with --report and a path that names no file; each call ends exit 2 with standard output empty and standard error the one line lean_judge_run: cannot read the command line (unrecognized arguments: OPTION WORD), WORD the other mode's word, and no file the command line names is read, no file is written and no process is started: no file stands at the path given to --out"
+   }
+  },
+  {
+   "plant": "lean_judge_run.py#build-option-before-other-mode-order-host",
+   "reason": "no row can write an option before the mode word: each view of the row runner writes its mode word first",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/lean_judge_run.py under python3.14 -I -B, six calls: for each OPTION of --module, --seconds and --memory-mb, the word -h, the two words OPTION build and then the word places, which ends exit 0 with the help text on standard output and standard error empty; and the word --out= with no value after its equals sign, the two words OPTION build and then the word places, which ends exit 2 with standard output empty and standard error the one line lean_judge_run: --out is given an empty value, where a path is needed; in each call no file the command line names is read, no file is written and no process is started"
+   }
+  },
+  {
+   "plant": "premise_closure.py#include-literal-cr-lf-host",
+   "reason": "no row can hold it: the row runner reads a fixture's list of paths as text, so a file name that holds a carriage return and a line feed is not the name the row pins",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/premise_closure.py as the closure rows' view runs it, over a tree made in the job's own folder: the closure rows' base tree k1-ok with one more file under kernel/src/k1 whose one line is an include_str! of a literal that holds a carriage return and a line feed between two names, and beside it a regular file under the literal's written name and one under the same name without the carriage return; the tool ends exit 1 with one refusal, closure-include at the file that writes the literal, and its report lists that one refusal and no other"
+   }
+  },
+  {
+   "plant": "py_ast_snapshot.py#output-too-large",
+   "reason": "no row can put a file-size limit around the tool's run: the row runner starts each tool with its own interpreter and sets no limit",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, as a user that is not the superuser, running the base's and the head's tools/py_ast_snapshot.py under python3.14 -I -B, each alone in a subshell under a file-size limit of one block, over an input of 1000 lines: --out a new path; the head's exit 2, standard output empty, standard error the one line py_ast_snapshot: refused, the input's snapshot is larger than the file-size limit, and no file left at the path; and the same run with --out a path in a folder the user cannot write: the head's exit 5, standard error the one line py_ast_snapshot: failed, the output file cannot be written"
+   }
+  },
+  {
+   "plant": "py_ast_snapshot.py#memory-outside-parse",
+   "reason": "no row can raise a memory error outside the per-file parse: the row runner starts each tool with its own interpreter and sets no address-space limit",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, as a user that is not the superuser, running the base's and the head's tools/py_ast_snapshot.py under python3.14 -I -B, each from a program that first makes the standard library's json.dumps raise MemoryError and then runs the tool's file as the main module, its text unchanged: --input a folder holding a.py x = 1 --out a new path; the head's exit 2, standard output empty, standard error the one line py_ast_snapshot: refused, the input's snapshot is larger than the memory the tool has, and no file written; the base's exit 1"
+   }
+  },
+  {
+   "plant": "footing_remake.py#backstop-depth",
+   "reason": "the line `footing_remake: setup: step <step>: nested deeper than the interpreter reads (RecursionError)`, exit 2, is the depth backstop: once every file the tool reads is scanned for depth before its parse, no input reaches a RecursionError, so no row can state an input for it",
+   "replacement": {
+    "kind": "dropped"
+   },
+   "ruling_sha256": "fbe4a47d32a35e24c9b4016e30e28de6f81cd7e1d0b0c2c783987d5db4297af1"
+  },
+  {
+   "plant": "footing_remake.py#backstop",
+   "reason": "the line `footing_remake: internal: step <step>: <the class name>`, exit 3, is the backstop for an exception of any class the tool's named ways do not take; an input found to reach it is given a named way of its own, and no row states one",
+   "replacement": {
+    "kind": "dropped"
+   },
+   "ruling_sha256": "fbe4a47d32a35e24c9b4016e30e28de6f81cd7e1d0b0c2c783987d5db4297af1"
+  },
+  {
+   "plant": "boundary.py#lows-side-path-stands-host",
+   "reason": "rows boundary/lows/side-path-file-stands, boundary/lows/side-path-link-to-file-stands, boundary/lows/side-path-link-to-nothing-stands and boundary/lows/side-path-folder-stands hold the refusal's exit and its line; no row states that what stood at the side path is as it was, that the file a link points to is unchanged, or, where the side path lies in the row's tree, that no report stands at the --out path: a script row reads no file of its tree after the run",
+   "replacement": {
+    "kind": "host-row",
+    "step": "a job on a host, running the head's ci/tools/boundary.py over a tree it passes, with --out naming a path in the job's own folder, four times: with a regular file standing at that path with .partial after it, with a link there to a file elsewhere, with a link there that points to nothing, and with a folder there; each call ends exit 2 with one line that begins boundary: setup error: the report cannot be written, what stood at that path is as it was, the file a link points to is unchanged, and no report stands at the --out path"
+   }
+  }
+ ],
+ "replaced": [
+  {
+   "entry": {
+    "plant": "py_ast_snapshot.py#output-cannot-be-written",
+    "reason": "no row can make the output fail: the view fixes --out",
+    "replacement": {
+     "kind": "host-row",
+     "step": "a job on a host, as a user that is not the superuser, running the base's and the head's tools/py_ast_snapshot.py under python3.14 -I -B: --out a path in a folder that does not exist, and --out a path the write cannot finish (the tool alone in a subshell under a file-size limit of one block, over an input of 1000 lines); the head's exit 5 each, standard output empty, standard error the one line py_ast_snapshot: failed, the output file cannot be written, and no file left at either path; and the same limit with --out a link to a file of 8 bytes and with --out a second name of a file of 8 bytes: the head's exit 5, the name given removed and the file behind it left at 0 bytes"
+    }
+   },
+   "because": "The tool now ends a write of the snapshot that fails with the system's error number for a file too large with exit 2 and the size line, where it ended with exit 5 and the output line."
+  },
+  {
+   "entry": {
+    "plant": "boundary.py#lows-side-path-stands-host",
+    "reason": "no row can place a file at the report's side path: the boundary view fixes where the report goes",
+    "replacement": {
+     "kind": "host-row",
+     "step": "a job on a host, running the head's ci/tools/boundary.py over a tree it passes, with --out naming a path in the job's own folder, four times: with a regular file standing at that path with .partial after it, with a link there to a file elsewhere, with a link there that points to nothing, and with a folder there; each call ends exit 2 with one line that begins boundary: setup error: the report cannot be written, what stood at that path is as it was, the file a link points to is unchanged, and no report stands at the --out path"
+    }
+   },
+   "because": "The view boundary_out lets a row name the report's path inside its own work folder, so four rows now hold the refusal's exit and its line; the entry no longer says that no row can place a file at the side path, and the host row stays for what a row cannot state."
+  }
+ ]
+}

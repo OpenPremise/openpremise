@@ -1,0 +1,146 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-BCRYPT-CHECKPW",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "5.0.0",
+      "row": {
+        "alias": "P-LIB-BCRYPT-CHECKPW-5-0-0",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "f748f7c2d6fd375cc93d3fba7ef4a9e3a092421b8dbf34d8d4dc06be9492dfdd"
+        },
+        "id": "5edcfcc33fed7556d980cc779007beb28f3e2a7d9b01bdf74c1eb4b0668234b5",
+        "proof": null,
+        "scope": "library/pypi/bcrypt",
+        "source": "proposed library row; the statement is written from the cited lines of this release; it also leans on the definitions of the Rust language and its core library, of the crates base64, bcrypt, pyo3 and subtle at the releases the crate lock file names, and of the Python language (a module object, its dictionary and its attribute read, and the class bytes), whose bytes are not among the cited files",
+        "statement": "C0. The statement speaks of a call of the function checkpw, written bcrypt.checkpw(password, hashed_password), on the module object bcrypt that the package's own import makes, an object of class exactly the language's module class, types.ModuleType, whose own dictionary holds under the name checkpw, from that import to the call, the compiled function checkpw of the compiled module bcrypt._bcrypt that the package's own import lines bind there, and on which the read bcrypt.checkpw gives what that dictionary holds under that name, where password and hashed_password are each an object of class exactly bytes, given by position. From the import of the package to the return of the call, the names the cited lines read from their own modules and from the language's built-in names are bound as the release's own lines and the language bind them, and the objects so bound are as those lines and the language made them: checkpw in bcrypt is the compiled function checkpw, exported by the compiled module bcrypt._bcrypt and imported from it by the package; that function calls the Rust function hashpw of the same source directly and reads no name of the module, so that no Python name bcrypt.hashpw is read by the call; and the crates the cited lines call are those of the releases the crate lock file names. What BASE64_ENGINE.decode, the try_into to sixteen bytes, bcrypt::hash_with_salt and format_for_version answer together, as hashpw runs them, for a password, a cost, a version and 22 salt bytes is taken as given: they raise ValueError with the message \"Invalid salt\", or they give an object of class exactly bytes. By \"as hashpw runs them\" the statement names the calls of those four that the Rust function hashpw makes in its own body, hashpw being called by checkpw with password as its argument password and hashed_password as its argument salt. Of those calls, BASE64_ENGINE.decode takes the first 22 bytes of the third piece, the try_into to sixteen bytes takes what the decode gives, bcrypt::hash_with_salt takes the password, the cost and those sixteen bytes and runs inside py.detach, and format_for_version takes the version and is called on what bcrypt::hash_with_salt gives. Their answer together is the one value hashpw ends with: the raise of ValueError with the message \"Invalid salt\" that the map_err after the decode, after the try_into or after bcrypt::hash_with_salt gives, which leaves hashpw at once, or else the bytes object hashpw returns. That object, which they give, is the one pyo3::types::PyBytes::new makes from the bytes, by as_bytes, of the text format_for_version gives. The bytes they give, in clause 7, are the bytes of that object, which checkpw reads by as_bytes and compares with hashed_password by ct_eq. Clauses 1 to 7 stand in the order the call runs them, and each of clauses 2 to 7 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. When password is longer than 72 bytes, ValueError is raised with the message \"password cannot be longer than 72 bytes, truncate manually if necessary (e.g. my_password[:72])\", whatever hashed_password is. C2. Otherwise hashed_password is cut at every byte $ into pieces, the empty pieces are dropped, and when the pieces left are not exactly three, ValueError is raised with the message \"Invalid salt\". C3. Otherwise, when the first piece is none of the four texts 2y, 2b, 2a and 2x, ValueError is raised with the message \"Invalid salt\". C4. Otherwise, when the second piece is not one optional byte + followed by one or more ASCII digits whose decimal value is below 2 to the 32, as std::str::from_utf8 and parse::<u32> require, ValueError is raised with the message \"Invalid salt\", and else that value is the cost. C5. Otherwise, when the third piece is shorter than 22 bytes, ValueError is raised with the message \"Invalid salt\". C6. Otherwise BASE64_ENGINE.decode, the try_into to sixteen bytes, bcrypt::hash_with_salt and format_for_version are run in that order, each at most once and each only where the one before it did not raise, on the password as given, with no byte of it tested by the release's own lines, a zero byte included, and with the cost, the version and the first 22 bytes of the third piece, and when one of them raises, that ValueError with the message \"Invalid salt\" leaves checkpw. C7. Otherwise checkpw returns True when ct_eq finds the bytes they give equal to the whole of hashed_password, of one length and byte for byte, and False otherwise.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "15-26"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "68-73"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "122-134"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "137-143"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "193-198"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/bcrypt/__init__.py",
+          "sha256": "72ff8dba9217e8fee8e80e0f2bf174babe886680ebdc69efcb314ef64d7ac0a4",
+          "lines": "13-25"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/Cargo.lock",
+          "sha256": "7ed23731480a808f74530c070c2a5a6d3e06a22be1de4ff8a29d3b5c784c34dc",
+          "lines": "12-13"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/Cargo.lock",
+          "sha256": "7ed23731480a808f74530c070c2a5a6d3e06a22be1de4ff8a29d3b5c784c34dc",
+          "lines": "18-19"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/Cargo.lock",
+          "sha256": "7ed23731480a808f74530c070c2a5a6d3e06a22be1de4ff8a29d3b5c784c34dc",
+          "lines": "213-214"
+        },
+        {
+          "clause": "C0",
+          "file": "bcrypt-5.0.0/src/_bcrypt/Cargo.lock",
+          "sha256": "7ed23731480a808f74530c070c2a5a6d3e06a22be1de4ff8a29d3b5c784c34dc",
+          "lines": "300-301"
+        },
+        {
+          "clause": "C1",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "85-89"
+        },
+        {
+          "clause": "C1",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "139-139"
+        },
+        {
+          "clause": "C2",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "94-99"
+        },
+        {
+          "clause": "C3",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "101-109"
+        },
+        {
+          "clause": "C4",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "110-113"
+        },
+        {
+          "clause": "C5",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "115-117"
+        },
+        {
+          "clause": "C6",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "122-134"
+        },
+        {
+          "clause": "C6",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "139-139"
+        },
+        {
+          "clause": "C7",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "131-134"
+        },
+        {
+          "clause": "C7",
+          "file": "bcrypt-5.0.0/src/_bcrypt/src/lib.rs",
+          "sha256": "8ec7b06fcd7fcf391428cc51370a8e16331f391887486d4bb04e25798cbbff7f",
+          "lines": "139-142"
+        }
+      ]
+    }
+  ]
+}

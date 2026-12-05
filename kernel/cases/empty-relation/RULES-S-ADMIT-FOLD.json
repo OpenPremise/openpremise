@@ -1,0 +1,196 @@
+[
+ {
+  "rule_id": "ans",
+  "profile": "admit",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 0,
+  "input_kind": [
+   "pb.item"
+  ],
+  "bindings": [
+   {
+    "name": "items",
+    "fact_kind": "pb.item",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "items",
+    "order": "source"
+   },
+   "keys": [
+    {
+     "field": {
+      "name": "g"
+     },
+     "key_type": "string"
+    }
+   ],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "v"
+        },
+        "value": "1"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "area"
+      },
+      "from_field": null,
+      "literal": "a1"
+     }
+    ]
+   },
+   "expects": []
+  },
+  "domain": null,
+  "cap": 2,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pc.ans",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ },
+ {
+  "rule_id": "fold",
+  "profile": "admit",
+  "schema_version": 1,
+  "phase": "parse_binding",
+  "priority": 0,
+  "source_order": 1,
+  "input_kind": [
+   "pc.ans"
+  ],
+  "bindings": [
+   {
+    "name": "answers",
+    "fact_kind": "pc.ans",
+    "key": "id"
+   }
+  ],
+  "selector": [],
+  "operation": "O14",
+  "parameters": {
+   "relation": {
+    "facts": "answers",
+    "order": "source"
+   },
+   "keys": [],
+   "table": {
+    "rows": [
+     {
+      "rank": 1,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "fails"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "fails"
+     },
+     {
+      "rank": 2,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "holds"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "holds"
+     },
+     {
+      "rank": 3,
+      "when": [
+       {
+        "kind": "literal",
+        "field": {
+         "name": "word"
+        },
+        "value": "no_case"
+       }
+      ],
+      "outcome": "selection",
+      "reason_ref": "no_case"
+     }
+    ]
+   },
+   "stamp": {
+    "entries": [
+     {
+      "out": {
+       "name": "level"
+      },
+      "from_field": null,
+      "literal": "l1"
+     }
+    ]
+   },
+   "expects": [
+    {
+     "rule_id": "ans",
+     "stamp": {
+      "entries": [
+       {
+        "out": {
+         "name": "area"
+        },
+        "from_field": null,
+        "literal": "a1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "domain": null,
+  "cap": 2,
+  "coverage_required": false,
+  "question": "other",
+  "unknown": "unread",
+  "refusal": null,
+  "scope": "scoped",
+  "emit": "pc.fold",
+  "evidence": [],
+  "order": [],
+  "literal_refs": [],
+  "policy_refs": []
+ }
+]

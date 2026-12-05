@@ -1,0 +1,958 @@
+# The word program's build, twice. A public job: no stored value of the repository's settings; it runs on the
+# repository's own self-hosted runners (label openpremise, CI-SELF-HOSTED-1), each job from an emptied workspace. Its trigger is the forge's pull request and push events, with no filter of paths; its one filter of
+# branches admits every branch and no tag: a narrower one would leave a head with no run of this check at all. Two independent jobs, build-a (openpremise) and build-b (openpremise-b), run the same build steps (written
+# once, under a YAML anchor, with no needs, cache or artifact shared between them) to compile every PINNED PROGRAM
+# without verdict authority. A third job, model-word-verdict, cuts a fresh base gate copy under GATE_HOLD, executes
+# zero Lean or leanc code, holds every pin's closed folder, toolchain, terms and --closure, and holds both machines'
+# built binaries to every pin's sha256 and byte size and to each other.
+# THE PINS. A PIN FILE is a file directly in ci/lean/ whose name is of the form [A-Z][A-Z0-9-]*\.json, is not
+# TOOLCHAIN.json and does not end in -CASES.json. A file X-CASES.json is the CASES FILE of the pin X.json: it is no
+# pin, it is not built and this job does not open it (running a pin's cases is a check of its own); it may stand
+# before its pin does. THE FOLDER IS CLOSED: every part of the path to it, ci/ and then ci/lean/, the head's and the
+# base's, is a folder and no link, else refused, the part named; and every entry directly in ci/lean/ is a pin file,
+# a cases file (a plain file named [A-Z][A-Z0-9-]*-CASES.json) or TOOLCHAIN.json (a plain file); any other entry is
+# refused, the job red, every such entry said in one run, one line each in the order of the folder's listing sorted
+# by bytes, then the refusal: an entry of a pin file's, a cases file's or the toolchain file's name that is no plain
+# file by its name, as "has a pin file's name and is no plain file" (and the same for the other two); an entry whose
+# name is outside both forms (a file, a folder or a link) by its place, as "entry N of the folder's listing sorted by
+# bytes", its name not printed. On a closed folder that exists, the step's lines are byte for byte those of the step
+# before the folder was closed; an absent ci/lean/ is refused, and a base without it never reaches the step (the gate
+# step refuses it first). WHAT IS NOT HELD: that a cases file has a pin; a cases file with no pin beside it is
+# admitted and read by nothing, and the pair is held the day the build job runs a pin's cases. THE PINS OF A RUN are
+# the pin files of the head's ci/lean/ together with the pin files of the
+# gate copy's (the base's) ci/lean/, by name, sorted as texts. A pin of the base that the head does not hold is
+# refused, the pin named: a head cannot drop a program from the check (retiring a program is a change to this file,
+# read as one). A run with no pin at all is refused. Each job prints, before the first pin's lines, one line: the count of pins with
+# their names, and the names of the cases files it did not read. THEN FOR EACH PIN, IN THAT ORDER, in one step: the
+# pin held before the build (below), then the program built once by the tool and held to the pin; every line that
+# step prints names the pin's file (the tool's own lines too, each led by it), and each pin has a build folder and a
+# program path of its own under the runner's scratch, made from the pin's name, which the form above makes safe to
+# write there. THE FIRST FAILURE ENDS THE JOB; the pins before it have printed their lines. That step reads the list
+# of pins into the shell before its first pin, so no command it starts can read the list, and it ends with one
+# line, "model-word: N of N pins built", which holds the count of pins held and built to the count of names the
+# step read from the list before its first pin and is red, the two figures named, where they differ. A PIN's `terms` MAY BE
+# NONE FOR A NEW PIN, NEVER FOR ONE THAT HAD SOME: the empty list is admitted only where the gate copy holds no pin of
+# that name or holds one whose `terms` is itself the empty list; a pin whose base copy holds one term or more must
+# hold one or more, else it is refused, the pin named (the tool reads one pin file and no earlier copy of it, and
+# leaves this to this file).
+# THE BASE IS ALWAYS A COMMIT OF MAIN's OWN LINE (the commits reached from main's tip by first parents, not what was
+# merged into it). For a push to main it is main's earlier tip, which must be an
+# ancestor of the pushed commit (a push that moves main anywhere but forward is refused). For every other head (a
+# branch's or a tag's push; a pull request against any branch, where the head is the forge's merge) it is the newest
+# commit of that line the head holds;
+# a pull request's own base is not used, nor a commit that only came into main by a merge, since either can carry
+# a tool of its author's making. The base commit's ci/ is extracted from that commit's own objects into gate/. The tool that runs is the gate copy's
+# wherever the base holds ci/tools/model_word_build.py. Where the base holds none: on a push to main (the landing
+# that brings the tool), and on any other head while main's tip holds none either, the head's own copy runs, there
+# being no other; where main's tip holds one, the head stands on history older than the tool and is refused: it is
+# carried onto main and judged there. The job prints which copy is the tool and why.
+# THE QUICK END. A PUSH that is not main's own, of a head whose base IS MAIN's TIP and which differs from that tip in
+# nothing the check is made of, is not built: the job says so, names the tip and ends green, and both jobs do. ON A
+# PULL REQUEST the tree judged is the forge's merge of the request's head into its base (that merge is what the
+# forge checks out, and its run is shown on the head): it is always built and never ended quickly, and a green
+# there speaks of that merge and not of the head alone. IN EVERY RUN the step first holds the commit checked out to
+# the event's own (`github.sha`: on a push the pushed commit, on a pull request that merge) and refuses any other.
+# The comparison is git's own, of the tip's tree and the head's (never of the files one push happened to change), over:
+# every `.lean` file of the tree wherever it stands, ci/lean/, the tool, and this file. HOW THAT LIST IS KNOWN TO BE
+# WHOLE: the program is built from the CHECKED-OUT bytes of the entry's closure, which is `.lean` files of the tree
+# and nothing else (today all of them under grammar/ and profiles/); the steps read the names of ci/lean/'s files,
+# the pin files and TOOLCHAIN.json, and no other file of it; the check itself is the tool and this file. A Lean file could also read another file WHILE IT
+# COMPILES: the commands that do so are refused in a file of the tree by the tree's Lean gate, a check of its own,
+# and nothing here looks for them, so this list is whole only together with that gate. What git compares is its
+# STORED files, and a checkout writes those very bytes only where nothing in the tree tells it otherwise. So the
+# quick end is not taken where the tip's tree or the head's holds a `.gitattributes` file at any depth (it can have
+# a checkout rewrite line ends and more), or any entry that is no plain file (a symbolic link, which could bring in
+# a file the list does not name; a submodule).
+# WHAT THE QUICK END RESTS ON, AND DOES NOT CHECK. Such a head builds the program of main's tip. Whether that
+# program is the pinned one is what main's own run of this check at the tip says: a push to main is never ended
+# quickly, and no later push cancels its run (the `concurrency` below). THIS JOB DOES NOT READ THAT RUN, NOR THAT
+# THE FORGE STARTED ONE. The forge starts none for a push whose last commit's message asks it to skip its checks, so
+# the quick end is not taken where the tip's message holds one of those words; a push to main that this step refuses
+# has a red run and no build. A quick end is as good as main's own run at the tip it names and no better: a landing
+# is taken only while that run is green. Everything else is built: every pull request, a head whose base is an
+# older commit of main, a head that is itself an older commit of main, and every push to main that is not refused.
+# A HEAD RUNS ITS OWN COPY OF THIS FILE (the forge's rule): a head that changes it is always built here, and what
+# such a change may do is held by the readers of a change to the tree's workflows, not by this file.
+# Lean 4.35.0 is downloaded in the job from the gate copy's ci/lean/TOOLCHAIN.json and refused unless its sha256 is
+# that file's; the whole archive is unpacked and its folder (bin/lean and bin/leanc) is the tool's release. Before
+# each pin's build the pin is held to be a JSON object and to the same TOOLCHAIN.json; each rule term's path to the
+# entry's form and its sum to the checkout's file at that path; an empty list of terms to the base's copy, as above;
+# and the entry to its form and to a file of the checkout.
+# Every step runs under `bash -eo pipefail` (the `defaults` below), so a pipeline fails where any part of it does.
+# NO TEXT OF THE HEAD's TREE IS WRITTEN TO THE RUNNER's ENVIRONMENT FILE. What the steps write there is a path of the
+# workspace, a word of this file, or a path made from the base's TOOLCHAIN.json. A pin's name, which the change under
+# test writes, is held to a pin file's form by a program before it is used in a path or a message, and the list of
+# pins is a file of the runner's scratch, never that file. A pin's `entry`, which the change under test writes too, is
+# read in each step that uses it and held there, whole, to the tool's own form (names of letters, digits and the
+# underscore joined by `/`, ending `.lean`) before anything is done with it.
+name: model-word
+on:
+  pull_request:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+concurrency:
+  # one group for each push to main (its commit), so that no run on main is cancelled; one for each other ref
+  group: model-word-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+env:
+  GIT_NO_REPLACE_OBJECTS: "1"
+  # GATE-UNCHANGED-1 (CI-SELF-HOSTED-1): the program a gated job runs as python3 -I -B -c "$GATE_HOLD", to hold its
+  # gate copies to the bytes cut from the base: cut at the gate step, before any program of the head runs in the job;
+  # hold before each verdict; fence after each step that runs a program; and again at the job's end (its opening
+  # lines say how, and what it does not hold). It stands in this file, not in the tree, so the tree under test cannot
+  # change it; a program that sets it again through $GITHUB_ENV is refused by the fence of its own step.
+  GATE_HOLD: |
+    # GATE-UNCHANGED-1: each gate copy of this job held to the bytes cut from the base. python3 -I -B -c "$GATE_HOLD" and:
+    #   cut DIR...      at the gate step, before any program of the head runs in the job: each DIR's manifest (every
+    #                   entry, its kind, and a file's sha256 or a link's target) and its sha256 go into GATE_HELD
+    #   hold            before a verdict: no process of the runner user outside this step's own chain (each one is ended
+    #                   and refused), and every held copy's bytes as cut; prints a mark of the runner's files
+    #                   ($GITHUB_ENV, $GITHUB_PATH, $GITHUB_OUTPUT)
+    #   fence MARK      after the step's programs: the same, and the runner's files unchanged since MARK (no program of
+    #                   this step set an environment, a path or an output for the steps after it)
+    #   recut DIR REPO BASE PATH...   DIR cut afresh by git archive of BASE, then held as cut at the gate step
+    # Any fault: one line, exit 1. The display of a differing entry comes from the manifest file kept beside; the verdict
+    # is the sha256 in GATE_HELD, which no program of the head can write without the fence seeing $GITHUB_ENV change.
+    # Not held: what one run of a base tool reads after that run has started code of the head, where that code changes a
+    # file of a copy and has it changed back before the run returns; and nothing outside the copies (the checkout, HOME,
+    # the host's tool cache and toolchains).
+    import hashlib, os, stat, subprocess, sys
+    def say(*a):
+        print("gate-hold:", *a, file=sys.stderr)
+    def manifest(root):
+        def fail(e):
+            raise e
+        out = []
+        for d, ds, fs in os.walk(root, onerror=fail):
+            ds.sort()
+            for n in ds + fs:
+                p = os.path.join(d, n)
+                rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                if stat.S_ISREG(m):
+                    with open(p, "rb") as f:
+                        out.append("file %s %s" % (rel, hashlib.sha256(f.read()).hexdigest()))
+                elif stat.S_ISLNK(m):
+                    out.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                elif stat.S_ISDIR(m):
+                    out.append("dir %s" % rel)
+                else:
+                    out.append("other %s" % rel)
+        return sorted(out)
+    def digest(lines):
+        return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    def kept(h):
+        return os.path.join(os.environ["RUNNER_TEMP"], "gate-hold", h + ".txt")
+    def held():
+        pairs = [tuple(x.rsplit("=", 1)) for x in os.environ.get("GATE_HELD", "").split()]
+        if any(len(p) != 2 for p in pairs):
+            raise SystemExit("gate-hold: GATE_HELD is not DIR=SHA256 items: refused")
+        return pairs
+    def check(only=None):
+        pairs = [p for p in held() if only is None or p[0] == only]
+        if not pairs:
+            say("no gate copy is held%s (GATE_HELD names none): refused" % ("" if only is None else " at " + only))
+            return 1
+        bad = 0
+        for d, h in pairs:
+            try:
+                now = manifest(d)
+            except OSError as e:
+                say("%s cannot be read whole (%s): refused" % (d, e))
+                bad += 1
+                continue
+            if digest(now) == h:
+                say("held: %s, %d entries, the bytes cut from the base" % (d, len(now)))
+                continue
+            bad += 1
+            say("%s DIFFERS from the bytes cut from the base: refused" % d)
+            try:
+                was = open(kept(h)).read().splitlines()
+            except OSError:
+                was = []
+            for line in sorted(set(was) ^ set(now))[:20]:
+                say("  %s %s" % ("cut:" if line in was else "now:", line))
+        say("gates unchanged %d of %d" % (len(pairs) - bad, len(pairs)))
+        return bad
+    def strays():
+        p = subprocess.Popen(["ps", "-A", "-o", "pid=,ppid=,uid=,comm="], stdout=subprocess.PIPE, text=True)
+        out = p.communicate()[0]
+        if p.returncode:
+            raise SystemExit("gate-hold: ps ended %d: refused" % p.returncode)
+        procs = {}
+        for line in out.splitlines():
+            f = line.split(None, 3)
+            if len(f) >= 3 and all(x.isdigit() for x in f[:3]):
+                procs[int(f[0])] = (int(f[1]), int(f[2]), f[3] if len(f) > 3 else "?")
+        chain, q = set(), os.getpid()
+        while q in procs and q not in chain:
+            chain.add(q)
+            q = procs[q][0]
+        if os.getpid() not in chain:
+            raise SystemExit("gate-hold: ps does not list this process: refused")
+        me = os.getuid()
+        return [(i, c) for i, (pp, u, c) in sorted(procs.items()) if u == me and i not in chain and i != p.pid]
+    def sweep():
+        found = strays()
+        for i, c in found:
+            say("a process of the runner user outside this step's own chain, which a program of an earlier step or of this one left running: pid %d (%s): ended, and refused" % (i, ascii(c)))
+            try:
+                os.kill(i, 9)
+            except OSError:
+                pass
+        return len(found)
+    def mark():
+        parts = []
+        for k in ("GITHUB_ENV", "GITHUB_PATH", "GITHUB_OUTPUT"):
+            try:
+                with open(os.environ[k], "rb") as f:
+                    b = f.read()
+            except (KeyError, OSError):
+                b = b"(none)"
+            parts.append("%s:%s" % (k, hashlib.sha256(b).hexdigest()))
+        return ",".join(parts)
+    def recut(d, repo, base, paths):
+        if os.path.lexists(d):
+            subprocess.run(["chmod", "-R", "u+w", d], check=True)
+            subprocess.run(["rm", "-rf", d], check=True)
+        os.mkdir(d)
+        a = subprocess.Popen(["git", "-C", repo, "archive", base, *paths], stdout=subprocess.PIPE)
+        t = subprocess.run(["tar", "-x", "--no-same-owner", "-C", d], stdin=a.stdout)
+        a.stdout.close()
+        if a.wait() or t.returncode or subprocess.run(["find", d, "-type", "f", "-exec", "chmod", "a-w", "{}", "+"]).returncode \
+                or subprocess.run(["chmod", "-R", "go-w", d]).returncode:
+            say("%s could not be cut afresh from %s: refused" % (d, base))
+            return 1
+        say("cut afresh: %s from %s" % (d, base))
+        return check(only=d)
+    def main(argv):
+        cmd, args = argv[0], argv[1:]
+        if cmd == "cut":
+            pairs = held()
+            os.makedirs(os.path.dirname(kept("x")), exist_ok=True)
+            for d in args:
+                d = os.path.abspath(d)
+                if any(c.isspace() or c == "=" for c in d) or not os.path.isdir(d) or os.path.islink(d):
+                    say("%s is no plain folder path: refused" % ascii(d))
+                    return 1
+                lines = manifest(d)
+                h = digest(lines)
+                with open(kept(h), "w") as f:
+                    f.write("\n".join(lines) + "\n")
+                pairs.append((d, h))
+                say("cut: %s, %d entries, sha256 %s" % (d, len(lines), h))
+            with open(os.environ["GITHUB_ENV"], "a") as f:
+                f.write("GATE_HELD=%s\n" % " ".join("%s=%s" % p for p in pairs))
+            return 0
+        if cmd == "hold" and not args:
+            bad = sweep() + check()
+            if not bad:
+                print(mark())
+            return 1 if bad else 0
+        if cmd == "fence" and len(args) == 1:
+            bad = sweep()
+            if args[0] and mark() != args[0]:
+                say("a program of this step wrote the runner's files ($GITHUB_ENV, $GITHUB_PATH or $GITHUB_OUTPUT) after the step's mark: refused")
+                bad += 1
+            return 1 if bad + check() else 0
+        if cmd == "recut" and len(args) >= 4:
+            return 1 if recut(os.path.abspath(args[0]), args[1], args[2], args[3:]) else 0
+        say("usage: cut DIR... | hold | fence MARK | recut DIR REPO BASE PATH...")
+        return 2
+    sys.exit(main(sys.argv[1:]))
+defaults:
+  run:
+    shell: bash
+jobs:
+  build-a:
+    outputs:
+      probe_nonce: ${{ steps.probe_challenge.outputs.nonce }}
+    # Independent build A on openpremise (intra-step gate isolation): compiles every pinned entry into raw program
+    # artifacts with no gate verdict authority and no shared cache or artifact with build-b. Lean and leanc run inside
+    # bubblewrap read-only bind mounts and PID namespaces (--ro-bind / / --unshare-pid) with the tree, tools and
+    # output folder read-only; if bwrap is absent or the EROFS/remount/PID probe fails, this job fails closed before
+    # compiling or publishing any artifact. model-word-verdict gives the counting verdict over both artifacts.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUILD_SIDE: a
+    steps: &build-steps
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Base build tool cut for untrusted compilation (no gate verdict here)
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd tree
+          AT="$(git rev-parse --verify --quiet 'HEAD^{commit}' || true)"
+          [ -n "$AT" ] && [ "$AT" = "$SHA" ] \
+            || { echo "the commit checked out ($AT) is not the event's commit ($SHA): refused"; exit 1; }
+          cat > "$RUNNER_TEMP/model-word-tree.py" <<'PY'
+          import sys
+          try:
+              entries = [e.partition(b"\t") for e in open(sys.argv[2], "rb").read().split(b"\0") if e]
+              if sys.argv[1] == "plain":
+                  answer = 1 if any(meta.split(b" ")[0] not in (b"100644", b"100755")
+                                    or path.rsplit(b"/", 1)[-1] == b".gitattributes" for meta, _, path in entries) else 0
+              elif sys.argv[1] == "holds":
+                  answer = 0 if any(path == sys.argv[3].encode() for _, _, path in entries) else 1
+              else:
+                  answer = 3
+          except Exception:
+              answer = 3
+          sys.exit(answer)
+          PY
+          TIP="$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || true)"
+          [ -n "$TIP" ] || { echo "this clone holds no refs/remotes/origin/main: refused"; exit 1; }
+          git ls-tree -r -z "$TIP" > "$RUNNER_TEMP/model-word-tip-tree"
+          git ls-tree -r -z HEAD > "$RUNNER_TEMP/model-word-head-tree"
+          git log -1 --format=%B "$TIP" > "$RUNNER_TEMP/model-word-tip-message"
+          if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count HEAD)" = 1 ]; then
+            BASE="$(git rev-parse HEAD)"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+              echo "a push to main that names no earlier tip is not judged here: refused"; exit 1
+            fi
+            git merge-base --is-ancestor "$BEFORE" HEAD 2>/dev/null \
+              || { echo "main's earlier tip $BEFORE is no ancestor of the pushed commit: main did not move forward: refused"; exit 1; }
+            BASE="$BEFORE"
+          elif [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; then
+            git rev-list --first-parent "$TIP" > "$RUNNER_TEMP/model-word-main-line"
+            git rev-list HEAD > "$RUNNER_TEMP/model-word-head-commits"
+            BASE="$(grep -m 1 -F -x -f "$RUNNER_TEMP/model-word-head-commits" "$RUNNER_TEMP/model-word-main-line" || true)"
+            [ -n "$BASE" ] || { echo "this head holds no commit of main's own line: refused"; exit 1; }
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          BASE="$(git rev-parse --verify "$BASE^{commit}")"
+          T="$RUNNER_TEMP/mw-tool"; [ ! -e "$T" ] || { chmod -R u+w "$T" && rm -rf "$T"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          mkdir "$T" && git archive "$BASE" ci "${pack_tools[@]}" | tar -x --no-same-owner -C "$T"
+          find "$T" -type f -exec chmod a-w {} + && chmod -R go-w "$T"
+          echo "TOOL_DIR=$T" >> "$GITHUB_ENV"
+          echo "MW_BASE=$BASE" >> "$GITHUB_ENV"
+          [ -f "$T/ci/lean/TOOLCHAIN.json" ] \
+            || { echo "the base commit carries no ci/lean/TOOLCHAIN.json: refused"; exit 1; }
+          if [ -f "$T/ci/tools/model_word_build.py" ]; then
+            echo "TOOL=$T/ci/tools/model_word_build.py" >> "$GITHUB_ENV"
+            echo "model-word: build-$BUILD_SIDE tool is the BASE's copy (base $BASE)"
+          else
+            if [ "$REF" != refs/heads/main ]; then
+              HELD=0
+              python3 -I "$RUNNER_TEMP/model-word-tree.py" holds "$RUNNER_TEMP/model-word-tip-tree" ci/tools/model_word_build.py || HELD=$?
+              if [ "$HELD" = 0 ]; then
+                echo "the base $BASE holds no ci/tools/model_word_build.py and main's tip holds one: this head stands on history older than the tool; carry it onto main: refused"
+                exit 1
+              fi
+              [ "$HELD" = 1 ] || { echo "whether main's tip holds the tool could not be read: refused"; exit 1; }
+            fi
+            [ -f ci/tools/model_word_build.py ] || { echo "neither the base nor the head holds ci/tools/model_word_build.py: refused"; exit 1; }
+            echo "TOOL=$PWD/ci/tools/model_word_build.py" >> "$GITHUB_ENV"
+            echo "model-word: build-$BUILD_SIDE tool is the HEAD's own copy (no base tool yet)"
+          fi
+          # Pack terms also depend on native vocabularies, tables and premise records. Qualify
+          # every tree containing packs against the trusted compiler and all model-word pins.
+          if [ "$EVENT" = push ] && [ "$REF" != refs/heads/main ] && [ "$BASE" = "$TIP" ] \
+             && [ ! -e packs ] && [ ! -L packs ] \
+             && [ "$(grep -c -i -E '\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks: *true' "$RUNNER_TEMP/model-word-tip-message" || true)" = 0 ] \
+             && python3 -I "$RUNNER_TEMP/model-word-tree.py" plain "$RUNNER_TEMP/model-word-tip-tree" \
+             && python3 -I "$RUNNER_TEMP/model-word-tree.py" plain "$RUNNER_TEMP/model-word-head-tree" \
+             && git diff --quiet "$TIP" HEAD -- '*.lean' packs tools/oppack.py tools/stage_oppacks.py tools/profile_folder.py tools/profile_rules_lean.py ci/lean ci/tools/model_word_build.py .github/workflows/model-word.yml; then
+            echo "model-word: no pack, Lean source, linker input, build tool or workflow differs from main's tip $TIP; neither tree holds a .gitattributes file or an entry that is no plain file: nothing is built; this rests on main's own run of this check at $TIP, which this job does not read"
+            echo "NOTHING_TO_JUDGE=true" >> "$GITHUB_ENV"
+          fi
+      - name: Link model word pack terms with the base compiler
+        if: env.NOTHING_TO_JUDGE != 'true'
+        run: |
+          if [ -f "$TOOL_DIR/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$TOOL_DIR/tools/stage_oppacks.py" --repo "$GITHUB_WORKSPACE/tree" --scope lean --contribution "$MW_BASE"
+          fi
+      - name: Lean 4.35.0, held to the base toolchain digest
+        if: env.NOTHING_TO_JUDGE != 'true'
+        run: |
+          T="$TOOL_DIR/ci/lean/TOOLCHAIN.json"
+          URL=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["url"])' "$T")
+          SHA=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$T")
+          BIN=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["lean"])' "$T")
+          mkdir -p "$RUNNER_TEMP/lean" && cd "$RUNNER_TEMP/lean"
+          fetch_twice() {
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch ended with exit code $rc: the part file is removed and the fetch is tried once more in 10 seconds"
+            rm -f "$1"
+            sleep 10
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch failed twice (exit code $rc): this job gives no answer about the change"
+            return "$rc"
+          }
+          fetch_twice lean.tar.zst "$URL" || exit $?
+          echo "$SHA  lean.tar.zst" | sha256sum -c - || { echo "the Lean archive is not the pinned one"; exit 1; }
+          tar --zstd -xf lean.tar.zst && rm lean.tar.zst
+          LEAN_HOME="$(dirname "$(dirname "$RUNNER_TEMP/lean/$BIN")")"
+          [ -f "$LEAN_HOME/bin/lean" ] || { echo "the release holds no bin/lean at $LEAN_HOME: refused"; exit 1; }
+          [ -f "$LEAN_HOME/bin/leanc" ] || { echo "the release holds no bin/leanc beside bin/lean at $LEAN_HOME: refused"; exit 1; }
+          echo "LEAN_HOME=$LEAN_HOME" >> "$GITHUB_ENV"; echo "the release's folder: $LEAN_HOME"
+      - name: Issue the isolation probe challenge for this job attempt
+        id: probe_challenge
+        if: env.NOTHING_TO_JUDGE != 'true'
+        run: |
+          python3 -I -B - <<'PY'
+          import os
+          run_id = os.environ["GITHUB_RUN_ID"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          job = os.environ["GITHUB_JOB"]
+          nonce = f"{run_id}:{attempt}:{job}:{os.urandom(32).hex()}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print(f"nonce={nonce}", file=out)
+          PY
+      - name: Build every pin's program without verdict authority (data uploaded to model-word-verdict)
+        if: env.NOTHING_TO_JUDGE != 'true'
+        env:
+          PROBE_NONCE: ${{ steps.probe_challenge.outputs.nonce }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/mw-scratch"
+          DRV="$RUNNER_TEMP/mw-driver-$BUILD_SIDE"
+          rm -rf "$DRV" && mkdir "$DRV"
+          cp "$TOOL" "$DRV/model_word_build.py"
+          cat <<'PY' > "$DRV/__main__.py"
+          import hashlib, json, os, pathlib, re, shutil, stat, subprocess, sys, tempfile
+          tool_dir = pathlib.Path(sys.argv[1]).resolve()
+          tool_py = pathlib.Path(sys.argv[2]).resolve()
+          tree_dir = pathlib.Path(sys.argv[3]).resolve()
+          lean_home = pathlib.Path(sys.argv[4]).resolve()
+          scratch = pathlib.Path(sys.argv[5]).resolve()
+          out_dir = pathlib.Path(sys.argv[6]).resolve()
+          base_sha, head_sha, side = sys.argv[7], sys.argv[8], sys.argv[9]
+
+          def dir_digest(root: pathlib.Path) -> str:
+              lines = []
+              for d, ds, fs in os.walk(root):
+                  ds.sort()
+                  for n in ds + fs:
+                      p = os.path.join(d, n)
+                      rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                      if stat.S_ISREG(m):
+                          lines.append("file %s %s" % (rel, hashlib.sha256(open(p, "rb").read()).hexdigest()))
+                      elif stat.S_ISLNK(m):
+                          lines.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                      elif stat.S_ISDIR(m):
+                          lines.append("dir %s" % rel)
+                      else:
+                          lines.append("other %s" % rel)
+              return hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()
+
+          bwrap_bin = shutil.which("bwrap")
+
+          def require_bwrap() -> dict:
+              if not bwrap_bin:
+                  raise SystemExit(f"model-word build-{side}: bwrap absent on PATH: fail-closed refused before compilation")
+              with tempfile.TemporaryDirectory(prefix="mw-bwrap-probe-", dir=str(scratch)) as td:
+                  ro = pathlib.Path(td) / "ro"
+                  rw = pathlib.Path(td) / "rw"
+                  ro.mkdir(); rw.mkdir()
+                  f = ro / "t.txt"; f.write_bytes(b"ok\n"); os.chmod(f, 0o444)
+                  nonce = os.environ["PROBE_NONCE"]
+                  if not nonce:
+                      raise SystemExit("missing isolation probe challenge: refused")
+                  p = subprocess.run(
+                      [bwrap_bin, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                       "--tmpfs", "/tmp", "--ro-bind", str(ro), str(ro), "--bind", str(rw), str(rw),
+                       "--unshare-pid", "--die-with-parent", "--",
+                       sys.executable, "-I", "-B", "-c",
+                       "import errno,json,os,pathlib,subprocess,sys\n"
+                       "f=pathlib.Path(sys.argv[1]); w=pathlib.Path(sys.argv[2]); nonce=sys.argv[3]\n"
+                       "c_err=w_err=None\n"
+                       "try: os.chmod(f, 0o644)\n"
+                       "except OSError as e: c_err=e.errno\n"
+                       "try: f.write_bytes(b'forged')\n"
+                       "except OSError as e: w_err=e.errno\n"
+                       "try: m_rc=subprocess.run(['mount','-o','remount,rw,bind',str(f.parent)],capture_output=True).returncode\n"
+                       "except OSError: m_rc=127\n"
+                       "c2_err=None\n"
+                       "try: os.chmod(f, 0o644)\n"
+                       "except OSError as e: c2_err=e.errno\n"
+                       "(w/'nonce.txt').write_text(nonce, encoding='utf-8')\n"
+                       "res={'chmod_erofs': c_err==errno.EROFS and c2_err==errno.EROFS, 'write_erofs': w_err==errno.EROFS, 'remount_blocked': m_rc!=0, 'pid_isolated': os.getpid()<=2}\n"
+                       "print(json.dumps(res, sort_keys=True))\n"
+                       "sys.exit(0 if all(res.values()) else 1)\n",
+                       str(f), str(rw), nonce],
+                      capture_output=True, text=True, timeout=30,
+                  )
+                  nonce_p = rw / "nonce.txt"
+                  observed_nonce = nonce_p.read_text(encoding="utf-8") if nonce_p.is_file() else None
+                  if p.returncode != 0 or f.read_bytes() != b"ok\n" or observed_nonce != nonce:
+                      raise SystemExit(f"model-word build-{side}: bwrap isolation probe failed (rc={p.returncode}): fail-closed refused before compilation")
+                  try:
+                      probe = json.loads(p.stdout.strip().splitlines()[-1])
+                  except Exception:
+                      raise SystemExit(f"model-word build-{side}: bwrap isolation probe output malformed: fail-closed refused before compilation")
+                  want = {"chmod_erofs": True, "write_erofs": True, "remount_blocked": True, "pid_isolated": True}
+                  if not isinstance(probe, dict) or probe.keys() != want.keys() or not all(value is True for value in probe.values()):
+                      raise SystemExit(f"model-word build-{side}: bwrap isolation probe incomplete ({probe}): fail-closed refused before compilation")
+                  return {**probe, "nonce": observed_nonce}
+
+          iso_probe = require_bwrap()
+          iso_mode = "bwrap-ro-pid"
+          print(f"model-word build-{side}: isolation={iso_mode} probe={json.dumps(iso_probe, sort_keys=True)}")
+          form = re.compile(r"[A-Z][A-Z0-9-]*\.json")
+          entry_re = re.compile(r"[A-Za-z0-9_]+(/[A-Za-z0-9_]+)*\.lean")
+
+          def list_pins(folder: pathlib.Path, whose: str) -> list[str]:
+              for part in ("ci", "ci/lean"):
+                  p = folder.parent.parent / part
+                  if p.is_symlink() or not p.is_dir():
+                      raise SystemExit(f"model-word: {whose} {part} is missing or a link: refused")
+              pins = []
+              for name in sorted(os.listdir(folder), key=os.fsencode):
+                  if not form.fullmatch(name):
+                      raise SystemExit(f"model-word: {whose} ci/lean holds an entry outside pin form: refused")
+                  if not stat.S_ISREG(os.lstat(folder / name).st_mode):
+                      raise SystemExit(f"model-word: {whose} ci/lean/{name} is no plain file: refused")
+                  if name != "TOOLCHAIN.json" and not name.endswith("-CASES.json"):
+                      pins.append(name)
+              return pins
+
+          head_pins = list_pins(tree_dir / "ci/lean", "the head's")
+          base_pins = list_pins(tool_dir / "ci/lean", "the base's")
+          if set(base_pins) - set(head_pins):
+              raise SystemExit(f"model-word: base pins dropped by head: {sorted(set(base_pins) - set(head_pins))}")
+          pins = sorted(set(head_pins) | set(base_pins))
+          if not pins:
+              raise SystemExit("model-word: no pin files found: refused")
+
+          before_digest = dir_digest(tool_dir)
+          import model_word_build as mwb
+          orig_run = mwb.run
+          built_entries = []
+
+          for name in pins:
+              if dir_digest(tool_dir) != before_digest:
+                  raise SystemExit("model-word: tool copy changed between pins: refused")
+              pin_file = tree_dir / "ci/lean" / name
+              doc = json.loads(pin_file.read_text(encoding="utf-8"))
+              entry = doc.get("entry")
+              if not isinstance(entry, str) or not entry_re.fullmatch(entry) or not (tree_dir / entry).is_file():
+                  raise SystemExit(f"model-word: {name} entry is invalid or absent: refused")
+              stem = name[:-5]
+              pin_work = scratch / stem
+              if pin_work.exists():
+                  shutil.rmtree(pin_work)
+              pin_work.mkdir(parents=True)
+              build_dir = pin_work / "build"
+              prog_tmp = pin_work / "program"
+
+              def isolated_run(cmd, cwd, env, _pw=str(pin_work)):
+                  bcmd = [
+                      bwrap_bin, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                      "--tmpfs", "/tmp",
+                      "--ro-bind", str(tree_dir), str(tree_dir),
+                      "--ro-bind", str(lean_home), str(lean_home),
+                      "--bind", _pw, _pw,
+                      "--chdir", str(cwd), "--unshare-pid", "--die-with-parent", "--", *cmd,
+                  ]
+                  return orig_run(bcmd, cwd, env)
+              mwb.run = isolated_run
+
+              print(f"ci/lean/{name}: build-{side} compiling {entry}")
+              rc = mwb.main([
+                  "--root", str(tree_dir), "--lean-home", str(lean_home),
+                  "--entry", entry, "--build", str(build_dir), "--out", str(prog_tmp),
+              ])
+              if dir_digest(tool_dir) != before_digest:
+                  raise SystemExit(f"model-word: tool copy changed during {name}: refused")
+              if rc != 0 or not prog_tmp.is_file():
+                  raise SystemExit(f"ci/lean/{name}: build-{side} failed with exit {rc}: refused")
+              out_dir.mkdir(parents=True, exist_ok=True)
+              dest_dir = out_dir / stem
+              dest_dir.mkdir(parents=True, exist_ok=True)
+              dest_prog = dest_dir / "program"
+              shutil.copyfile(prog_tmp, dest_prog)
+              raw_prog = dest_prog.read_bytes()
+              built_entries.append({
+                  "pin": name,
+                  "stem": stem,
+                  "entry": entry,
+                  "build_rc": rc,
+                  "program_relpath": f"{stem}/program",
+                  "program_bytes": len(raw_prog),
+                  "program_sha256": hashlib.sha256(raw_prog).hexdigest(),
+              })
+
+          out_dir.mkdir(parents=True, exist_ok=True)
+          manifest = {
+              "schema": "assure-core.model-word-build/v1",
+              "side": side,
+              "base": base_sha,
+              "head": head_sha,
+              "nothing_to_judge": False,
+              "isolation": iso_mode,
+              "isolation_probe": iso_probe,
+              "pins": built_entries,
+          }
+          (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+          print(f"model-word build-{side}: built {len(built_entries)} of {len(pins)} pins (isolation={iso_mode})")
+          PY
+          python3 -I -S -B "$DRV" "$TOOL_DIR" "$TOOL" "$GITHUB_WORKSPACE/tree" "$LEAN_HOME" "$RUNNER_TEMP/mw-scratch" "$GITHUB_WORKSPACE/model-word-build" "$MW_BASE" "$GITHUB_SHA" "$BUILD_SIDE"
+      - name: Upload built programs for model-word-verdict (data only, no verdict authority)
+        if: steps.fresh.outcome == 'success' && env.NOTHING_TO_JUDGE != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: model-word-build-${{ env.BUILD_SIDE }}
+          path: model-word-build
+          retention-days: 1
+          if-no-files-found: error
+  build-b:
+    outputs:
+      probe_nonce: ${{ steps.probe_challenge.outputs.nonce }}
+    # a second machine (CI-SELF-HOSTED-1): only the runner on another host carries openpremise-b, and it carries no
+    # openpremise label, so build-a and build-b never build on one machine and share no cache or artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUILD_SIDE: b
+    steps: *build-steps
+  model-word-verdict:
+    # Pure-data counting verdict job (intra-step gate isolation): executes ZERO Lean or leanc code and downloads no
+    # Lean release. Cuts fresh base gate copies under GATE_HOLD, holds the closed ci/lean/ folder, toolchain digest,
+    # terms, non-empty terms against base, and --closure via base model_word_build.py, and holds BOTH build-a and
+    # build-b binaries against every pin's binary.sha256 and binary.bytes and against each other.
+    needs: [build-a, build-b]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          cd tree
+          AT="$(git rev-parse --verify --quiet 'HEAD^{commit}' || true)"
+          [ -n "$AT" ] && [ "$AT" = "$SHA" ] \
+            || { echo "the commit checked out ($AT) is not the event's commit ($SHA): refused"; exit 1; }
+          cat > "$RUNNER_TEMP/model-word-tree.py" <<'PY'
+          import sys
+          try:
+              entries = [e.partition(b"\t") for e in open(sys.argv[2], "rb").read().split(b"\0") if e]
+              if sys.argv[1] == "plain":
+                  answer = 1 if any(meta.split(b" ")[0] not in (b"100644", b"100755")
+                                    or path.rsplit(b"/", 1)[-1] == b".gitattributes" for meta, _, path in entries) else 0
+              elif sys.argv[1] == "holds":
+                  answer = 0 if any(path == sys.argv[3].encode() for _, _, path in entries) else 1
+              else:
+                  answer = 3
+          except Exception:
+              answer = 3
+          sys.exit(answer)
+          PY
+          TIP="$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || true)"
+          [ -n "$TIP" ] || { echo "this clone holds no refs/remotes/origin/main: refused"; exit 1; }
+          git ls-tree -r -z "$TIP" > "$RUNNER_TEMP/model-word-tip-tree"
+          git ls-tree -r -z HEAD > "$RUNNER_TEMP/model-word-head-tree"
+          git log -1 --format=%B "$TIP" > "$RUNNER_TEMP/model-word-tip-message"
+          if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count HEAD)" = 1 ]; then
+            BASE="$(git rev-parse HEAD)"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+              echo "a push to main that names no earlier tip is not judged here: refused"; exit 1
+            fi
+            git merge-base --is-ancestor "$BEFORE" HEAD 2>/dev/null \
+              || { echo "main's earlier tip $BEFORE is no ancestor of the pushed commit: main did not move forward: refused"; exit 1; }
+            BASE="$BEFORE"
+          elif [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; then
+            git rev-list --first-parent "$TIP" > "$RUNNER_TEMP/model-word-main-line"
+            git rev-list HEAD > "$RUNNER_TEMP/model-word-head-commits"
+            BASE="$(grep -m 1 -F -x -f "$RUNNER_TEMP/model-word-head-commits" "$RUNNER_TEMP/model-word-main-line" || true)"
+            [ -n "$BASE" ] || { echo "this head holds no commit of main's own line: refused"; exit 1; }
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          BASE="$(git rev-parse --verify "$BASE^{commit}")"
+          G="$RUNNER_TEMP/model-word-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          mkdir "$G" && git archive "$BASE" ci "${pack_tools[@]}" | tar -x --no-same-owner -C "$G"
+          find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "MW_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          [ -f "$G/ci/lean/TOOLCHAIN.json" ] \
+            || { echo "the base commit carries no ci/lean/TOOLCHAIN.json: refused"; exit 1; }
+          if [ -f "$G/ci/tools/model_word_build.py" ]; then
+            echo "TOOL=$G/ci/tools/model_word_build.py" >> "$GITHUB_ENV"
+            echo "model-word: the tool is the BASE's copy (base $BASE)"
+          else
+            if [ "$REF" != refs/heads/main ]; then
+              HELD=0
+              python3 -I "$RUNNER_TEMP/model-word-tree.py" holds "$RUNNER_TEMP/model-word-tip-tree" ci/tools/model_word_build.py || HELD=$?
+              if [ "$HELD" = 0 ]; then
+                echo "the base $BASE holds no ci/tools/model_word_build.py and main's tip holds one: this head stands on history older than the tool; carry it onto main: refused"
+                exit 1
+              fi
+              [ "$HELD" = 1 ] || { echo "whether main's tip holds the tool could not be read: refused"; exit 1; }
+            fi
+            [ -f ci/tools/model_word_build.py ] || { echo "neither the base nor the head holds ci/tools/model_word_build.py: refused"; exit 1; }
+            echo "TOOL=$PWD/ci/tools/model_word_build.py" >> "$GITHUB_ENV"
+            echo "model-word: the tool is the HEAD's own copy (no base tool yet)"
+          fi
+          if [ "$EVENT" = push ] && [ "$REF" != refs/heads/main ] && [ "$BASE" = "$TIP" ] \
+             && [ ! -e packs ] && [ ! -L packs ] \
+             && [ "$(grep -c -i -E '\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks: *true' "$RUNNER_TEMP/model-word-tip-message" || true)" = 0 ] \
+             && python3 -I "$RUNNER_TEMP/model-word-tree.py" plain "$RUNNER_TEMP/model-word-tip-tree" \
+             && python3 -I "$RUNNER_TEMP/model-word-tree.py" plain "$RUNNER_TEMP/model-word-head-tree" \
+             && git diff --quiet "$TIP" HEAD -- '*.lean' ci/lean ci/tools/model_word_build.py .github/workflows/model-word.yml; then
+            echo "model-word: no .lean file, no file of ci/lean/, nor the tool, nor this workflow differs from main's tip $TIP; nothing to judge"
+            echo "NOTHING_TO_JUDGE=true" >> "$GITHUB_ENV"
+          fi
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: Download build-a programs (data only)
+        if: env.NOTHING_TO_JUDGE != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: model-word-build-a
+          path: artifacts/a
+      - name: Download build-b programs (data only)
+        if: env.NOTHING_TO_JUDGE != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: model-word-build-b
+          path: artifacts/b
+      - name: The pins of the run (the pin files of the head's ci/lean/ and of the base's), none of the base's dropped
+        if: env.NOTHING_TO_JUDGE != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          if [ -f "$GATE/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$GATE/tools/stage_oppacks.py" --repo "$GITHUB_WORKSPACE/tree" --scope lean --contribution "$MW_BASE"
+          fi
+          cd tree
+          python3 -I - "$PWD/ci/lean" "$GATE/ci/lean" > "$RUNNER_TEMP/model-word-pins" <<'PY' || { echo "model-word: the pins of the run: refused (the line above, where there is one, says why)"; exit 1; }
+          import os, re, stat, sys
+          form = re.compile(r"[A-Z][A-Z0-9-]*\.json")
+          def read(folder, whose):
+              pins, cases, refused = [], [], 0
+              for part in ("ci", "ci/lean"):
+                  path = os.path.join(os.path.dirname(os.path.dirname(folder)), part)
+                  if os.path.islink(path) or not os.path.isdir(path):
+                      print("model-word: %s %s is %s: refused" % (whose, part, "a link, not a folder" if os.path.islink(path) else "no folder"), file=sys.stderr)
+                      return pins, cases, 1
+              for place, name in enumerate(sorted(os.listdir(folder), key=os.fsencode), 1):
+                  if not form.fullmatch(name):
+                      print("model-word: %s ci/lean/(entry %d of the folder's listing sorted by bytes, its name outside a pin file's form and not printed) is none of a pin, a pin's cases file or TOOLCHAIN.json: refused" % (whose, place), file=sys.stderr)
+                      refused += 1
+                  elif not stat.S_ISREG(os.lstat(os.path.join(folder, name)).st_mode):
+                      kind = "the name TOOLCHAIN.json" if name == "TOOLCHAIN.json" else "a cases file's name" if name.endswith("-CASES.json") else "a pin file's name"
+                      print("model-word: %s ci/lean/%s has %s and is no plain file: refused" % (whose, name, kind), file=sys.stderr)
+                      refused += 1
+                  elif name == "TOOLCHAIN.json":
+                      continue
+                  elif name.endswith("-CASES.json"):
+                      cases.append(name)
+                  else:
+                      pins.append(name)
+              return pins, cases, refused
+          head, cases, refused = read(sys.argv[1], "the head's")
+          base, _, refused_base = read(sys.argv[2], "the base's")
+          if refused or refused_base:
+              sys.exit(1)
+          for name in sorted(set(base) - set(head)):
+              print("model-word: the base's pin ci/lean/%s is not held by the head: a head cannot drop a program from the check: refused" % name, file=sys.stderr)
+              sys.exit(1)
+          pins = sorted(set(head) | set(base))
+          if not pins:
+              print("model-word: no pin: neither the head's ci/lean/ nor the base's holds a pin file: refused", file=sys.stderr)
+              sys.exit(1)
+          print("model-word: %d pin%s, %s; cases files not read: %s" % (len(pins), "" if len(pins) == 1 else "s",
+                ", ".join("ci/lean/" + n for n in pins), ", ".join("ci/lean/" + n for n in sorted(cases)) or "none"), file=sys.stderr)
+          for name in pins:
+              print(name)
+          PY
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Hold every pin and both machines' binaries as pure data (zero Lean or leanc runs here)
+        if: env.NOTHING_TO_JUDGE != 'true'
+        env:
+          EXPECTED_NONCE_A: ${{ needs.build-a.outputs.probe_nonce }}
+          EXPECTED_NONCE_B: ${{ needs.build-b.outputs.probe_nonce }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          MODEL_WORD_VERDICT_DATA_ONLY=1 python3 -I -B - "$GATE" "$TOOL" "$GITHUB_WORKSPACE/tree" "$RUNNER_TEMP/model-word-pins" "$GITHUB_WORKSPACE/artifacts/a" "$GITHUB_WORKSPACE/artifacts/b" "$MW_BASE" "$GITHUB_SHA" <<'PY'
+          import hashlib, json, os, pathlib, re, stat, subprocess, sys
+          gate_dir = pathlib.Path(sys.argv[1]).resolve()
+          tool_py = pathlib.Path(sys.argv[2]).resolve()
+          tree_dir = pathlib.Path(sys.argv[3]).resolve()
+          pins_file = pathlib.Path(sys.argv[4]).resolve()
+          art_a = pathlib.Path(sys.argv[5]).resolve()
+          art_b = pathlib.Path(sys.argv[6]).resolve()
+          base_sha, head_sha = sys.argv[7], sys.argv[8]
+
+          def once(pairs):
+              keys = [k for k, _ in pairs]
+              if len(set(keys)) != len(keys):
+                  raise ValueError("duplicate JSON key")
+              return dict(pairs)
+
+          def sha_file(p: pathlib.Path) -> str:
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+
+          for side, adir in (("a", art_a), ("b", art_b)):
+              for p in adir.rglob("*"):
+                  if p.is_symlink():
+                      raise SystemExit(f"model-word: symlink in build-{side} artifact ({p.name}): refused")
+
+          def probe_matches(probe, expected_nonce, run_id, attempt, job):
+              flags = ("chmod_erofs", "write_erofs", "remount_blocked", "pid_isolated")
+              prefix = f"{run_id}:{attempt}:{job}:"
+              return (isinstance(expected_nonce, str)
+                      and re.fullmatch(re.escape(prefix) + r"[0-9a-f]{64}", expected_nonce) is not None
+                      and isinstance(probe, dict) and set(probe) == {*flags, "nonce"}
+                      and probe["nonce"] == expected_nonce and all(probe[key] is True for key in flags))
+
+          manifests = {}
+          for side, adir in (("a", art_a), ("b", art_b)):
+              mp = adir / "manifest.json"
+              if not mp.is_file():
+                  raise SystemExit(f"model-word: build-{side} artifact lacks manifest.json: refused")
+              m = json.loads(mp.read_text(encoding="utf-8"), object_pairs_hook=once)
+              if (m.get("schema") != "assure-core.model-word-build/v1" or m.get("side") != side
+                      or m.get("head") != head_sha or m.get("base") != base_sha
+                      or m.get("nothing_to_judge") is not False):
+                  raise SystemExit(f"model-word: build-{side} manifest binding mismatch: refused")
+              if m.get("isolation") != "bwrap-ro-pid" or not probe_matches(
+                      m.get("isolation_probe"), os.environ["EXPECTED_NONCE_" + side.upper()],
+                      os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], f"build-{side}"):
+                  raise SystemExit(f"model-word: build-{side} unaccepted producer isolation {m.get('isolation')!r}: refused")
+              manifests[side] = {e["pin"]: e for e in (m.get("pins") or []) if isinstance(e, dict) and "pin" in e}
+
+          toolchain_sha = json.loads((gate_dir / "ci/lean/TOOLCHAIN.json").read_text(encoding="utf-8"))["sha256"]
+          pins = [ln.strip() for ln in pins_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+          name_re = re.compile(r"[A-Z][A-Z0-9-]*\.json")
+          path_re = re.compile(r"[A-Za-z0-9_]+(/[A-Za-z0-9_]+)*\.lean")
+          hex64 = re.compile(r"[0-9a-f]{64}")
+
+          held_count = 0
+          for name in pins:
+              if not name_re.fullmatch(name) or name == "TOOLCHAIN.json" or name.endswith("-CASES.json"):
+                  raise SystemExit(f"model-word: invalid pin name {name!r}: refused")
+              pin_path = tree_dir / "ci/lean" / name
+              if not pin_path.is_file() or pin_path.is_symlink():
+                  raise SystemExit(f"ci/lean/{name}: head lacks plain pin file: refused")
+              doc = json.loads(pin_path.read_text(encoding="utf-8"), object_pairs_hook=once)
+              if doc.get("lean_archive_sha256") != toolchain_sha:
+                  raise SystemExit(f"ci/lean/{name}: lean_archive_sha256 differs from gate TOOLCHAIN.json: refused")
+              bdoc = doc.get("binary")
+              if (not isinstance(bdoc, dict) or type(bdoc.get("bytes")) is not int or bdoc["bytes"] < 1
+                      or not isinstance(bdoc.get("sha256"), str) or not hex64.fullmatch(bdoc["sha256"])):
+                  raise SystemExit(f"ci/lean/{name}: malformed binary pin: refused")
+              entry = doc.get("entry")
+              if not isinstance(entry, str) or not path_re.fullmatch(entry) or not (tree_dir / entry).is_file():
+                  raise SystemExit(f"ci/lean/{name}: entry is invalid or absent: refused")
+              terms = doc.get("terms")
+              if not isinstance(terms, list):
+                  raise SystemExit(f"ci/lean/{name}: terms is not a list: refused")
+              base_pin = gate_dir / "ci/lean" / name
+              if terms == [] and os.path.lexists(base_pin):
+                  base_terms = json.loads(base_pin.read_text(encoding="utf-8"))["terms"]
+                  if base_terms != []:
+                      raise SystemExit(f"ci/lean/{name}: terms emptied where base held terms: refused")
+              tpaths = []
+              for t in terms:
+                  if not (isinstance(t, dict) and isinstance(t.get("path"), str) and path_re.fullmatch(t["path"])
+                          and isinstance(t.get("sha256"), str) and hex64.fullmatch(t["sha256"])):
+                      raise SystemExit(f"ci/lean/{name}: malformed term entry: refused")
+                  tpaths.append(t["path"])
+              if tpaths != sorted(set(tpaths)):
+                  raise SystemExit(f"ci/lean/{name}: terms not sorted and unique: refused")
+              # Pure-data static import closure via base model_word_build.py --closure (zero Lean/leanc)
+              cp = subprocess.run(
+                  [sys.executable, "-I", "-B", str(tool_py), "--root", str(tree_dir), "--entry", entry, "--closure"],
+                  capture_output=True, text=True,
+              )
+              if cp.returncode != 0:
+                  raise SystemExit(f"ci/lean/{name}: --closure failed (exit {cp.returncode}): {cp.stdout.strip()}")
+              closure_files = {ln.strip() for ln in cp.stdout.splitlines() if ln.strip()}
+              for t in terms:
+                  if t["path"] not in closure_files:
+                      raise SystemExit(f"ci/lean/{name}: term {t['path']} outside entry closure: refused")
+                  if sha_file(tree_dir / t["path"]) != t["sha256"]:
+                      raise SystemExit(f"ci/lean/{name}: term {t['path']} sha256 differs from tree: refused")
+              stem = name[:-5]
+              side_res = {}
+              for side, adir in (("a", art_a), ("b", art_b)):
+                  me = manifests[side].get(name)
+                  if not me or me.get("entry") != entry or me.get("build_rc") != 0:
+                      raise SystemExit(f"ci/lean/{name}: build-{side} manifest missing or failed: refused")
+                  rel = f"{stem}/program"
+                  prog = adir / rel
+                  if prog.is_symlink() or not prog.is_file():
+                      raise SystemExit(f"ci/lean/{name}: build-{side} lacks regular program file: refused")
+                  if os.path.commonpath([os.path.realpath(adir), os.path.realpath(prog)]) != os.path.realpath(adir):
+                      raise SystemExit(f"ci/lean/{name}: build-{side} program escapes artifact dir: refused")
+                  raw = prog.read_bytes()
+                  side_res[side] = (hashlib.sha256(raw).hexdigest(), len(raw))
+              if side_res["a"] != side_res["b"]:
+                  raise SystemExit(f"ci/lean/{name}: build-a {side_res['a']} and build-b {side_res['b']} disagree: refused")
+              want = (bdoc["sha256"], bdoc["bytes"])
+              if side_res["a"] != want:
+                  raise SystemExit(f"ci/lean/{name}: built binary {side_res['a']} differs from pin {want}: refused")
+              print(f"ci/lean/{name}: held (build-a and build-b equal pin {want[0]} {want[1]} bytes)")
+              held_count += 1
+          if not pins or held_count != len(pins):
+              raise SystemExit(f"model-word: {held_count} of {len(pins)} pins held: refused")
+          print(f"model-word: {held_count} of {len(pins)} pins held (build-a and build-b equal pin and each other)")
+          PY
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""

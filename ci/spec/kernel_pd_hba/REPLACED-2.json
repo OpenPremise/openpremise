@@ -1,0 +1,1788 @@
+[
+ {
+  "row": {
+   "id": "kernel_pd_hba/catchall-after-named-rule-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-catchall-after-named-rule-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case catchall-after-named-rule-hba1: the line pinned is HBA-1, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 disproven, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-catchall-after-named-rule-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb app 0.0.0.0/0 scram-sha-256\nhost all all 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "dc51854b41070a9b55a8f8b450b2c6ff72ed52742fa181e6fb63ec3682499216",
+      "length": 978504
+     },
+     "claims.json": {
+      "sha256": "a5c1aa36aec2b6aeced09e2eaa5cad7768a014abf9d9b5a9cb8b3ce3ff1fdbda",
+      "length": 159556
+     },
+     "facts.json": {
+      "sha256": "7f79d4c81b60697637aca1d4dcb0639afe32a847cb2580807ee06ca74e34e9cb",
+      "length": 137383
+     },
+     "names.json": {
+      "sha256": "ea6d2b8e950ebbd8d85204ef3076b77c03526f73b1cfd2c1e6b1d7fc4eae11c0",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"a6bf6ed0d33ea809c2855e9a4dcbee7b9cf1a25f11624155bbaed4196d074342\",\"document_sha256\":\"7f79d4c81b60697637aca1d4dcb0639afe32a847cb2580807ee06ca74e34e9cb\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "dac33dfc053a7d5c1f4eaaad0c40d341876791a3b4a99314d21cbaf90a61a649"
+  },
+  "by": "kernel_pd_hba/catchall-after-named-rule-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/catchall-shadow-list-empty-hba3-v3",
+   "plant": "pd/hba/mod.rs#hba-catchall-shadow-list-empty-hba3",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case catchall-shadow-list-empty-hba3: the line pinned is HBA-3, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 disproven, HBA-2 not_established, HBA-3 holds, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-catchall-shadow-list-empty-hba3\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"shadow_allowed\": []\n}\n",
+     "pg_hba.conf": "host appdb app 0.0.0.0/0 scram-sha-256\nhost all all 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "5c453564a3c99a77933d160ffed836817a6eb3742de1b8b2e8e0cda33d7f5397",
+      "length": 978452
+     },
+     "claims.json": {
+      "sha256": "24f0528b9925cfe6df1d6a5bbfccd976f1476b140116f27ab0836434a91cd80e",
+      "length": 165546
+     },
+     "facts.json": {
+      "sha256": "7146bb462428902c3a4bd381a95d4e265a84ebe15fd8ebdea015caf5e4e1da73",
+      "length": 137387
+     },
+     "names.json": {
+      "sha256": "37dc52aa663dbe943ba1162c092044720945966245a45f881446f796af7a7523",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"cf49e28b0fae7e3bdca607a68a08f85224c3256c90363996c3f724038cdd590b\",\"document_sha256\":\"7146bb462428902c3a4bd381a95d4e265a84ebe15fd8ebdea015caf5e4e1da73\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "20a16f060b18db0521122bfbe0f8d084d745c9013d6417b8255b189e88785053"
+  },
+  "by": "kernel_pd_hba/catchall-shadow-list-empty-hba3-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/replication-all-users-hba4-v3",
+   "plant": "pd/hba/mod.rs#hba-replication-all-users-hba4",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case replication-all-users-hba4: the line pinned is HBA-4, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 disproven, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-replication-all-users-hba4\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"replication_roles\": [\n  \"repl\"\n ],\n \"standby_addresses\": [\n  \"198.51.100.128/25\"\n ]\n}\n",
+     "pg_hba.conf": "host replication all 198.51.100.128/25 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "2e9fccd77d06d7cbc0069e9a5b65599459d7b8f111eff69e0c0017ea66447ed3",
+      "length": 927441
+     },
+     "claims.json": {
+      "sha256": "544681b27db9618f5a267b10d2a3d25248d08dc7cf77bfbf89189e681a1b070f",
+      "length": 159438
+     },
+     "facts.json": {
+      "sha256": "afdc87bdca2a57ed48f27a630519d67e48e0750670beed18565fa8cbd47e5f52",
+      "length": 133196
+     },
+     "names.json": {
+      "sha256": "bab1b0346bb796967c0a327bc2a7739eef5c543a25acc2ba02bfafdc1974e544",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"e932bbcb7666c5bc1e614b95456162222352986004809d37c5ac866930c9702c\",\"document_sha256\":\"afdc87bdca2a57ed48f27a630519d67e48e0750670beed18565fa8cbd47e5f52\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "b289fc593839941af1e8b1a4cfb8b58fc77a7b1fcbe4d9680db491b3129e19f3"
+  },
+  "by": "kernel_pd_hba/replication-all-users-hba4-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/lone-catchall-trust-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-lone-catchall-trust-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case lone-catchall-trust-hba1: the line pinned is HBA-1, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 disproven, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-lone-catchall-trust-hba1\",\n \"major\": 18,\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host all all 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "06f3556d5d8707baec0a4986d67e655a298f48f8caa53b3f81f09178e44a551a",
+      "length": 588200
+     },
+     "claims.json": {
+      "sha256": "70cac13a10f7b11973767180c72ed7f22e3e13ea0d870427f5ac8d4ad9466b5d",
+      "length": 153337
+     },
+     "facts.json": {
+      "sha256": "7b4975ef78fd581f61ed0ccdf303dad2c0a213acfd3e81a12a5efa518f000b59",
+      "length": 66554
+     },
+     "names.json": {
+      "sha256": "ee735aeb46b3f1fad35b838fb8a7484b445553e29dc027765d5323cfb2189b34",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"67c2402fe51a7988263ca10d719f0c6479c24b242ada2439059a4abdf86b14ef\",\"document_sha256\":\"7b4975ef78fd581f61ed0ccdf303dad2c0a213acfd3e81a12a5efa518f000b59\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "925a8fed3611cb385718ff552d592c2f879b107a1130417a4e49b094fe82a32f"
+  },
+  "by": "kernel_pd_hba/lone-catchall-trust-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/named-rule-alone-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-named-rule-alone-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case named-rule-alone-hba1: the line pinned is HBA-1, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-named-rule-alone-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb app 0.0.0.0/0 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "477aac242846ea837d798a159952dd45aa3367dd8cb5c9b63848c5508768a4f8",
+      "length": 837586
+     },
+     "claims.json": {
+      "sha256": "ee18b63ec8162bd1150c47d9efc4105089f532d005251a08d462d2a65e6e6159",
+      "length": 149412
+     },
+     "facts.json": {
+      "sha256": "2614edc7161eace5bebf94ae88475e3a999c3ee4df9ec8796a7de9a54e80ce4b",
+      "length": 109950
+     },
+     "names.json": {
+      "sha256": "bc35daf68c530a5a3f7301f368326e4c2ec7689295f9d99a6f563a0bbdeead41",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"fef3bc1fe90affe3408576b0a0bdef8ebad09fd74f97ec55889efd677df88d83\",\"document_sha256\":\"2614edc7161eace5bebf94ae88475e3a999c3ee4df9ec8796a7de9a54e80ce4b\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "10d3c75e6073b23c77fe3170556aaa548688982e905bb4ae30a3f6b27535f2ca"
+  },
+  "by": "kernel_pd_hba/named-rule-alone-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/local-peer-beside-host-trust-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-local-peer-beside-host-trust-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case local-peer-beside-host-trust-hba1: the line pinned is HBA-1, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 disproven, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-local-peer-beside-host-trust-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "local all all peer\nhost appdb app 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "25f7690bf15d5f0ff55d9ca35f46b6c8ba73052dc169c7202d7c84e98b49433a",
+      "length": 921526
+     },
+     "claims.json": {
+      "sha256": "cb46d6aa6ac79409dfaef74af3e980b803ab5edfb70705b81ad699057e51f4fc",
+      "length": 152703
+     },
+     "facts.json": {
+      "sha256": "f5c8b5747219f7ce9d341323a81f90bee640de853c4de3bcee49c7bc847fd6ea",
+      "length": 125697
+     },
+     "names.json": {
+      "sha256": "220c2feca906c32a309a8f9d05fdfab98d253395880694fad37d86f40f070f4a",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"a7cac6679204b3ea88e5ac371bd81ae51490481338887edacd93d46995c05d11\",\"document_sha256\":\"f5c8b5747219f7ce9d341323a81f90bee640de853c4de3bcee49c7bc847fd6ea\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ae5913c4ff9cc5030cfad6938c1b91fe85fff742a9c4fe9091e939bf38721eb9"
+  },
+  "by": "kernel_pd_hba/local-peer-beside-host-trust-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/replication-listed-role-standby-hba4-v3",
+   "plant": "pd/hba/mod.rs#hba-replication-listed-role-standby-hba4",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case replication-listed-role-standby-hba4: the line pinned is HBA-4, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 holds, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-replication-listed-role-standby-hba4\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"replication_roles\": [\n  \"repl\"\n ],\n \"standby_addresses\": [\n  \"198.51.100.128/25\"\n ]\n}\n",
+     "pg_hba.conf": "host replication repl 198.51.100.128/25 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "b0363f01718b1acdfbde8ee4382cda600dc33a8f8bbbd1f726d8864bff6f3640",
+      "length": 919829
+     },
+     "claims.json": {
+      "sha256": "43a461f587ba263cc3e1a963e9d2525ead8d28864d62030837705a223d81d043",
+      "length": 157499
+     },
+     "facts.json": {
+      "sha256": "da78d607caa246ac0364deae3ab12b7a7f05711240c1386f9f1438913a8b416d",
+      "length": 130229
+     },
+     "names.json": {
+      "sha256": "ae61c7d45d55d3845ea1c2ff2fa226e24046b939fb1c366b8ee7c654fab39059",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"7e230e33110d33154b29a380fd73dc2f7402bac0bd4e2094c0e68a4a42bebb9b\",\"document_sha256\":\"da78d607caa246ac0364deae3ab12b7a7f05711240c1386f9f1438913a8b416d\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "80e883fad91bc3441cff5ea04b616559242d158ce8ff356e34dad02e452588b2"
+  },
+  "by": "kernel_pd_hba/replication-listed-role-standby-hba4-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/replication-unlisted-role-hba4-v3",
+   "plant": "pd/hba/mod.rs#hba-replication-unlisted-role-hba4",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case replication-unlisted-role-hba4: the line pinned is HBA-4, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 disproven, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-replication-unlisted-role-hba4\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\",\n  \"other\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"replication_roles\": [\n  \"repl\"\n ],\n \"standby_addresses\": [\n  \"198.51.100.128/25\"\n ]\n}\n",
+     "pg_hba.conf": "host replication repl 198.51.100.128/25 scram-sha-256\nhost replication other 198.51.100.128/25 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"other\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "6ea973ae7df3e8a1d2a2199fee648b05bf2aeacff6461d31a42996ac76a175b7",
+      "length": 1268244
+     },
+     "claims.json": {
+      "sha256": "ce803ad35af27beab8156795f43466f4cb4011b2774fa71ae1867d315da8e62d",
+      "length": 159234
+     },
+     "facts.json": {
+      "sha256": "f92265457569483d6a90966be0f90f9eb6c33fb993a755618b9534314c5a2b8d",
+      "length": 187297
+     },
+     "names.json": {
+      "sha256": "5b89cf5758a85790ed3e866e019df2acbe2ab2c46d91490b5139452389d05883",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"751f02445977b26ef491773ba7f10e9e3c55bd24f8b36fc9573c1c596b29adb4\",\"document_sha256\":\"f92265457569483d6a90966be0f90f9eb6c33fb993a755618b9534314c5a2b8d\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"7cb49c9d751f866c317ac329bc22da2d2e4c25cd109f7718c45874093f44bc14\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "26e24c655f11770602752c7936c1538853cc05d53faf1dd84278d14b5ea84c33"
+  },
+  "by": "kernel_pd_hba/replication-unlisted-role-hba4-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/catchall-db-after-named-db-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-catchall-db-after-named-db-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case catchall-db-after-named-db-hba1: the line pinned is HBA-1, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 disproven, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-catchall-db-after-named-db-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb all 0.0.0.0/0 scram-sha-256\nhost all all 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "032adca2e107805e7785cbf3b73580f06215373453362bb6d0ce7dfb34bf6b8c",
+      "length": 773455
+     },
+     "claims.json": {
+      "sha256": "4bd3e23c721148865027ba1b3481818e412586b5022a645317307696e564fa52",
+      "length": 153555
+     },
+     "facts.json": {
+      "sha256": "bfaaad8aea1506c60f1c243d780689879ac6be7ccdc5bf5270daa470af44f6c4",
+      "length": 98788
+     },
+     "names.json": {
+      "sha256": "c78a84a15f7bf2ce4d035671dddbc046fbce2e9e5e6ffc468249d42939f3f5c5",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"dc9e21e03f038032e72f419bc241813e4c0877c7adc6b630d6450a8b2da060f9\",\"document_sha256\":\"bfaaad8aea1506c60f1c243d780689879ac6be7ccdc5bf5270daa470af44f6c4\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "4adce27d7e2703b084e0b7fe803ac6f1e3a74d7144b5bbfdbda326581c362a3f"
+  },
+  "by": "kernel_pd_hba/catchall-db-after-named-db-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/group-unnamed-member-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-group-unnamed-member-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case group-unnamed-member-hba1: the line pinned is HBA-1, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 disproven, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-group-unnamed-member-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb +staff 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"staff\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"m1\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"memberships\": [\n  {\n   \"member\": \"app\",\n   \"roleid\": \"staff\"\n  },\n  {\n   \"member\": \"m1\",\n   \"roleid\": \"staff\"\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "da10e781e95f74684bd83164c0a38cc4c5fdf9ff6655eef16997572c07866353",
+      "length": 1375742
+     },
+     "claims.json": {
+      "sha256": "977ddc32804bee5d317041dac36c79927133454ae22ab7e82a3b79ba9c37761c",
+      "length": 155957
+     },
+     "facts.json": {
+      "sha256": "90cd6125c443ff8823d7001c81f7016b8b5c834369b88bf562e0a49007946096",
+      "length": 199874
+     },
+     "names.json": {
+      "sha256": "5b3cd5482322fb5fe2500362aa1d60c53ceb291d6b16648f6e6c17bd097acc26",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"53b8aebcb1c521eae5cac8223f0a16a19fcab40ecffab6e44b3a1cfdb1127375\",\"document_sha256\":\"90cd6125c443ff8823d7001c81f7016b8b5c834369b88bf562e0a49007946096\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"1c96160b61885850f159d21a28d004b2a6b91cd3a100016dd9d5d678a4b8e2d8\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "d0e89dee620bc46092c823ca1813dbb56fbcf2663d08cfeb9c98e07deb573a0d"
+  },
+  "by": "kernel_pd_hba/group-unnamed-member-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/group-trust-inside-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-group-trust-inside-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case group-trust-inside-hba1: the line pinned is HBA-1, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-group-trust-inside-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb +staff 198.51.100.0/24 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"staff\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"m1\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"memberships\": [\n  {\n   \"member\": \"app\",\n   \"roleid\": \"staff\"\n  },\n  {\n   \"member\": \"m1\",\n   \"roleid\": \"staff\"\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "28d7cc6d892dcc3d036593dfbada34caee3ac5da6a6718031f5138972dd05102",
+      "length": 1350245
+     },
+     "claims.json": {
+      "sha256": "d9bd78e90d068697b6c296fb0009d7de89c43b83a4e438df20091395fbdf1f93",
+      "length": 149412
+     },
+     "facts.json": {
+      "sha256": "0d0087fca6386ce1a5d4c58d0c7f27cf996ebf08b07a6dc1d7be79bbd0c5e81c",
+      "length": 192479
+     },
+     "names.json": {
+      "sha256": "2d173a7a994a7019ff7abcc0d1137a110da793054540e3c6d994ddc292f228bc",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"09ee03d86cee220386f35faafec1c0de17d5328f9259f594b348720f3374ec43\",\"document_sha256\":\"0d0087fca6386ce1a5d4c58d0c7f27cf996ebf08b07a6dc1d7be79bbd0c5e81c\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"1c96160b61885850f159d21a28d004b2a6b91cd3a100016dd9d5d678a4b8e2d8\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "c9e9eb973ac5007742ae9ef2c08f0ee30e7c687517744e693d1254154990e5d5"
+  },
+  "by": "kernel_pd_hba/group-trust-inside-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/hostgssenc-sensitive-hba5-v3",
+   "plant": "pd/hba/mod.rs#hba-hostgssenc-sensitive-hba5",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case hostgssenc-sensitive-hba5: the line pinned is HBA-5, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 disproven, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-hostgssenc-sensitive-hba5\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"sensitive_roles\": [\n  \"admin\"\n ]\n}\n",
+     "pg_hba.conf": "hostgssenc appdb admin 0.0.0.0/0 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"admin\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "f1861e09179ab20f1d87ddad6554ffffcff5ad240c5b9696a4d444e3b445f223",
+      "length": 916108
+     },
+     "claims.json": {
+      "sha256": "4a2a9bca68ae8b6803e5f29059d35747e33df560158cdb3fad6b4a69437d3b58",
+      "length": 159221
+     },
+     "facts.json": {
+      "sha256": "11444711efc63624723b904998f8599af7844cc4be4eea536eaa1d8bb73b92a8",
+      "length": 118038
+     },
+     "names.json": {
+      "sha256": "6181c63674a2e5d811a74770be7484bc593a8bb9e13f970ec3e00042109bcbcb",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"04d7e98ec9405199f91568ccc20f81550ca9f96bbb75d4f3e3e1055279f91797\",\"document_sha256\":\"11444711efc63624723b904998f8599af7844cc4be4eea536eaa1d8bb73b92a8\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"f9677e7cf71a050409f3d4c461fba6e7bd9f17f4c918307be3c8947e96b6ef53\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "e4b23b4fbf184f4c4e1af66571e09ebb2e2ac47e068db7b665e75864ec79e5e1"
+  },
+  "by": "kernel_pd_hba/hostgssenc-sensitive-hba5-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/hostssl-sensitive-hba5-v3",
+   "plant": "pd/hba/mod.rs#hba-hostssl-sensitive-hba5",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case hostssl-sensitive-hba5: the line pinned is HBA-5, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 holds, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-hostssl-sensitive-hba5\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"sensitive_roles\": [\n  \"admin\"\n ],\n \"certificate_roles\": []\n}\n",
+     "pg_hba.conf": "hostssl appdb admin 0.0.0.0/0 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"admin\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n",
+     "postgresql.conf": "ssl = on\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--postgresql-conf",
+    "{{tree}}/postgresql.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "d0c65803c0ab0107fda4e7d6c8ea14e67220404bcafc151f2c546543549d904f",
+      "length": 916099
+     },
+     "claims.json": {
+      "sha256": "38adc3b984ca47bfd0164f6f53e7b2e3c5bb474329316318654263011e634f75",
+      "length": 157585
+     },
+     "facts.json": {
+      "sha256": "58791dc2ba15459c591f48ca16adf32a164eda6d133e306de7d495282e4d7c0c",
+      "length": 118029
+     },
+     "names.json": {
+      "sha256": "11f7e2db49ebb0e97aff51699c11cd9511abfa1fcb7d0448c99d9f2aa8e3c4bd",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"a9ad8ac317c4f99c4fd744db943fb54d2696b73204fa4f42f2d5fc46e7d01283\",\"document_sha256\":\"58791dc2ba15459c591f48ca16adf32a164eda6d133e306de7d495282e4d7c0c\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"f9677e7cf71a050409f3d4c461fba6e7bd9f17f4c918307be3c8947e96b6ef53\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "bd2751252c19c19049bd9a6e58efccc9298ed1d2b6f19a8aa1fcdc2393cc3955"
+  },
+  "by": "kernel_pd_hba/hostssl-sensitive-hba5-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/named-rule-no-intended-every-line-v3",
+   "plant": "pd/hba/mod.rs#hba-named-rule-no-intended-every-line",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case named-rule-no-intended-every-line: the line pinned is HBA-2, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-named-rule-no-intended-every-line\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "3c82cde16009879bb9d23f0638341b6b4256ea55f185d3ae13e3afe20efdadc1",
+      "length": 826675
+     },
+     "claims.json": {
+      "sha256": "e1a93c1221df264af682e1e6e55d5dcbd819ecdc38beb902478b3369f79abd8d",
+      "length": 149412
+     },
+     "facts.json": {
+      "sha256": "4e0993d7818de2203e18e04afd309f5fca1caefb76df4ef2ad03d671457c14de",
+      "length": 107477
+     },
+     "names.json": {
+      "sha256": "02d14ff0bf1653002c210c1b0c98629d27fb14e684c6eddd6f64528898e4e96d",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"39488fe267073fc7ae3f76388a51244a65e7450a34ed4ffa9719ac0b41b1d2c8\",\"document_sha256\":\"4e0993d7818de2203e18e04afd309f5fca1caefb76df4ef2ad03d671457c14de\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "541aa2d64d78425d77e20fcca0c91b12105a844484de05a5403a71a6d86b7ff7"
+  },
+  "by": "kernel_pd_hba/named-rule-no-intended-every-line-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/include-line-every-line-v3",
+   "plant": "pd/hba/mod.rs#hba-include-line-every-line",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case include-line-every-line: the line pinned is HBA-1, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-include-line-every-line\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "include other.conf\nhost appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "a9b3780e444ea0a6ee78cf8c32143d953eaf723b76a1011315827b127bb10462",
+      "length": 838537
+     },
+     "claims.json": {
+      "sha256": "b1e7b47f563d6c99447c1d20c30dec49d157d495c06cb32e16dbb054ff88b7c1",
+      "length": 141319
+     },
+     "facts.json": {
+      "sha256": "32f6caf634f9cd61a9748e4a645a475fc83f6bd89d22b84c2cb810969b14d88a",
+      "length": 105469
+     },
+     "names.json": {
+      "sha256": "cd649b8639d9fccac90941df07ec63de23cf05603df27cc0439efcf2b8c17af6",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"7298336f6e9f6c532c41ca71a79db0f4f4b1fc9087c8be1ad9714ea7cf04ada9\",\"document_sha256\":\"32f6caf634f9cd61a9748e4a645a475fc83f6bd89d22b84c2cb810969b14d88a\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "161c4a1b58607da907a50c2c9a4b0f72ddfc21e16784596ee8d563a70cb1d955"
+  },
+  "by": "kernel_pd_hba/include-line-every-line-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/unparsed-line-every-line-v3",
+   "plant": "pd/hba/mod.rs#hba-unparsed-line-every-line",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case unparsed-line-every-line: the line pinned is HBA-1, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 disproven. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-unparsed-line-every-line\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb app 198.51.100.0/24\nhost appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 1\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "24d60b661d9f0e544fda5f09393ba7f047f422a0dad2978c6fe3d6b21e72d287",
+      "length": 840816
+     },
+     "claims.json": {
+      "sha256": "c616a0827c635036241b932945c2220b3a2b144dd3d9a7cd56a8de2105d33e9e",
+      "length": 144006
+     },
+     "facts.json": {
+      "sha256": "7ed97d093e1c44781ce92631df57e76d391b2ede577b81de75d4935ca916df59",
+      "length": 105726
+     },
+     "names.json": {
+      "sha256": "adb82523586d2678666eda003fd74e7c963e29e6080788d8f9d9b83d4b159581",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"53d1f8308e95c1570ce11dd44985c92966a970c5e270ff456c67d327f010f070\",\"document_sha256\":\"7ed97d093e1c44781ce92631df57e76d391b2ede577b81de75d4935ca916df59\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"d77e344ddad62b6ac2297e3784d61e00dc9dff82ace5db2d2e3592b336fdd6f6\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "67952c0fe3a2edb5e14cd1d89747a00049e6a88381cb181cc210bb050b539e91"
+  },
+  "by": "kernel_pd_hba/unparsed-line-every-line-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/unparsed-and-include-every-line-v3",
+   "plant": "pd/hba/mod.rs#hba-unparsed-and-include-every-line",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case unparsed-and-include-every-line: the line pinned is HBA-1, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 disproven. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-unparsed-and-include-every-line\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "include other.conf\nhost appdb app 198.51.100.0/24\nhost appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 1\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "6662ae18d4ae5927e0d6c45a6343b1c7180356ee2f6cbb2cad3bd74b3f51dcbf",
+      "length": 840816
+     },
+     "claims.json": {
+      "sha256": "280e6bacec959215ca7501282d016b0da49a61c405c1cc46158c737f0c3bf2b5",
+      "length": 144006
+     },
+     "facts.json": {
+      "sha256": "b1205e2b04e2d49f974eb4bf321b9fd360baf2af772736ee4ff76a1bd80b8a07",
+      "length": 105726
+     },
+     "names.json": {
+      "sha256": "bf6518c5043e895ae2f0e49c54066640b72fd2cf6409c19ae1bd98c2b6e65920",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"b1ab9815ac645ff528a27127a3fac0b0e44135077f97566855987c22bce8cbb9\",\"document_sha256\":\"b1205e2b04e2d49f974eb4bf321b9fd360baf2af772736ee4ff76a1bd80b8a07\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"d77e344ddad62b6ac2297e3784d61e00dc9dff82ace5db2d2e3592b336fdd6f6\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "0e584425df449c0d53cae9b17868775a3a8cdf1f541034dca41014f226c8ba88"
+  },
+  "by": "kernel_pd_hba/unparsed-and-include-every-line-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/unparsed-line-intended-declared-hba2-v3",
+   "plant": "pd/hba/mod.rs#hba-unparsed-line-intended-declared-hba2",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case unparsed-line-intended-declared-hba2: the line pinned is HBA-2, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 disproven. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-unparsed-line-intended-declared-hba2\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"intended_flows\": [\n  {\n   \"user\": \"app\",\n   \"database\": \"appdb\",\n   \"address\": \"198.51.100.130\",\n   \"transport\": \"plain\",\n   \"method\": \"scram-sha-256\",\n   \"rule_id\": \"app-to-appdb\"\n  }\n ]\n}\n",
+     "pg_hba.conf": "host appdb app 198.51.100.0/24\nhost appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 1\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "848580ac784a9e08f8dbdc30539355e685c2991660b18b5875dda92aec926bc8",
+      "length": 983691
+     },
+     "claims.json": {
+      "sha256": "6942712438e533c6f9a5b2c587e982f3e51fbd882d4e639c54dae21a8931ee72",
+      "length": 144109
+     },
+     "facts.json": {
+      "sha256": "45c9f757999142824276c326ff4f517dfde625d877e8ce127a0c8faedc34b528",
+      "length": 129104
+     },
+     "names.json": {
+      "sha256": "0ccb3a8fe6cf1c3f7154d12d1a68aa42af308c432e9126cf536a206bd4b1ddca",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"ccf6e47090f3fa384ba37260d0b762fdd72f83aa38a44be5db8baa9cecbe2c58\",\"document_sha256\":\"45c9f757999142824276c326ff4f517dfde625d877e8ce127a0c8faedc34b528\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"d77e344ddad62b6ac2297e3784d61e00dc9dff82ace5db2d2e3592b336fdd6f6\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "b0c23f52ab76f94a3ca9f534f12a1a396911e0b0fb8155f3ef2b69d6b40c8ae6"
+  },
+  "by": "kernel_pd_hba/unparsed-line-intended-declared-hba2-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/intended-empty-list-hba2-v3",
+   "plant": "pd/hba/mod.rs#hba-intended-empty-list-hba2",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case intended-empty-list-hba2: the line pinned is HBA-2, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-intended-empty-list-hba2\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"intended_flows\": []\n}\n",
+     "pg_hba.conf": "host appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "592fcff8006b6e706412fc244d7814f246cc54f870b2cab25453a0162f7c2028",
+      "length": 826675
+     },
+     "claims.json": {
+      "sha256": "e1a93c1221df264af682e1e6e55d5dcbd819ecdc38beb902478b3369f79abd8d",
+      "length": 149412
+     },
+     "facts.json": {
+      "sha256": "4e0993d7818de2203e18e04afd309f5fca1caefb76df4ef2ad03d671457c14de",
+      "length": 107477
+     },
+     "names.json": {
+      "sha256": "d8e20b6063c738dfda96500561641bec4b5199d62f4eab2b6e21d062b0005c76",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"7a14edb8ee2c8f0caf47d11871c38360b518a87747564a159628878f3dbe5ce5\",\"document_sha256\":\"4e0993d7818de2203e18e04afd309f5fca1caefb76df4ef2ad03d671457c14de\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "4ac47134b89f2e6902de01db1b1d05f0693e86135398e2065078520be9deb541"
+  },
+  "by": "kernel_pd_hba/intended-empty-list-hba2-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/quoted-group-mark-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-quoted-group-mark-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case quoted-group-mark-hba1: the line pinned is HBA-1, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-quoted-group-mark-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb \"+staff\" 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  },\n  {\n   \"rolname\": \"staff\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"memberships\": [\n  {\n   \"member\": \"app\",\n   \"roleid\": \"staff\"\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "cd607022020f9559022c2e8b339bf32030667337b24644e298ba9af69bc72c3e",
+      "length": 946753
+     },
+     "claims.json": {
+      "sha256": "ad600c17ad3731f918102833d9709296f9020e6de99c38add7c6f33d1c09ac6a",
+      "length": 141327
+     },
+     "facts.json": {
+      "sha256": "8a0757dd38fb1e238385d47afe3cd8e35ef40ebdf4dc83ba0852c7d701048542",
+      "length": 119771
+     },
+     "names.json": {
+      "sha256": "48c5cdc4dc7985e0986ad7d42b6586dc79a61e7ab89ee5bc8fc4f2d0345a2413",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"1a99e4f608e4b4467dd7de3367aee56b7b6c8661cd2c0979f2f7a818a4f517cb\",\"document_sha256\":\"8a0757dd38fb1e238385d47afe3cd8e35ef40ebdf4dc83ba0852c7d701048542\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"1be55e85ba5167e1c7758749fbf7a43e9d1e418bf6f17d0b80cc113b56c7d4e5\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "565516a2372f52f6a0371ac02d64fa7f69d140e4461a8d44c0aa711920fb4dba"
+  },
+  "by": "kernel_pd_hba/quoted-group-mark-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/quoted-file-mark-hba1-v3",
+   "plant": "pd/hba/mod.rs#hba-quoted-file-mark-hba1",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case quoted-file-mark-hba1: the line pinned is HBA-1, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-quoted-file-mark-hba1\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host \"@dbs\" app 0.0.0.0/0 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "d3afbda03f00477972e49e5d58054a4e71aafc78d0ca223b2b322206f99035ed",
+      "length": 852355
+     },
+     "claims.json": {
+      "sha256": "5c6514106f578e618bfe00adef2511e8fae472eb27d70e97aecbb55332f70bdd",
+      "length": 141327
+     },
+     "facts.json": {
+      "sha256": "f25e44a3b2d3c9c9b0719e3bd2a9066b5d9cb3363cf72a6cdda1ed4546bd5b7c",
+      "length": 107862
+     },
+     "names.json": {
+      "sha256": "6ee52a56d121f8d108732247a5cdaab82da288efe75b20e95ce55f6cc5039cf4",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"6c3e928c889aa40bcea1917754f12f8fb047ef6803b748db9d8381d3f145a221\",\"document_sha256\":\"f25e44a3b2d3c9c9b0719e3bd2a9066b5d9cb3363cf72a6cdda1ed4546bd5b7c\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "ddb7d0754a470b56e593e704636b97f8a675daf3da3475ae9e2086897a43ee52"
+  },
+  "by": "kernel_pd_hba/quoted-file-mark-hba1-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/hash-inside-quotes-every-line-v3",
+   "plant": "pd/hba/mod.rs#hba-hash-inside-quotes-every-line",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case hash-inside-quotes-every-line: the line pinned is HBA-1, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-hash-inside-quotes-every-line\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host \"app#db\" app 0.0.0.0/0 trust\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "d047d16891ed2c47e2cdba8efc73dc91b0c8718d6d0f86e85ac27040b9d042bd",
+      "length": 852885
+     },
+     "claims.json": {
+      "sha256": "3c518ca601a9b84f874cf045d611f31cca298db42aea46c182c7b32f4f1a00fa",
+      "length": 141327
+     },
+     "facts.json": {
+      "sha256": "cb4c3491331b3f516a3ea6e98c4514a199cb711cd49e47ec7faa8025c373cc7e",
+      "length": 107956
+     },
+     "names.json": {
+      "sha256": "da93457bd48ddc76d550da1a8738ca3107bc61eaa352ecb217f5b2c5332281da",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"fcd4db9bfaee721849fd71f6c9e2259c821e7dc450b2090e7771060efcfa3244\",\"document_sha256\":\"cb4c3491331b3f516a3ea6e98c4514a199cb711cd49e47ec7faa8025c373cc7e\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "44582e2e3fea980ab020df01b4e7582ab32a03e058ebc56073d090766d0db12d"
+  },
+  "by": "kernel_pd_hba/hash-inside-quotes-every-line-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/replication-rule-absent-hba4-v3",
+   "plant": "pd/hba/mod.rs#hba-replication-rule-absent-hba4",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case replication-rule-absent-hba4: the line pinned is HBA-4, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-replication-rule-absent-hba4\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"replication_roles\": [\n  \"repl\"\n ],\n \"standby_addresses\": [\n  \"198.51.100.128/25\"\n ]\n}\n",
+     "pg_hba.conf": "host appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "0367ab28f696d17f8f7a249a1024bed4dccf0c4df0a1258ab9fe752d9bf73489",
+      "length": 1162773
+     },
+     "claims.json": {
+      "sha256": "e1a93c1221df264af682e1e6e55d5dcbd819ecdc38beb902478b3369f79abd8d",
+      "length": 149412
+     },
+     "facts.json": {
+      "sha256": "9f7c3802a672fac169455cdff7299f0fdee37b26dcda99f10577b7ea3f385276",
+      "length": 170375
+     },
+     "names.json": {
+      "sha256": "5b4563df27c337694a3a99025339578e9416557735af45b2b1b25e94c3165b1e",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"2ddfe606fe76a98f3ee05c46c619ac98530b2285abf486fb1e7824e9dd33a358\",\"document_sha256\":\"9f7c3802a672fac169455cdff7299f0fdee37b26dcda99f10577b7ea3f385276\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "8bf0b77726c8af6e8ecb1d0eaf4de170cf8fa8dfec70f4cb44f59e93ed09de0b"
+  },
+  "by": "kernel_pd_hba/replication-rule-absent-hba4-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/sentence-physical-hba4-v3",
+   "plant": "pd/hba/mod.rs#hba-sentence-physical-hba4",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba",
+    "overlay": {
+     "README.md": "host access case sentence-physical-hba4: the line pinned is HBA-4, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all six lines: HBA-1 holds, HBA-2 not_established, HBA-3 not_established, HBA-4 holds, HBA-5 not_established, HBA-6 not_established. A declaration of major 18 with the documentation networks 198.51.100.0/24 trusted (and 198.51.100.128/25 the standby addresses where the case declares them), a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-sentence-physical-hba4\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": [],\n \"replication_roles\": [\n  \"repl\"\n ],\n \"standby_addresses\": [\n  \"198.51.100.128/25\"\n ]\n}\n",
+     "pg_hba.conf": "host replication repl 198.51.100.128/25 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "651f8b406d2aa6b4c71b9e79867f96eaaabcbc35e790a33f1755aad2d9eb3672",
+      "length": 919829
+     },
+     "claims.json": {
+      "sha256": "43a461f587ba263cc3e1a963e9d2525ead8d28864d62030837705a223d81d043",
+      "length": 157499
+     },
+     "facts.json": {
+      "sha256": "da78d607caa246ac0364deae3ab12b7a7f05711240c1386f9f1438913a8b416d",
+      "length": 130229
+     },
+     "names.json": {
+      "sha256": "2d7b769be3321ce5f5679f912bc34ab16d05086615a9d5fc1666dff94c38e6b0",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"58ff01a0bfa6cd579719eb8cbd6c8c1b6461a333bc6ff8a030662fe153e945bf\",\"document_sha256\":\"da78d607caa246ac0364deae3ab12b7a7f05711240c1386f9f1438913a8b416d\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "d5274dea0092a858f4dc2684392459dc17121908a8cdc6b026a93a084bccd82f"
+  },
+  "by": "kernel_pd_hba/sentence-physical-hba4-v4",
+  "why": "An omitted premise floor now emits the general-floor claims document."
+ },
+ {
+  "row": {
+   "id": "kernel_pd_hba/hba6-continued-line-major-15-server-zero",
+   "plant": "RULES.json#hba6-continued-line-major-15-server-zero",
+   "tool": "kernel",
+   "fixture": {
+    "kind": "git-tree",
+    "base": "pg-declared-hba-r2",
+    "overlay": {
+     "README.md": "host access case hba6-continued-line-major-15-server-zero: the line pinned is HBA-6, its CLAIM word not_established (claims.json, pinned by sum only). Line 1 ends in a backslash and continues on line 2, and line 3 names the user app. The declaration says major 15, whose lines this reading does not join, while the snapshot and the sidecar say server release 18.7; the server's own error count is held at 0. This reading counts lines 1 and 2 as lines it cannot read. The CLAIM words of all six lines: HBA-1 not_established, HBA-2 not_established, HBA-3 not_established, HBA-4 not_established, HBA-5 not_established, HBA-6 not_established. A declaration of major 15 with the documentation network 198.51.100.0/24 trusted, a hand-written snapshot and sidecar of server release 18.7; the pinned folder laid from the tree by profile_folder lay --served yes.\n",
+     "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"hba-case-hba6-continued-line-major-15-server-zero\",\n \"major\": 15,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"loaded_identity\": \"same\",\n \"trusted_addresses\": [\n  \"198.51.100.0/24\"\n ],\n \"forbidden_methods\": []\n}\n",
+     "pg_hba.conf": "host appdb app \\\n    198.51.100.0/24 scram-sha-256\nhost appdb app 198.51.100.0/24 scram-sha-256\n",
+     "snapshot.json": "{\n \"collection\": {\n  \"server_version_num\": 180007,\n  \"unreadable_views\": []\n },\n \"roles\": [\n  {\n   \"rolname\": \"postgres\",\n   \"rolsuper\": true,\n   \"bootstrap\": true\n  },\n  {\n   \"rolname\": \"app\",\n   \"rolsuper\": false,\n   \"bootstrap\": false\n  }\n ],\n \"pg_hba_file_rules\": {\n  \"error_rows\": 0\n }\n}\n"
+    }
+   },
+   "args": [
+    "check",
+    "--profile",
+    "pg-declared",
+    "--pinned",
+    "{{tree}}/pinned",
+    "--snapshot",
+    "{{tree}}/snapshot.json",
+    "--declaration",
+    "{{tree}}/declaration.json",
+    "--side-file",
+    "{{tree}}/r18/sidecar.json",
+    "--access-file",
+    "{{tree}}/pg_hba.conf",
+    "--out",
+    "{{state}}/claims.json"
+   ],
+   "expect": {
+    "exit": 0,
+    "stdout": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "stderr": {
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "length": 0,
+     "text": ""
+    },
+    "claim_words": {
+     "HBA-1": "not_established",
+     "HBA-2": "not_established",
+     "HBA-3": "not_established",
+     "HBA-4": "not_established",
+     "HBA-5": "not_established",
+     "HBA-6": "not_established"
+    },
+    "state_count": 4,
+    "state_files": {
+     "answer.json": {
+      "sha256": "9bb975ed8ce6d1074733724ec8dcc113e81261a3dedf6cc6d14bb85e781e67bb",
+      "length": 806248
+     },
+     "claims.json": {
+      "sha256": "9c104f42761f262d1562ce0901408638799569f3802a65c12423e881a1813bda",
+      "length": 284607
+     },
+     "facts.json": {
+      "sha256": "c614efcc01f77a94d9ebeae62740d29f4ea5dc60c7b2c745157e2c4ab21d6f5c",
+      "length": 101416
+     },
+     "names.json": {
+      "sha256": "290cad1368e8954440512b4b76bd0c61d04441ad749819a376c1ddb042c7fe89",
+      "length": 664,
+      "text": "{\"declaration_sha256\":\"e01492c5dcde57cf9315d18181689c365f0fa87dba2e3022050ad06bd957d2af\",\"document_sha256\":\"c614efcc01f77a94d9ebeae62740d29f4ea5dc60c7b2c745157e2c4ab21d6f5c\",\"rules\":[\"ac08142c4f8cc6b912c45fe2251c58ae8f8c9ccc8cb0f184941d3607952eb2f9\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"a28b5fbca8e554976f29f02e801e551802638459e86c764fdd970bd207b5d263\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"c44feaebf5ba7d0ee7beb26b7c39c6850ed3ee6c5597180020cabd9e79af74d3\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+     }
+    }
+   },
+   "formal": "none yet",
+   "fixture_sha256": "f813a141f588b23444922c7017b06aa3b9c2c237970cc2b29cf171dfc6a570a1"
+  },
+  "by": "kernel_pd_hba/hba6-continued-line-major-15-server-zero-v2",
+  "why": "PostgreSQL 14 and 15 now join backslash-continued access lines and declared/server major mismatch marks the access file unread; all six claim words remain not_established while the facts, claims, answer, and names digests move."
+ }
+]

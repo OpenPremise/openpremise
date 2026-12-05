@@ -1,0 +1,295 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-GOOGLE-AUTH-JWT-WINDOW",
+ "lean": {
+  "file": "grammar/GoogleAuthJwtWindow.lean",
+  "module": "grammar.GoogleAuthJwtWindow",
+  "namespace": "Assure.GoogleAuthJwtWindow",
+  "sha256": "4ee23ad1e9fb76d8fe9135cb34f239d744df2211ce0b7d188a639991abced595",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "pypi",
+  "package": "google-auth"
+ },
+ "surface": "The time window of `google.auth.jwt.decode`: when the module-private function `_verify_iat_and_exp` of `google_auth-2.62.0/google/auth/jwt.py`, which `decode` calls on the decoded payload, returns and what it raises otherwise: the one reading of the clock, the two tests that a claim is present, the arithmetic with the caller's clock skew, and the two comparisons against the reading, for the members \"iat\" and \"exp\" of the decoded payload.",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `_verify_iat_and_exp(payload, clock_skew_in_seconds)` in the module as imported. The decoded payload is a dict as the standard library's JSON parser returns one for an object, so its keys are str and each value is a dict, a list, a str, an int, a float, a bool or None. Only the members \"iat\" and \"exp\" are read, and each is taken by its kind: absent; an int that is not a bool; a bool; or a value that is not a number, which is a str, None, a list or a dict. `clock_skew_in_seconds` is of class exactly `int`, so it is no bool, and is 0 when the caller leaves it out. The clock's one reading, an int of whole seconds, is taken as given. A float claim is outside the statement, and so is a call in which the reading, the issued-at claim, or the expiry claim plus the skew, is an int of more digits than the interpreter's limit for writing an int as decimal text. `MalformedError` and `InvalidValue` are the library's classes of those names, each a subclass of `ValueError` and of `DefaultCredentialsError`, itself a subclass of `GoogleAuthError`, whose constructor passes its positional arguments on unchanged, so the text of each exception is its message; the `TypeError` of clauses 5 and 7 is the interpreter's own and is a subclass of none of them. Clause 1 comes first; clauses 2, 3 and 5 to 9 stand in the order the call runs its tests, and each of them speaks only of a call in which the reading returned and that no earlier one of them has ended; clause 4 says how the arithmetic of clauses 6 and 8 counts a claim. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "The first action is one reading of the clock, `_helpers.datetime_to_secs(_helpers.utcnow())`, a call that passes `utcnow` no argument, taken before either claim is looked at and used unchanged by both comparisons."
+  },
+  {
+   "clause": "C2",
+   "text": "When the key \"iat\" is not in the decoded payload, `MalformedError` is raised with the message `Token does not contain required claim {}` formatted with that key, that is `Token does not contain required claim iat`, whatever the expiry claim, the skew and the reading are."
+  },
+  {
+   "clause": "C3",
+   "text": "Otherwise, when the key \"exp\" is not in the decoded payload, `MalformedError` is raised with the message `Token does not contain required claim {}` formatted with that key, that is `Token does not contain required claim exp`, whatever kind the issued-at claim is."
+  },
+  {
+   "clause": "C4",
+   "text": "In the subtraction of clause 6 and the addition of clause 8, an int claim counts as itself and a bool claim counts as 1 for True and 0 for False, which is how the interpreter's `-` and `+` read a bool beside an int, so the difference and the sum are ints and the two comparisons read those."
+  },
+  {
+   "clause": "C5",
+   "text": "With both keys present, when the issued-at claim is not a number, the subtraction `iat - clock_skew_in_seconds` raises `TypeError`, and that exception leaves the function before the expiry claim is read."
+  },
+  {
+   "clause": "C6",
+   "text": "Otherwise, when `now < iat - clock_skew_in_seconds`, the reading being strictly less than the issued-at claim minus the skew, `InvalidValue` is raised with the message `Token used too early, {} < {}. Check that your computer's clock is set correctly.` formatted with the reading and then the claim as given, not the claim minus the skew; a reading equal to that difference passes."
+  },
+  {
+   "clause": "C7",
+   "text": "Otherwise, when the expiry claim is not a number, the addition `exp + clock_skew_in_seconds` raises `TypeError`, and that exception leaves the function."
+  },
+  {
+   "clause": "C8",
+   "text": "Otherwise, when `exp + clock_skew_in_seconds < now`, the expiry claim plus the skew being strictly less than the reading, `InvalidValue` is raised with the message `Token expired, {} < {}` formatted with that sum and then the reading; a reading equal to the sum passes."
+  },
+  {
+   "clause": "C9",
+   "text": "Otherwise the function ends and returns None."
+  }
+ ],
+ "releases": [
+  {
+   "release": "2.62.0",
+   "artefact": {
+    "kind": "sdist",
+    "url": "https://files.pythonhosted.org/packages/f5/b9/4b2528f30114b106e3c3a7298ba38d85e682fd1f83fe7c4a5b77c7677082/google_auth-2.62.0.tar.gz",
+    "sha256": "0bef0ce54bdf9ce226c5d66e4264413bd918141c31bbe49fb52eac882f513d69",
+    "registry_digest": "sha256:0bef0ce54bdf9ce226c5d66e4264413bd918141c31bbe49fb52eac882f513d69"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "191-191"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "18-28"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "44-45"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "79-80"
+    },
+    {
+     "clause": "C0",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "91-92"
+    },
+    {
+     "clause": "C1",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "204-204"
+    },
+    {
+     "clause": "C1",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "218-218"
+    },
+    {
+     "clause": "C1",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "230-230"
+    },
+    {
+     "clause": "C2",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "207-211"
+    },
+    {
+     "clause": "C2",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "79-80"
+    },
+    {
+     "clause": "C3",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "207-211"
+    },
+    {
+     "clause": "C3",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "79-80"
+    },
+    {
+     "clause": "C4",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "217-218"
+    },
+    {
+     "clause": "C4",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "229-230"
+    },
+    {
+     "clause": "C5",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "214-217"
+    },
+    {
+     "clause": "C6",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "217-223"
+    },
+    {
+     "clause": "C6",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "91-92"
+    },
+    {
+     "clause": "C7",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "226-229"
+    },
+    {
+     "clause": "C8",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "229-231"
+    },
+    {
+     "clause": "C8",
+     "file": "google_auth-2.62.0/google/auth/exceptions.py",
+     "sha256": "f2811e07fd548ab248c81a209504690858c239cc5c4da2ebe84a41aebc63784b",
+     "lines": "91-92"
+    },
+    {
+     "clause": "C9",
+     "file": "google_auth-2.62.0/google/auth/jwt.py",
+     "sha256": "6af19826ff615c8fff17f2351763ba067c2d9d8d032cb0d865c5455131638f2f",
+     "lines": "230-231"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.GoogleAuthJwtWindow.VerifiesIatAndExp",
+  "function": "Assure.GoogleAuthJwtWindow.verifyIatAndExp",
+  "join": "Assure.GoogleAuthJwtWindow.verifyIatAndExp_iff",
+  "domain": "Assure.GoogleAuthJwtWindow.inDomain",
+  "asked": "Assure.GoogleAuthJwtWindow.verifyIatAndExpAsked",
+  "asked_sound": "Assure.GoogleAuthJwtWindow.verifyIatAndExpAsked_sound",
+  "asked_total": "Assure.GoogleAuthJwtWindow.verifyIatAndExpAsked_total",
+  "entry": "Assure.GoogleAuthJwtWindow.verifyIatAndExpRun",
+  "entry_sound": "Assure.GoogleAuthJwtWindow.verifyIatAndExpRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The clock: that `utcnow` and `datetime_to_secs` return, and that what they return is the system's UTC time as an int of whole seconds; neither helper's body nor the standard-library calls below it is modelled (`google/auth/_helpers.py`, sha256 `b1561f80c75cfc5e5887704ba3a0ee818e1046b48b254bc1b9d500c0ca3e0ce4`, 535 lines: `utcnow` at 111-124, with `datetime.datetime.now` and `replace` at 122-123; `datetime_to_secs` at 147-156, with `utctimetuple` and `calendar.timegm` at 156; read by `jwt.py` line 204).",
+   "work": "A model of the standard library's count of whole seconds from a UTC time tuple would establish the conversion; the instant is the host's, and a run can only record it."
+  },
+  {
+   "what": "A float claim: the time claims the model counts as numbers are integers (an int, or a bool counted as 1 or 0), and a claim that is a float is outside the model.",
+   "work": "An input kind for a float, and cases."
+  },
+  {
+   "what": "A `clock_skew_in_seconds` whose class is not exactly `int` (a bool, another subclass of int, a float or an object of another class): the model's input holds an integer, and what the subtraction, the addition and the two comparisons do with another class is not stated.",
+   "work": "An input kind for it with the interpreter's arithmetic stated, and cases."
+  },
+  {
+   "what": "A claim's own kind among the four that are not numbers, and the text of the `TypeError` of clauses 5 and 7, which the interpreter builds from the operands' types: the model keeps one kind for a str, None, a list and a dict and carries which claim raised.",
+   "work": "The four kinds as input kinds, with the interpreter's text for each as data."
+  },
+  {
+   "what": "A payload that is not a dict from the standard JSON parser: a mapping of another class, whose membership test and subscript are its own, or a dict holding a value of a class that parser does not return. The kind of payload clause 0 speaks of is the one the call at `jwt.py` line 305 hands the function, as `jwt.py` lines 121-130 (the standard JSON parser on one part of the signed value), 159 and 166-169 (the middle part parsed, and refused unless it is a mapping), and 260 and 305 (`decode` passing it on) show; no clause is written from them or cites them.",
+   "work": "A scope clause and cases for such a payload."
+  },
+  {
+   "what": "A process in which `_helpers.utcnow`, `_helpers.datetime_to_secs` or the module's `exceptions` was replaced after import: the function reads each by name at every call.",
+   "work": "A scope clause and cases."
+  },
+  {
+   "what": "When the function is called. `decode` calls it at `jwt.py` line 305 only when its `verify` argument counts as true and after its signature test passed. The oauth2 package holds two wrappers named `verify_token`: the synchronous one in `google/oauth2/id_token.py` (sha256 `6bebf75ce4c21199aae8d46085cfef20bdac008ba107bf1bcdadc25294e04e3e`, 422 lines: definition at line 107, the fetch of its certificates at line 135, two branches at lines 137-173) and the asynchronous one in `google/oauth2/_id_token_async.py` (sha256 `8cae2c594176d938d46317f28528add6af1e41e52fae9328b03be957dd8dbe6e`, 304 lines: definition at line 97, the fetch at line 121, the call of `decode` at lines 123-128). Each fetches its certificates before any call of `decode`, so a call whose fetch raises never reaches the function; where the fetch returns, the synchronous one reaches `decode` on one of its two branches only, handing the time claims on the other to another distribution (the `jwt` module of PyJWT) with no skew, and the asynchronous one has no such branch and calls `decode` next; this statement says nothing of any of them. No clause is written from these lines or cites them.",
+   "work": "A model of `decode` and of each wrapper at this release."
+  },
+  {
+   "what": "`decode`'s signature test and its audience test, and every claim other than the two: the function reads no other member.",
+   "work": "A model of `decode` at this release."
+  },
+  {
+   "what": "The interpreter's own rules, which clauses 0 and 2 to 8 state or lean on and no cited line carries: that `in` and the subscript find a str key of a dict, that `-` and `+` read an int and a bool as clause 4 says, exactly at every size, and raise `TypeError` for a str, None, a list and a dict beside an int, that `<` between two ints is the integers' strict order, that `format` writes a str as itself, an int in decimal and a bool as True or False, that the text of an exception built from one argument is that argument's text, and the limit on an int's decimal text; the cited lines carry the operators and the calls, their meaning is the interpreter's at the release the run names, and the library's own metadata allows Python 3.10 and later (`setup.py` line 114).",
+   "work": "A cited reading of that interpreter's source for these types, or a model of them; for another interpreter release, the run repeated on it."
+  },
+  {
+   "what": "That a reading a run sets is the reading the library takes: a run can fix the instant only by putting a stand-in in the place of the name `datetime` that `utcnow` reads, so in every case but those it runs on the real clock the reading is set and not observed, and the reading it records is the one the two helpers give under that stand-in in calls of its own, which is the library's only if the library reads the clock there; a refusal under clause 6 or clause 8 shows the reading the library took in its message, and no other outcome shows it.",
+   "work": "Recording from the interpreter's own call events."
+  },
+  {
+   "what": "An issued-at int claim below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it takes in every count of seconds a signed 64-bit integer holds and keeps the claim the message of clause 6 writes far inside the interpreter's limit for writing an int as text.",
+   "work": "A run and a kernel replay with larger integers."
+  },
+  {
+   "what": "An expiry int claim below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it takes in every count of seconds a signed 64-bit integer holds and, with the skew's bound, keeps the sum the message of clause 8 writes far inside the interpreter's limit for writing an int as text.",
+   "work": "A run and a kernel replay with larger integers."
+  },
+  {
+   "what": "A clock skew below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it is the bound the two claims have, so a skew of minus any claim inside the domain is inside it too, and with the expiry claim's bound it keeps the sum the message of clause 8 writes far inside the interpreter's limit for writing an int as text.",
+   "work": "A run and a kernel replay with larger integers."
+  },
+  {
+   "what": "A reading below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; `readingInRange` holds it over the recorded reading, and no conjunct of `inDomain` does, since the reading is an observation and no input; it takes in every count of seconds a signed 64-bit integer holds and keeps the reading the messages of clauses 6 and 8 write far inside the interpreter's limit for writing an int as text; a reading on the bound cannot be had from the two helpers as imported, which make it from a `datetime.datetime`, whose years run from 1 to 9999 (the standard library's `datetime.MINYEAR` and `datetime.MAXYEAR`).",
+   "work": "A model of the two helpers and the standard-library calls below them, which gives the range of the reading; or a run in which the reading is given some other way, and a kernel replay with larger readings."
+  },
+  {
+   "what": "A reading, an issued-at int claim, or a sum of the expiry claim and the skew, of more decimal digits than the interpreter's limit for writing an int as text (4300 digits by default): where clause 6 or clause 8 would refuse with a message that writes such an int (the reading in both messages, the issued-at claim in clause 6's, the sum in clause 8's), building the message raises `ValueError` and the library's own exception is never raised, and the model has no outcome for it; the standard JSON parser under the same limit returns no int of more digits, so for a payload it parsed only the sum or the reading can pass the limit, and no input inside `inDomain` and no reading inside `readingInRange` comes near it.",
+   "work": "An outcome for the message's construction with the limit as a parameter, and cases beyond the limit."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "requirements.txt": [
+  "flask==3.1.2",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "import functools",
+  "from flask import Flask, abort, request, session",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "",
+  "def require_2fa_pending(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(*args, **kwargs):",
+  "        if not session.get(\"otp_ok\"):",
+  "            abort(403)",
+  "        return view(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "@app.route(\"/verify-2fa\", methods=[\"POST\"])",
+  "@require_2fa_pending",
+  "def verify_2fa():",
+  "    session[\"user_id\"] = request.form.get(\"uid\", \"u1\")",
+  "    return {\"ok\": True}",
+  ""
+ ]
+}

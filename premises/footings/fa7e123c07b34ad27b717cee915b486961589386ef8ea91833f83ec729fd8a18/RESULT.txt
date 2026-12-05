@@ -1,0 +1,191 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing get-absent-empty-dict ==
+RETURNED None
+RETURNED True
+RETURNED 0
+RETURNED []
+== end of listing ==
+== expected get-absent-empty-dict ==
+stood | RETURNED None
+stood | RETURNED True
+stood | RETURNED 0
+stood | RETURNED []
+== end of expected ==
+== listing get-absent-dict-not-empty ==
+RETURNED None
+RETURNED True
+RETURNED None
+RETURNED 2
+RETURNED ['a', 'b']
+RETURNED [('a', 1), ('b', 2)]
+== end of listing ==
+== expected get-absent-dict-not-empty ==
+stood | RETURNED None
+stood | RETURNED True
+stood | RETURNED None
+stood | RETURNED 2
+stood | RETURNED ['a', 'b']
+stood | RETURNED [('a', 1), ('b', 2)]
+== end of expected ==
+== listing get-held-key-contrast ==
+RETURNED 1
+RETURNED 2
+RETURNED 2
+RETURNED [('a', 1), ('ab', 2)]
+== end of listing ==
+== expected get-held-key-contrast ==
+stood | RETURNED 1
+stood | RETURNED 2
+stood | RETURNED 2
+stood | RETURNED [('a', 1), ('ab', 2)]
+== end of expected ==
+== listing item-get-empty-dict ==
+RAISED KeyError
+RAISED KeyError
+RAISED KeyError
+== end of listing ==
+== expected item-get-empty-dict ==
+stood | RAISED KeyError
+stood | RAISED KeyError
+stood | RAISED KeyError
+== end of expected ==
+== listing item-get-dict-emptied ==
+RETURNED 1
+RETURNED 0
+RAISED KeyError
+== end of listing ==
+== expected item-get-dict-emptied ==
+stood | RETURNED 1
+stood | RETURNED 0
+stood | RAISED KeyError
+== end of expected ==
+== listing item-get-dict-not-empty-lacks-key ==
+RAISED KeyError
+RETURNED 2
+RETURNED ['a', 'b']
+== end of listing ==
+== expected item-get-dict-not-empty-lacks-key ==
+stood | RAISED KeyError
+stood | RETURNED 2
+stood | RETURNED ['a', 'b']
+== end of expected ==
+== listing item-get-held-key-contrast ==
+RETURNED 2
+== end of listing ==
+== expected item-get-held-key-contrast ==
+stood | RETURNED 2
+== end of expected ==
+== listing try-keyerror-handler-runs-else-does-not ==
+CALL before()
+CALL handler()
+CALL past-try()
+RETURNED 'end'
+== end of listing ==
+== expected try-keyerror-handler-runs-else-does-not ==
+stood | CALL before()
+stood | CALL handler()
+stood | CALL past-try()
+stood | RETURNED 'end'
+== end of expected ==
+== listing try-nothing-raised-else-runs-contrast ==
+CALL before()
+CALL after(1)
+CALL else()
+CALL past-try()
+RETURNED 'end'
+== end of listing ==
+== expected try-nothing-raised-else-runs-contrast ==
+stood | CALL before()
+stood | CALL after(1)
+stood | CALL else()
+stood | CALL past-try()
+stood | RETURNED 'end'
+== end of expected ==
+== listing try-except-names-another-class-contrast ==
+CALL before()
+RAISED KeyError
+== end of listing ==
+== expected try-except-names-another-class-contrast ==
+stood | CALL before()
+stood | RAISED KeyError
+== end of expected ==
+== listing try-raise-statement-handler-with-as-name ==
+CALL before()
+CALL handler('x')
+CALL past-try()
+RETURNED 'end'
+== end of listing ==
+== expected try-raise-statement-handler-with-as-name ==
+stood | CALL before()
+stood | CALL handler('x')
+stood | CALL past-try()
+stood | RETURNED 'end'
+== end of expected ==
+== listing try-get-absent-raises-nothing ==
+CALL after(None)
+CALL else()
+RETURNED 'end'
+CALL after(None)
+CALL else()
+RETURNED 'end'
+== end of listing ==
+== expected try-get-absent-raises-nothing ==
+stood | CALL after(None)
+stood | CALL else()
+stood | RETURNED 'end'
+stood | CALL after(None)
+stood | CALL else()
+stood | RETURNED 'end'
+== end of expected ==
+== listing keyerror-two-calls-down-reaches-the-try ==
+CALL middle('a')
+CALL inner('a')
+CALL handler()
+RETURNED 'end'
+== end of listing ==
+== expected keyerror-two-calls-down-reaches-the-try ==
+stood | CALL middle('a')
+stood | CALL inner('a')
+stood | CALL handler()
+stood | RETURNED 'end'
+== end of expected ==
+== listing two-calls-down-key-held-contrast ==
+CALL middle('a')
+CALL inner('a')
+CALL inner-after(7)
+CALL middle-after(7)
+CALL after(7)
+CALL else()
+RETURNED 'end'
+== end of listing ==
+== expected two-calls-down-key-held-contrast ==
+stood | CALL middle('a')
+stood | CALL inner('a')
+stood | CALL inner-after(7)
+stood | CALL middle-after(7)
+stood | CALL after(7)
+stood | CALL else()
+stood | RETURNED 'end'
+== end of expected ==
+== listing two-calls-down-the-same-exception-object ==
+CALL middle()
+CALL inner()
+RETURNED True
+== end of listing ==
+== expected two-calls-down-the-same-exception-object ==
+stood | CALL middle()
+stood | CALL inner()
+stood | RETURNED True
+== end of expected ==
+== listing two-calls-down-another-class-leaves-the-try ==
+CALL middle('no')
+CALL inner('no')
+RAISED Other('no')
+== end of listing ==
+== expected two-calls-down-another-class-leaves-the-try ==
+stood | CALL middle('no')
+stood | CALL inner('no')
+stood | RAISED Other('no')
+== end of expected ==
+cases 16 expected 62 as_expected 62 lines_more 0

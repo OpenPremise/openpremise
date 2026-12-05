@@ -1,0 +1,565 @@
+{
+ "makers": {
+  "schema": "assure-core.vocab.kind-file/v1",
+  "name": "pd_tls_min12_inputs",
+  "prefix": "pd",
+  "lean": "PdTlsMin12Inputs",
+  "max_id_length": 96,
+  "kinds": [
+   {
+    "id": "pd.server_release",
+    "lean": "pdServerRelease",
+    "writer": "fact_maker",
+    "listing": "document",
+    "operands": [
+     {
+      "name": "doc",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "server"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "major",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "outside",
+       "not_a_major",
+       "not_integer",
+       "absent",
+       "unread"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "side_major",
+      "type": "integer",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "release_int",
+      "type": "integer",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "snap_release_int",
+      "type": "integer",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "release_held",
+      "type": "boolean",
+      "nullable": false,
+      "sort": "value"
+     },
+     {
+      "name": "side_major_held",
+      "type": "boolean",
+      "nullable": false,
+      "sort": "value"
+     },
+     {
+      "name": "snap_release_held",
+      "type": "boolean",
+      "nullable": false,
+      "sort": "value"
+     },
+     {
+      "name": "release_state",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "held",
+       "unreadable",
+       "absent"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "side_major_state",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "held",
+       "unreadable",
+       "absent"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "snap_release_state",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "held",
+       "unreadable",
+       "absent",
+       "snapshot_not_read"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "release_pair",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "same",
+       "differ",
+       "one_held",
+       "none_held",
+       "snapshot_not_read"
+      ],
+      "sort": "value"
+     }
+    ]
+   },
+   {
+    "id": "pd.tls_server",
+    "lean": "pdTlsServer",
+    "writer": "fact_maker",
+    "listing": "document",
+    "operands": [
+     {
+      "name": "section",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "server"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "ssl",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "on",
+       "off",
+       "unset",
+       "other"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "ca_file",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "named",
+       "empty",
+       "none_word",
+       "unset"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "min_protocol",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "TLSv1",
+       "TLSv1.1",
+       "TLSv1.2",
+       "TLSv1.3",
+       "unset",
+       "other"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "settings_read",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "complete",
+       "unread",
+       "not_handed"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "records_read",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "complete",
+       "unread"
+      ],
+      "sort": "value",
+      "work": {
+       "unread": "input"
+      }
+     },
+     {
+      "name": "ssl_in_effect",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "agree",
+       "differ",
+       "not_sent"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "ca_in_effect",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "agree",
+       "differ",
+       "not_sent"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "minp_in_effect",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "agree",
+       "differ",
+       "not_sent"
+      ],
+      "sort": "value"
+     }
+    ],
+    "lookups": [
+     {
+      "name": "tls_major",
+      "way": "copy",
+      "in": "pd.tls_decl",
+      "key": [
+       {
+        "literal": "declaration",
+        "in": "section"
+       }
+      ],
+      "take": "major"
+     },
+     {
+      "name": "tls_mform",
+      "way": "copy",
+      "in": "pd.tls_decl",
+      "key": [
+       {
+        "literal": "declaration",
+        "in": "section"
+       }
+      ],
+      "take": "major_form"
+     },
+     {
+      "name": "tls_floor",
+      "way": "copy",
+      "in": "pd.tls_decl",
+      "key": [
+       {
+        "literal": "declaration",
+        "in": "section"
+       }
+      ],
+      "take": "floor"
+     },
+     {
+      "name": "tls_sens",
+      "way": "copy",
+      "in": "pd.tls_decl",
+      "key": [
+       {
+        "literal": "declaration",
+        "in": "section"
+       }
+      ],
+      "take": "sens_declared"
+     },
+     {
+      "name": "tls_certr",
+      "way": "copy",
+      "in": "pd.tls_decl",
+      "key": [
+       {
+        "literal": "declaration",
+        "in": "section"
+       }
+      ],
+      "take": "cert_declared"
+     },
+     {
+      "name": "tls_s_ssl",
+      "way": "member",
+      "in": "pd.tls_setting",
+      "key": [
+       {
+        "literal": "ssl",
+        "in": "name"
+       }
+      ],
+      "some": "present",
+      "none": "absent",
+      "whole": {
+       "operand": "settings_read",
+       "at": "complete"
+      }
+     },
+     {
+      "name": "tls_s_cert",
+      "way": "member",
+      "in": "pd.tls_setting",
+      "key": [
+       {
+        "literal": "ssl_cert_file",
+        "in": "name"
+       }
+      ],
+      "some": "present",
+      "none": "absent",
+      "whole": {
+       "operand": "settings_read",
+       "at": "complete"
+      }
+     },
+     {
+      "name": "tls_s_key",
+      "way": "member",
+      "in": "pd.tls_setting",
+      "key": [
+       {
+        "literal": "ssl_key_file",
+        "in": "name"
+       }
+      ],
+      "some": "present",
+      "none": "absent",
+      "whole": {
+       "operand": "settings_read",
+       "at": "complete"
+      }
+     },
+     {
+      "name": "tls_s_ca",
+      "way": "member",
+      "in": "pd.tls_setting",
+      "key": [
+       {
+        "literal": "ssl_ca_file",
+        "in": "name"
+       }
+      ],
+      "some": "present",
+      "none": "absent",
+      "whole": {
+       "operand": "settings_read",
+       "at": "complete"
+      }
+     },
+     {
+      "name": "tls_s_minp",
+      "way": "member",
+      "in": "pd.tls_setting",
+      "key": [
+       {
+        "literal": "ssl_min_protocol_version",
+        "in": "name"
+       }
+      ],
+      "some": "present",
+      "none": "absent",
+      "whole": {
+       "operand": "settings_read",
+       "at": "complete"
+      }
+     },
+     {
+      "name": "tls_f_other",
+      "way": "member",
+      "in": "pd.tls_setting",
+      "key": [
+       {
+        "literal": "other",
+        "in": "sourcefile"
+       }
+      ],
+      "some": "unavailable",
+      "none": "clear",
+      "whole": {
+       "operand": "settings_read",
+       "at": "complete"
+      }
+     },
+     {
+      "name": "tls_f_conf_none",
+      "way": "member",
+      "in": "pd.tls_setting",
+      "key": [
+       {
+        "literal": "none",
+        "in": "sourcefile"
+       },
+       {
+        "literal": "configuration_file",
+        "in": "source"
+       }
+      ],
+      "some": "unavailable",
+      "none": "clear",
+      "whole": {
+       "operand": "settings_read",
+       "at": "complete"
+      }
+     },
+     {
+      "name": "tls_snap",
+      "way": "copy",
+      "in": "pd.server_release",
+      "key": [
+       {
+        "literal": "server",
+        "in": "doc"
+       }
+      ],
+      "take": "snap_release_state"
+     },
+     {
+      "name": "tls_roles",
+      "way": "copy",
+      "in": "pd.b67p_m7_decl",
+      "key": [
+       {
+        "literal": "declaration",
+        "in": "b67p_at"
+       }
+      ],
+      "take": "b67p_roles_read"
+     }
+    ]
+   }
+  ]
+ },
+ "answers": {
+  "schema": "assure-core.vocab.kind-file/v1",
+  "name": "pd_tls_min12_answers",
+  "prefix": "pda",
+  "lean": "PdTlsMin12Answers",
+  "max_id_length": 187,
+  "kinds": [
+   {
+    "id": "pda.tls_min12_part",
+    "lean": "pdaTlsMin12Part",
+    "writer": "evaluator",
+    "operands": [
+     {
+      "name": "for",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "PG-TLS-MINIMUM-VERSION"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "part",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "protocol",
+       "release"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "word",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "holds",
+       "fails",
+       "missing_method",
+       "our_limit",
+       "missing_premise",
+       "vacuous",
+       "not_observed",
+       "no_case",
+       "representation",
+       "not_evaluated"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "missing",
+      "type": "string",
+      "nullable": true,
+      "sort": "note"
+     }
+    ]
+   },
+   {
+    "id": "pda.tls_min12_answer",
+    "lean": "pdaTlsMin12Answer",
+    "writer": "evaluator",
+    "operands": [
+     {
+      "name": "obligation",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "PG-TLS-MINIMUM-VERSION"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "word",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "holds",
+       "fails",
+       "missing_method",
+       "our_limit",
+       "missing_premise",
+       "vacuous",
+       "not_observed",
+       "no_case",
+       "representation",
+       "not_evaluated"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "missing",
+      "type": "string",
+      "nullable": true,
+      "sort": "note"
+     }
+    ]
+   }
+  ]
+ },
+ "built_makers": [
+  {
+   "kind": "pd.server_release",
+   "state": "built",
+   "maker": {
+    "module": "pd/server_release.rs"
+   }
+  },
+  {
+   "kind": "pd.tls_server",
+   "state": "built",
+   "maker": {
+    "module": "pd/tls/tls_server.rs"
+   }
+  }
+ ]
+}

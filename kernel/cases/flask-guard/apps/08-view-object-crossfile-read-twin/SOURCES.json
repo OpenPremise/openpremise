@@ -1,0 +1,44 @@
+{
+ "SHA256SUMS": [
+  "202487013b97059f3ea551dcbce4041d9402692f6e33423ef881822ed0536258  app.py",
+  "3c21164791174ce8773858db4c8c7ff1c0cd57a70ebccd68fecdad18ad16afc7  declaration.json",
+  "c8c56dab28707f15e44f3d49050fb7c8e32228950fb64dd9b5d56a6fad9030b8  helper.py",
+  "88891c896605c67781ce081bd688a680cc44c1352056ab6840dd89424310585f  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Flask, abort, session",
+  "import functools",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "",
+  "",
+  "def members_only(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(*args, **kwargs):",
+  "        if session.get(\"member\") is None:",
+  "            abort(401)",
+  "        return view(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "",
+  "@app.route(\"/account\")",
+  "@members_only",
+  "def account():",
+  "    return \"account\"",
+  "",
+  "",
+  "import helper",
+  ""
+ ],
+ "helper.py": [
+  "captured = None",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

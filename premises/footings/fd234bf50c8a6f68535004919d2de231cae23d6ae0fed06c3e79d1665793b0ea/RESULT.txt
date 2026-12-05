@@ -1,0 +1,177 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing top-level-body-not-run ==
+CALL before def()
+CALL after def()
+CALL CASE()
+== end of listing ==
+== expected top-level-body-not-run ==
+stood | CALL before def()
+stood | CALL after def()
+stood | CALL CASE()
+== end of expected ==
+== listing top-level-then-called ==
+CALL before def()
+CALL after def()
+CALL CASE()
+CALL body of f()
+RETURNED None
+== end of listing ==
+== expected top-level-then-called ==
+stood | CALL before def()
+stood | CALL after def()
+stood | CALL CASE()
+stood | CALL body of f()
+stood | RETURNED None
+== end of expected ==
+== listing top-level-name-bound-to-function ==
+RETURNED True
+RETURNED 'function'
+RETURNED True
+RETURNED True
+== end of listing ==
+== expected top-level-name-bound-to-function ==
+stood | RETURNED True
+stood | RETURNED 'function'
+stood | RETURNED True
+stood | RETURNED True
+== end of expected ==
+== listing top-level-unbound-before-bound-after ==
+RAISED NameError
+RETURNED True
+CALL CASE()
+== end of listing ==
+== expected top-level-unbound-before-bound-after ==
+stood | RAISED NameError
+stood | RETURNED True
+stood | CALL CASE()
+== end of expected ==
+== listing top-level-rebinds-a-bound-name ==
+RETURNED False
+RETURNED True
+RETURNED False
+CALL CASE()
+== end of listing ==
+== expected top-level-rebinds-a-bound-name ==
+stood | RETURNED False
+stood | RETURNED True
+stood | RETURNED False
+stood | CALL CASE()
+== end of expected ==
+== listing top-level-two-defs-of-one-name ==
+RETURNED False
+CALL second body()
+RETURNED None
+CALL first body()
+RETURNED None
+== end of listing ==
+== expected top-level-two-defs-of-one-name ==
+stood | RETURNED False
+stood | CALL second body()
+stood | RETURNED None
+stood | CALL first body()
+stood | RETURNED None
+== end of expected ==
+== listing top-level-body-would-raise ==
+CALL before def()
+CALL after def()
+CALL CASE()
+RAISED Boom('body ran')
+== end of listing ==
+== expected top-level-body-would-raise ==
+stood | CALL before def()
+stood | CALL after def()
+stood | CALL CASE()
+stood | RAISED Boom('body ran')
+== end of expected ==
+== listing top-level-body-of-several-statements ==
+CALL before def()
+CALL after def()
+CALL CASE()
+CALL tell('first statement')
+READ thing.size
+RETURNED 3
+== end of listing ==
+== expected top-level-body-of-several-statements ==
+stood | CALL before def()
+stood | CALL after def()
+stood | CALL CASE()
+stood | CALL tell('first statement')
+stood | READ thing.size
+stood | RETURNED 3
+== end of expected ==
+== listing in-function-body-not-run ==
+CALL before def()
+CALL after def()
+RETURNED True
+== end of listing ==
+== expected in-function-body-not-run ==
+stood | CALL before def()
+stood | CALL after def()
+stood | RETURNED True
+== end of expected ==
+== listing in-function-then-called ==
+CALL before def()
+CALL after def()
+CALL body of inner()
+RETURNED 7
+== end of listing ==
+== expected in-function-then-called ==
+stood | CALL before def()
+stood | CALL after def()
+stood | CALL body of inner()
+stood | RETURNED 7
+== end of expected ==
+== listing in-function-bound-in-local-names ==
+RETURNED (False, True, False, 'function')
+== end of listing ==
+== expected in-function-bound-in-local-names ==
+stood | RETURNED (False, True, False, 'function')
+== end of expected ==
+== listing in-function-unbound-before-bound-after ==
+RAISED UnboundLocalError
+RETURNED True
+== end of listing ==
+== expected in-function-unbound-before-bound-after ==
+stood | RAISED UnboundLocalError
+stood | RETURNED True
+== end of expected ==
+== listing in-function-rebinds-a-parameter ==
+RETURNED (5, True, False)
+== end of listing ==
+== expected in-function-rebinds-a-parameter ==
+stood | RETURNED (5, True, False)
+== end of expected ==
+== listing in-function-body-would-raise ==
+CALL before def()
+CALL after def()
+RETURNED True
+CALL before def()
+CALL after def()
+RAISED ValueError
+== end of listing ==
+== expected in-function-body-would-raise ==
+stood | CALL before def()
+stood | CALL after def()
+stood | RETURNED True
+stood | CALL before def()
+stood | CALL after def()
+stood | RAISED ValueError
+== end of expected ==
+== listing def-run-twice-two-objects ==
+RETURNED False
+RETURNED True
+CALL body of inner()
+RETURNED None
+CALL body of inner()
+RETURNED None
+== end of listing ==
+== expected def-run-twice-two-objects ==
+stood | RETURNED False
+stood | RETURNED True
+stood | CALL body of inner()
+stood | RETURNED None
+stood | CALL body of inner()
+stood | RETURNED None
+== end of expected ==
+cases 15 expected 57 as_expected 57 lines_more 0

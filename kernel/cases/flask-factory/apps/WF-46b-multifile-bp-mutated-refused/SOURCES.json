@@ -1,0 +1,53 @@
+{
+ "flaskr/__init__.py": [
+  "from flask import Flask",
+  "from .api import bp",
+  "from .api import routes",
+  "",
+  "",
+  "def create_app():",
+  "    app = Flask(__name__, static_folder=None)",
+  "    app.register_blueprint(bp, url_prefix=\"/api\")",
+  "    return app",
+  ""
+ ],
+ "flaskr/api/__init__.py": [
+  "from flask import Blueprint",
+  "",
+  "bp = Blueprint(\"api\", __name__)",
+  ""
+ ],
+ "flaskr/api/routes.py": [
+  "import functools",
+  "from flask import abort, session",
+  "from . import bp",
+  "",
+  "",
+  "def members_only(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(*args, **kwargs):",
+  "        if session.get(\"member\") is None:",
+  "            abort(401)",
+  "        return view(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "",
+  "@bp.route(\"/items\")",
+  "@members_only",
+  "def list_items():",
+  "    return \"items\"",
+  "",
+  "",
+  "def setup_hook(state):",
+  "    return None",
+  "",
+  "",
+  "bp.record(setup_hook)",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

@@ -1,0 +1,27 @@
+fastapi-0.162.0.tar.gz SHA256 6a22c1e2e6e32e0633ee7e170f00009a29b8228b16feb219ee42f32fd8d88a8f
+
+For FastAPI 0.162.0 with Starlette 1.10.0, under the stock HTTP routing path, a completed direct registration or included router uses its assembled dependency graph before invoking a non-generator endpoint. With no dependency override, no replacement callable, and an uncached first resolution, the resolver processes the selected nodes recursively and invokes the bound dependency. An exception propagating out of dependency resolution prevents the endpoint call on that path. A stock HTTPBearer with auto_error enabled raises on an absent authorization header, a non-bearer scheme or empty credentials. OAuth2PasswordBearer with auto_error enabled rejects an absent header or non-bearer scheme but can return the empty parameter for a bearer scheme. Neither parser tests the authenticity of a nonempty token. This statement assumes registration and selection of this endpoint, unmodified reachable implementation and ordinary request/header interfaces. It does not supply any premise about the behavior of user code.
+
+Starlette starlette-1.10.0.tar.gz SHA256 b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b
+Starlette routing.py Router.app iterates routes and returns after the first full match; Route.handle checks the method before awaiting its app.
+starlette/routing.py:280-289  Route.handle  96b34240b73daf608908f1ecb77c15f33efdebdac2006646ccddef56ea57507c
+starlette/routing.py:251-267  Route.matches  4de50d376de04a00d15c7a6a9b695a2f8d3717220ebcc7cf505e434a3cf55c51
+FastAPI include_router installs an included-router context; effective dependencies contain outer then inner dependencies. Direct registration copies the router dependencies, extends route dependencies, and appends the route. Reversing dependencies before inserting at index zero preserves their written order. get_dependant builds a subnode for a bound Depends or Security. solve_dependencies consults overrides and cache, accumulates sub-errors, and awaits or calls the selected implementation. get_request_handler awaits resolution and reaches run_endpoint_function only on the no-error branch for the kind of endpoint cited. HTTPBearer demands credentials; OAuth2PasswordBearer returns the parsed parameter even if it is empty. Inspecting code in an endpoint or dependency still requires independently establishing its reach, binding and control flow.
+fastapi/applications.py:1483-1686 SHA256 9e887c49be2e0a4fdd8c07586e93bce3233560d81449cd19c1193e6bc45b320c
+fastapi/routing.py:511-530 SHA256 559dca74413a78445a65b25ec1d3dfadcc0179012da29ea98ff82b05feb12ca1
+fastapi/routing.py:745-751 SHA256 457d81b2868d3da5ee4f6fdf4e73c335727aa85cee617a3db0295c266d18f99a
+fastapi/routing.py:908-923 SHA256 f10a08a354f0b691b9e90c0c1b62fd1de3ba68541a38fa261e8168e452955e09
+fastapi/routing.py:1334-1405 SHA256 693feb0379896545b45bb0b45e0b347c1894a7af467925a5c10b8d6faa591033
+fastapi/routing.py:1476-1517 SHA256 753de6c41be1395a90bbdc14e452806ae5082394a65fb9be8067970990698004
+fastapi/routing.py:1823-1867 SHA256 353c880cca99ec757615e33cba887b3e8891455144f5049d394cb12883d79f9b
+fastapi/routing.py:3033-3075 SHA256 083f98b66a58b3c3bc0df82031441f9ad649747b8b5ee5e2175dd6e038ff1173
+fastapi/routing.py:3401-3417 SHA256 c70889092996beabc84d05e4c9be4caff17580cf5b391622d70c36d7f895ad19
+fastapi/dependencies/utils.py:144-159 SHA256 7344976fd05b137be52f62ddeb2867734cf1fab362e7b69b55f508f0a2c90887
+fastapi/dependencies/utils.py:332-360 SHA256 2e7a00fccbfd4d1f85321bb983e31686ab5b10d135abf7d771249b0685a211c3
+fastapi/dependencies/utils.py:676-738 SHA256 2ca5923dede4fde381edc5b0b5995a6e6ebf4901d8c828a61171e0830a2720ad
+fastapi/params.py:788-804 SHA256 2839ad883dddb2742ca597862472e8fa85544a701191b6414fe6b8981552e040
+fastapi/param_functions.py:2477-2477 SHA256 0cd45974e1c3a277126fb76643398f27fe067223d7a46df497840ae8806948fb
+fastapi/param_functions.py:2568-2568 SHA256 e214b36fb4942dde6c7333f87566e491613a11c246db04d02d67a8c2da94fe30
+fastapi/security/http.py:305-320 SHA256 20529fa4421f0272b55b1c56c6f4fa2dd288347ab5f66dac8da9c9a83fdf08cd
+fastapi/security/oauth2.py:536-544 SHA256 b9e715266b5aaa1b0a3f095468639393c1bb23028f7593ddf8725567db2df644
+fastapi/security/utils.py:1-7 SHA256 13d608a1ecfe1f6935a012c4771a89122f2c575ba6ba72582a3407bd91b71516

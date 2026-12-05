@@ -1,0 +1,31 @@
+CASE OF A RUN, written before the run, for the statement below: the steps of the page of steps that are this statement's.
+THE STATEMENT: At PostgreSQL 14.24, 15.19 and 16.15, on the vendor's own build, with its catalog as installed and changed since only by the server's own statements: a login role with no attribute, no membership and no grant of its own, that owns neither the schema public nor the database, creates a table in the schema public by a statement that names the schema and names no other object of it, while the schema's stored access list holds exactly one item with an empty grantee, which holds C and not U, and no item of that role.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19 and 16.15 (written in the footing record as 140024, 150019 and 160015), a fresh cluster for each release.
+How it is called: each statement is sent by the server's own client, in the database the cluster starts with, as the role the step names, in a session of that role's own. `owner` is the cluster's first account; `u9` is a role the steps make, a login with no attribute, no membership and no grant of its own; `PUBLIC` is a role the steps make whose own name is PUBLIC. The steps are part of one page of 105 steps run in the page's order; the steps of the page that stand between these change the schema's list and put it back, and each state these steps rest on is read back by a step shown here.
+What is kept: each statement's output as the server prints it, unaligned; a refusal's own code and words.
+A line `step PART as ROLE: TEXT` is what is sent, as the page's data had it before the run. A line `expect PART as ROLE: TEXT` is the one answer expected for that step at each release, written before the run. A line `record PART` is a step recorded with no expectation; it is not counted.
+What the steps are meant to show: the role tried holds no attribute and no membership and owns neither the schema nor the database (A1 to A5); USAGE is taken from every role and CREATE given to every role (D1), the list's item for every role then holding C and not U (D2) and no item being the role's own (D3); the role creates a table (D4); the list is put back and read (D5, D6).
+
+run 1: the page of steps on the schema create rights, its fourth form
+step A1 as owner: CREATE ROLE u9 LOGIN;
+record A1
+step A2 as owner: SELECT rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls, (SELECT count(*) FROM pg_auth_members m WHERE m.member = r.oid) FROM pg_roles r WHERE r.rolname = 'u9';
+expect A2 as owner: f|f|f|f|f|0
+step A3 as owner: SELECT pg_get_userbyid(n.nspowner) = 'u9' FROM pg_namespace n WHERE n.nspname = 'public';
+expect A3 as owner: f
+step A4 as owner: SELECT pg_get_userbyid(d.datdba) = 'u9' FROM pg_database d WHERE d.datname = current_database();
+expect A4 as owner: f
+step A5 as owner: SELECT pg_has_role('u9', n.nspowner, 'MEMBER') FROM pg_namespace n WHERE n.nspname = 'public';
+expect A5 as owner: f
+step D1 as owner: REVOKE USAGE ON SCHEMA public FROM PUBLIC; GRANT CREATE ON SCHEMA public TO PUBLIC;
+record D1
+step D2 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect D2 as owner: exactly one item beginning `=`, holding C and not U
+step D3 as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'u9');
+expect D3 as owner: 0
+step D4 as u9: CREATE TABLE public.d_t4 (a int);
+expect D4 as u9: CREATE TABLE
+step D5 as owner: REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO PUBLIC;
+record D5
+step D6 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect D6 as owner: exactly one item beginning `=`, holding U and not C

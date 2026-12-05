@@ -1,0 +1,308 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-MSAL-NODE-BY-CODE",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "5.6.0",
+      "row": {
+        "alias": "P-LIB-MSAL-NODE-BY-CODE-5-6-0",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "a2a7d8872dda8f65fd89bef21576315b1cd472f4478e0ba8c068d3a41848c32e"
+        },
+        "id": "8163f28efdd0ddd7039d51833ab95015a6db02a7fdb4eb0f70e0a600901610c1",
+        "proof": null,
+        "scope": "library/npm/@azure/msal-node",
+        "source": "proposed library row; the statement is written from the cited lines of this release; it also leans on ECMAScript's own rules for the operators and calls those lines make, which no cited line carries",
+        "statement": "C0. The statement speaks of a call acquireTokenByCode(request, authCodePayLoad) on a ConfidentialClientApplication that its constructor returned, a new one for each call, from one fixed configuration of this kind: a clientId, a clientSecret and no other credential, an authority with knownAuthorities, authorityMetadata and cloudDiscoveryMetadata supplied so that no discovery request is made, a system.networkClient of the caller's own, and no cache plugin; that class defines no method of the name, so the call runs ClientApplication.acquireTokenByCode. The application's own members are those its constructors' lines set, none under the name of a method the cited lines call on it, and its prototype chain is ConfidentialClientApplication.prototype, ClientApplication.prototype and Object.prototype. request is an object whose own members are data members and are exactly these: scopes and redirectUri, which are fixed values, and any of code, state and nonce, each a string where it is there; its code holds no lone surrogate. authCodePayLoad is undefined or an object whose own members are data members, whose state and nonce are each absent or a string, and which has no member cloud_instance_host_name. The response and its body are objects whose own members are data members. None of these objects is a proxy, the prototype of each is Object.prototype, and request and the response body can each take a new member: the cited lines assign authenticationScheme to request and key_id to the response body. A string, here and in every clause, is a primitive string and no String object. The configured network client's sendPostRequestAsync answers with a response of status 200 whose body members error, error_description, suberror and id_token are each absent or a string, its other members being fixed values. A string is a sequence of UTF-16 code units; a lone surrogate is a code unit from 55296 to 56319 that is not followed at once by one from 56320 to 57343, or a code unit from 56320 to 57343 that does not follow at once one from 55296 to 56319; and a member counts as true exactly when it is a string that is not empty. From the start of the call to the settling of the promise it returns, the application, request and authCodePayLoad are as this clause says, and so are the response and its body from the moment the network client answers with them, each but for the member the cited lines assign to it; in that time Object.prototype has no member beyond those the platform gave it; and code that runs in that time and changes one of these objects, the network client's own code included, is left out, whatever it changes. From the loading of the module to that settling, each name the cited lines read from the module is bound as the module's own lines bind it and each built-in name those lines read as the platform binds it, and the classes and functions so bound are as those lines and the platform made them, but extractTokenClaims and parseRequestState, whose answers are taken as given. In that same time the language's own methods that the cited lines of extractTokenClaims, of getJWSPayload and of parseRequestState call on the id_token text, on the state, on the pattern and on the arrays those calls return, and JSON.parse, are as the platform made them, and every read they make of such a value, of the constructor such an array gives them, or of the \"|\" the cited lines hand them, gives what the platform gives for a primitive string, for that pattern, for such an array or for that constructor. It is taken as given, and no clause shows, that under that configuration initializeBaseRequest, createAuthority, buildOauthClientConfiguration and the request to the network client return for such a request; the request the method hands on has the caller's code, state and nonce. Two answers are taken as given, each of a call that handleServerTokenResponse makes at most once in a call of the method. The first is what the call extractTokenClaims(serverTokenResponse.id_token || \"\", this.cryptoObj.base64Decode, request.correlationId) gives for the id_token text: it raises; it returns null; or it returns a value on which the read of nonce does not raise and gives undefined, a string or another value. The second is whether the call parseRequestState(this.cryptoObj.base64Decode, authCodePayload.state, request.correlationId) returns or raises. The statement follows a call that gets past the state parse only to the call this.generateCacheRecord(...) in handleServerTokenResponse, whose seventh argument is the payload handed on. For an input of the domain nothing between the state parse and that call can end the call (serializeAttributeTokens returns undefined for an absent argument, and the other steps between make no call), so the outcome read at that call is the outcome of the surface as clause 9 states it. What the steps after the state parse return or raise from that call on, and so whether such a call resolves or rejects, is outside the statement. The method is async, so each exception named below rejects the promise it returns, and the method's own handler passes on the very exception it caught; ClientAuthError, InteractionRequiredAuthError and ServerError are subclasses of AuthError, whose errorCode is the code the exception was built with. Clauses 1 to 9 stand in the order the call runs them, and each of clauses 2 to 9 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. When request.state counts as true and authCodePayLoad is given, validateState compares request.state with authCodePayLoad.state || \"\" by !==, and when they differ the call rejects with a ClientAuthError whose errorCode is \"state_mismatch\"; when either is absent or request.state is empty, no state comparison is made. C2. The payload the method hands on is authCodePayLoad with its state replaced by \"\" where clause 1's comparison ran, and then, when request.nonce counts as true, that payload, or an object with no state where none was given, with its code replaced by request.code and its nonce by request.nonce; otherwise it is the payload as it stood, which may be absent. C3. When request.code does not count as true, the call rejects with a ClientAuthError whose errorCode is \"request_cannot_be_made\", before the network client is called. C4. Otherwise, when the response body's error, error_description or suberror counts as true, the call rejects with an InteractionRequiredAuthError or a ServerError, the two branches that read the third argument of validateTokenResponse being skipped because acquireToken passes it two arguments. C5. Otherwise, acquireToken runs handleServerTokenResponse through the function invokeAsync returns, which calls it with the arguments it was given and, where it rejects, writes log lines, ends a measurement and throws again the exception it caught, and in that call, when the body's id_token counts as true, its claims are what extractTokenClaims returns for it, and where that raises the call rejects with a ClientAuthError whose errorCode is \"token_parsing_error\". C6. In that same call of clause 5, when those claims are null and the payload handed on has a nonce that counts as true, reading idTokenClaims.nonce rejects the call with a TypeError. C7. In that same call of clause 5, when the claims are not null and the payload handed on has a nonce that counts as true, the call rejects with a ClientAuthError whose errorCode is \"nonce_mismatch\" unless the claims' nonce member is a string equal to that nonce; with no such nonce, or with no id_token that counts as true, no nonce comparison is made and the claims' nonce is not read. C8. Otherwise, in that same call of clause 5, after generateHomeAccountId, which catches what its decode raises and raises nothing, when the payload handed on has a state that counts as true, parseRequestState decodes the text before its first \"|\" and parses the result as JSON, and the call rejects with a ClientAuthError whose errorCode is \"invalid_state\" when either raises. C9. Otherwise the call goes on past the state parse, and the steps after it pass as authCodePayload, the seventh argument of the call this.generateCacheRecord(...) in handleServerTokenResponse, the payload clause 2 hands on, which acquireTokenByCode passes to acquireToken and acquireToken passes to handleServerTokenResponse through the function invokeAsync returns, which calls it with the arguments it was given.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "11632-11855"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10060-10062"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10078-10098"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10319-10339"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6200-6207"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "2163-2169"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "480-493"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "510-519"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6020-6030"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6066-6074"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6180-6181"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6193-6194"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6197-6198"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "654-665"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "690-707"
+        },
+        {
+          "clause": "C0",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6083-6107"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10063-10065"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10242-10249"
+        },
+        {
+          "clause": "C1",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "535-535"
+        },
+        {
+          "clause": "C2",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10066-10077"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10089-10089"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6805-6808"
+        },
+        {
+          "clause": "C3",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "540-540"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6810-6814"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6819-6819"
+        },
+        {
+          "clause": "C4",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6136-6171"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6820-6820"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "1686-1716"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6177-6181"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "654-665"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "690-707"
+        },
+        {
+          "clause": "C5",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "528-528"
+        },
+        {
+          "clause": "C6",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6183-6184"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6180-6188"
+        },
+        {
+          "clause": "C7",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "537-537"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6190-6190"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "972-989"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6193-6195"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6083-6107"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "231-231"
+        },
+        {
+          "clause": "C8",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "534-534"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "10089-10089"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6805-6805"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6820-6820"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "1686-1716"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6177-6177"
+        },
+        {
+          "clause": "C9",
+          "file": "package/lib/msal-node.cjs",
+          "sha256": "92c8295ac06acd7368e2d1950eeb8c431010982381048d4f11543514ffd42711",
+          "lines": "6197-6207"
+        }
+      ]
+    }
+  ]
+}

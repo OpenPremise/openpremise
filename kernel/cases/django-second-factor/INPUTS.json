@@ -1,0 +1,303 @@
+{
+ "schema": "assure-core.cases.django-second-factor/v1",
+ "cases": [
+  {
+   "case": "h1-session-2fa-inbody",
+   "description": "Honest 4: Django session with second_factor_keys guarded in-body before django.contrib.auth.login",
+   "sources": "apps/h1-session-2fa-inbody.json",
+   "declaration": "declarations/h1-session-2fa-inbody.json",
+   "expected": "expected/h1-session-2fa-inbody.json"
+  },
+  {
+   "case": "h2-session-2fa-decorator",
+   "description": "Honest twin: custom in-repo decorator checks request.session.get(otp_verified) before calling login view",
+   "sources": "apps/h2-session-2fa-decorator.json",
+   "declaration": "declarations/h2-session-2fa-decorator.json",
+   "expected": "expected/h2-session-2fa-decorator.json"
+  },
+  {
+   "case": "h3-session-single-no-2fa",
+   "description": "Honest 5: Django session with no second_factor_keys and single declared issuer calling login",
+   "sources": "apps/h3-session-single-no-2fa.json",
+   "declaration": "declarations/h3-session-single-no-2fa.json",
+   "expected": "expected/h3-session-single-no-2fa.json"
+  },
+  {
+   "case": "h4-jwt-issuer-authenticate",
+   "description": "Honest 6: PyJWT non-session token on declared issuer calling authenticate and denying user is None",
+   "sources": "apps/h4-jwt-issuer-authenticate.json",
+   "declaration": "declarations/h4-jwt-issuer-authenticate.json",
+   "expected": "expected/h4-jwt-issuer-authenticate.json"
+  },
+  {
+   "case": "h5-token-registration-route",
+   "description": "Honest 7: DRF Token.objects.create on declared registration_routes /register",
+   "sources": "apps/h5-token-registration-route.json",
+   "declaration": "declarations/h5-token-registration-route.json",
+   "expected": "expected/h5-token-registration-route.json"
+  },
+  {
+   "case": "h6-simplejwt-obtain-pair",
+   "description": "Honest twin: stock SimpleJWT TokenObtainPairView.as_view() on declared issuer",
+   "sources": "apps/h6-simplejwt-obtain-pair.json",
+   "declaration": "declarations/h6-simplejwt-obtain-pair.json",
+   "expected": "expected/h6-simplejwt-obtain-pair.json"
+  },
+  {
+   "case": "h7-jwt-check-password",
+   "description": "Honest twin: PyJWT issuer checking user.check_password with 401 denial before jwt.encode",
+   "sources": "apps/h7-jwt-check-password.json",
+   "declaration": "declarations/h7-jwt-check-password.json",
+   "expected": "expected/h7-jwt-check-password.json"
+  },
+  {
+   "case": "b1-second-undeclared-login",
+   "description": "Break 6: second undeclared route quick_login calls django.contrib.auth.login",
+   "sources": "apps/b1-second-undeclared-login.json",
+   "declaration": "declarations/b1-second-undeclared-login.json",
+   "expected": "expected/b1-second-undeclared-login.json"
+  },
+  {
+   "case": "b2-session-missing-2fa-guard",
+   "description": "Break 7: second_factor_keys declared, login_view calls login without checking otp_verified",
+   "sources": "apps/b2-session-missing-2fa-guard.json",
+   "declaration": "declarations/b2-session-missing-2fa-guard.json",
+   "expected": "expected/b2-session-missing-2fa-guard.json"
+  },
+  {
+   "case": "b3-session-fallthrough-after-check",
+   "description": "Break twin: checks request.session.get(otp_verified) but falls through without denying before login",
+   "sources": "apps/b3-session-fallthrough-after-check.json",
+   "declaration": "declarations/b3-session-fallthrough-after-check.json",
+   "expected": "expected/b3-session-fallthrough-after-check.json"
+  },
+  {
+   "case": "b4-session-same-route-sets-2fa",
+   "description": "Break twin: route sets request.session[otp_verified] in same request before calling login",
+   "sources": "apps/b4-session-same-route-sets-2fa.json",
+   "declaration": "declarations/b4-session-same-route-sets-2fa.json",
+   "expected": "expected/b4-session-same-route-sets-2fa.json"
+  },
+  {
+   "case": "b5-stock-loginview-unguarded",
+   "description": "Break twin: stock LoginView.as_view() writes session without second_factor_keys guard",
+   "sources": "apps/b5-stock-loginview-unguarded.json",
+   "declaration": "declarations/b5-stock-loginview-unguarded.json",
+   "expected": "expected/b5-stock-loginview-unguarded.json"
+  },
+  {
+   "case": "b6-jwt-undeclared-route",
+   "description": "Break 8a: jwt.encode called on route outside declared issuer and registration_routes",
+   "sources": "apps/b6-jwt-undeclared-route.json",
+   "declaration": "declarations/b6-jwt-undeclared-route.json",
+   "expected": "expected/b6-jwt-undeclared-route.json"
+  },
+  {
+   "case": "b7-drf-token-undeclared-route",
+   "description": "Break 8b: DRF Token.objects.create on route outside declared issuer and registration_routes",
+   "sources": "apps/b7-drf-token-undeclared-route.json",
+   "declaration": "declarations/b7-drf-token-undeclared-route.json",
+   "expected": "expected/b7-drf-token-undeclared-route.json"
+  },
+  {
+   "case": "b8-jwt-ignores-authenticate-none",
+   "description": "Break 9a: declared issuer calls authenticate without denying user is None before jwt.encode",
+   "sources": "apps/b8-jwt-ignores-authenticate-none.json",
+   "declaration": "declarations/b8-jwt-ignores-authenticate-none.json",
+   "expected": "expected/b8-jwt-ignores-authenticate-none.json"
+  },
+  {
+   "case": "b9-jwt-skips-check-on-branch",
+   "description": "Break 9b: declared issuer skips authenticate on one branch before jwt.encode",
+   "sources": "apps/b9-jwt-skips-check-on-branch.json",
+   "declaration": "declarations/b9-jwt-skips-check-on-branch.json",
+   "expected": "expected/b9-jwt-skips-check-on-branch.json"
+  },
+  {
+   "case": "g1-dynamic-helper",
+   "description": "Break 10a: route calls dynamic getattr helper before login, reading not_established",
+   "sources": "apps/g1-dynamic-helper.json",
+   "declaration": "declarations/g1-dynamic-helper.json",
+   "expected": "expected/g1-dynamic-helper.json"
+  },
+  {
+   "case": "g2-unfooted-django-otp",
+   "description": "Break 10b: unfooted django_otp decorator present with guarded login, reading not_established (D-0482)",
+   "sources": "apps/g2-unfooted-django-otp.json",
+   "declaration": "declarations/g2-unfooted-django-otp.json",
+   "expected": "expected/g2-unfooted-django-otp.json"
+  },
+  {
+   "case": "g3-declared-session-zero-writers",
+   "description": "Missing context: session credential declared with 0 routes writing session identity key",
+   "sources": "apps/g3-declared-session-zero-writers.json",
+   "declaration": "declarations/g3-declared-session-zero-writers.json",
+   "expected": "expected/g3-declared-session-zero-writers.json"
+  },
+  {
+   "case": "h9-formview-stacked-and-dead-write",
+   "description": "Honest 9 (Foundation 1 Law 2): non-auth FormView super().form_valid + noop outer beside effective 2FA guard + dead if False write -> holds",
+   "sources": "apps/h9-formview-stacked-and-dead-write.json",
+   "declaration": "declarations/h9-formview-stacked-and-dead-write.json",
+   "expected": "expected/h9-formview-stacked-and-dead-write.json"
+  },
+  {
+   "case": "b10-finally-after-raise",
+   "description": "Break 10 (Foundation 1 Law 1): finally block writes session identity even after raise PermissionDenied -> disproven",
+   "sources": "apps/b10-finally-after-raise.json",
+   "declaration": "declarations/b10-finally-after-raise.json",
+   "expected": "expected/b10-finally-after-raise.json"
+  },
+  {
+   "case": "b11-decorator-returns-unwrapped-view",
+   "description": "Break 11 (Foundation 1 Law 1, twin of H2): decorator defines dead wrapper with 2FA check but returns view",
+   "sources": "apps/b11-decorator-returns-unwrapped-view.json",
+   "declaration": "declarations/b11-decorator-returns-unwrapped-view.json",
+   "expected": "expected/b11-decorator-returns-unwrapped-view.json"
+  },
+  {
+   "case": "b12-helper-poisons-2fa-key",
+   "description": "Break 12 (Foundation 1 Law 1): helper sets request.session[otp_verified] = True before check in same request",
+   "sources": "apps/b12-helper-poisons-2fa-key.json",
+   "declaration": "declarations/b12-helper-poisons-2fa-key.json",
+   "expected": "expected/b12-helper-poisons-2fa-key.json"
+  },
+  {
+   "case": "g4-unread-external-decorator",
+   "description": "Gap 4 (Foundation 1 Laws 2 & 3): unread external decorator on writer view classifies as unread, never holds or false disproven",
+   "sources": "apps/g4-unread-external-decorator.json",
+   "declaration": "declarations/g4-unread-external-decorator.json",
+   "expected": "expected/g4-unread-external-decorator.json"
+  },
+  {
+   "case": "g5-simplejwt-custom-serializer",
+   "description": "Gap 5 (Foundation 1 Law 1, twin of H6): TokenObtainPairView.as_view with custom serializer_class -> outside_form",
+   "sources": "apps/g5-simplejwt-custom-serializer.json",
+   "declaration": "declarations/g5-simplejwt-custom-serializer.json",
+   "expected": "expected/g5-simplejwt-custom-serializer.json"
+  },
+  {
+   "case": "factor-present",
+   "description": "Only the comparator changes for an absent session factor.",
+   "sources": "apps/factor-present.json",
+   "declaration": "declarations/factor-present.json",
+   "expected": "expected/factor-present.json"
+  },
+  {
+   "case": "factor-absent",
+   "description": "Only the comparator changes for an absent session factor.",
+   "sources": "apps/factor-absent.json",
+   "declaration": "declarations/factor-absent.json",
+   "expected": "expected/factor-absent.json"
+  },
+  {
+   "case": "issuer-failed-none",
+   "description": "Failed authenticate returns None at the issuance check.",
+   "sources": "apps/issuer-failed-none.json",
+   "declaration": "declarations/issuer-failed-none.json",
+   "expected": "expected/issuer-failed-none.json"
+  },
+  {
+   "case": "issuer-denies-none",
+   "description": "Failed authenticate returns None at the issuance check.",
+   "sources": "apps/issuer-denies-none.json",
+   "declaration": "declarations/issuer-denies-none.json",
+   "expected": "expected/issuer-denies-none.json"
+  },
+  {
+   "case": "outer-denies",
+   "description": "Only the outer wrapper delegation changes.",
+   "sources": "apps/outer-denies.json",
+   "declaration": "declarations/outer-denies.json",
+   "expected": "expected/outer-denies.json"
+  },
+  {
+   "case": "outer-delegates",
+   "description": "Only the outer wrapper delegation changes.",
+   "sources": "apps/outer-delegates.json",
+   "declaration": "declarations/outer-delegates.json",
+   "expected": "expected/outer-delegates.json"
+  },
+  {
+   "case": "child-replaces",
+   "description": "Only the subclass method delegation changes.",
+   "sources": "apps/child-replaces.json",
+   "declaration": "declarations/child-replaces.json",
+   "expected": "expected/child-replaces.json"
+  },
+  {
+   "case": "child-delegates",
+   "description": "Only the subclass method delegation changes.",
+   "sources": "apps/child-delegates.json",
+   "declaration": "declarations/child-delegates.json",
+   "expected": "expected/child-delegates.json"
+  },
+  {
+   "case": "handler-unreachable",
+   "description": "Exception and finally evaluation follows the reachable exit.",
+   "sources": "apps/handler-unreachable.json",
+   "declaration": "declarations/handler-unreachable.json",
+   "expected": "expected/handler-unreachable.json"
+  },
+  {
+   "case": "handler-matches",
+   "description": "Exception and finally evaluation follows the reachable exit.",
+   "sources": "apps/handler-matches.json",
+   "declaration": "declarations/handler-matches.json",
+   "expected": "expected/handler-matches.json"
+  },
+  {
+   "case": "handler-mismatch",
+   "description": "Exception and finally evaluation follows the reachable exit.",
+   "sources": "apps/handler-mismatch.json",
+   "declaration": "declarations/handler-mismatch.json",
+   "expected": "expected/handler-mismatch.json"
+  },
+  {
+   "case": "finally-reached",
+   "description": "Exception and finally evaluation follows the reachable exit.",
+   "sources": "apps/finally-reached.json",
+   "declaration": "declarations/finally-reached.json",
+   "expected": "expected/finally-reached.json"
+  },
+  {
+   "case": "external-around-guarded",
+   "description": "A named deployed wrapper surrounds a separate in-body factor check.",
+   "sources": "apps/external-around-guarded.json",
+   "declaration": "declarations/external-around-guarded.json",
+   "expected": "expected/external-around-guarded.json",
+   "floors": [
+    "general",
+    "strict"
+   ]
+  },
+  {
+   "case": "h8-no-issuance-no-case",
+   "description": "The complete application declares and issues no credential.",
+   "sources": "apps/h8-no-issuance-no-case.json",
+   "declaration": "declarations/h8-no-issuance-no-case.json",
+   "expected": "expected/h8-no-issuance-no-case.json"
+  },
+  {
+   "case": "declared-nonsession-no-issue",
+   "description": "A non-session credential is declared with no issuing route.",
+   "sources": "apps/declared-nonsession-no-issue.json",
+   "declaration": "declarations/declared-nonsession-no-issue.json",
+   "expected": "expected/declared-nonsession-no-issue.json"
+  },
+  {
+   "case": "writer-parameter-required",
+   "description": "The literal route supplies one request to a writer with a required extra positional argument.",
+   "sources": "apps/writer-parameter-required.json",
+   "declaration": "declarations/writer-parameter-required.json",
+   "expected": "expected/writer-parameter-required.json"
+  },
+  {
+   "case": "writer-parameter-defaulted",
+   "description": "The literal route supplies one request to a writer with a defaulted extra positional argument.",
+   "sources": "apps/writer-parameter-defaulted.json",
+   "declaration": "declarations/writer-parameter-defaulted.json",
+   "expected": "expected/writer-parameter-defaulted.json"
+  }
+ ]
+}

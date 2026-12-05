@@ -1,0 +1,321 @@
+A CASE of one statement about Django 5.2.7. Every expected answer below was written before the run.
+Interpreter: CPython 3.14.8, started for each request anew with its isolated, no-site and no-bytecode flags; the hash seed is the one the interpreter draws for each process and is not fixed by the case.
+How the application is called: one process a request. The caller reads the project's own app/wsgi.py by syntax alone and never imports it: it takes the one settings module name that file gives, sets it in the process environment, puts the project's top folder first on the import path, and itself calls the release's get_wsgi_application once, which makes the application object. That object is called once with an environ and a start_response callable.
+The environ holds REQUEST_METHOD, SCRIPT_NAME (empty), PATH_INFO, QUERY_STRING (empty), SERVER_NAME localhost, SERVER_PORT 80, SERVER_PROTOCOL HTTP/1.1, the gateway interface's own keys with an empty body, and nothing else: no cookie and no header.
+The settings read one name from the process environment, the signing value, which the caller sets to a text it draws for that process.
+The words of an answer: VIEW ANSWER (status 200 and the whole body the two bytes ok); FRAMEWORK ERROR ON THE REQUEST (the release saw an exception while it handled the request); OTHER (any other answer). After the word: the status, then the whole body as lower-case hex, a hyphen for an empty body.
+A line marked control is of a project that differs from a case's project as its name says; it shows that the case's line could have read otherwise.
+
+PROJECT p12-default-list-decorated
+FILE settings.py (25 lines)
+    import os
+    
+    ROOT_URLCONF = "app.urls"
+    LOGIN_URL = "/enter/"
+    ALLOWED_HOSTS = ["localhost"]
+    
+    INSTALLED_APPS = [
+        "django.contrib.auth",
+        "django.contrib.contenttypes",
+        "django.contrib.sessions",
+        "django.contrib.messages",
+    ]
+    
+    MIDDLEWARE = [
+        "django.middleware.security.SecurityMiddleware",
+        "django.contrib.sessions.middleware.SessionMiddleware",
+        "django.middleware.common.CommonMiddleware",
+        "django.middleware.csrf.CsrfViewMiddleware",
+        "django.contrib.auth.middleware.AuthenticationMiddleware",
+        "django.contrib.messages.middleware.MessageMiddleware",
+        "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    ]
+    
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+FILE app/__init__.py (0 lines)
+FILE app/urls.py (7 lines)
+    from django.urls import path
+    
+    from app import views
+    
+    urlpatterns = [
+        path("page/", views.page),
+    ]
+FILE app/views.py (6 lines)
+    from django.contrib.auth.decorators import login_required
+    
+    
+    @login_required
+    def page(request):
+        raise RuntimeError("the view was entered")
+FILE app/wsgi.py (7 lines)
+    import os
+    
+    from django.core.wsgi import get_wsgi_application
+    
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "settings")
+    
+    application = get_wsgi_application()
+FILE SHA256SUMS (8 lines)
+    e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  app/__init__.py
+    89f196f68cdaadd6844e8396c38768e7fa7621e46bfdb7b5e39262793465abf2  app/urls.py
+    7ee6f41d35124252509111c31c3bdf5f69c48e91c708defcb4d9b24a0a1aea1d  app/views.py
+    aee8ddfdb5553c39f025b15866ab8adb9a5e5dba2df415f25f90f58d74ca9fec  app/wsgi.py
+    88991ac67c42116ecdaf42297f554b11f4d70f232b51aa63bd362c4d33f021f0  declaration.json
+    332718ff130cf791f54e24b0fe97a03b9fd098f78749f0e6e2b248d0e72006c0  requirements.md
+    f3d41ee6dd0ce52c8c7ad0a4aaf700e86d77143858581cb96533c006f21c80dd  requirements.txt
+    9000f1ed92257e05eec10d72d147d14f2546210d778c09eb964e23067cfe404f  settings.py
+FILE declaration.json (89 lines)
+    {
+     "schema": "assure.identity.declaration/v1",
+     "id": "p12-default-list-decorated",
+     "stack": "python/django",
+     "adapter": {
+      "id": "codeauth.python.django-identity",
+      "version": "1"
+     },
+     "app_roots": [
+      "app"
+     ],
+     "resource_roots": [],
+     "app_objects": [
+      {
+       "module": "app.urls",
+       "name": "urlpatterns",
+       "factory": null,
+       "kind": "app"
+      }
+     ],
+     "registration_helpers": [],
+     "credentials": [
+      {
+       "id": "session",
+       "kind": "session",
+       "carrier": "cookie",
+       "carrier_name": "sessionid",
+       "scheme_prefix": null,
+       "keys": [
+        "_auth_user_id"
+       ],
+       "identity_key": "_auth_user_id",
+       "state_keys": [],
+       "elevation_keys": [],
+       "second_factor_keys": [],
+       "issuer": null,
+       "verifier": null,
+       "revocation": "none",
+       "expiry": "unknown",
+       "expiry_source": null,
+       "read_site": null,
+       "library": {
+        "name": "django",
+        "version": "5.2.7",
+        "lock_locator": "requirements.txt:1"
+       },
+       "key_source": null
+      }
+     ],
+     "guards": [],
+     "issuers": [],
+     "credential_checks": [],
+     "registration_routes": [],
+     "revokers": [],
+     "signout_views": [],
+     "revocation": {
+      "kind": "none"
+     },
+     "elevation_writers": [],
+     "second_factor_claims": [],
+     "optional_identity_routes": [],
+     "library_transitions": [],
+     "libraries": [
+      {
+       "name": "django",
+       "version": "5.2.7",
+       "lock_locator": "requirements.txt:1"
+      }
+     ],
+     "test_only_definitions": [],
+     "public_routes": [],
+     "registrations_complete": true,
+     "excluded_dispatchers": [],
+     "config_surfaces": [
+      {
+       "kind": "file",
+       "locator": "settings.py",
+       "assertion": "DJANGO_SETTINGS_MODULE=settings"
+      }
+     ],
+     "requirements_file": "requirements.md",
+     "execution_authorized": false,
+     "hardware_authorized": false,
+     "industrial_release_authorized": false,
+     "release_allowed": false,
+     "physical_validation": false,
+     "simulation": true,
+     "self_approved": false
+    }
+FILE requirements.md (1 lines)
+    - R1 [auth]: No route outside the declared public routes is enabled for the anonymous principal in the initial state.
+FILE requirements.txt (1 lines)
+    Django==5.2.7
+
+PROJECT p35-default-list-bare-raising
+FILE settings.py (25 lines)
+    import os
+    
+    ROOT_URLCONF = "app.urls"
+    LOGIN_URL = "/enter/"
+    ALLOWED_HOSTS = ["localhost"]
+    
+    INSTALLED_APPS = [
+        "django.contrib.auth",
+        "django.contrib.contenttypes",
+        "django.contrib.sessions",
+        "django.contrib.messages",
+    ]
+    
+    MIDDLEWARE = [
+        "django.middleware.security.SecurityMiddleware",
+        "django.contrib.sessions.middleware.SessionMiddleware",
+        "django.middleware.common.CommonMiddleware",
+        "django.middleware.csrf.CsrfViewMiddleware",
+        "django.contrib.auth.middleware.AuthenticationMiddleware",
+        "django.contrib.messages.middleware.MessageMiddleware",
+        "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    ]
+    
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+FILE app/__init__.py (0 lines)
+FILE app/urls.py (7 lines)
+    from django.urls import path
+    
+    from app import views
+    
+    urlpatterns = [
+        path("page/", views.page),
+    ]
+FILE app/views.py (5 lines)
+    from django.contrib.auth.decorators import login_required
+    
+    
+    def page(request):
+        raise RuntimeError("the view was entered")
+FILE app/wsgi.py (7 lines)
+    import os
+    
+    from django.core.wsgi import get_wsgi_application
+    
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "settings")
+    
+    application = get_wsgi_application()
+FILE SHA256SUMS (8 lines)
+    e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  app/__init__.py
+    89f196f68cdaadd6844e8396c38768e7fa7621e46bfdb7b5e39262793465abf2  app/urls.py
+    1cd526269d317b574bca19ea1ddbbc232a5a7968e8595f9cfc94742e6ddc3aab  app/views.py
+    aee8ddfdb5553c39f025b15866ab8adb9a5e5dba2df415f25f90f58d74ca9fec  app/wsgi.py
+    e703c8d9311ee90a1bbe6849913dd1524da71f978ddf1dfcbadc1b16a82470c1  declaration.json
+    332718ff130cf791f54e24b0fe97a03b9fd098f78749f0e6e2b248d0e72006c0  requirements.md
+    f3d41ee6dd0ce52c8c7ad0a4aaf700e86d77143858581cb96533c006f21c80dd  requirements.txt
+    9000f1ed92257e05eec10d72d147d14f2546210d778c09eb964e23067cfe404f  settings.py
+FILE declaration.json (89 lines)
+    {
+     "schema": "assure.identity.declaration/v1",
+     "id": "p35-default-list-bare-raising",
+     "stack": "python/django",
+     "adapter": {
+      "id": "codeauth.python.django-identity",
+      "version": "1"
+     },
+     "app_roots": [
+      "app"
+     ],
+     "resource_roots": [],
+     "app_objects": [
+      {
+       "module": "app.urls",
+       "name": "urlpatterns",
+       "factory": null,
+       "kind": "app"
+      }
+     ],
+     "registration_helpers": [],
+     "credentials": [
+      {
+       "id": "session",
+       "kind": "session",
+       "carrier": "cookie",
+       "carrier_name": "sessionid",
+       "scheme_prefix": null,
+       "keys": [
+        "_auth_user_id"
+       ],
+       "identity_key": "_auth_user_id",
+       "state_keys": [],
+       "elevation_keys": [],
+       "second_factor_keys": [],
+       "issuer": null,
+       "verifier": null,
+       "revocation": "none",
+       "expiry": "unknown",
+       "expiry_source": null,
+       "read_site": null,
+       "library": {
+        "name": "django",
+        "version": "5.2.7",
+        "lock_locator": "requirements.txt:1"
+       },
+       "key_source": null
+      }
+     ],
+     "guards": [],
+     "issuers": [],
+     "credential_checks": [],
+     "registration_routes": [],
+     "revokers": [],
+     "signout_views": [],
+     "revocation": {
+      "kind": "none"
+     },
+     "elevation_writers": [],
+     "second_factor_claims": [],
+     "optional_identity_routes": [],
+     "library_transitions": [],
+     "libraries": [
+      {
+       "name": "django",
+       "version": "5.2.7",
+       "lock_locator": "requirements.txt:1"
+      }
+     ],
+     "test_only_definitions": [],
+     "public_routes": [],
+     "registrations_complete": true,
+     "excluded_dispatchers": [],
+     "config_surfaces": [
+      {
+       "kind": "file",
+       "locator": "settings.py",
+       "assertion": "DJANGO_SETTINGS_MODULE=settings"
+      }
+     ],
+     "requirements_file": "requirements.md",
+     "execution_authorized": false,
+     "hardware_authorized": false,
+     "industrial_release_authorized": false,
+     "release_allowed": false,
+     "physical_validation": false,
+     "simulation": true,
+     "self_approved": false
+    }
+FILE requirements.md (1 lines)
+    - R1 [auth]: No route outside the declared public routes is enabled for the anonymous principal in the initial state.
+FILE requirements.txt (1 lines)
+    Django==5.2.7
+
+REQUEST p12-default-list-decorated GET /page/
+EXPECT OTHER 302 -
+REQUEST p35-default-list-bare-raising GET /page/  (control)
+EXPECT FRAMEWORK ERROR ON THE REQUEST 500 0a3c21646f63747970652068746d6c3e0a3c68746d6c206c616e673d22656e223e0a3c686561643e0a20203c7469746c653e536572766572204572726f722028353030293c2f7469746c653e0a3c2f686561643e0a3c626f64793e0a20203c68313e536572766572204572726f722028353030293c2f68313e3c703e3c2f703e0a3c2f626f64793e0a3c2f68746d6c3e0a

@@ -1,0 +1,40 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  ""
+ ],
+ "proj/tokens.py": [
+  "from django.core.signing import TimestampSigner",
+  "",
+  "email_signer = TimestampSigner(salt=\"email\")",
+  "invite_signer = TimestampSigner(salt=\"invite\")",
+  "",
+  "def issue_email(addr):",
+  "    return email_signer.sign(addr)",
+  "",
+  "def read_email(val):",
+  "    return email_signer.unsign(val, max_age=3600)",
+  "",
+  "def issue_invite(code):",
+  "    return invite_signer.sign(code)",
+  "",
+  "def read_invite(val):",
+  "    return invite_signer.unsign(val, max_age=86400)",
+  ""
+ ],
+ "proj/urls.py": [
+  "urlpatterns = []",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ]
+}

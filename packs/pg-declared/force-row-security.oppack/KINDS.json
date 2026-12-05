@@ -1,0 +1,487 @@
+{
+ "makers": {
+  "schema": "assure-core.vocab.kind-file/v1",
+  "name": "pd_force_row_inputs",
+  "prefix": "pd",
+  "lean": "PdForceRowInputs",
+  "max_id_length": 96,
+  "kinds": [
+   {
+    "id": "pd.rls_doc",
+    "lean": "pdRlsDoc",
+    "writer": "fact_maker",
+    "listing": "document",
+    "operands": [
+     {
+      "name": "section",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "rls_table"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "protected",
+      "type": "boolean",
+      "nullable": false,
+      "sort": "value"
+     },
+     {
+      "name": "enabled",
+      "type": "boolean",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "force",
+      "type": "boolean",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "paths_complete",
+      "type": "boolean",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "input_form",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "normalized_declaration",
+       "other"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "grammar",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "finite_tenant",
+       "outside_finite_tenant"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "declared_predicate",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "tenant_eq",
+       "true",
+       "false",
+       "null"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "letters_pinned",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "pinned",
+       "unpinned"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "cmd_pinned",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "pinned",
+       "unpinned"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "doc_paths_read",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "complete",
+       "unread",
+       "capped",
+       "name_withheld"
+      ],
+      "sort": "value",
+      "work": {
+       "unread": "input",
+       "capped": "reader_construct",
+       "name_withheld": "input"
+      }
+     },
+     {
+      "name": "doc_policies_read",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "complete",
+       "unread",
+       "row_no_name",
+       "name_twice",
+       "row_not_of_type",
+       "name_withheld"
+      ],
+      "sort": "value",
+      "work": {
+       "unread": "input",
+       "row_no_name": "input",
+       "name_twice": "input",
+       "row_not_of_type": "input",
+       "name_withheld": "input"
+      }
+     },
+     {
+      "name": "doc_required_read",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "complete",
+       "none_declared",
+       "not_of_type"
+      ],
+      "sort": "value",
+      "work": {
+       "complete": "input",
+       "not_of_type": "declaration"
+      }
+     },
+     {
+      "name": "doc_pairs_read",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "complete",
+       "paths_not_whole",
+       "policies_not_whole",
+       "name_withheld"
+      ],
+      "sort": "value",
+      "work": {
+       "paths_not_whole": "input",
+       "policies_not_whole": "input",
+       "name_withheld": "input"
+      }
+     }
+    ]
+   },
+   {
+    "id": "pd.rlsp_doc",
+    "lean": "pdRlspDoc",
+    "writer": "fact_maker",
+    "listing": "document",
+    "operands": [
+     {
+      "name": "name",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "rls_table"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "rlsp_major",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "14",
+       "15",
+       "16",
+       "17",
+       "18"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "rlsp_prot_shape",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "list",
+       "none_named",
+       "not_of_type"
+      ],
+      "sort": "value",
+      "work": {
+       "list": "declaration",
+       "not_of_type": "declaration"
+      }
+     },
+     {
+      "name": "rlsp_prot_count",
+      "type": "integer",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "rlsp_t_rows",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "once",
+       "no_row",
+       "many_rows",
+       "unread",
+       "no_name"
+      ],
+      "sort": "value"
+     }
+    ],
+    "lookups": [
+     {
+      "name": "rlsp_prot_count",
+      "way": "count",
+      "in": "pd.rlsp_protected",
+      "key": []
+     }
+    ]
+   },
+   {
+    "id": "pd.server_release",
+    "lean": "pdServerRelease",
+    "writer": "fact_maker",
+    "listing": "document",
+    "operands": [
+     {
+      "name": "doc",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "server"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "major",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "14",
+       "15",
+       "16",
+       "17",
+       "18",
+       "outside",
+       "not_a_major",
+       "not_integer",
+       "absent",
+       "unread"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "side_major",
+      "type": "integer",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "release_int",
+      "type": "integer",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "snap_release_int",
+      "type": "integer",
+      "nullable": true,
+      "sort": "value"
+     },
+     {
+      "name": "release_held",
+      "type": "boolean",
+      "nullable": false,
+      "sort": "value"
+     },
+     {
+      "name": "side_major_held",
+      "type": "boolean",
+      "nullable": false,
+      "sort": "value"
+     },
+     {
+      "name": "snap_release_held",
+      "type": "boolean",
+      "nullable": false,
+      "sort": "value"
+     },
+     {
+      "name": "release_state",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "held",
+       "unreadable",
+       "absent"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "side_major_state",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "held",
+       "unreadable",
+       "absent"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "snap_release_state",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "held",
+       "unreadable",
+       "absent",
+       "snapshot_not_read"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "release_pair",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "same",
+       "differ",
+       "one_held",
+       "none_held",
+       "snapshot_not_read"
+      ],
+      "sort": "value"
+     }
+    ]
+   }
+  ]
+ },
+ "answers": {
+  "schema": "assure-core.vocab.kind-file/v1",
+  "name": "pd_force_row_answers",
+  "prefix": "pda",
+  "lean": "PdForceRowAnswers",
+  "max_id_length": 187,
+  "kinds": [
+   {
+    "id": "pda.force_row_part",
+    "lean": "pdaForceRowPart",
+    "writer": "evaluator",
+    "operands": [
+     {
+      "name": "for",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "PG-FORCE-ROW-SECURITY"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "part",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "scope",
+       "switches",
+       "release"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "word",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "holds",
+       "fails",
+       "missing_method",
+       "our_limit",
+       "missing_premise",
+       "vacuous",
+       "not_observed",
+       "no_case",
+       "representation",
+       "not_evaluated"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "missing",
+      "type": "string",
+      "nullable": true,
+      "sort": "note"
+     }
+    ]
+   },
+   {
+    "id": "pda.force_row_answer",
+    "lean": "pdaForceRowAnswer",
+    "writer": "evaluator",
+    "operands": [
+     {
+      "name": "obligation",
+      "type": "string",
+      "nullable": false,
+      "words": [
+       "PG-FORCE-ROW-SECURITY"
+      ],
+      "sort": "identity"
+     },
+     {
+      "name": "word",
+      "type": "string",
+      "nullable": true,
+      "words": [
+       "holds",
+       "fails",
+       "missing_method",
+       "our_limit",
+       "missing_premise",
+       "vacuous",
+       "not_observed",
+       "no_case",
+       "representation",
+       "not_evaluated"
+      ],
+      "sort": "value"
+     },
+     {
+      "name": "missing",
+      "type": "string",
+      "nullable": true,
+      "sort": "note"
+     }
+    ]
+   }
+  ]
+ },
+ "built_makers": [
+  {
+   "kind": "pd.rls_doc",
+   "state": "built",
+   "maker": {
+    "module": "pd/rls/rls_doc.rs"
+   }
+  },
+  {
+   "kind": "pd.rlsp_doc",
+   "state": "built",
+   "maker": {
+    "module": "pd/rls/rlsp_doc.rs"
+   }
+  },
+  {
+   "kind": "pd.server_release",
+   "state": "built",
+   "maker": {
+    "module": "pd/server_release.rs"
+   }
+  }
+ ]
+}

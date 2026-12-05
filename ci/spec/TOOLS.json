@@ -1,0 +1,1673 @@
+{
+ "schema": "assure-core.spec.tools/v1",
+ "note": "How spec_run runs each gate tool (the base commit's copy) and reads its verdict: the exit, the sorted distinct tuples (pair) of the named report list, and the optional report keys a row's expect may name. boundary_targets reads [rule, path, target] (a refusal's reason text). A row's own args come after the tool's, and never re-set a flag the tool's args set (by its name, a prefix of it, or its = form, judged once the args are filled) unless the view lists it, exactly, in row_may_reset with the kind of value it takes (a label, or a path inside the row's own work directory): so a row may name py_ast_snapshot's own input dir, lean's own run id and boundary_out's own report path, and nothing else the view sets. Every other flag a row passes is one its view lists in row_flags, exactly, with the kind of value it takes (a switch, a closed grammar: a label, a commit sha, a hex64 digest, a git ref under refs/ or a record ref, never `-`-led; an enum; or a path inside the row's aux, tree or state, the whole row), + or * for one or more or any number of values; anything else, a prefix or a positional arg included, is a setup error. lean is lean_check (needs lean: run only by spec-lean-rows, with {{lean}} from spec_run's own --lean); it reads the refusals as [rule, path] and its per-file results as the list results, each entry [file, result, why_code, why_codes, why?, tokens, imports, claims, constants, axioms_outside, cached?] (why? is whether the entry carries its prose reason, cached? whether the result came from the cache). A cache row names its cache as {{state}} in its own args. py_ast_snapshot reads its files as the list [name, tree?, error]. py_ast_snapshot_outcome is the same tool read as the list outcomes, each entry [name, outcome] (the file's one outcome object), and a row may hand it a caps file of its aux as --caps. A view with fixed_outputs names every output itself: a row that names --out, --detail or --out-dir is a setup error, and no output ever points into {{gate}}. premise_closure is ci/tools/premise_closure.py over the row's tree, reading the refusals as [rule, path] and the optional count; its CLOSURES list is the gate's own, so a row's --closures names the row's aux copy alone. premise_footings_check is ci/tools/premise_footings.py check over the row's tree, its faults read as [rule, path] and the optional records (the count of records read); premise_footings_print is its print with the row's aux ids file as --ids and the print itself as the report, read as its schema, floor and premises; a row takes no other flag. The view kernel lists the flags of the one word for a check: the pinned folder (--pinned), the footings print (--footings), the profile's word (--profile) and a database bundle's four files (--side-file, --access-file, --postgresql-conf and --postgresql-auto-conf).",
+ "tools": {
+  "boundary": {
+   "script": "ci/tools/boundary.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--pinned-manifest": "aux",
+    "--closed-hosts": "aux"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "manifest_source",
+    "open_files",
+    "files_read",
+    "closed_files",
+    "runtime_path_sites",
+    "lean_fixture_waived",
+    "public_data"
+   ]
+  },
+  "boundary_targets": {
+   "script": "ci/tools/boundary.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--pinned-manifest": "aux",
+    "--closed-hosts": "aux"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path",
+    "target"
+   ],
+   "optional": []
+  },
+  "tree_check": {
+   "script": "ci/tools/tree_check.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--lean-report",
+    "{{aux:lean-report.json}}",
+    "--axioms",
+    "{{aux:axioms.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--base": "sha"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "claim"
+   ],
+   "optional": [
+    "claims",
+    "premises",
+    "debt",
+    "claim_status",
+    "assumption_debt",
+    "status_counts",
+    "not_established",
+    "root_changes",
+    "root_records_unbound",
+    "retirements",
+    "retired_records_unbound"
+   ]
+  },
+  "tree_check_reasons": {
+   "script": "ci/tools/tree_check.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--lean-report",
+    "{{aux:lean-report.json}}",
+    "--axioms",
+    "{{aux:axioms.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--base": "sha"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "claim",
+    "why"
+   ],
+   "optional": [
+    "claims",
+    "premises",
+    "debt",
+    "claim_status",
+    "assumption_debt",
+    "root_changes",
+    "root_records_unbound",
+    "retirements",
+    "retired_records_unbound"
+   ]
+  },
+  "lean": {
+   "script": "ci/tools/lean_check.py",
+   "needs": [
+    "lean"
+   ],
+   "args": [
+    "--root",
+    "{{tree}}",
+    "--lean",
+    "{{lean}}",
+    "--out",
+    "{{report}}",
+    "--run-id",
+    "spec"
+   ],
+   "row_flags": {
+    "--cache": "state",
+    "--cache-mode": "enum(read|write)",
+    "--claims": "row",
+    "--claims-required": "switch",
+    "--commit": "sha",
+    "--event": "label",
+    "--lakefile-base": "aux",
+    "--lean-timeout-s": "enum(1|2|3|4|5|6|7|8|9)",
+    "--main-ref": "label",
+    "--ref": "ref"
+   },
+   "row_may_reset": {
+    "--run-id": "label"
+   },
+   "refusals": "refusals",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "list": "results",
+   "list_pair": [
+    "file",
+    "result",
+    "why_code",
+    "why_codes",
+    "why?",
+    "tokens",
+    "imports",
+    "claims",
+    "constants",
+    "axioms_outside",
+    "cached?"
+   ],
+   "optional": [
+    "files",
+    "passed",
+    "failed",
+    "cached_hits",
+    "cache_untrusted",
+    "claims_certified",
+    "claims_certified_ids",
+    "claims_certified_reason",
+    "claims_total",
+    "statement_binding",
+    "per_claim",
+    "premises_admitted",
+    "premises_problems",
+    "proof_roots"
+   ]
+  },
+  "premise_closure": {
+   "script": "ci/tools/premise_closure.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--closures": "aux"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "count"
+   ]
+  },
+  "closure_diff": {
+   "script": "ci/tools/closure_diff.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--build-root",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--closures": "aux",
+    "--dep-info": "row+",
+    "--reads": "aux"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "compiler_files",
+    "count",
+    "env",
+    "gate_files",
+    "gate_only"
+   ]
+  },
+  "py_ast_snapshot": {
+   "script": "tools/py_ast_snapshot.py",
+   "fixed_outputs": true,
+   "args": [
+    "--input",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "row_may_reset": {
+    "--input": "path"
+   },
+   "list": "files",
+   "list_pair": [
+    "name",
+    "tree?",
+    "error"
+   ],
+   "optional": []
+  },
+  "py_ast_snapshot_outcome": {
+   "script": "tools/py_ast_snapshot.py",
+   "fixed_outputs": true,
+   "args": [
+    "--input",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--caps": "aux"
+   },
+   "row_may_reset": {
+    "--input": "path"
+   },
+   "list": "files",
+   "list_as": "outcomes",
+   "list_pair": [
+    "name",
+    "outcome"
+   ],
+   "optional": []
+  },
+  "citation_check": {
+   "script": "ci/tools/citation_check.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--report-stale": "switch"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "stale_count",
+    "sidecars",
+    "citations",
+    "artefacts"
+   ]
+  },
+  "lean_judge_scan": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "scan",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--listing": "aux"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked"
+   ]
+  },
+  "lean_judge_pin": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "pin",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--reference",
+    "{{aux:reference.ndjson}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked"
+   ]
+  },
+  "lean_judge_axioms": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "axioms",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--reference",
+    "{{aux:reference.ndjson}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--allowed",
+    "{{aux:allowed.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked"
+   ]
+  },
+  "lean_judge_cross": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "cross",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--listing",
+    "{{aux:listing.ndjson}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked"
+   ]
+  },
+  "lean_judge_groups": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "groups",
+    "--tree",
+    "{{tree}}",
+    "--lakefile",
+    "{{aux:lakefile.toml}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked"
+   ]
+  },
+  "lean_judge_run_agree": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "agree",
+    "--report",
+    "{{aux:one.json}}",
+    "--report",
+    "{{aux:two.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "agree",
+    "base",
+    "groups"
+   ]
+  },
+  "lean_judge_run_pins": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "check-pins",
+    "--checkers",
+    "{{aux:checkers.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "checkers"
+   ]
+  },
+  "lean_judge_run_result": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "result",
+    "--checkers",
+    "{{aux:checkers.json}}",
+    "--result",
+    "{{aux:result.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "result"
+   ]
+  },
+  "lean_judge_run_statements": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "statements",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--export",
+    "{{aux:one.ndjson}}",
+    "--other",
+    "{{aux:two.ndjson}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "statements",
+    "digests"
+   ]
+  },
+  "lean_judge_run_agree_state": {
+   "script": "ci/tools/lean_judge_run.py",
+   "fixed_outputs": true,
+   "args": [
+    "agree",
+    "--report",
+    "{{aux:one.json}}",
+    "--report",
+    "{{aux:two.json}}",
+    "--out",
+    "{{state}}/agree.json"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [],
+   "state_json": "agree.json",
+   "state_json_as": "standing"
+  },
+  "lean_judge_run_agree_out_empty": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "agree",
+    "--report",
+    "{{aux:one.json}}",
+    "--report",
+    "{{aux:two.json}}",
+    "--out",
+    ""
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": []
+  },
+  "lean_judge_run_places": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "places",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "parse_outside",
+    "run_time_forms",
+    "pins_reads",
+    "stream_writes_outside",
+    "writers",
+    "closed_at",
+    "exits",
+    "enders"
+   ]
+  },
+  "lean_judge_run_agree_out_empty_then_path": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "agree",
+    "--report",
+    "{{aux:one.json}}",
+    "--report",
+    "{{aux:two.json}}",
+    "--out",
+    "",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": []
+  },
+  "lean_judge_run_out_empty_help": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "--out",
+    "",
+    "-h"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": []
+  },
+  "declaration_rows": {
+   "script": "ci/tools/declaration_rows_check.py",
+   "args": [
+    "--rows",
+    "{{tree}}/rows.json",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--source": "tree"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "rows"
+   ]
+  },
+  "lean_judge_reach": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "reach",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--reference",
+    "{{aux:reference.ndjson}}",
+    "--source-tree",
+    "{{aux:tree.ndjson}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--from-roots",
+    "{{aux:roots.json}}",
+    "--may-reach",
+    "{{aux:admitted.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked",
+    "reach"
+   ]
+  },
+  "lean_judge_statement": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "statement",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--x-terms",
+    "{{aux:terms.ndjson}}",
+    "--want-pairs",
+    "{{aux:pairs.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked",
+    "statement"
+   ]
+  },
+  "footing_emitter": {
+   "script": "tools/footing_emitter.py",
+   "args": [
+    "--grammar",
+    "{{gate}}/tools/footing/fastapi.grammar.json",
+    "--out",
+    "{{state}}/out"
+   ],
+   "row_flags": {
+    "--shape": "tree"
+   },
+   "state_json": "*/MANIFEST.json",
+   "state_json_as": "manifest",
+   "optional": []
+  },
+  "footing_emitter_grammar": {
+   "script": "tools/footing_emitter.py",
+   "args": [
+    "--out",
+    "{{state}}/out"
+   ],
+   "row_flags": {
+    "--shape": "tree",
+    "--grammar": "aux"
+   },
+   "state_json": "*/MANIFEST.json",
+   "state_json_as": "manifest",
+   "optional": []
+  },
+  "footing_remake": {
+   "script": "ci/tools/footing_remake.py",
+   "args": [
+    "run",
+    "--repo",
+    "{{tree}}",
+    "--inputs",
+    "{{tree}}/inputs",
+    "--out",
+    "{{report}}",
+    "--work",
+    "{{state}}/work",
+    "--records",
+    "{{state}}/records"
+   ],
+   "row_flags": {
+    "--lower-file-bytes": "label",
+    "--lower-lean-seconds": "label",
+    "--lower-library-seconds": "label",
+    "--only": "hex64+"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "premise_id"
+   ]
+  },
+  "footing_remake_lean": {
+   "script": "ci/tools/footing_remake.py",
+   "needs": [
+    "lean"
+   ],
+   "args": [
+    "run",
+    "--repo",
+    "{{tree}}",
+    "--inputs",
+    "{{tree}}/inputs",
+    "--out",
+    "{{report}}",
+    "--work",
+    "{{state}}/work",
+    "--records",
+    "{{state}}/records",
+    "--lean",
+    "{{lean}}"
+   ],
+   "row_flags": {
+    "--lower-file-bytes": "label",
+    "--lower-lean-seconds": "label",
+    "--lower-library-seconds": "label",
+    "--only": "hex64+"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "premise_id"
+   ]
+  },
+  "footing_remake_read": {
+   "script": "ci/tools/footing_remake.py",
+   "args": [
+    "read",
+    "--report",
+    "{{aux:report.json}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "premise_id"
+   ]
+  },
+  "lean_judge_same": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "same",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--reference",
+    "{{aux:reference.ndjson}}",
+    "--source-tree",
+    "{{aux:tree.ndjson}}",
+    "--initial-export",
+    "{{aux:first.ndjson}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked",
+    "same"
+   ]
+  },
+  "lean_judge_plain": {
+   "script": "ci/tools/lean_judge.py",
+   "args": [
+    "plain",
+    "--pins",
+    "{{aux:pins.json}}",
+    "--reference",
+    "{{aux:reference.ndjson}}",
+    "--source-tree",
+    "{{aux:tree.ndjson}}",
+    "--export",
+    "{{aux:export.ndjson}}",
+    "--named-type",
+    "{{aux:type.json}}",
+    "--data-types",
+    "{{aux:data-types.json}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "files",
+    "pin",
+    "axioms_declared",
+    "groups",
+    "not_walked",
+    "walked",
+    "plain"
+   ]
+  },
+  "lean_judge_run_build": {
+   "script": "ci/tools/lean_judge_run.py",
+   "args": [
+    "build",
+    "--tree-archive",
+    "{{tree}}/tree.tar"
+   ],
+   "row_flags": {
+    "--module": "label",
+    "--seconds": "label",
+    "--memory-mb": "label",
+    "--pins": "label"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": []
+  },
+  "premise_footings_check": {
+   "script": "ci/tools/premise_footings.py",
+   "args": [
+    "check",
+    "--repo",
+    "{{tree}}",
+    "--report",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "records"
+   ]
+  },
+  "premise_footings_print": {
+   "script": "ci/tools/premise_footings.py",
+   "args": [
+    "print",
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--ids": "aux"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "schema",
+    "floor",
+    "premises",
+    "shared_limits"
+   ]
+  },
+  "kernel": {
+   "kernel": true,
+   "needs": [
+    "kernel"
+   ],
+   "run_as": "spec-kernel",
+   "kernel_flags": {
+    "--snapshot": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--declaration": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--repository": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--parser-pins": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--out": [
+     "state"
+    ],
+    "--pinned": [
+     "tree"
+    ],
+    "--footings": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--profile": [
+     "profile"
+    ],
+    "--notes-out": [
+     "state"
+    ],
+    "--listing-out": [
+     "state"
+    ],
+    "--declaration-rows": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--declaration-rows-sha256": [
+     "label"
+    ],
+    "--declaration-listing": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--declaration-listing-sha256": [
+     "label"
+    ],
+    "--side-file": [
+     "tree",
+     "aux"
+    ],
+    "--access-file": [
+     "tree",
+     "aux"
+    ],
+    "--postgresql-conf": [
+     "tree",
+     "aux"
+    ],
+    "--postgresql-auto-conf": [
+     "tree",
+     "aux"
+    ],
+    "--answer": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--table": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--sentences": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--vocabulary": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--vocabulary-sha256": [
+     "label"
+    ],
+    "--obligation": [
+     "label"
+    ],
+    "--values": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--text": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--model-word": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--reading-grades": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--readings": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--reading-floor": [
+     "label"
+    ],
+    "--reading-record": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--lift": [
+     "label"
+    ],
+    "--tool-read": [
+     "label"
+    ],
+    "--tool-read-sum": [
+     "label"
+    ],
+    "--tool-read-seen": [
+     "label"
+    ],
+    "--requirements": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--facts": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--snapshot-sha256": [
+     "label"
+    ],
+    "--declaration-sha256": [
+     "label"
+    ],
+    "--table-sha256": [
+     "label"
+    ],
+    "--served": [
+     "label"
+    ],
+    "--names-out": [
+     "state"
+    ],
+    "--rules": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--rules-sha256": [
+     "label"
+    ],
+    "--pinned-table": [
+     "label"
+    ],
+    "--pinned-table-file": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--pinned-table-sha256": [
+     "label"
+    ],
+    "--caps": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--caps-sha256": [
+     "label"
+    ],
+    "--words": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--words-sha256": [
+     "label"
+    ],
+    "--vocabulary-open": [
+     "label"
+    ],
+    "--record": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--record-sha256": [
+     "label"
+    ],
+    "--bounds": [
+     "aux"
+    ],
+    "--goals": [
+     "aux"
+    ],
+    "--not-sent": [
+     "aux"
+    ],
+    "--clients-file": [
+     "tree",
+     "aux"
+    ],
+    "--facts-file": [
+     "tree",
+     "aux"
+    ],
+    "--sidecar": [
+     "tree",
+     "aux"
+    ],
+    "--intake": [
+     "tree",
+     "aux"
+    ],
+    "--intent": [
+     "tree",
+     "aux"
+    ],
+    "--intent-sha256": [
+     "label"
+    ],
+    "--premise-floor": [
+     "label"
+    ],
+    "--looked": [
+     "tree",
+     "aux",
+     "head"
+    ],
+    "--command-line": [
+     "tree",
+     "aux"
+    ],
+    "--timing": [
+     "tree",
+     "aux"
+    ]
+   }
+  },
+  "footing_emitter_shared": {
+   "script": "tools/footing_emitter.py",
+   "args": [
+    "--shared-requests",
+    "--grammar",
+    "{{gate}}/tools/footing/fastapi.grammar.json",
+    "--out",
+    "{{state}}/out"
+   ],
+   "row_flags": {
+    "--shape": "tree"
+   },
+   "state_json": "*/MANIFEST.json",
+   "state_json_as": "manifest",
+   "optional": []
+  },
+  "footing_emitter_grammar_shared": {
+   "script": "tools/footing_emitter.py",
+   "args": [
+    "--shared-requests",
+    "--out",
+    "{{state}}/out"
+   ],
+   "row_flags": {
+    "--shape": "tree",
+    "--grammar": "aux"
+   },
+   "state_json": "*/MANIFEST.json",
+   "state_json_as": "manifest",
+   "optional": []
+  },
+  "citation_repin": {
+   "script": "ci/tools/citation_repin.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "listed",
+   "pair": [
+    "reason",
+    "place"
+   ],
+   "list": "repinned",
+   "list_pair": [
+    "place",
+    "line",
+    "end_line",
+    "lines",
+    "git_blob"
+   ],
+   "optional": [
+    "repinned_count",
+    "listed_count",
+    "sidecars_written",
+    "counts"
+   ]
+  },
+  "citation_repin_out": {
+   "script": "ci/tools/citation_repin.py",
+   "args": [
+    "--repo",
+    "{{tree}}"
+   ],
+   "row_flags": {
+    "--out": "tree"
+   },
+   "refusals": "listed",
+   "pair": [
+    "reason",
+    "place"
+   ],
+   "list": "repinned",
+   "list_pair": [
+    "place",
+    "line",
+    "end_line",
+    "lines",
+    "git_blob"
+   ],
+   "optional": [
+    "repinned_count",
+    "listed_count",
+    "sidecars_written",
+    "counts"
+   ]
+  },
+  "profile_rules_lean": {
+   "script": "tools/profile_rules_lean.py",
+   "args": [
+    "{{tree}}/kernel/profiles/lending-library/loans"
+   ],
+   "row_flags": {
+    "--check": "tree"
+   },
+   "optional": []
+  },
+  "profile_rules_lean_check_word": {
+   "script": "tools/profile_rules_lean.py",
+   "args": [
+    "{{tree}}/kernel/profiles/lending-library/loans",
+    "--check"
+   ],
+   "row_flags": {},
+   "optional": []
+  },
+  "profile_rules_lean_odd_folder": {
+   "script": "tools/profile_rules_lean.py",
+   "args": [
+    "{{tree}}/kernel/profiles/3rd-branch/loans"
+   ],
+   "row_flags": {},
+   "optional": []
+  },
+  "profile_rules_lean_vocabulary": {
+   "script": "tools/profile_rules_lean.py",
+   "args": [
+    "--vocabulary",
+    "{{tree}}/kernel/vocab/LENDING-KINDS.json"
+   ],
+   "row_flags": {
+    "--check": "tree"
+   },
+   "optional": []
+  },
+  "boundary_out": {
+   "script": "ci/tools/boundary.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--pinned-manifest": "aux",
+    "--closed-hosts": "aux"
+   },
+   "row_may_reset": {
+    "--out": "path"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "manifest_source",
+    "open_files",
+    "files_read",
+    "closed_files",
+    "runtime_path_sites",
+    "lean_fixture_waived",
+    "public_data"
+   ]
+  },
+  "profile_folder": {
+   "script": "tools/profile_folder.py",
+   "args": [
+    "lay",
+    "--repo",
+    "{{tree}}",
+    "--profile",
+    "flr",
+    "--served",
+    "yes",
+    "--out",
+    "{{state}}/laid"
+   ],
+   "row_flags": {},
+   "optional": [],
+   "tree_from_gate": [
+    "ci/tools/premise_footings.py",
+    "ci/tools/tree_check.py",
+    "tools/cut_makers_table.py"
+   ]
+  },
+  "js_snapshot": {
+   "script": "ci/tools/js_snapshot_run.py",
+   "args": [
+    "--input",
+    "{{tree}}/input.tar",
+    "--document",
+    "{{state}}/document.jsonl",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "what"
+   ],
+   "optional": [
+    "document_sha256",
+    "document_bytes",
+    "head",
+    "names_sha256",
+    "stop",
+    "input_bytes",
+    "entries"
+   ]
+  },
+  "holds_premise": {
+   "script": "ci/tools/holds_premise.py",
+   "args": [
+    "--repo",
+    "{{tree}}",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--answers": "tree+",
+    "--base": "tree"
+   },
+   "row_may_reset": {
+    "--out": "path"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "list": "listed",
+   "list_pair": [
+    "profile",
+    "id",
+    "rows"
+   ],
+   "optional": [
+    "assumed",
+    "count",
+    "kernel",
+    "profiles",
+    "setup"
+   ]
+  },
+  "holds_premise_kernel": {
+   "script": "ci/tools/holds_premise_kernel.py",
+   "args": [
+    "judge",
+    "--taken",
+    "{{tree}}/taken",
+    "--repo",
+    "{{tree}}",
+    "--list",
+    "{{tree}}/list.json",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {
+    "--base-list": "tree"
+   },
+   "refusals": "refused",
+   "pair": [
+    "rule",
+    "path"
+   ],
+   "optional": [
+    "causes",
+    "delta",
+    "setup_kinds",
+    "totals"
+   ]
+  },
+  "contributed_admit": {
+   "script": "ci/tools/contributed_admit.py",
+   "args": [
+    "admit",
+    "--repo",
+    "{{tree}}",
+    "--base",
+    "{{commit:0}}",
+    "--head",
+    "refs/heads/main",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "code",
+    "at"
+   ],
+   "optional": [
+    "admit",
+    "ids"
+   ]
+  },
+  "contributed_authored": {
+   "script": "ci/tools/contributed_admit.py",
+   "args": [
+    "authored",
+    "--repo",
+    "{{tree}}",
+    "--range",
+    "{{commit:0}}..refs/heads/main",
+    "--identity",
+    "openpremise-merge[bot]",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "code",
+    "commit",
+    "path"
+   ],
+   "index_commits": "commit",
+   "optional": [
+    "red"
+   ]
+  },
+  "contributed_headers": {
+   "script": "ci/tools/contributed_admit.py",
+   "args": [
+    "headers",
+    "--fixture",
+    "{{gate}}/ci/spec/contributed_admit/HEADERS-DIFFERENTIAL.json",
+    "--sha256",
+    "5238f6362adee2836208489cf2ae91e5056f56869211282620ecd67a22ed6269",
+    "--out",
+    "{{report}}"
+   ],
+   "row_flags": {},
+   "refusals": "refused",
+   "pair": [
+    "code",
+    "at"
+   ],
+   "optional": [
+    "both_refuse",
+    "by_kind",
+    "fixture_sha256",
+    "git_reads_tool_stops",
+    "git_release",
+    "objects",
+    "reads_otherwise",
+    "reads_what_git_refuses",
+    "same_reading"
+   ]
+  },
+  "contributed_whose": {
+   "script": "ci/tools/contributed_admit.py",
+   "args": [
+    "whose",
+    "--repo",
+    "{{tree}}",
+    "--commit",
+    "{{commit:0}}",
+    "--identity",
+    "openpremise-merge[bot]"
+   ],
+   "row_flags": {},
+   "optional": []
+  },
+  "contributed_whose_walk": {
+   "script": "ci/tools/contributed_admit.py",
+   "args": [
+    "whose",
+    "--repo",
+    "{{tree}}",
+    "--walk",
+    "{{commit:0}}",
+    "--identity",
+    "openpremise-merge[bot]"
+   ],
+   "row_flags": {},
+   "optional": []
+  },
+  "open_entry_witness": {
+   "script": "ci/tools/spec_shard_format.py",
+   "args": [
+    "witness",
+    "--input",
+    "{{tree}}/witness.json"
+   ],
+   "row_flags": {},
+   "optional": []
+  },
+  "kernel_oppack": {
+   "kernel": true,
+   "needs": [
+    "kernel"
+   ],
+   "run_as": "spec-kernel",
+   "kernel_flags": {
+    "--profile": [
+     "profile"
+    ],
+    "--pinned": [
+     "laid"
+    ],
+    "--out": [
+     "state"
+    ],
+    "--facts-file": [
+     "tree"
+    ],
+    "--intake": [
+     "tree"
+    ],
+    "--sidecar": [
+     "tree"
+    ],
+    "--repository": [
+     "tree"
+    ],
+    "--declaration": [
+     "tree"
+    ],
+    "--snapshot": [
+     "tree"
+    ],
+    "--side-file": [
+     "tree"
+    ],
+    "--clients-file": [
+     "tree"
+    ],
+    "--access-file": [
+     "tree"
+    ],
+    "--postgresql-conf": [
+     "tree"
+    ],
+    "--postgresql-auto-conf": [
+     "tree"
+    ],
+    "--command-line": [
+     "tree"
+    ],
+    "--timing": [
+     "tree"
+    ],
+    "--intent": [
+     "tree"
+    ],
+    "--record": [
+     "tree"
+    ],
+    "--looked": [
+     "tree"
+    ],
+    "--premise-floor": [
+     "label"
+    ]
+   }
+  }
+ },
+ "other_row_kinds": {
+  "vocab": "ci/tools/vocab_agree.py (its own rows, meta cases and job)"
+ }
+}

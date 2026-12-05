@@ -1,0 +1,57 @@
+{
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  ""
+ ],
+ "webapp/helpers.py": [
+  "def as_guest(f):",
+  "    return f",
+  ""
+ ],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-secret-not-used\"",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path",
+  "",
+  "from webapp.views import home, items",
+  "",
+  "urlpatterns = [",
+  "    path(\"home/\", home),",
+  "    path(\"items/\", items),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required",
+  "from django.core.exceptions import PermissionDenied",
+  "from webapp.helpers import as_guest",
+  "",
+  "",
+  "@login_required",
+  "def home(request):",
+  "    raise RuntimeError(\"guarded\")",
+  "",
+  "",
+  "@as_guest",
+  "def items(request):",
+  "    if not request.user.is_authenticated:",
+  "        raise PermissionDenied",
+  "    raise RuntimeError(\"open\")",
+  ""
+ ]
+}

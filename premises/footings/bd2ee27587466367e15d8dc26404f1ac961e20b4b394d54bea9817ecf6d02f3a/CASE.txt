@@ -1,0 +1,337 @@
+CASE OF A RUN for the statement below.
+THE STATEMENT: At PostgreSQL 14.24, 15.19, 16.15, 17.12 and 18.7, on the vendor's own build: the collector program whose file's sha256 is 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a, started by the call the case writes (the collection role, its two privileges named, the cluster's data directory, the build's own client, the role said to be created for the run) and run as a role made by `CREATE ROLE` with `LOGIN` and granted pg_read_all_settings and pg_read_all_stats, against a cluster newly made by the vendor's own initialising program, its settings file given the lines the case lists (the logging of every statement among them), on which its owner has then run, beside reads, only the statements that make that role and roles with ASCII names and grant these memberships: one role a member of pg_monitor, one role a member of that role, one role a member of nothing, and for each built-in role name the case lists for the release one role granted it; and against the same cluster after the membership of the member's member is revoked and the role that was a member of nothing is granted pg_read_all_data with the admin option: writes no refusal; writes a snapshot whose `memberships` is a list that holds, for every row the server gives its owner from pg_auth_members, the names of the row's role, member and grantor and its options (the admin option at 14.24 and 15.19; the admin, inherit and set options at 16.15, 17.12 and 18.7), each row as many times as the catalog holds it, and no other item, with no name replaced by the collector's withheld text; writes in its side file exactly one entry of the key memberships, whose status is observed and whose row count is that list's length; writes in its side file `server.server_version_num` as a JSON text that is, letter for letter, the server's answer to its owner for the setting server_version_num; and writes in its side file as `collector.tool_sha256` the sha256 of its own file. The server's log of each such run holds the collector's membership statement and its version statement once each.
+The server: PostgreSQL built from the vendor's own published source archive at the releases 14.24, 15.19, 16.15, 17.12 and 18.7 (written in the footing record as 140024, 150019, 160015, 170012 and 180007), the archives: postgresql-14.24.tar.bz2 sha256 a7fa7ed3d558172355f51406097a7bd4f6b473be80f311ef7cda96bf383d8897; postgresql-15.19.tar.bz2 sha256 e1a64a87a46b825b88c082e4518161a47aab53c45694964f8ba1df28f7859f89; postgresql-16.15.tar.bz2 sha256 c1575341fa7bd40f5274ea465b34390f4dc64cdd0770af327005caaeb9f6b7ed; postgresql-17.12.tar.bz2 sha256 9cf136a703d8ee2f83465c43be4e9e8e7930c82b0bfba13be7e2537be769ac55; postgresql-18.7.tar.bz2 sha256 441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd. Each is configured with the three options --without-readline --without-zlib --without-icu and nothing else but its own prefix, then made and installed.
+The cluster, at each release: made new by the build's own initialising program, called with -U postgres --auth=trust --locale=C --encoding=UTF8 (so its owner, the first superuser, is named postgres); then, before the server's first start, its settings file is given these eight lines and no other: listen_addresses = '' | unix_socket_directories = (a folder of the job's own) | port = (54 and the release's major) | wal_level = logical | max_wal_senders = 10 | log_line_prefix = '%m [%p] %u@%d ' | dynamic_shared_memory_type = mmap | log_statement = 'all'. The server is started once and stopped after the second state; its data folder is then removed.
+The expected lines below were written before the run.
+WHAT WAS DONE, at each release, in this order (a name between angle brackets stands for a folder or file of the run's own):
+  build tools, at 17.12 and 18.7 alone, before the three build lines that follow: m4 1.4.21, then bison 3.8.2, then flex 2.6.4, each built from its published source archive (m4-1.4.21.tar.xz sha256 f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66; bison-3.8.2.tar.xz sha256 9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2; flex-2.6.4.tar.gz sha256 e87aae032bf07c26f85ac0ed3250998c37621d95f8bd748b31f15b33c45ee995) by CFLAGS="-O2 -D_GNU_SOURCE" ./configure --prefix=<a tools folder> --disable-nls, make, make install, once for the two releases; then <the tools folder>/bin put first on the path of the server's build
+  build: ./configure --prefix=<the build's folder> --without-readline --without-zlib --without-icu
+  build: make
+  build: make install
+  cluster: initdb -D <the data folder> -U postgres --auth=trust --locale=C --encoding=UTF8
+  cluster: these lines appended to the settings file:
+    listen_addresses = ''
+    unix_socket_directories = (a folder of the job's own)
+    port = (54 and the release's major)
+    wal_level = logical
+    max_wal_senders = 10
+    log_line_prefix = '%m [%p] %u@%d '
+    dynamic_shared_memory_type = mmap
+    log_statement = 'all'
+  cluster: pg_ctl -D <the data folder> -l <the server's log> -w -t 60 start
+  client: the client library's connection variables unset before anything is run: PGHOST PGHOSTADDR PGPORT PGUSER PGDATABASE PGOPTIONS PGSERVICE PGSERVICEFILE PGPASSFILE PGPASSWORD PGSSLMODE PGREQUIRESSL PGGSSENCMODE PGCONNECT_TIMEOUT PGAPPNAME PGTARGETSESSIONATTRS PGSYSCONFDIR PGDATA; then three set: PGHOST (the socket folder), PGPORT (the port), PGDATABASE (postgres)
+  once, before the first state: psql -X -w -At -U postgres -c 'SELECT pg_catalog.version()'
+  each state: psql -X -w -a -v ON_ERROR_STOP=0 -U postgres -f <the state's statements file>
+  each state: psql -X -w -At -v ON_ERROR_STOP=1 -U postgres -f <the membership read's statement file> ; psql -X -w -At -v ON_ERROR_STOP=1 -U postgres -f <the version read's statement file>
+  each state: timeout --kill-after=10 600 <a python3 of release 3.14> -B collect_pg.py --out <a new folder OUT-A> --role assure_reader --privileges pg_read_all_settings,pg_read_all_stats --data-dir <the cluster's data directory> --psql <the build's own client> --role-created-for-run yes
+  each state: the print, started by the same python3 with -B over the six things named below
+The program: the collector file collect_pg.py whose sha256 is 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a, held to that sum before each start. THE CALL, started under a time limit of 600 seconds by a python3 of release 3.14 with its option -B: collect_pg.py --out <a new folder OUT-A> --role assure_reader --privileges pg_read_all_settings,pg_read_all_stats --data-dir <the cluster's data directory> --psql <the build's own client> --role-created-for-run yes
+STATE A. As postgres, the statements below for the release's major, in order; then, as postgres, two reads to files: VIEWM (SELECT pg_catalog.pg_get_userbyid(m.roleid), pg_catalog.pg_get_userbyid(m.member), pg_catalog.pg_get_userbyid(m.grantor), m.admin_option FROM pg_catalog.pg_auth_members m; for majors 14 and 15; SELECT pg_catalog.pg_get_userbyid(m.roleid), pg_catalog.pg_get_userbyid(m.member), pg_catalog.pg_get_userbyid(m.grantor), m.admin_option, m.inherit_option, m.set_option FROM pg_catalog.pg_auth_members m; for majors 16 to 18) and VIEWV (SELECT pg_catalog.current_setting('server_version_num');), each unaligned, tuples only; then the call; then the print.
+STATE B. As postgres, the statements below; then the two reads, the call into a new folder, and the print, as in state A.
+state A statements, major 14:
+  CREATE ROLE assure_reader LOGIN;
+  GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;
+  CREATE ROLE m_top LOGIN;
+  CREATE ROLE m_mid NOLOGIN;
+  CREATE ROLE m_lone LOGIN;
+  GRANT pg_monitor TO m_mid;
+  GRANT m_mid TO m_top;
+  CREATE ROLE b_execute_server_program NOLOGIN;
+  GRANT pg_execute_server_program TO b_execute_server_program;
+  CREATE ROLE b_monitor NOLOGIN;
+  GRANT pg_monitor TO b_monitor;
+  CREATE ROLE b_read_all_data NOLOGIN;
+  GRANT pg_read_all_data TO b_read_all_data;
+  CREATE ROLE b_read_all_settings NOLOGIN;
+  GRANT pg_read_all_settings TO b_read_all_settings;
+  CREATE ROLE b_read_all_stats NOLOGIN;
+  GRANT pg_read_all_stats TO b_read_all_stats;
+  CREATE ROLE b_read_server_files NOLOGIN;
+  GRANT pg_read_server_files TO b_read_server_files;
+  CREATE ROLE b_signal_backend NOLOGIN;
+  GRANT pg_signal_backend TO b_signal_backend;
+  CREATE ROLE b_stat_scan_tables NOLOGIN;
+  GRANT pg_stat_scan_tables TO b_stat_scan_tables;
+  CREATE ROLE b_write_all_data NOLOGIN;
+  GRANT pg_write_all_data TO b_write_all_data;
+  CREATE ROLE b_write_server_files NOLOGIN;
+  GRANT pg_write_server_files TO b_write_server_files;
+state A statements, major 15:
+  CREATE ROLE assure_reader LOGIN;
+  GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;
+  CREATE ROLE m_top LOGIN;
+  CREATE ROLE m_mid NOLOGIN;
+  CREATE ROLE m_lone LOGIN;
+  GRANT pg_monitor TO m_mid;
+  GRANT m_mid TO m_top;
+  CREATE ROLE b_checkpoint NOLOGIN;
+  GRANT pg_checkpoint TO b_checkpoint;
+  CREATE ROLE b_execute_server_program NOLOGIN;
+  GRANT pg_execute_server_program TO b_execute_server_program;
+  CREATE ROLE b_monitor NOLOGIN;
+  GRANT pg_monitor TO b_monitor;
+  CREATE ROLE b_read_all_data NOLOGIN;
+  GRANT pg_read_all_data TO b_read_all_data;
+  CREATE ROLE b_read_all_settings NOLOGIN;
+  GRANT pg_read_all_settings TO b_read_all_settings;
+  CREATE ROLE b_read_all_stats NOLOGIN;
+  GRANT pg_read_all_stats TO b_read_all_stats;
+  CREATE ROLE b_read_server_files NOLOGIN;
+  GRANT pg_read_server_files TO b_read_server_files;
+  CREATE ROLE b_signal_backend NOLOGIN;
+  GRANT pg_signal_backend TO b_signal_backend;
+  CREATE ROLE b_stat_scan_tables NOLOGIN;
+  GRANT pg_stat_scan_tables TO b_stat_scan_tables;
+  CREATE ROLE b_write_all_data NOLOGIN;
+  GRANT pg_write_all_data TO b_write_all_data;
+  CREATE ROLE b_write_server_files NOLOGIN;
+  GRANT pg_write_server_files TO b_write_server_files;
+state A statements, major 16:
+  CREATE ROLE assure_reader LOGIN;
+  GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;
+  CREATE ROLE m_top LOGIN;
+  CREATE ROLE m_mid NOLOGIN;
+  CREATE ROLE m_lone LOGIN;
+  GRANT pg_monitor TO m_mid;
+  GRANT m_mid TO m_top;
+  CREATE ROLE b_checkpoint NOLOGIN;
+  GRANT pg_checkpoint TO b_checkpoint;
+  CREATE ROLE b_create_subscription NOLOGIN;
+  GRANT pg_create_subscription TO b_create_subscription;
+  CREATE ROLE b_execute_server_program NOLOGIN;
+  GRANT pg_execute_server_program TO b_execute_server_program;
+  CREATE ROLE b_monitor NOLOGIN;
+  GRANT pg_monitor TO b_monitor;
+  CREATE ROLE b_read_all_data NOLOGIN;
+  GRANT pg_read_all_data TO b_read_all_data;
+  CREATE ROLE b_read_all_settings NOLOGIN;
+  GRANT pg_read_all_settings TO b_read_all_settings;
+  CREATE ROLE b_read_all_stats NOLOGIN;
+  GRANT pg_read_all_stats TO b_read_all_stats;
+  CREATE ROLE b_read_server_files NOLOGIN;
+  GRANT pg_read_server_files TO b_read_server_files;
+  CREATE ROLE b_signal_backend NOLOGIN;
+  GRANT pg_signal_backend TO b_signal_backend;
+  CREATE ROLE b_stat_scan_tables NOLOGIN;
+  GRANT pg_stat_scan_tables TO b_stat_scan_tables;
+  CREATE ROLE b_use_reserved_connections NOLOGIN;
+  GRANT pg_use_reserved_connections TO b_use_reserved_connections;
+  CREATE ROLE b_write_all_data NOLOGIN;
+  GRANT pg_write_all_data TO b_write_all_data;
+  CREATE ROLE b_write_server_files NOLOGIN;
+  GRANT pg_write_server_files TO b_write_server_files;
+state A statements, major 17:
+  CREATE ROLE assure_reader LOGIN;
+  GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;
+  CREATE ROLE m_top LOGIN;
+  CREATE ROLE m_mid NOLOGIN;
+  CREATE ROLE m_lone LOGIN;
+  GRANT pg_monitor TO m_mid;
+  GRANT m_mid TO m_top;
+  CREATE ROLE b_checkpoint NOLOGIN;
+  GRANT pg_checkpoint TO b_checkpoint;
+  CREATE ROLE b_create_subscription NOLOGIN;
+  GRANT pg_create_subscription TO b_create_subscription;
+  CREATE ROLE b_execute_server_program NOLOGIN;
+  GRANT pg_execute_server_program TO b_execute_server_program;
+  CREATE ROLE b_maintain NOLOGIN;
+  GRANT pg_maintain TO b_maintain;
+  CREATE ROLE b_monitor NOLOGIN;
+  GRANT pg_monitor TO b_monitor;
+  CREATE ROLE b_read_all_data NOLOGIN;
+  GRANT pg_read_all_data TO b_read_all_data;
+  CREATE ROLE b_read_all_settings NOLOGIN;
+  GRANT pg_read_all_settings TO b_read_all_settings;
+  CREATE ROLE b_read_all_stats NOLOGIN;
+  GRANT pg_read_all_stats TO b_read_all_stats;
+  CREATE ROLE b_read_server_files NOLOGIN;
+  GRANT pg_read_server_files TO b_read_server_files;
+  CREATE ROLE b_signal_backend NOLOGIN;
+  GRANT pg_signal_backend TO b_signal_backend;
+  CREATE ROLE b_stat_scan_tables NOLOGIN;
+  GRANT pg_stat_scan_tables TO b_stat_scan_tables;
+  CREATE ROLE b_use_reserved_connections NOLOGIN;
+  GRANT pg_use_reserved_connections TO b_use_reserved_connections;
+  CREATE ROLE b_write_all_data NOLOGIN;
+  GRANT pg_write_all_data TO b_write_all_data;
+  CREATE ROLE b_write_server_files NOLOGIN;
+  GRANT pg_write_server_files TO b_write_server_files;
+state A statements, major 18:
+  CREATE ROLE assure_reader LOGIN;
+  GRANT pg_read_all_settings, pg_read_all_stats TO assure_reader;
+  CREATE ROLE m_top LOGIN;
+  CREATE ROLE m_mid NOLOGIN;
+  CREATE ROLE m_lone LOGIN;
+  GRANT pg_monitor TO m_mid;
+  GRANT m_mid TO m_top;
+  CREATE ROLE b_checkpoint NOLOGIN;
+  GRANT pg_checkpoint TO b_checkpoint;
+  CREATE ROLE b_create_subscription NOLOGIN;
+  GRANT pg_create_subscription TO b_create_subscription;
+  CREATE ROLE b_execute_server_program NOLOGIN;
+  GRANT pg_execute_server_program TO b_execute_server_program;
+  CREATE ROLE b_maintain NOLOGIN;
+  GRANT pg_maintain TO b_maintain;
+  CREATE ROLE b_monitor NOLOGIN;
+  GRANT pg_monitor TO b_monitor;
+  CREATE ROLE b_read_all_data NOLOGIN;
+  GRANT pg_read_all_data TO b_read_all_data;
+  CREATE ROLE b_read_all_settings NOLOGIN;
+  GRANT pg_read_all_settings TO b_read_all_settings;
+  CREATE ROLE b_read_all_stats NOLOGIN;
+  GRANT pg_read_all_stats TO b_read_all_stats;
+  CREATE ROLE b_read_server_files NOLOGIN;
+  GRANT pg_read_server_files TO b_read_server_files;
+  CREATE ROLE b_signal_autovacuum_worker NOLOGIN;
+  GRANT pg_signal_autovacuum_worker TO b_signal_autovacuum_worker;
+  CREATE ROLE b_signal_backend NOLOGIN;
+  GRANT pg_signal_backend TO b_signal_backend;
+  CREATE ROLE b_stat_scan_tables NOLOGIN;
+  GRANT pg_stat_scan_tables TO b_stat_scan_tables;
+  CREATE ROLE b_use_reserved_connections NOLOGIN;
+  GRANT pg_use_reserved_connections TO b_use_reserved_connections;
+  CREATE ROLE b_write_all_data NOLOGIN;
+  GRANT pg_write_all_data TO b_write_all_data;
+  CREATE ROLE b_write_server_files NOLOGIN;
+  GRANT pg_write_server_files TO b_write_server_files;
+state B statements, every major:
+  REVOKE m_mid FROM m_top;
+  GRANT pg_read_all_data TO m_lone WITH ADMIN OPTION;
+The collector's membership statement, majors 14 and 15 (SM): SELECT coalesce(json_agg(json_build_object('roleid', pg_catalog.pg_get_userbyid(m.roleid), 'member', pg_catalog.pg_get_userbyid(m.member), 'grantor', pg_catalog.pg_get_userbyid(m.grantor), 'admin_option', m.admin_option) ORDER BY pg_catalog.pg_get_userbyid(m.roleid), pg_catalog.pg_get_userbyid(m.member), pg_catalog.pg_get_userbyid(m.grantor)), '[]'::json) FROM pg_catalog.pg_auth_members m
+The collector's membership statement, majors 16 to 18 (SM): SELECT coalesce(json_agg(json_build_object('roleid', pg_catalog.pg_get_userbyid(m.roleid), 'member', pg_catalog.pg_get_userbyid(m.member), 'grantor', pg_catalog.pg_get_userbyid(m.grantor), 'admin_option', m.admin_option, 'inherit_option', m.inherit_option, 'set_option', m.set_option) ORDER BY pg_catalog.pg_get_userbyid(m.roleid), pg_catalog.pg_get_userbyid(m.member), pg_catalog.pg_get_userbyid(m.grantor)), '[]'::json) FROM pg_catalog.pg_auth_members m
+The collector's version statement (SV): SELECT json_build_object('server_version_num', pg_catalog.current_setting('server_version_num'), 'server_version', pg_catalog.current_setting('server_version'))
+THE PRINT, one line a part, made after each call from six things: the collector's output folder; VIEWM; VIEWV; SM; SV; and the part of the server's log written during that call, cut by the log file's length before and after it. It decides nothing.
+  Q0: whether a file REFUSAL.json stands in the output folder. Q1: whether the snapshot file's member memberships is a list. Q2: the number of items in that list, and the number of rows in VIEWM. Q3: whether the list's items (roleid, member, grantor and the options the release has) and VIEWM's rows are the same rows, each as many times, every item holding exactly those members. Q4: how many rows give m_mid in pg_monitor, m_top in m_mid, m_lone in pg_read_all_data, and how many rows name m_lone. Q5: how many of the list's names are the collector's withheld text. Q8: the names beginning pg_ that stand as the role of a row. Q8b: the rows whose role begins pg_ and whose member is the role the state's statements granted it to.
+  Q6: the side file's entries of key memberships: how many, and each one's id, status and rows. Q7: the side file's collector.tool and collector.tool_sha256. Q9: the JSON type and value of the side file's server.server_version_num; VIEWV's line; whether the two are the same text; the side file's server.major; the snapshot's collection.server_version_num. Q10: how many times the output's QUERIES.json holds SM and SV. Q11: how many times the log part holds SM and SV. Q12 and Q13 are recorded with no expectation.
+A line `expect RELEASE STATE: TEXT` is one line expected of the print at that release in that state, written before the run. In Q2 the letter N stands for one number, the same twice, with no expectation of its own; in Q6 it is Q2's number; in state B, Q2's number is state A's.
+
+expect 14.24 A: Q0 REFUSAL.json: absent
+expect 14.24 A: Q1 the member memberships is a list
+expect 14.24 A: Q2 items in the list N; rows the catalog gave the owner N
+expect 14.24 A: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 14.24 A: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 1; m_lone in pg_read_all_data: 0; rows that name m_lone: 0
+expect 14.24 A: Q5 names that are the withheld text: 0
+expect 14.24 A: Q6 side file entries of key memberships: 1; id memberships_14_15; status observed; rows N
+expect 14.24 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 14.24 A: Q8 built-in role names that stand as the role of a row: pg_execute_server_program pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_write_all_data pg_write_server_files
+expect 14.24 A: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 10
+expect 14.24 A: Q9 side file server.server_version_num is a JSON text: "140024"; the server's own answer to its owner: 140024; the two as texts: equal; server.major 14; the snapshot's collection.server_version_num "140024"
+expect 14.24 A: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 14.24 A: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 14.24 B: Q0 REFUSAL.json: absent
+expect 14.24 B: Q1 the member memberships is a list
+expect 14.24 B: Q2 items in the list N; rows the catalog gave the owner N
+expect 14.24 B: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 14.24 B: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 0; m_lone in pg_read_all_data: 1; rows that name m_lone: 1
+expect 14.24 B: Q5 names that are the withheld text: 0
+expect 14.24 B: Q6 side file entries of key memberships: 1; id memberships_14_15; status observed; rows N
+expect 14.24 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 14.24 B: Q8 built-in role names that stand as the role of a row: pg_execute_server_program pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_write_all_data pg_write_server_files
+expect 14.24 B: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 10
+expect 14.24 B: Q9 side file server.server_version_num is a JSON text: "140024"; the server's own answer to its owner: 140024; the two as texts: equal; server.major 14; the snapshot's collection.server_version_num "140024"
+expect 14.24 B: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 14.24 B: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 15.19 A: Q0 REFUSAL.json: absent
+expect 15.19 A: Q1 the member memberships is a list
+expect 15.19 A: Q2 items in the list N; rows the catalog gave the owner N
+expect 15.19 A: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 15.19 A: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 1; m_lone in pg_read_all_data: 0; rows that name m_lone: 0
+expect 15.19 A: Q5 names that are the withheld text: 0
+expect 15.19 A: Q6 side file entries of key memberships: 1; id memberships_14_15; status observed; rows N
+expect 15.19 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 15.19 A: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_execute_server_program pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_write_all_data pg_write_server_files
+expect 15.19 A: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 11
+expect 15.19 A: Q9 side file server.server_version_num is a JSON text: "150019"; the server's own answer to its owner: 150019; the two as texts: equal; server.major 15; the snapshot's collection.server_version_num "150019"
+expect 15.19 A: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 15.19 A: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 15.19 B: Q0 REFUSAL.json: absent
+expect 15.19 B: Q1 the member memberships is a list
+expect 15.19 B: Q2 items in the list N; rows the catalog gave the owner N
+expect 15.19 B: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 15.19 B: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 0; m_lone in pg_read_all_data: 1; rows that name m_lone: 1
+expect 15.19 B: Q5 names that are the withheld text: 0
+expect 15.19 B: Q6 side file entries of key memberships: 1; id memberships_14_15; status observed; rows N
+expect 15.19 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 15.19 B: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_execute_server_program pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_write_all_data pg_write_server_files
+expect 15.19 B: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 11
+expect 15.19 B: Q9 side file server.server_version_num is a JSON text: "150019"; the server's own answer to its owner: 150019; the two as texts: equal; server.major 15; the snapshot's collection.server_version_num "150019"
+expect 15.19 B: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 15.19 B: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 16.15 A: Q0 REFUSAL.json: absent
+expect 16.15 A: Q1 the member memberships is a list
+expect 16.15 A: Q2 items in the list N; rows the catalog gave the owner N
+expect 16.15 A: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 16.15 A: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 1; m_lone in pg_read_all_data: 0; rows that name m_lone: 0
+expect 16.15 A: Q5 names that are the withheld text: 0
+expect 16.15 A: Q6 side file entries of key memberships: 1; id memberships_16_18; status observed; rows N
+expect 16.15 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 16.15 A: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_create_subscription pg_execute_server_program pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_use_reserved_connections pg_write_all_data pg_write_server_files
+expect 16.15 A: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 13
+expect 16.15 A: Q9 side file server.server_version_num is a JSON text: "160015"; the server's own answer to its owner: 160015; the two as texts: equal; server.major 16; the snapshot's collection.server_version_num "160015"
+expect 16.15 A: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 16.15 A: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 16.15 B: Q0 REFUSAL.json: absent
+expect 16.15 B: Q1 the member memberships is a list
+expect 16.15 B: Q2 items in the list N; rows the catalog gave the owner N
+expect 16.15 B: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 16.15 B: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 0; m_lone in pg_read_all_data: 1; rows that name m_lone: 1
+expect 16.15 B: Q5 names that are the withheld text: 0
+expect 16.15 B: Q6 side file entries of key memberships: 1; id memberships_16_18; status observed; rows N
+expect 16.15 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 16.15 B: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_create_subscription pg_execute_server_program pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_use_reserved_connections pg_write_all_data pg_write_server_files
+expect 16.15 B: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 13
+expect 16.15 B: Q9 side file server.server_version_num is a JSON text: "160015"; the server's own answer to its owner: 160015; the two as texts: equal; server.major 16; the snapshot's collection.server_version_num "160015"
+expect 16.15 B: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 16.15 B: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 17.12 A: Q0 REFUSAL.json: absent
+expect 17.12 A: Q1 the member memberships is a list
+expect 17.12 A: Q2 items in the list N; rows the catalog gave the owner N
+expect 17.12 A: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 17.12 A: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 1; m_lone in pg_read_all_data: 0; rows that name m_lone: 0
+expect 17.12 A: Q5 names that are the withheld text: 0
+expect 17.12 A: Q6 side file entries of key memberships: 1; id memberships_16_18; status observed; rows N
+expect 17.12 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 17.12 A: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_create_subscription pg_execute_server_program pg_maintain pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_use_reserved_connections pg_write_all_data pg_write_server_files
+expect 17.12 A: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 14
+expect 17.12 A: Q9 side file server.server_version_num is a JSON text: "170012"; the server's own answer to its owner: 170012; the two as texts: equal; server.major 17; the snapshot's collection.server_version_num "170012"
+expect 17.12 A: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 17.12 A: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 17.12 B: Q0 REFUSAL.json: absent
+expect 17.12 B: Q1 the member memberships is a list
+expect 17.12 B: Q2 items in the list N; rows the catalog gave the owner N
+expect 17.12 B: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 17.12 B: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 0; m_lone in pg_read_all_data: 1; rows that name m_lone: 1
+expect 17.12 B: Q5 names that are the withheld text: 0
+expect 17.12 B: Q6 side file entries of key memberships: 1; id memberships_16_18; status observed; rows N
+expect 17.12 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 17.12 B: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_create_subscription pg_execute_server_program pg_maintain pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_backend pg_stat_scan_tables pg_use_reserved_connections pg_write_all_data pg_write_server_files
+expect 17.12 B: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 14
+expect 17.12 B: Q9 side file server.server_version_num is a JSON text: "170012"; the server's own answer to its owner: 170012; the two as texts: equal; server.major 17; the snapshot's collection.server_version_num "170012"
+expect 17.12 B: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 17.12 B: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 18.7 A: Q0 REFUSAL.json: absent
+expect 18.7 A: Q1 the member memberships is a list
+expect 18.7 A: Q2 items in the list N; rows the catalog gave the owner N
+expect 18.7 A: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 18.7 A: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 1; m_lone in pg_read_all_data: 0; rows that name m_lone: 0
+expect 18.7 A: Q5 names that are the withheld text: 0
+expect 18.7 A: Q6 side file entries of key memberships: 1; id memberships_16_18; status observed; rows N
+expect 18.7 A: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 18.7 A: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_create_subscription pg_execute_server_program pg_maintain pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_autovacuum_worker pg_signal_backend pg_stat_scan_tables pg_use_reserved_connections pg_write_all_data pg_write_server_files
+expect 18.7 A: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 15
+expect 18.7 A: Q9 side file server.server_version_num is a JSON text: "180007"; the server's own answer to its owner: 180007; the two as texts: equal; server.major 18; the snapshot's collection.server_version_num "180007"
+expect 18.7 A: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 18.7 A: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)
+expect 18.7 B: Q0 REFUSAL.json: absent
+expect 18.7 B: Q1 the member memberships is a list
+expect 18.7 B: Q2 items in the list N; rows the catalog gave the owner N
+expect 18.7 B: Q3 role, member, grantor and options, row for row with each row's count: equal
+expect 18.7 B: Q4 m_mid in pg_monitor: 1; m_top in m_mid: 0; m_lone in pg_read_all_data: 1; rows that name m_lone: 1
+expect 18.7 B: Q5 names that are the withheld text: 0
+expect 18.7 B: Q6 side file entries of key memberships: 1; id memberships_16_18; status observed; rows N
+expect 18.7 B: Q7 collector.tool collect_pg.py; collector.tool_sha256 2831fd0c6163a954dc05bae2d4b29d54617c912c091774779d19bcb344c80b7a
+expect 18.7 B: Q8 built-in role names that stand as the role of a row: pg_checkpoint pg_create_subscription pg_execute_server_program pg_maintain pg_monitor pg_read_all_data pg_read_all_settings pg_read_all_stats pg_read_server_files pg_signal_autovacuum_worker pg_signal_backend pg_stat_scan_tables pg_use_reserved_connections pg_write_all_data pg_write_server_files
+expect 18.7 B: Q8b rows whose role is a built-in role's and whose member is the role planted for it: 15
+expect 18.7 B: Q9 side file server.server_version_num is a JSON text: "180007"; the server's own answer to its owner: 180007; the two as texts: equal; server.major 18; the snapshot's collection.server_version_num "180007"
+expect 18.7 B: Q10 QUERIES.json holds the membership statement SM 1 time(s) and the version statement SV 1 time(s)
+expect 18.7 B: Q11 the server's log of this run holds SM 1 time(s) and SV 1 time(s)

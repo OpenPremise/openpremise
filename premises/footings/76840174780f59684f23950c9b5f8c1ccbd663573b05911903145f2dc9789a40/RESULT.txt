@@ -1,0 +1,85 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing the-key-is-held ==
+CALL get_model()
+CALL read('model', '_meta')
+CALL read('model._meta', 'pk')
+CALL read('model._meta.pk', 'to_python')
+CALL subscript('_auth_user_id')
+CALL call('model._meta.pk.to_python', '7')
+RETURNED 'result'
+== end of listing ==
+== expected the-key-is-held ==
+stood | CALL get_model()
+stood | CALL read('model', '_meta')
+stood | CALL read('model._meta', 'pk')
+stood | CALL read('model._meta.pk', 'to_python')
+stood | CALL subscript('_auth_user_id')
+stood | CALL call('model._meta.pk.to_python', '7')
+stood | RETURNED 'result'
+== end of expected ==
+== listing the-key-is-not-held ==
+CALL get_model()
+CALL read('model', '_meta')
+CALL read('model._meta', 'pk')
+CALL read('model._meta.pk', 'to_python')
+CALL subscript('_auth_user_id')
+RAISED KeyError
+== end of listing ==
+== expected the-key-is-not-held ==
+stood | CALL get_model()
+stood | CALL read('model', '_meta')
+stood | CALL read('model._meta', 'pk')
+stood | CALL read('model._meta.pk', 'to_python')
+stood | CALL subscript('_auth_user_id')
+stood | RAISED KeyError
+== end of expected ==
+== listing an-empty-mapping ==
+CALL get_model()
+CALL read('model', '_meta')
+CALL read('model._meta', 'pk')
+CALL read('model._meta.pk', 'to_python')
+CALL subscript('_auth_user_id')
+RAISED KeyError
+== end of listing ==
+== expected an-empty-mapping ==
+stood | CALL get_model()
+stood | CALL read('model', '_meta')
+stood | CALL read('model._meta', 'pk')
+stood | CALL read('model._meta.pk', 'to_python')
+stood | CALL subscript('_auth_user_id')
+stood | RAISED KeyError
+== end of expected ==
+== listing the-call-made-twice ==
+CALL get_model()
+CALL read('model', '_meta')
+CALL read('model._meta', 'pk')
+CALL read('model._meta.pk', 'to_python')
+CALL subscript('_auth_user_id')
+CALL call('model._meta.pk.to_python', '7')
+RETURNED 'result'
+CALL get_model()
+CALL read('model', '_meta')
+CALL read('model._meta', 'pk')
+CALL read('model._meta.pk', 'to_python')
+CALL subscript('_auth_user_id')
+CALL call('model._meta.pk.to_python', '7')
+RETURNED 'result'
+== end of listing ==
+== expected the-call-made-twice ==
+stood | CALL get_model()
+stood | CALL read('model', '_meta')
+stood | CALL read('model._meta', 'pk')
+stood | CALL read('model._meta.pk', 'to_python')
+stood | CALL subscript('_auth_user_id')
+stood | CALL call('model._meta.pk.to_python', '7')
+stood | RETURNED 'result'
+stood | CALL get_model()
+stood | CALL read('model', '_meta')
+stood | CALL read('model._meta', 'pk')
+stood | CALL read('model._meta.pk', 'to_python')
+stood | CALL subscript('_auth_user_id')
+stood | CALL call('model._meta.pk.to_python', '7')
+stood | RETURNED 'result'
+== end of expected ==
+cases 4 expected 33 as_expected 33 lines_more 0

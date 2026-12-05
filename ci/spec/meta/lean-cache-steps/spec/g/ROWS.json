@@ -1,0 +1,209 @@
+[
+ {
+  "id": "meta/lean-cache-steps",
+  "plant": "selftest_meta.py#b",
+  "tool": "lean",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "Cert/A.lean": "theorem a_true : True := trivial\n",
+    "Cert/B.lean": "import Cert.A\ntheorem b_true : True := a_true\n"
+   }
+  },
+  "steps": [
+   {
+    "args": [
+     "--cache",
+     "{{state}}",
+     "--main-ref",
+     "main",
+     "--cache-mode",
+     "write",
+     "--event",
+     "push",
+     "--ref",
+     "refs/heads/main",
+     "--commit",
+     "{{commit:0}}"
+    ],
+    "expect": {
+     "exit": 0,
+     "refused": [],
+     "results": [
+      [
+       "Cert/A.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       false
+      ],
+      [
+       "Cert/B.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       false
+      ]
+     ],
+     "state_count": 2
+    }
+   },
+   {
+    "args": [
+     "--cache",
+     "{{state}}",
+     "--main-ref",
+     "main"
+    ],
+    "expect": {
+     "exit": 0,
+     "refused": [],
+     "results": [
+      [
+       "Cert/A.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       true
+      ],
+      [
+       "Cert/B.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       true
+      ]
+     ],
+     "cached_hits": 2,
+     "cache_untrusted": []
+    }
+   },
+   {
+    "args": [
+     "--cache",
+     "{{state}}",
+     "--main-ref",
+     "main"
+    ],
+    "edit": {
+     "state/{{got:0:/results/[file=Cert/A.lean]/key}}.json": {
+      "set": {
+       "script_sha256": "{{script_sha256}}"
+      }
+     }
+    },
+    "expect": {
+     "exit": 0,
+     "refused": [],
+     "results": [
+      [
+       "Cert/A.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       true
+      ],
+      [
+       "Cert/B.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       true
+      ]
+     ],
+     "cached_hits": 2,
+     "cache_untrusted": []
+    }
+   },
+   {
+    "args": [
+     "--cache",
+     "{{state}}",
+     "--main-ref",
+     "main"
+    ],
+    "edit": {
+     "state/{{got:0:/results/[file=Cert/A.lean]/key}}.json": {
+      "set": {
+       "script_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+     }
+    },
+    "expect": {
+     "exit": 0,
+     "refused": [],
+     "results": [
+      [
+       "Cert/A.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       false
+      ],
+      [
+       "Cert/B.lean",
+       "pass",
+       null,
+       null,
+       false,
+       null,
+       null,
+       null,
+       null,
+       null,
+       true
+      ]
+     ],
+     "cached_hits": 1,
+     "cache_untrusted": [
+      "Cert/A.lean"
+     ]
+    }
+   }
+  ],
+  "formal": "none yet",
+  "fixture_sha256": "db8846499aee024b049ff0f31e7509597fcc478ac197333fd95964dad30235ec"
+ }
+]

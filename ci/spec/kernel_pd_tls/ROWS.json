@@ -1,0 +1,1192 @@
+[
+ {
+  "id": "kernel_pd_tls/tm1-v8",
+  "plant": "pd/tls/mod.rs#tls-tm1",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-1 (EXPECTED-TLS-MEND-1): TLS-2, a record of type hostgssenc naming a sensitive role; expected FAILS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl off; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostgssenc all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-off/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-off/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2009400,
+     "sha256": "86b4c4fbb08a5b6a01e7b64a9fd41c7eb50f300339b4b27e7c8e5a0835ad751e"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 243921,
+     "sha256": "f612784806c535ee7251c9dc3909a1448a5aa44966b4c605552946ec4895acff"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "b0a01cd5ee1940e4e9eed538f67247647e3559ac23e4ee3474636b9d4a16cda0",
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"f612784806c535ee7251c9dc3909a1448a5aa44966b4c605552946ec4895acff\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"24af8fc0be2a3c28cad4095294391b138664ab34ccb0ef293fcb059b0e9d4c53\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "77138803716f1922e045bbd95879025650dce439ab6b1dbcfc8e5e409f610879"
+ },
+ {
+  "id": "kernel_pd_tls/tm2-v8",
+  "plant": "pd/tls/mod.rs#tls-tm2",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-2 (EXPECTED-TLS-MEND-1): TLS-2, a record of type hostnogssenc naming a sensitive role; expected FAILS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl off; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostnogssenc all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-off/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-off/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2013511,
+     "sha256": "4814b2ba698208b19b2abaf9e26df312f59b581a00aa658f4d5a1e51266946aa"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 244906,
+     "sha256": "08bb88d073feeaa5eddab04d0151fdf62d0bac3c4327622ed73ca4700095ffc0"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "6fbaeece24d445edf645c43240b0cfb39031fddbbb6685691fb23e7b0db54a3e",
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"08bb88d073feeaa5eddab04d0151fdf62d0bac3c4327622ed73ca4700095ffc0\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"24af8fc0be2a3c28cad4095294391b138664ab34ccb0ef293fcb059b0e9d4c53\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "28f5ad8920f022f912fa88916bd5cb90f6b85309d473651907b1742c56e15641"
+ },
+ {
+  "id": "kernel_pd_tls/tm3-v8",
+  "plant": "pd/tls/mod.rs#tls-tm3",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-3 (EXPECTED-TLS-MEND-1): TLS-2, hostssl, ssl off; expected FAILS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl off; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-off/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-off/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2004742,
+     "sha256": "52171ae719a9baf374d90e8f02b459945480f435378ed97467cefa52c6e289fc"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 242381,
+     "sha256": "a9e60a060754f43c3f50c224c8c756bbb5c4700b91660d4443e8c58baaf003f7"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "505692431b69dbec856e32bf393c0656327df02db691b2de42d4b9c62bf2a9bd",
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"a9e60a060754f43c3f50c224c8c756bbb5c4700b91660d4443e8c58baaf003f7\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"24af8fc0be2a3c28cad4095294391b138664ab34ccb0ef293fcb059b0e9d4c53\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "7ce87c86894c6ff5cff26d7642a9342aa3f04fe6ceadc3250b3ab195b9a7a206"
+ },
+ {
+  "id": "kernel_pd_tls/tm4-v8",
+  "plant": "pd/tls/mod.rs#tls-tm4",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-4 (EXPECTED-TLS-MEND-1): TLS-2, hostssl, ssl on, both reads complete; expected HOLDS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl on; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-on/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2009390,
+     "sha256": "b52900d4aebfca5b81cab0097809f1ff1e416865bdccf2e613f819f38f9f1d09"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 243911,
+     "sha256": "f275214b59cd92ed01076ee5c74672488e76735de10d150892c7e8af6981e076"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "2db5ebb15b872a29d15cb803a46cb64a355db2c94772b7d66887f62e54bf8772",
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"f275214b59cd92ed01076ee5c74672488e76735de10d150892c7e8af6981e076\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"2de75a43726c7eb0822de3434d904b331a30fc7644f6909eba684ac1dde47456\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "6e7fb2ec426b542833270289353128479c0c5073266e5633435792e192afc68b"
+ },
+ {
+  "id": "kernel_pd_tls/tm5-v8",
+  "plant": "pd/tls/mod.rs#tls-tm5",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-5 (EXPECTED-TLS-MEND-1): TLS-5, key mode 0400, owner the server's user; expected HOLDS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl on; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0400\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-on/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2009390,
+     "sha256": "5eca34a4a5f52e817f9411cbb7468a1117ec9a5da87a9effa35ea4542712473d"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 243911,
+     "sha256": "3b2ac148cf7456f03ed0441ea39235993a61ee2466ae273f50ced175618dca07"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "1b39f7445dd08832e55ab38d16c77042ae1c748b278423a3e045e4dbaa504dd0",
+     "text": "{\"declaration_sha256\":\"c3f9ef014c58608412a62d869760dcd7a488c06dd34c9ea6b024b489449769fb\",\"document_sha256\":\"3b2ac148cf7456f03ed0441ea39235993a61ee2466ae273f50ced175618dca07\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"2de75a43726c7eb0822de3434d904b331a30fc7644f6909eba684ac1dde47456\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "77458a48fb74d2bd916de10423361d241e24ddc81b4e6328f1fcd22f18df1f79"
+ },
+ {
+  "id": "kernel_pd_tls/tm6-v8",
+  "plant": "pd/tls/mod.rs#tls-tm6",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-6 (EXPECTED-TLS-MEND-1): TLS-5, key mode 0600; expected HOLDS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl on; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-on/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2009390,
+     "sha256": "b52900d4aebfca5b81cab0097809f1ff1e416865bdccf2e613f819f38f9f1d09"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 243911,
+     "sha256": "f275214b59cd92ed01076ee5c74672488e76735de10d150892c7e8af6981e076"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "2db5ebb15b872a29d15cb803a46cb64a355db2c94772b7d66887f62e54bf8772",
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"f275214b59cd92ed01076ee5c74672488e76735de10d150892c7e8af6981e076\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"2de75a43726c7eb0822de3434d904b331a30fc7644f6909eba684ac1dde47456\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "8ec6649fe9ecac006beca07c884150943f4881dd6feb9f1b8d0d9f538e4d2314"
+ },
+ {
+  "id": "kernel_pd_tls/tm7-v8",
+  "plant": "pd/tls/mod.rs#tls-tm7",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-7 (EXPECTED-TLS-MEND-1): TLS-5, key mode 0640, owned by root; expected HOLDS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl on; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0640\",\n \"key_owner\": \"root\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-on/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2009382,
+     "sha256": "aa6407c350cb9a31bbddca65ec629eeb97f7b53fb718e05f0b22a09e6542fdd3"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 243903,
+     "sha256": "e74db5097307107077527248e6f468b77a877f4a0c310e95503c0da4efb62b2e"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "38e3ca3a94234bae734fb289aa0f153177185e4a41df507d6db256b39881e8a6",
+     "text": "{\"declaration_sha256\":\"0ba3b312813eb07931970a37e3d08a24250b16ebf201ce1fccf97e89062f6990\",\"document_sha256\":\"e74db5097307107077527248e6f468b77a877f4a0c310e95503c0da4efb62b2e\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"2de75a43726c7eb0822de3434d904b331a30fc7644f6909eba684ac1dde47456\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "0b342d4f6e68fd728d0a5f27b874c19e3fa0050b5cd35b4f0d6b9cda3d246527"
+ },
+ {
+  "id": "kernel_pd_tls/tm8-v8",
+  "plant": "pd/tls/mod.rs#tls-tm8",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-8 (EXPECTED-TLS-MEND-1): TLS-5, key mode 0640, owned by postgres; expected FAILS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl on; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0640\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-on/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2009390,
+     "sha256": "2c0b032f1f8677d8b462785e2da29ee15d7803a8c3c1fe79730f3279022b9415"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 243911,
+     "sha256": "afbdb4a648be679e2c2b7c6f1a9775a40912d49e6ce021f3938000536d7fed94"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "05080409f98ca0a837a4d508c36bf95bd689e09a13e8379b6f8da1e4240c5213",
+     "text": "{\"declaration_sha256\":\"661e4fb198194081b4241404f4e69d0f5b7de9eee34563f877dcc0af755730d9\",\"document_sha256\":\"afbdb4a648be679e2c2b7c6f1a9775a40912d49e6ce021f3938000536d7fed94\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"2de75a43726c7eb0822de3434d904b331a30fc7644f6909eba684ac1dde47456\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "e26f5f3c24ccc188bc1579cc7eff5b0d3c52bb3fd903261e96b74acc6ac68150"
+ },
+ {
+  "id": "kernel_pd_tls/tm9-v8",
+  "plant": "pd/tls/mod.rs#tls-tm9",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls",
+   "overlay": {
+    "README.md": "the TLS group's case TM-9 (EXPECTED-TLS-MEND-1): TLS-5, key mode 0644; expected FAILS. The collected sample administrators-only with major 18 declared, the sensitive role postgres, an access file of one local record and one network record naming postgres, ssl on; the pinned folder laid from the tree by profile_folder lay.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0644\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/ssl-on/snapshot.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on/postgresql.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "length": 2009390,
+     "sha256": "f4dfb56f7ffeeac31e5433bb4e07575de428dda8334ef140c3d5ea2aa5255ba1"
+    },
+    "claims.json": {
+     "length": 142335,
+     "sha256": "647eb395163cab555b0158b62cf459eb42d915affaf9e9bdd1771616c27944c6"
+    },
+    "facts.json": {
+     "length": 243911,
+     "sha256": "dcac8bdf52753108e6a6d3d6637918ae2e42b2a14fe742809c77ca0263db690a"
+    },
+    "names.json": {
+     "length": 664,
+     "sha256": "61f06cd518de926f7de7c8e3cb7c3066dcb158478d685f2fe0409745aee9e675",
+     "text": "{\"declaration_sha256\":\"17f966549a502545e314f733f5a8b3a717e50bdf1e70630c22f2afc194f8ebeb\",\"document_sha256\":\"dcac8bdf52753108e6a6d3d6637918ae2e42b2a14fe742809c77ca0263db690a\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"2de75a43726c7eb0822de3434d904b331a30fc7644f6909eba684ac1dde47456\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   },
+   "stderr": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   },
+   "stdout": {
+    "length": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "text": ""
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "2e81413131fefabe11bd46a7d6fef8294200a400f838162400f0272bb4ac5475"
+ },
+ {
+  "id": "kernel_pd_tls/rec-c-tls2-h-v6",
+  "plant": "pd/tls/mod.rs#tls-tm4",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case C-TLS2-H (EXPECTED-TLS-RECORDS-1): TLS-2, hostssl, ssl on, settings and records read whole, at major 18; the line pinned is TLS-2, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 holds, TLS-3 not_established, TLS-4 not_established, TLS-5 holds. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 18.7; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r18/ssl-on.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r18/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "09ae35e680783809eb31955d5e1526e436b9ceb2401c89d199fa34854dd15ea7",
+     "length": 2048955
+    },
+    "claims.json": {
+     "sha256": "1cd5d68ee1827be0aa13d0c4023f7ec6b4773dfd5c275c6bc33bd6ebb23837fc",
+     "length": 151879
+    },
+    "facts.json": {
+     "sha256": "fa10a4de2d37927d69954dc863f0719af0f30ce6f1851ee03df27de2e3fb0cc9",
+     "length": 245529
+    },
+    "names.json": {
+     "sha256": "485789da57a378744d7afa9fe8e29091419e9b9c1e78125972ed900fde380a4b",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"fa10a4de2d37927d69954dc863f0719af0f30ce6f1851ee03df27de2e3fb0cc9\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"33430845eb3945102b55897f261346131c6c179e39d72993bd9e5b3c9a06530b\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "8254f555ab9a704321895d78ac099c7b9bc49395c68691e6b608b59b6f616109"
+ },
+ {
+  "id": "kernel_pd_tls/rec-c-tls2-f-v6",
+  "plant": "pd/tls/mod.rs#tls-tm1",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case C-TLS2-F (EXPECTED-TLS-RECORDS-1): TLS-2, a hostgssenc record accepting the sensitive role, at major 18; the line pinned is TLS-2, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 disproven, TLS-3 not_established, TLS-4 not_established, TLS-5 holds. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 18.7; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostgssenc all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r18/ssl-on.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r18/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "28a3b7bfd8cd5ed0379e8741b8392a5e64adb0fc56af01406099f1b0e62a4f28",
+     "length": 2048964
+    },
+    "claims.json": {
+     "sha256": "4d0b12efcec1b39abf232a6dcbe23ba123e5db1a407ae175b319d56d433dad99",
+     "length": 152211
+    },
+    "facts.json": {
+     "sha256": "246f2062e7a55c3072ec8db86cc054f8078ba562f1a0890acbbef98d0e4e17d9",
+     "length": 245538
+    },
+    "names.json": {
+     "sha256": "bfc4e060c5ee561eac9d858d83c269d8639c23b090ba84767dc04a7cc04829ee",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"246f2062e7a55c3072ec8db86cc054f8078ba562f1a0890acbbef98d0e4e17d9\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"33430845eb3945102b55897f261346131c6c179e39d72993bd9e5b3c9a06530b\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "a610b329146a01d439e1c309692c18b0e2d5c33d53b5f05a3e553cef2c1a471b"
+ },
+ {
+  "id": "kernel_pd_tls/rec-c-tls5-h-v6",
+  "plant": "pd/tls/mod.rs#tls-tm5",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case C-TLS5-H (EXPECTED-TLS-RECORDS-1): TLS-5, key mode 0400, owner postgres, at major 18; the line pinned is TLS-5, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 holds, TLS-3 not_established, TLS-4 not_established, TLS-5 holds. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 18.7; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0400\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r18/ssl-on.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r18/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "389542767b7de8f8e1fc042e6ba10857a9a56e5b7edf9db7aecdd245def57980",
+     "length": 2048955
+    },
+    "claims.json": {
+     "sha256": "1cd5d68ee1827be0aa13d0c4023f7ec6b4773dfd5c275c6bc33bd6ebb23837fc",
+     "length": 151879
+    },
+    "facts.json": {
+     "sha256": "c66b7470cbc900fda677824fa3e812b9f4f56ff0e2e9dd4a7d30ec041bd65069",
+     "length": 245529
+    },
+    "names.json": {
+     "sha256": "b36968ac2a0b2dba2cdde31d60ecd7764cea3294f403cd89be2b70009eb5c3c8",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"c3f9ef014c58608412a62d869760dcd7a488c06dd34c9ea6b024b489449769fb\",\"document_sha256\":\"c66b7470cbc900fda677824fa3e812b9f4f56ff0e2e9dd4a7d30ec041bd65069\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"33430845eb3945102b55897f261346131c6c179e39d72993bd9e5b3c9a06530b\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "6b30cedb3e512f095bc23d6fc6f93481e8ea766cecd0a2550c607783216b9652"
+ },
+ {
+  "id": "kernel_pd_tls/rec-c-tls5-f-v6",
+  "plant": "pd/tls/mod.rs#tls-tm9",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case C-TLS5-F (EXPECTED-TLS-RECORDS-1): TLS-5, key mode 0644, at major 18; the line pinned is TLS-5, its CLAIM word disproven (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 holds, TLS-3 not_established, TLS-4 not_established, TLS-5 disproven. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 18.7; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0644\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r18/ssl-on.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r18/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "8c1b5078ea42e6f15a0cf701d214e5104282d970db8a733d04d8b3b6ea07ed96",
+     "length": 2048955
+    },
+    "claims.json": {
+     "sha256": "2b76fb984e901901bdf2c7a7060309094e1fefc84e65fd5a2cd047a4f58c725d",
+     "length": 152320
+    },
+    "facts.json": {
+     "sha256": "eff4eb49c3b401cc6051076de41285b8078ccb78eee35972b95fb415fb05efd8",
+     "length": 245529
+    },
+    "names.json": {
+     "sha256": "edcbd0eb47029a067c8a64590410f7515b101360bcf752880f8b27ce41d9404c",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"17f966549a502545e314f733f5a8b3a717e50bdf1e70630c22f2afc194f8ebeb\",\"document_sha256\":\"eff4eb49c3b401cc6051076de41285b8078ccb78eee35972b95fb415fb05efd8\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"33430845eb3945102b55897f261346131c6c179e39d72993bd9e5b3c9a06530b\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "cc557316f3c360d666f49816d5b4b0eaf593eb682266b8db344d75a9e1b3254e"
+ },
+ {
+  "id": "kernel_pd_tls/rec-c-tls3-h-v6",
+  "plant": "pd/tls/mod.rs#tls-tm4",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case C-TLS3-H (EXPECTED-TLS-RECORDS-1): TLS-3, a hostssl record with clientcert=verify-full for a declared certificate role, ssl_ca_file set, at major 18; the line pinned is TLS-3, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 holds, TLS-3 holds, TLS-4 holds, TLS-5 holds. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 18.7; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\",\n \"certificate_roles\": [\n  \"postgres\"\n ]\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256 clientcert=verify-full\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r18/tls.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r18/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/tls.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "b0ecd58821441a57f12e9a4da333da552d20b93aa12d15f1dd8fae0510667642",
+     "length": 2052473
+    },
+    "claims.json": {
+     "sha256": "36bb7f14abbb3dcad0f56f70dffe01faf038300015f2fe543730824991c81511",
+     "length": 155073
+    },
+    "facts.json": {
+     "sha256": "1fc2c3e2728f17e63d580a278f07b395b3ce3ac1cf80fef401b641d2c0966c75",
+     "length": 246503
+    },
+    "names.json": {
+     "sha256": "0ce3ba2f13a88506aa3c1524c72f877494e41417b0e2bb1ee8be0c6a3bdfcdac",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"91c1f8cbd77d65b0a5639b1466f4cb8fd177515aaf32378bc2f67eae9de5bb3f\",\"document_sha256\":\"1fc2c3e2728f17e63d580a278f07b395b3ce3ac1cf80fef401b641d2c0966c75\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"18c49f9fe2faa7c1ca4c3e06ff73ef39cf8caaf3d595bff1297656a849cc3121\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "aa26afd9deb4fc87217d34d76169498e6e6b533069ab4a61d6d48a8f383154ed"
+ },
+ {
+  "id": "kernel_pd_tls/rec-c-tls4-h-v6",
+  "plant": "pd/tls/mod.rs#tls-tm4",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case C-TLS4-H (EXPECTED-TLS-RECORDS-1): TLS-4, ssl_min_protocol_version declared TLSv1.2 and read at TLSv1.2 from the settings file, at major 18; the line pinned is TLS-4, its CLAIM word holds (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 holds, TLS-3 not_established, TLS-4 holds, TLS-5 holds. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 18.7; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r18/tls.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r18/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/tls.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "13681a977e97541058b759bdfc2e6f34715105be7ef4d457b1024feef8713506",
+     "length": 2048959
+    },
+    "claims.json": {
+     "sha256": "18f17613661c48dc3f085fa2d916d310ca405aeaba67359009dc5af51b8da234",
+     "length": 153080
+    },
+    "facts.json": {
+     "sha256": "ef895682f87dd60179f9336895edca2094285f9f3ef057321975b76fed3a8c46",
+     "length": 245575
+    },
+    "names.json": {
+     "sha256": "c49d7e9ad87d061f1592a9f2fcf71823fc3184dda2fbcb534a84d95907be1e4c",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"ef895682f87dd60179f9336895edca2094285f9f3ef057321975b76fed3a8c46\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"18c49f9fe2faa7c1ca4c3e06ff73ef39cf8caaf3d595bff1297656a849cc3121\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "117a46f1a0f480dc0432de81d4dee48ca026dca8613b17b0cd781dd7b8b4fc9b"
+ },
+ {
+  "id": "kernel_pd_tls/rec-c-at14-v6",
+  "plant": "pd/tls/mod.rs#tls-tm4",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case C-AT14 (EXPECTED-TLS-RECORDS-1): TLS-2, as C-TLS2-H at major 14; the line pinned is TLS-2, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 not_established, TLS-3 not_established, TLS-4 not_established, TLS-5 not_established. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 14.24; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 14,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r14/ssl-on.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r14/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "44da3ce14d1cec8912388a5918f41fdc7e9ffb6f1451df006b4dd07a52d385ff",
+     "length": 1635958
+    },
+    "claims.json": {
+     "sha256": "138abd84608bf5f470856ae11a86e1097a024ff41e5441b5bafb5fad8c5bd11f",
+     "length": 141322
+    },
+    "facts.json": {
+     "sha256": "ea1cb45dfb3865172151186af3c7a8ebcc477575f7de93496c3f50ebfb777414",
+     "length": 194114
+    },
+    "names.json": {
+     "sha256": "c859f414eae0e6fe3eb34bd00d55899090c83aaa41e579091a71425f3699bd8d",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"1abccf2706be21cf2b138c0d33ba9685037cb629c898df47ed9de34cb09d464a\",\"document_sha256\":\"ea1cb45dfb3865172151186af3c7a8ebcc477575f7de93496c3f50ebfb777414\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"3c9b84ec1eae2623e751844c36b271c8c31d0d4984eda158e95a1eb1bb316ec8\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "47e09f56df0d42802d29e84146d8201b1bdf11e7b391bffeee04b094840c5220"
+ },
+ {
+  "id": "kernel_pd_tls/rec-t1-none-v6",
+  "plant": "pd/tls/mod.rs#tls-tm4",
+  "tool": "kernel",
+  "fixture": {
+   "kind": "git-tree",
+   "base": "pg-declared-tls-records",
+   "overlay": {
+    "README.md": "the TLS records unit's case T1-NONE (EXPECTED-TLS-RECORDS-1): TLS-1, no client connection declared (no clients file), at major 18; the line pinned is TLS-1, its CLAIM word not_established (claims.json, pinned by sum only). The CLAIM words of all five lines: TLS-1 not_established, TLS-2 holds, TLS-3 not_established, TLS-4 not_established, TLS-5 holds. The collected sample administrators-only, its server release stated in the sidecar and the snapshot as 18.7; the pinned folder laid from the head by profile_folder lay --served yes.\n",
+    "declaration.json": "{\n \"schema\": \"assure.postgresql.declaration/v1\",\n \"id\": \"tls-mend\",\n \"major\": 18,\n \"administrators\": [\n  \"postgres\"\n ],\n \"applications\": [\n  \"app\"\n ],\n \"sensitive_roles\": [\n  \"postgres\"\n ],\n \"tls_floor\": \"TLSv1.2\",\n \"key_file_mode\": \"0600\",\n \"key_owner\": \"postgres\"\n}\n",
+    "pg_hba.conf": "local   all             all                                     trust\nhostssl  all             postgres        0.0.0.0/0               scram-sha-256\n"
+   }
+  },
+  "args": [
+   "check",
+   "--profile",
+   "pg-declared",
+   "--pinned",
+   "{{tree}}/pinned",
+   "--snapshot",
+   "{{tree}}/r18/ssl-on.json",
+   "--declaration",
+   "{{tree}}/declaration.json",
+   "--side-file",
+   "{{tree}}/r18/sidecar.json",
+   "--access-file",
+   "{{tree}}/pg_hba.conf",
+   "--postgresql-conf",
+   "{{tree}}/ssl-on.conf",
+   "--postgresql-auto-conf",
+   "{{tree}}/postgresql.auto.conf",
+   "--out",
+   "{{state}}/claims.json"
+  ],
+  "expect": {
+   "exit": 0,
+   "stdout": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "stderr": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length": 0,
+    "text": ""
+   },
+   "state_count": 4,
+   "state_files": {
+    "answer.json": {
+     "sha256": "09ae35e680783809eb31955d5e1526e436b9ceb2401c89d199fa34854dd15ea7",
+     "length": 2048955
+    },
+    "claims.json": {
+     "sha256": "1cd5d68ee1827be0aa13d0c4023f7ec6b4773dfd5c275c6bc33bd6ebb23837fc",
+     "length": 151879
+    },
+    "facts.json": {
+     "sha256": "fa10a4de2d37927d69954dc863f0719af0f30ce6f1851ee03df27de2e3fb0cc9",
+     "length": 245529
+    },
+    "names.json": {
+     "sha256": "485789da57a378744d7afa9fe8e29091419e9b9c1e78125972ed900fde380a4b",
+     "length": 664,
+     "text": "{\"declaration_sha256\":\"945a8d852afa910c9c960df424d364a5fdf44853f9186a83fe52e297305f156e\",\"document_sha256\":\"fa10a4de2d37927d69954dc863f0719af0f30ce6f1851ee03df27de2e3fb0cc9\",\"rules\":[\"cc5b84cdc53496a870b8a3e68ad9e7196ce5a104821c3291e38cf83cf46710ab\"],\"schema\":\"assure-core.trunk.facts-names/v1\",\"snapshot_sha256\":\"33430845eb3945102b55897f261346131c6c179e39d72993bd9e5b3c9a06530b\",\"vocabulary\":[\"6a0a0fe60c3076d2b8c9152987e5d66f0836404b41c3851b8e9a374bf94e9d34\",\"32aecd169f4e877a77d03f50cb47d366f071699c66696d0b766fa77a4f57703c\",\"edc12b7de59f046f0f850c6a010e30c8499b60932c5737b4499072caf84781c1\",\"df48d2b3f5cb3326425c6d954aed862b0652093a72e20b92fc5429e18b4e1b77\"]}\n"
+    }
+   }
+  },
+  "formal": "none yet",
+  "fixture_sha256": "2d9bfa8f302054b5f08eba6fdd70076fef29a5800038792460ea6ddc8f26ea06"
+ }
+]

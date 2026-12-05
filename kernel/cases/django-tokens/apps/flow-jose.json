@@ -1,0 +1,40 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  ""
+ ],
+ "proj/tokens.py": [
+  "from authlib.jose import jwt",
+  "",
+  "def read_subject(subject):",
+  "    signed = jwt.encode({\"alg\": \"HS256\"}, {\"sub\": subject, \"exp\": 2000000000}, \"test-fixture-signing-material-0000\")",
+  "    claims = jwt.decode(signed, \"test-fixture-signing-material-0000\")",
+  "    claims.validate()",
+  "    return claims",
+  ""
+ ],
+ "proj/urls.py": [
+  "from django.urls import path",
+  "from proj import tokens",
+  "",
+  "def consume(request):",
+  "    return tokens.read_subject(\"member\")",
+  "",
+  "urlpatterns = [",
+  "    path(\"consume/\", consume),",
+  "]",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  "Authlib==1.9.1",
+  ""
+ ]
+}

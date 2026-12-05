@@ -1,0 +1,64 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "import os",
+  "SECRET_KEY = os.environ[\"DJANGO_SECRET_KEY\"]",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\", \"django.contrib.sessions.middleware.SessionMiddleware\"]",
+  ""
+ ],
+ "proj/urls.py": [
+  "from django.urls import path",
+  "from proj import views",
+  "urlpatterns = [",
+  "    path(\"verify-2fa/\", views.finish_login),",
+  "    path(\"contact/\", views.ContactView.as_view()),",
+  "    path(\"dead/\", views.dead_route),",
+  "]",
+  ""
+ ],
+ "proj/views.py": [
+  "import functools",
+  "from django.contrib.auth import login",
+  "from django.http import HttpResponse, HttpResponseForbidden",
+  "from django.views.generic import FormView",
+  "",
+  "def noop_outer(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(request, *args, **kwargs):",
+  "        return view(request, *args, **kwargs)",
+  "    return wrapper",
+  "",
+  "def require_2fa(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(request, *args, **kwargs):",
+  "        if not request.session.get(\"otp_verified\"):",
+  "            return HttpResponseForbidden()",
+  "        return view(request, *args, **kwargs)",
+  "    return wrapper",
+  "",
+  "@noop_outer",
+  "@require_2fa",
+  "def finish_login(request):",
+  "    login(request, request.user)",
+  "    return HttpResponse(\"ok\")",
+  "",
+  "class ContactView(FormView):",
+  "    def form_valid(self, form):",
+  "        return super().form_valid(form)",
+  "",
+  "def dead_route(request):",
+  "    if False:",
+  "        login(request, request.user)",
+  "    return HttpResponse(\"ok\")",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ]
+}

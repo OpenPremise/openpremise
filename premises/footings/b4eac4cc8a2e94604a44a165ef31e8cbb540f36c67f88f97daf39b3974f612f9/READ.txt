@@ -1,0 +1,19 @@
+For a successfully initialized stock Next.js App Route module selected for a request during ordinary request-time rendering, a recognized GET, POST, PUT, PATCH or DELETE method is resolved against the corresponding named userland export. The method table uses a method-not-allowed response when that method is absent. After successful preparation, rendering invokes the selected handler with the request and handler context and expects a Response. A configured middleware pathname matcher tests its compiled expression and, when present, its has and missing conditions. A match identifies an applicable middleware entry; its return or continuation depends on its code. These statements assume that request-time rendering is reached with the named module and stock runtime intact. They do not establish route selection for an arbitrary deployment, authentication of a supplied value, middleware behavior, or the effects of an external function.
+
+One-hand read of the Next.js npm distributions, release 16.4.6 and 16.4.3. Both archives' six named implementation files are byte-identical. Each digest below is of the entire JavaScript file. Their matching bytes are the basis for carrying these clauses only.
+
+package/dist/server/route-modules/app-route/helpers/auto-implement-methods.js fecd56746f3aac13db5e804dc99a6fc87f970e380e57e125f0e0815373a4094d
+package/dist/server/route-modules/app-route/module.js 9f9ae9defd45e773888c948e844d7a401ca79ff5c09f14211c4abd9b725e3b1b
+package/dist/server/web/http.js 6f0a208536438a9bdcba6d7a6ec199b0b0fc570b174362d69b0a4010db3b3482
+package/dist/shared/lib/router/utils/app-paths.js 8ce6e40258934d6109d002b1245d49474693b5b40da3455a64599c0c8cbc523f
+package/dist/shared/lib/router/utils/middleware-route-matcher.js 675f22791e3f8dc4eb0fc20c7063035ff5738c98e467a41887eaa728eef2158c
+
+package/dist/lib/find-pages-dir.js 0d902d87f910c239ab3fa9ccb3f63502812266ecb0127afae1696677db1c363d
+
+As a conservative check on this read's selected-module precondition, find-pages-dir.js lines 30-49 use existence to prioritize a root entry before its src alternative, independently for app and pages. When both are found but their parent directories differ, discovery throws. Empty directories and other non-source entries can affect selection; a submitted JavaScript file list does not demonstrate absence. This precondition check does not extend the dispatch claim to arbitrary deployed configurations.
+
+server/web/http.js enumerates the supported methods. The App Route helper builds a method table from exports, supplies missing methods, and handles HEAD and OPTIONS separately. The HTTP method claim here covers the five explicit named methods.
+module.js lines 167, 208-223, 510-525, 527-540, 577-610 and 662 onward connect preparation, resolution and request-time rendering. Earlier configuration or initialization can stop execution. A source witness must establish its own module's reach and the selected callable.
+middleware-route-matcher.js tests the compiled pathname regex before consulting has/missing constraints. It returns a boolean, not a denial. app-paths.js normalizes its app path, including removal of a terminal route segment. This does not resolve custom extensions, rewrites, route conflicts, middleware side effects or deployment selection.
+
+The record contains no read of Next.js 14.x or 15.x. A version in a lockfile alone does not carry the record.

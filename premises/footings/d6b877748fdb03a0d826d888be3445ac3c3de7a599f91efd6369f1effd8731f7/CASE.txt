@@ -1,0 +1,593 @@
+FILE RUN CASE
+release: 3.14.8
+run: each case lays its files in a new folder, puts its path folders first on the import path in the order given, compiles its main text with the built-in compile (mode exec, no flag inherited, optimization level 0), runs it as a module's body and calls its function CASE; the listing is what the names the runner hands in write down
+== program runfiles.py ==
+#!/usr/bin/env python3
+"""runfiles.py CASE.txt RESULT.txt WORK_DIR: one run of small programs that IMPORT FILES.
+
+CASE.txt names one interpreter release and holds one or more cases. Each case gives files, a list of folders to
+stand first on the import path, and the text of a small main module of our own with the lines the run is held
+to, written before the run. The program stops unless the running interpreter is exactly that release, and
+unless, in this process: the site module is not loaded; no trace hook and no profile hook is set; no tool is
+set in the monitoring module; the finders of the meta path are the three the interpreter's start leaves
+(BuiltinImporter, FrozenImporter, PathFinder); and the path hooks are the two the start leaves (the zip
+importer and the file finder's hook). It writes those findings as the result's third line. For each case it
+makes a new folder WORK_DIR/NAME (it stops if that folder exists), writes the case's files under it, each at
+its path with its bytes and nothing else, puts the case's path folders first on the import path in the order
+given, compiles the main text with the built-in compile (mode exec, no flag inherited, optimization level 0),
+runs it as a module's body in a namespace of its own that holds the few names below, and calls the function
+CASE that the text defines. Afterwards it takes the case's folders off the path again, forgets every module
+that was imported during the case, and clears the import system's caches for the case's folders, so that one
+case does not see another's modules. What the names below write down is the case's listing. After the last
+case it asks the hooks, the monitoring module, the meta path and the path hooks again and writes what it finds
+as the result's fourth line. It writes RESULT.txt: the two head lines, those two lines, then for each case its
+listing and one line for each expected line saying whether it stood, then the counts. Exit 0 where every
+expected line stood, no listing holds a line more and the fourth line is the third's findings again; 1
+otherwise; 3 for a stop. It imports builtins, importlib, os, re and sys and nothing else of its own accord;
+it writes no bytecode files.
+
+The names a case's main text may use:
+  TRY(f, *args)        calls f(*args) and writes  RETURNED value  or  RAISED Class
+  CALLED(name, args)   writes  CALL name(arguments)
+  WHERE(module)        the text of where a module object came from, with the case's folder cut off its front:
+                       the path of its file; or, for a package made of folders with no initial file,
+                       "namespace:" and its search locations in order, joined by commas; or "no file"
+  IMPORT(name)         imports the module of that dotted name by the import statement's own machinery
+                       (importlib.import_module) and returns the module object of the last part; where a
+                       module of that whole name is held before the import it imports nothing, writes
+                       HELD BEFORE THE IMPORT name  and returns None
+
+The case file's form, every line printable ASCII:
+    FILE RUN CASE
+    release: X.Y.Z
+    run: <words; not read by the program>
+    cites: <words; not read by the program>      (zero or more such lines)
+    == program runfiles.py ==
+    <this program's own lines, whole: the run stops unless they are this file's, line for line>
+    == end of program ==
+    == case NAME ==
+    -- path: FOLDER, FOLDER --            (one line: the folders to stand first on the import path, in order)
+    -- file REL/PATH --                   (zero or more files; a file with no line is an empty file)
+    <the file's lines>
+    -- end of file --
+    -- main --
+    <the main module's lines>
+    -- end of main --
+    == end of case ==
+    == expected NAME ==
+    <the expected lines, in order>
+    == end of expected ==
+(the case and expected blocks once for each case). A folder named on the path line that holds no file is made
+empty. REL/PATH is of letters, digits, underscores, hyphens, full stops and slashes, with no part that is two
+full stops, and does not begin with a slash."""
+import builtins, importlib, os, re, sys
+
+
+def stop(why):
+    print('STOP: ' + why)
+    sys.exit(3)
+
+
+META = ['BuiltinImporter', 'FrozenImporter', 'PathFinder']
+HOOKS = ['zipimporter', 'path_hook_for_FileFinder']
+
+
+def process_findings():
+    """What this process is found to be, as one text; None where a condition of the run does not hold."""
+    name = lambda x: getattr(x, '__name__', type(x).__name__)
+    tools = [sys.monitoring.get_tool(i) for i in range(6)]
+    if 'site' in sys.modules or sys.gettrace() is not None or sys.getprofile() is not None or any(t is not None for t in tools):
+        return None
+    if [name(f) for f in sys.meta_path] != META or [name(h) for h in sys.path_hooks] != HOOKS:
+        return None
+    return ('site module not loaded; no trace hook; no profile hook; no monitoring tool set; meta path %s; path hooks %s'
+            % (', '.join(META), ', '.join(HOOKS)))
+
+
+def make_kit(log, root):
+    def args_text(a):
+        return ', '.join(repr(x) for x in a)
+
+    def CALLED(name, args):
+        log.append('CALL %s(%s)' % (name, args_text(args)))
+
+    def TRY(f, *args):
+        try:
+            v = f(*args)
+        except BaseException as e:
+            if isinstance(e, (KeyboardInterrupt, SystemExit, MemoryError, RecursionError)):
+                raise
+            log.append('RAISED %s' % type(e).__name__)
+        else:
+            log.append('RETURNED %r' % (v,))
+
+    def cut(p):
+        p = os.path.abspath(p)
+        return p[len(root) + 1:] if p.startswith(root + os.sep) else 'outside the case: ' + os.path.basename(p)
+
+    def WHERE(module):
+        f = getattr(module, '__file__', None)
+        if f is not None:
+            return cut(f)
+        spec = getattr(module, '__spec__', None)
+        locs = getattr(spec, 'submodule_search_locations', None)
+        if locs is not None:
+            return 'namespace:' + ','.join(cut(x) for x in list(locs))
+        return 'no file'
+
+    def IMPORT(name):
+        if name in sys.modules:
+            log.append('HELD BEFORE THE IMPORT %s' % name)
+            return None
+        return importlib.import_module(name)
+
+    return {'TRY': TRY, 'CALLED': CALLED, 'WHERE': WHERE, 'IMPORT': IMPORT}
+
+
+REL = re.compile(r'[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*')
+
+
+def run_case(name, body, work):
+    root = os.path.abspath(os.path.join(work, name))
+    if os.path.exists(root):
+        stop('the case\'s folder exists: ' + name)
+    paths, files, main, i = None, {}, None, 0
+    while i < len(body):
+        l = body[i]
+        m = re.fullmatch(r'-- path: (.*) --', l)
+        f = re.fullmatch(r'-- file (\S+) --', l)
+        if m and paths is None:
+            paths = [x.strip() for x in m.group(1).split(',') if x.strip()]
+            i += 1
+        elif f:
+            rel = f.group(1)
+            if not REL.fullmatch(rel) or '..' in rel.split('/') or rel in files or '-- end of file --' not in body[i + 1:]:
+                stop('a file block is not of its form: %s %s' % (name, rel))
+            j = body.index('-- end of file --', i + 1)
+            files[rel] = body[i + 1:j]
+            i = j + 1
+        elif l == '-- main --' and main is None and '-- end of main --' in body[i + 1:]:
+            j = body.index('-- end of main --', i + 1)
+            main = body[i + 1:j]
+            i = j + 1
+        else:
+            stop('a line of the case is of no block: %s line %d' % (name, i + 1))
+    if paths is None or main is None or any(not REL.fullmatch(p) or '..' in p.split('/') for p in paths):
+        stop('the case has no path line or no main, or a path folder is not of its form: ' + name)
+    os.makedirs(root)
+    for p in paths:
+        os.makedirs(os.path.join(root, p), exist_ok=True)
+    for rel, lines in sorted(files.items()):
+        full = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, 'w', encoding='ascii', newline='\n') as h:
+            h.write(''.join(x + '\n' for x in lines))
+    log = []
+    before_modules, before_path = set(sys.modules), list(sys.path)
+    entries = [os.path.join(root, p) for p in paths]
+    sys.path[:0] = entries
+    importlib.invalidate_caches()
+    try:
+        code = compile('\n'.join(main) + '\n', name, 'exec', dont_inherit=True, optimize=0)
+    except SyntaxError as e:
+        stop('the case\'s main does not compile under this interpreter: %s: %s' % (name, e.msg))
+    ns = {'__name__': 'case', '__builtins__': builtins}
+    ns.update(make_kit(log, root))
+    try:
+        exec(code, ns)
+        ns['CASE']()
+    except (KeyboardInterrupt, SystemExit, MemoryError, RecursionError):
+        raise
+    except BaseException as e:
+        log.append('THE CASE ITSELF RAISED %s' % type(e).__name__)
+    finally:
+        sys.path[:] = before_path
+        for k in [k for k in sys.modules if k not in before_modules]:
+            del sys.modules[k]
+        for k in [k for k in sys.path_importer_cache if os.path.abspath(k) == root or os.path.abspath(k).startswith(root + os.sep)]:
+            del sys.path_importer_cache[k]
+        importlib.invalidate_caches()
+    if any(any(ord(c) < 32 or ord(c) > 126 for c in l) for l in log):
+        stop('a line written down holds a character outside printable ASCII: ' + name)
+    return log
+
+
+def main():
+    case_path, result_path, work = sys.argv[1], sys.argv[2], sys.argv[3]
+    sys.dont_write_bytecode = True
+    raw = open(case_path, 'rb').read()
+    if any((b < 32 and b != 10) or b > 126 for b in raw):
+        stop('the case holds a byte outside printable ASCII and line feeds')
+    lines = raw.decode('ascii').split('\n')
+    if len(lines) < 3 or lines[0] != 'FILE RUN CASE' or not lines[1].startswith('release: ') or not lines[2].startswith('run: '):
+        stop('the case does not begin with its three head lines')
+    want, have = lines[1][len('release: '):], '%d.%d.%d' % sys.version_info[:3]
+    print('interpreter: ' + sys.version.split('\n')[0])
+    print('flags of this process: optimize %d, no_site %d, safe_path %s, isolated %d, ignore_environment %d'
+          % (sys.flags.optimize, sys.flags.no_site, bool(sys.flags.safe_path), sys.flags.isolated, sys.flags.ignore_environment))
+    if have != want:
+        stop('the interpreter is %s, not the %s the case asks' % (have, want))
+    found = process_findings()
+    if found is None:
+        stop('the site module is loaded, a trace or profile hook or a monitoring tool is set, or the meta path or the path hooks are not the start\'s')
+    print('this process: ' + found)
+    if os.path.exists(work) and os.listdir(work):
+        stop('the work folder is not empty')
+    i = 3
+    while i < len(lines) and lines[i].startswith('cites: '):
+        i += 1
+    if i >= len(lines) or lines[i] != '== program runfiles.py ==' or '== end of program ==' not in lines[i + 1:]:
+        stop('the case file does not hold this program whole')
+    j = lines.index('== end of program ==', i + 1)
+    own = open(__file__, 'rb').read().decode('ascii').split('\n')
+    if own and own[-1] == '':
+        own = own[:-1]
+    if lines[i + 1:j] != own:
+        stop('the program the case file holds is not this program, line for line')
+    i = j + 1
+    cases, expected, order = {}, {}, []
+    while i < len(lines):
+        l = lines[i]
+        if l == '' and i == len(lines) - 1:
+            break
+        for kind, store, end in (('case', cases, '== end of case =='), ('expected', expected, '== end of expected ==')):
+            if l.startswith('== %s ' % kind) and l.endswith(' =='):
+                name = l[len('== %s ' % kind):-3]
+                if name in store or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', name) or end not in lines[i + 1:]:
+                    stop('a %s block named twice, misnamed, or with no end: %s' % (kind, name))
+                k = lines.index(end, i + 1)
+                store[name] = lines[i + 1:k]
+                if kind == 'case':
+                    order.append(name)
+                i = k + 1
+                break
+        else:
+            stop('line %d of the case is of no block' % (i + 1))
+    if not order or sorted(cases) != sorted(expected):
+        stop('the file holds no case, or a case with no expected block, or the reverse')
+    res, n_exp, n_ok, extra = ['FILE RUN RESULT', 'release: ' + have, 'before the cases: ' + found], 0, 0, 0
+    body = []
+    for name in order:
+        got = run_case(name, cases[name], work)
+        exp = expected[name]
+        body.append('== listing %s ==' % name)
+        body += got
+        body.append('== end of listing ==')
+        body.append('== expected %s ==' % name)
+        for k, e in enumerate(exp):
+            n_exp += 1
+            if k < len(got) and got[k] == e:
+                n_ok += 1
+                body.append('stood | ' + e)
+            else:
+                body.append('DID NOT STAND | expected: %s | written down: %s' % (e, got[k] if k < len(got) else 'no line'))
+        for x in got[len(exp):]:
+            extra += 1
+            body.append('A LINE MORE THAN EXPECTED | written down: ' + x)
+        body.append('== end of expected ==')
+    after = process_findings()
+    res.append('after the cases: ' + (after if after is not None else 'NOT AS BEFORE THE CASES'))
+    res += body
+    res.append('cases %d expected %d as_expected %d lines_more %d' % (len(order), n_exp, n_ok, extra))
+    open(result_path, 'w', encoding='ascii').write('\n'.join(res) + '\n')
+    print(res[-1])
+    sys.exit(0 if n_exp == n_ok and extra == 0 and after == found else 1)
+
+
+if __name__ == '__main__':
+    main()
+== end of program ==
+== case the-statements-of-the-text-run-once-in-its-order ==
+-- path: a --
+-- file a/m.py --
+import rec
+
+rec.note("one")
+X = rec.note("two")
+
+
+def f():
+    rec.note("in f")
+    return "f"
+
+
+class C:
+    rec.note("class body")
+
+
+rec.note("three")
+-- end of file --
+-- file a/rec.py --
+NOTES = []
+
+
+def note(x):
+    NOTES.append(x)
+    return x
+-- end of file --
+-- main --
+def CASE():
+    r = IMPORT("rec")
+    m = IMPORT("m")
+    TRY(lambda: list(r.NOTES))
+    TRY(lambda: m.X)
+    TRY(lambda: m.rec is r)
+    TRY(m.f)
+    TRY(lambda: list(r.NOTES))
+-- end of main --
+== end of case ==
+== expected the-statements-of-the-text-run-once-in-its-order ==
+RETURNED ['one', 'two', 'class body', 'three']
+RETURNED 'two'
+RETURNED True
+RETURNED 'f'
+RETURNED ['one', 'two', 'class body', 'three', 'in f']
+== end of expected ==
+== case a-later-import-statement-runs-nothing-again ==
+-- path: a --
+-- file a/m.py --
+import rec
+
+rec.note("one")
+X = rec.note("two")
+
+
+def f():
+    rec.note("in f")
+    return "f"
+
+
+class C:
+    rec.note("class body")
+
+
+rec.note("three")
+-- end of file --
+-- file a/rec.py --
+NOTES = []
+
+
+def note(x):
+    NOTES.append(x)
+    return x
+-- end of file --
+-- file a/user.py --
+import m
+
+
+def get():
+    return m.X
+-- end of file --
+-- file a/user2.py --
+import m
+import m
+from m import X
+-- end of file --
+-- main --
+def CASE():
+    r = IMPORT("rec")
+    u = IMPORT("user")
+    TRY(lambda: list(r.NOTES))
+    u2 = IMPORT("user2")
+    TRY(lambda: list(r.NOTES))
+    TRY(lambda: (u.m is u2.m, u2.X is u.m.X))
+    TRY(u.get)
+-- end of main --
+== end of case ==
+== expected a-later-import-statement-runs-nothing-again ==
+RETURNED ['one', 'two', 'class body', 'three']
+RETURNED ['one', 'two', 'class body', 'three']
+RETURNED (True, True)
+RETURNED 'two'
+== end of expected ==
+== case a-statement-that-raises-part-way ==
+-- path: a --
+-- file a/bad.py --
+import rec
+
+rec.note("before")
+raise ValueError("stop")
+rec.note("after")
+-- end of file --
+-- file a/rec.py --
+NOTES = []
+
+
+def note(x):
+    NOTES.append(x)
+    return x
+-- end of file --
+-- file a/table.py --
+import sys
+
+
+def entry(name):
+    return sys.modules.get(name)
+-- end of file --
+-- main --
+def CASE():
+    t = IMPORT("table")
+    r = IMPORT("rec")
+    TRY(IMPORT, "bad")
+    TRY(lambda: list(r.NOTES))
+    TRY(lambda: t.entry("bad"))
+-- end of main --
+== end of case ==
+== expected a-statement-that-raises-part-way ==
+RAISED ValueError
+RETURNED ['before']
+RETURNED None
+== end of expected ==
+== case from-a-module-import-two-names ==
+-- path: a --
+-- file a/app.py --
+from lib import A, B
+
+
+def both():
+    return A, B
+-- end of file --
+-- file a/lib.py --
+A = ["a"]
+B = ["b"]
+C = ["c"]
+-- end of file --
+-- file a/table.py --
+import sys
+
+
+def entry(name):
+    return sys.modules.get(name)
+-- end of file --
+-- main --
+def CASE():
+    t = IMPORT("table")
+    app = IMPORT("app")
+    TRY(lambda: sorted(n for n in vars(app) if not n.startswith("__")))
+    TRY(lambda: (app.A is t.entry("lib").A, app.B is t.entry("lib").B))
+    TRY(lambda: "lib" in vars(app))
+    TRY(lambda: "C" in vars(app))
+    TRY(app.both)
+-- end of main --
+== end of case ==
+== expected from-a-module-import-two-names ==
+RETURNED ['A', 'B', 'both']
+RETURNED (True, True)
+RETURNED False
+RETURNED False
+RETURNED (['a'], ['b'])
+== end of expected ==
+== case a-from-import-in-a-package-s-initial-file ==
+-- path: a --
+-- file a/pkg/__init__.py --
+from .guards import g
+-- end of file --
+-- file a/pkg/guards.py --
+def g():
+    return "guard"
+-- end of file --
+-- file a/table.py --
+import sys
+
+
+def entry(name):
+    return sys.modules.get(name)
+-- end of file --
+-- main --
+def CASE():
+    t = IMPORT("table")
+    p = IMPORT("pkg")
+    TRY(lambda: p.g is t.entry("pkg.guards").g)
+    TRY(p.g)
+    TRY(lambda: sorted(n for n in vars(p) if not n.startswith("__")))
+    TRY(lambda: p.guards is t.entry("pkg.guards"))
+-- end of main --
+== end of case ==
+== expected a-from-import-in-a-package-s-initial-file ==
+RETURNED True
+RETURNED 'guard'
+RETURNED ['g', 'guards']
+RETURNED True
+== end of expected ==
+== case a-name-bound-once-at-the-top-by-a-call ==
+-- path: a --
+-- file a/rec.py --
+NOTES = []
+
+
+def note(x):
+    NOTES.append(x)
+    return x
+-- end of file --
+-- file a/svc.py --
+import rec
+
+
+class App:
+    def __init__(self):
+        rec.note("made")
+
+
+app = App()
+
+
+def get():
+    return app
+-- end of file --
+-- main --
+def CASE():
+    r = IMPORT("rec")
+    s = IMPORT("svc")
+    TRY(lambda: s.get() is s.app)
+    TRY(lambda: s.get() is s.get())
+    TRY(lambda: list(r.NOTES))
+    TRY(lambda: type(s.app).__name__)
+-- end of main --
+== end of case ==
+== expected a-name-bound-once-at-the-top-by-a-call ==
+RETURNED True
+RETURNED True
+RETURNED ['made']
+RETURNED 'App'
+== end of expected ==
+== case from-a-package-import-two-names-its-initial-file-binds ==
+-- path: a --
+-- file a/app2.py --
+from q import A, B
+
+N = A()
+
+
+def get():
+    return N
+-- end of file --
+-- file a/q/__init__.py --
+import rec
+
+rec.note("q initial file")
+from .one import A
+from .two import B
+-- end of file --
+-- file a/q/one.py --
+class A:
+    pass
+-- end of file --
+-- file a/q/two.py --
+B = ["b"]
+-- end of file --
+-- file a/rec.py --
+NOTES = []
+
+
+def note(x):
+    NOTES.append(x)
+    return x
+-- end of file --
+-- file a/table.py --
+import sys
+
+
+def entry(name):
+    return sys.modules.get(name)
+-- end of file --
+-- main --
+def CASE():
+    t = IMPORT("table")
+    r = IMPORT("rec")
+    app = IMPORT("app2")
+    TRY(lambda: sorted(n for n in vars(app) if not n.startswith("__")))
+    TRY(lambda: (app.A is t.entry("q.one").A, app.B is t.entry("q.two").B))
+    TRY(lambda: [n in vars(app) for n in ("q", "one", "two")])
+    TRY(lambda: list(r.NOTES))
+    TRY(lambda: (type(app.N) is app.A, app.get() is app.N, app.get() is app.get()))
+    TRY(lambda: sorted(n for n in vars(t.entry("q")) if not n.startswith("__")))
+-- end of main --
+== end of case ==
+== expected from-a-package-import-two-names-its-initial-file-binds ==
+RETURNED ['A', 'B', 'N', 'get']
+RETURNED (True, True)
+RETURNED [False, False, False]
+RETURNED ['q initial file']
+RETURNED (True, True, True)
+RETURNED ['A', 'B', 'one', 'rec', 'two']
+== end of expected ==

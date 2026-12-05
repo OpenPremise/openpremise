@@ -1,0 +1,21 @@
+One-hand release source read
+P-LIB-FLASK-ROUTE-DECORATOR-RECEIVER-3-1-2
+
+Statement
+C0. Under Python 3.14.8 function decorator application order and the shipped Flask 3.1.2 methods, consider a successfully evaluated definition with one route decorator. Decorators nearer the definition are applied before the route decorator. The route decorator passes the object it receives as view_func to add_url_rule, and returns that same object after successful registration. The remaining decorators are applied successively, each to the preceding result.
+C1. Where the successfully registered endpoint's mapping remains intact, a matched request that reaches ordinary view dispatch calls the registered endpoint object through ensure_sync. Rebinding the Python function name with an outer decorator does not itself change that mapping. The placement alone specifies neither delegation by a returned callable nor the behavior of any guard.
+
+Archive and source member SHA-256
+bf656c15c80190ed628ad08cdfd3aaa35beb087855e2f494910aa3774cc4fd87  flask-3.1.2.tar.gz
+c120125d8745456266a9c2f45eaf93ecdf8f0d55128851af8cef643d9839f1b9  src/flask/sansio/scaffold.py
+e446f1c0739c86072966a4326a503dbf20c1a299273af0e0e815705c5c850f6b  src/flask/sansio/app.py
+5c6aa0151b0b8018732280761d27eda0c4c83378630e21faadd57b73783720a7  src/flask/app.py
+c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73  Python-3.14.8.tar.xz
+35e6dfbf2794d367774253655d95b6d5ef91ba63084685624144f2b3945e3e2f  Doc/reference/compound_stmts.rst
+
+Clause-by-clause read
+C0. Python Doc/reference/compound_stmts.rst 1259-1275 gives nested application and the resulting binding. Flask src/flask/sansio/scaffold.py 360-365 passes f to add_url_rule, then returns f. Flask src/flask/sansio/app.py 653-661 stores the non-None view_func after checking the endpoint mapping.
+C1. Flask src/flask/app.py 889-902 retrieves view_functions[rule.endpoint], then calls the result through ensure_sync. There is no lookup of the module's name at that site. A decorator may return its input unchanged or return another object. No wrapper behavior follows from these lines alone.
+
+Scope
+This is a release source reading under Python 3.14.8. It supplies no second hand, application run, or proof that the production route reader enforces the conditions.

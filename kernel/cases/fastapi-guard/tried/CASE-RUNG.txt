@@ -1,0 +1,249 @@
+premise: P-LIB-FASTAPI-FIRST-RUNG-0-162-0-CPY-3-14-8
+kind: application
+releases: fastapi 0.162.0 run with starlette 1.10.0, in CPython 3.14.8.
+interpreter: 3.14.8
+application: ledger:api
+written before the run. Each answer expected is in the words the result uses.
+how called: the folder below is laid whole, each file at its path with its bytes, and for each block its package is imported once in a new process, started with an environment of the hash seed and the variables the block names and of nothing else; for each request, in order, the run makes a new scope (type http; asgi version 3.0 and spec_version 2.3; http_version 1.1; the method; scheme http; the path; raw_path, its bytes; query_string, empty; root_path, empty; headers, the pairs sent as bytes; client 127.0.0.1 and 50000; server 127.0.0.1 and 80) and runs app(scope, receive, send) under the standard library's event loop; receive gives one http.request message with an empty body; send keeps each message.
+the words: responses, how many messages of type http.response.start were sent; status; content-type; body, the bytes sent decoded as UTF-8.
+each block is run under three values of the interpreter's hash seed, in a new process each: 0, 1 and 2.
+== file declaration.json ==
+{
+ "schema": "assure.identity.declaration/v1",
+ "id": "first-rung-of-our-own",
+ "stack": "python/fastapi",
+ "adapter": {
+  "id": "codeauth.python.fastapi-identity",
+  "version": "1"
+ },
+ "app_roots": [
+  "ledger"
+ ],
+ "resource_roots": [],
+ "app_objects": [
+  {
+   "module": "ledger",
+   "name": "api",
+   "kind": "app"
+  }
+ ],
+ "registration_helpers": [],
+ "credentials": [
+  {
+   "id": "gateway",
+   "kind": "trusted_header",
+   "carrier": "header",
+   "carrier_name": "X-Gateway-Caller",
+   "scheme_prefix": null,
+   "keys": [
+    "sub"
+   ],
+   "identity_key": "sub",
+   "state_keys": [],
+   "elevation_keys": [],
+   "second_factor_keys": [],
+   "issuer": null,
+   "verifier": "ledger.guards.gateway_caller",
+   "revocation": "none",
+   "expiry": "unknown",
+   "expiry_source": null,
+   "read_site": {
+    "locator": "ledger/guards.py:11"
+   },
+   "library": null,
+   "key_source": {
+    "locator": "ledger/guards.py:5",
+    "kind": "unknown"
+   }
+  }
+ ],
+ "guards": [
+  {
+   "id": "gateway_caller",
+   "form": "dependency",
+   "name": "gateway_caller",
+   "definition": "ledger.guards.gateway_caller",
+   "library": null,
+   "aliases": [],
+   "requires": "identity_present",
+   "key": "sub",
+   "role": null,
+   "rights": null,
+   "loader": null,
+   "scope": "route",
+   "position": null,
+   "optional": false,
+   "methods_exempt": [],
+   "exemptions": null,
+   "reach": null,
+   "decision": null,
+   "conditional_on": null,
+   "recognised": true,
+   "refusal": null,
+   "locator": "ledger/guards.py:8"
+  }
+ ],
+ "issuers": [],
+ "credential_checks": [],
+ "registration_routes": [],
+ "revokers": [],
+ "signout_views": [],
+ "revocation": {
+  "kind": "none"
+ },
+ "elevation_writers": [],
+ "second_factor_claims": [],
+ "optional_identity_routes": [],
+ "library_transitions": [],
+ "libraries": [
+  {
+   "name": "fastapi",
+   "version": "0.162.0",
+   "lock_locator": "requirements.txt:1"
+  },
+  {
+   "name": "starlette",
+   "version": "1.10.0",
+   "lock_locator": "requirements.txt:2"
+  }
+ ],
+ "test_only_definitions": [],
+ "public_routes": [
+  {
+   "method": "GET",
+   "path": "/ping"
+  }
+ ],
+ "registrations_complete": true,
+ "excluded_dispatchers": [],
+ "config_surfaces": [
+  {
+   "kind": "env",
+   "locator": "ledger/guards.py:5",
+   "assertion": "LEDGER_GATEWAY_CALLER_HEADER=X-Gateway-Caller; the gateway in front of the service sets this header on every request and removes it from what a client sends"
+  }
+ ],
+ "requirements_file": "requirements.md",
+ "execution_authorized": false,
+ "hardware_authorized": false,
+ "industrial_release_authorized": false,
+ "release_allowed": false,
+ "physical_validation": false,
+ "simulation": true,
+ "self_approved": false
+}
+== end of file ==
+== file ledger/__init__.py ==
+from fastapi import Depends, FastAPI
+
+from .guards import gateway_caller
+
+api = FastAPI()
+
+
+@api.get("/ping")
+def ping():
+    return {"alive": True}
+
+
+@api.get("/ledger/entries")
+def ledger_entries(caller: dict = Depends(gateway_caller)):
+    return {"entries": [], "caller": caller["sub"]}
+== end of file ==
+== file ledger/guards.py ==
+import os
+
+from fastapi import HTTPException, Request
+
+GATEWAY_CALLER_HEADER = os.environ.get("LEDGER_GATEWAY_CALLER_HEADER")
+
+
+def gateway_caller(request: Request):
+    if GATEWAY_CALLER_HEADER is None:
+        raise HTTPException(status_code=401)
+    who = request.headers.get(GATEWAY_CALLER_HEADER)
+    if who is None:
+        raise HTTPException(status_code=401)
+    return {"sub": who}
+== end of file ==
+== file requirements.md ==
+- R1 [auth]: No route outside the declared public routes is reachable without signing in.
+- R2 [auth]: Routes that carry a declared role guard are reachable only by that role.
+- R3 [auth]: The signed-in identity is set only after second-factor verification.
+- R4 [auth]: Signing out always returns to the signed-out state.
+- R5 [auth]: Elevated sessions start only from a signed-in admin.
+- R6 [auth]: Bearer-token routes check the caller.
+== end of file ==
+== file requirements.txt ==
+fastapi==0.162.0
+starlette==1.10.0
+== end of file ==
+== under hash seed 0, with LEDGER_GATEWAY_CALLER_HEADER=X-Gateway-Caller ==
+note: the guarded route, the header absent
+send: {"method": "GET", "path": "/ledger/entries", "headers": []}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the guarded route, another header only
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-other", "a@example.org"]]}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: a control, the header sent
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-gateway-caller", "a@example.org"]]}
+expect: responses=1; status=200; content-type=application/json; body={"entries":[],"caller":"a@example.org"}
+note: the public route, no header
+send: {"method": "GET", "path": "/ping", "headers": []}
+expect: responses=1; status=200; content-type=application/json; body={"alive":true}
+== under hash seed 0 ==
+note: the guarded route, the header sent, the name unset
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-gateway-caller", "a@example.org"]]}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the guarded route, the header absent, the name unset
+send: {"method": "GET", "path": "/ledger/entries", "headers": []}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the public route, the name unset
+send: {"method": "GET", "path": "/ping", "headers": []}
+expect: responses=1; status=200; content-type=application/json; body={"alive":true}
+== under hash seed 1, with LEDGER_GATEWAY_CALLER_HEADER=X-Gateway-Caller ==
+note: the guarded route, the header absent
+send: {"method": "GET", "path": "/ledger/entries", "headers": []}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the guarded route, another header only
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-other", "a@example.org"]]}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: a control, the header sent
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-gateway-caller", "a@example.org"]]}
+expect: responses=1; status=200; content-type=application/json; body={"entries":[],"caller":"a@example.org"}
+note: the public route, no header
+send: {"method": "GET", "path": "/ping", "headers": []}
+expect: responses=1; status=200; content-type=application/json; body={"alive":true}
+== under hash seed 1 ==
+note: the guarded route, the header sent, the name unset
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-gateway-caller", "a@example.org"]]}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the guarded route, the header absent, the name unset
+send: {"method": "GET", "path": "/ledger/entries", "headers": []}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the public route, the name unset
+send: {"method": "GET", "path": "/ping", "headers": []}
+expect: responses=1; status=200; content-type=application/json; body={"alive":true}
+== under hash seed 2, with LEDGER_GATEWAY_CALLER_HEADER=X-Gateway-Caller ==
+note: the guarded route, the header absent
+send: {"method": "GET", "path": "/ledger/entries", "headers": []}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the guarded route, another header only
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-other", "a@example.org"]]}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: a control, the header sent
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-gateway-caller", "a@example.org"]]}
+expect: responses=1; status=200; content-type=application/json; body={"entries":[],"caller":"a@example.org"}
+note: the public route, no header
+send: {"method": "GET", "path": "/ping", "headers": []}
+expect: responses=1; status=200; content-type=application/json; body={"alive":true}
+== under hash seed 2 ==
+note: the guarded route, the header sent, the name unset
+send: {"method": "GET", "path": "/ledger/entries", "headers": [["x-gateway-caller", "a@example.org"]]}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the guarded route, the header absent, the name unset
+send: {"method": "GET", "path": "/ledger/entries", "headers": []}
+expect: responses=1; status=401; content-type=application/json; body={"detail":"Unauthorized"}
+note: the public route, the name unset
+send: {"method": "GET", "path": "/ping", "headers": []}
+expect: responses=1; status=200; content-type=application/json; body={"alive":true}

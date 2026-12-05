@@ -1,0 +1,56 @@
+{
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  ""
+ ],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-secret-not-used\"",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path",
+  "",
+  "from webapp.views import home, items",
+  "",
+  "urlpatterns = [",
+  "    path(\"home/\", home),",
+  "    path(\"items/\", items),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required",
+  "from django.http import HttpResponse",
+  "import logging",
+  "from django.views.decorators.http import require_GET",
+  "",
+  "logger = logging.getLogger(__name__)",
+  "",
+  "",
+  "@login_required",
+  "def home(request):",
+  "    raise RuntimeError(\"guarded\")",
+  "",
+  "",
+  "@require_GET",
+  "def items(request):",
+  "    if not request.user.is_authenticated:",
+  "        logger.warning(\"anonymous report request\")",
+  "        return HttpResponse(status=401)",
+  "    raise RuntimeError(\"open\")",
+  ""
+ ]
+}

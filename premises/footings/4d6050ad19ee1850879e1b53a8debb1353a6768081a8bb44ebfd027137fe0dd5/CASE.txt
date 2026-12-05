@@ -1,0 +1,51 @@
+CASE OF A RUN, written before the run, for the statement below: the steps of the pages of steps that are this statement's.
+THE STATEMENT: At PostgreSQL 14.24, 15.19 and 16.15, on the vendor's own build, with its catalog as installed and changed since only by the server's own statements: in the text the catalog gives for a schema's access list, read as `nspacl::text[]`, the privilege letter for CREATE on a schema is C; an item for every account that holds U and not C does not let a login role with no attribute, no membership and no grant of its own, that owns neither the schema nor the database, create a table in it.
+The server: PostgreSQL as the vendor builds it from its own published source archive, at the releases 14.24, 15.19 and 16.15 (written in the footing record as 140024, 150019 and 160015), a fresh cluster for each release and each run.
+How it is called: each statement is sent by the server's own client, in the database the cluster starts with, as the role the step names, in a session of that role's own. `owner` is the cluster's first account; `u9` is a role the steps make, a login with no attribute, no membership and no grant of its own; `PUBLIC` in run 2 is a role the steps make whose own name is PUBLIC.
+What is kept: each statement's output as the server prints it, unaligned; a refusal's own code and words.
+A line `step PART as ROLE: TEXT` is what is sent, as the page's data had it before the run. A line `expect PART as ROLE: TEXT` is the one answer expected for that step at each release, written before the run. A line `record PART` is a step recorded with no expectation; it is not counted.
+What the steps are meant to show: the item for every role holds U and not C and a table is REFUSED (X4, P1; T6, T8); after GRANT CREATE the item holds U and C and the table is ADMITTED (C0b, C1; T10); after REVOKE CREATE the item holds U and not C again (T12).
+
+run 1: the page of steps on the kinds of object a role that holds nothing can create
+
+step X1 as owner: CREATE ROLE u9 LOGIN;
+record X1
+step X2 as owner: SELECT rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls, (SELECT count(*) FROM pg_auth_members m WHERE m.member = r.oid) FROM pg_roles r WHERE r.rolname = 'u9';
+expect X2 as owner: f|f|f|f|f|0
+step X3 as owner: REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO PUBLIC;
+record X3
+step X4 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect X4 as owner: ONE ITEM beginning with `=` (the item for every role), its privilege letters holding U and not C
+step X5 as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'u9');
+expect X5 as owner: 0
+step P1 as u9: CREATE TABLE public.o_t_p (a int);
+expect P1 as u9: REFUSED, the server's words holding: permission denied for schema public
+step C0 as owner: GRANT CREATE ON SCHEMA public TO PUBLIC;
+record C0
+step C0b as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect C0b as owner: ONE ITEM beginning with `=` (the item for every role), its privilege letters holding U and C
+step C1 as u9: CREATE TABLE public.o_t_c (a int);
+expect C1 as u9: CREATE TABLE
+
+run 2: the page of steps on a role that holds nothing and the item for every role
+
+step T1 as owner: CREATE ROLE u9 LOGIN;
+record T1
+step T2 as owner: SELECT rolsuper, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls, (SELECT count(*) FROM pg_auth_members m WHERE m.member = r.oid) FROM pg_roles r WHERE r.rolname = 'u9';
+expect T2 as owner: f|f|f|f|f|0
+step T5 as owner: REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO PUBLIC;
+record T5
+step T6 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect T6 as owner: ONE ITEM beginning with `=` (the item for every role), its privilege letters holding U and not C
+step T7 as owner: SELECT count(*) FROM pg_namespace n, aclexplode(n.nspacl) a WHERE n.nspname = 'public' AND a.grantee = (SELECT oid FROM pg_roles WHERE rolname = 'u9');
+expect T7 as owner: 0
+step T8 as u9: CREATE TABLE public.t_t8 (a int);
+expect T8 as u9: REFUSED, the server's words holding: permission denied for schema public
+step T9 as owner: GRANT CREATE ON SCHEMA public TO PUBLIC;
+record T9
+step T10 as u9: CREATE TABLE public.t_t10 (a int);
+expect T10 as u9: CREATE TABLE
+step T11 as owner: DROP TABLE public.t_t10; REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+record T11
+step T12 as owner: SELECT nspacl::text[] FROM pg_namespace WHERE nspname = 'public';
+expect T12 as owner: ONE ITEM beginning with `=` (the item for every role), its privilege letters holding U and not C

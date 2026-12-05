@@ -1,0 +1,171 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing a-startswith-then-slice-longer-bytes ==
+RETURNED (True, True, b'ab')
+RETURNED (False, True, b'ab')
+RETURNED (False, True, b'a.b')
+RETURNED (True, True, b'.a')
+== end of listing ==
+== expected a-startswith-then-slice-longer-bytes ==
+stood | RETURNED (True, True, b'ab')
+stood | RETURNED (False, True, b'ab')
+stood | RETURNED (False, True, b'a.b')
+stood | RETURNED (True, True, b'.a')
+== end of expected ==
+== listing a-startswith-then-slice-empty-and-one-byte ==
+RETURNED (False, True, b'')
+RETURNED (True, True, b'')
+RETURNED (False, True, b'a')
+== end of listing ==
+== expected a-startswith-then-slice-empty-and-one-byte ==
+stood | RETURNED (False, True, b'')
+stood | RETURNED (True, True, b'')
+stood | RETURNED (False, True, b'a')
+== end of expected ==
+== listing a-flag-then-slice-longer-bytes ==
+RETURNED (True, True, b'ab')
+RETURNED (False, True, b'b')
+RETURNED (False, True, b'.b')
+RETURNED (True, True, b'.a')
+== end of listing ==
+== expected a-flag-then-slice-longer-bytes ==
+stood | RETURNED (True, True, b'ab')
+stood | RETURNED (False, True, b'b')
+stood | RETURNED (False, True, b'.b')
+stood | RETURNED (True, True, b'.a')
+== end of expected ==
+== listing a-flag-then-slice-empty-and-one-byte ==
+RETURNED (False, True, b'')
+RETURNED (True, True, b'')
+RETURNED (False, True, b'')
+== end of listing ==
+== expected a-flag-then-slice-empty-and-one-byte ==
+stood | RETURNED (False, True, b'')
+stood | RETURNED (True, True, b'')
+stood | RETURNED (False, True, b'')
+== end of expected ==
+== listing b-no-full-stop-and-empty ==
+CALL NoStop('no stop')
+RAISED NoStop('no stop')
+CALL NoStop('no stop')
+RAISED NoStop('no stop')
+== end of listing ==
+== expected b-no-full-stop-and-empty ==
+stood | CALL NoStop('no stop')
+stood | RAISED NoStop('no stop')
+stood | CALL NoStop('no stop')
+stood | RAISED NoStop('no stop')
+== end of expected ==
+== listing b-one-full-stop ==
+RETURNED (True, b'ab', True, b'12')
+== end of listing ==
+== expected b-one-full-stop ==
+stood | RETURNED (True, b'ab', True, b'12')
+== end of expected ==
+== listing b-three-full-stops ==
+RETURNED (True, b'a.b.c', True, b'12')
+== end of listing ==
+== expected b-three-full-stops ==
+stood | RETURNED (True, b'a.b.c', True, b'12')
+== end of expected ==
+== listing b-full-stop-first-and-last ==
+RETURNED (True, b'', True, b'ab')
+RETURNED (True, b'ab', True, b'')
+RETURNED (True, b'', True, b'')
+RETURNED (True, b'.', True, b'')
+== end of listing ==
+== expected b-full-stop-first-and-last ==
+stood | RETURNED (True, b'', True, b'ab')
+stood | RETURNED (True, b'ab', True, b'')
+stood | RETURNED (True, b'', True, b'')
+stood | RETURNED (True, b'.', True, b'')
+== end of expected ==
+== listing c-literal-plus-text ==
+RETURNED '.'
+RETURNED (True, [46])
+RETURNED '.ab'
+RETURNED (True, [46, 97, 98])
+RETURNED '..a.b'
+RETURNED (True, [46, 233, 116])
+== end of listing ==
+== expected c-literal-plus-text ==
+stood | RETURNED '.'
+stood | RETURNED (True, [46])
+stood | RETURNED '.ab'
+stood | RETURNED (True, [46, 97, 98])
+stood | RETURNED '..a.b'
+stood | RETURNED (True, [46, 233, 116])
+== end of expected ==
+== listing d-encode-empty-and-ascii ==
+RETURNED (True, b'')
+RETURNED (True, b'ab.12')
+RETURNED (True, b'.ab')
+RETURNED (True, b'.')
+== end of listing ==
+== expected d-encode-empty-and-ascii ==
+stood | RETURNED (True, b'')
+stood | RETURNED (True, b'ab.12')
+stood | RETURNED (True, b'.ab')
+stood | RETURNED (True, b'.')
+== end of expected ==
+== listing d-encode-beyond-ascii ==
+RETURNED (True, b'\xc3\xa9')
+RETURNED (True, b'\xe2\x82\xac')
+RETURNED (True, b'\xf0\x9f\x98\x80')
+RETURNED (True, b'a\x7f\xc2\x80')
+== end of listing ==
+== expected d-encode-beyond-ascii ==
+stood | RETURNED (True, b'\xc3\xa9')
+stood | RETURNED (True, b'\xe2\x82\xac')
+stood | RETURNED (True, b'\xf0\x9f\x98\x80')
+stood | RETURNED (True, b'a\x7f\xc2\x80')
+== end of expected ==
+== listing d-encode-lone-surrogate-outside-the-row ==
+RAISED UnicodeEncodeError
+== end of listing ==
+== expected d-encode-lone-surrogate-outside-the-row ==
+stood | RAISED UnicodeEncodeError
+== end of expected ==
+== listing e-no-item-and-two-items ==
+RETURNED True
+RETURNED True
+RETURNED True
+== end of listing ==
+== expected e-no-item-and-two-items ==
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED True
+== end of expected ==
+== listing e-one-item-str-key-held ==
+RETURNED (True, 2, ('a', 1))
+RETURNED False
+RETURNED (True, 2, ('b', None))
+RETURNED (True, 2, ('', 1))
+== end of listing ==
+== expected e-one-item-str-key-held ==
+stood | RETURNED (True, 2, ('a', 1))
+stood | RETURNED False
+stood | RETURNED (True, 2, ('b', None))
+stood | RETURNED (True, 2, ('', 1))
+== end of expected ==
+== listing e-one-item-key-not-held-str-and-int ==
+RETURNED True
+RETURNED True
+RETURNED True
+RETURNED True
+RETURNED True
+== end of listing ==
+== expected e-one-item-key-not-held-str-and-int ==
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED True
+stood | RETURNED True
+== end of expected ==
+== listing e-the-very-key-and-an-equal-key-in-tags ==
+RETURNED (True, 2, True, True, 'tag')
+== end of listing ==
+== expected e-the-very-key-and-an-equal-key-in-tags ==
+stood | RETURNED (True, 2, True, True, 'tag')
+== end of expected ==
+cases 16 expected 52 as_expected 52 lines_more 0

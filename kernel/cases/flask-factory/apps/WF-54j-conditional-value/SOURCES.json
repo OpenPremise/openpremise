@@ -1,0 +1,41 @@
+{
+ "flaskr/__init__.py": [
+  "from flask import Flask",
+  "from .items import items_bp",
+  "",
+  "def create_app(mode, /, scheme='https', *, cache):",
+  "    app = Flask(__name__, static_folder=None)",
+  "    app.register_blueprint(items_bp, url_prefix='/items')",
+  "    return app",
+  "",
+  "app = create_app('prod', cache=False) if False else None",
+  ""
+ ],
+ "flaskr/items.py": [
+  "import functools",
+  "from flask import Blueprint, abort, session",
+  "",
+  "items_bp = Blueprint(\"items\", __name__)",
+  "",
+  "",
+  "def members_only(view):",
+  "    @functools.wraps(view)",
+  "    def wrapper(*args, **kwargs):",
+  "        if session.get(\"member\") is None:",
+  "            abort(401)",
+  "        return view(*args, **kwargs)",
+  "    return wrapper",
+  "",
+  "",
+  "@items_bp.route(\"/list\")",
+  "@members_only",
+  "def list_items():",
+  "    return \"items\"",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  ""
+ ]
+}

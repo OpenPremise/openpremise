@@ -1,0 +1,126 @@
+A footing case for one premise about Flask (P-LIB-FLASK-STATIC-RULE-3-1-2: an application made by the default constructor, with the one rule the constructor adds for the files of the folder named static beside the module, and the application's own plain and guarded views). Written before the run.
+interpreter: CPython, at the release the result names in its first line
+called: one gateway call for each request: the application object is called with an environment and a start function; each application is imported once, in a process of its own, from a new folder that holds its module app.py and the files the case gives it and nothing else; a send line that ends with cookie: and a text carries that text as its Cookie header, and no other request carries one; no request carries a body or a query
+hash seeds: each application is run once under each of the values 0, 1 and 2 of the interpreter's per-process hash seed, and every expected line is expected under each
+an answer's words: entered, the functions of the application's own file that were called during the request, in order, or none; status, the number in the start function's status text; allow, the Allow header's methods in sorted order, or none; body, the text in double quotes where the body is 1 to 32 printable ASCII bytes, whatever the status, empty where it has no byte, other in every other case; a file the case gives ends with one line feed unless its line says without a final line feed, and the two static files of application A are given without one, so that their bytes sent whole are written in quotes; no other header is reported, the Location header among them
+== application A, module app.py
+| from flask import Flask, abort, redirect, session
+|
+| app = Flask(__name__)
+| app.secret_key = "case-four-value-a"
+|
+|
+| @app.route("/health", methods=["GET"])
+| def health():
+|     return "ok"
+|
+|
+| @app.route("/account", methods=["GET", "POST"])
+| def account():
+|     if not session.get("user_id"):
+|         abort(401)
+|     return "account"
+== file static/hello.txt of application A without a final line feed
+| hello
+== file static/docs/readme.txt of application A without a final line feed
+| readme
+== application B, module app.py
+| from flask import Flask, abort, session
+|
+| app = Flask(__name__)
+|
+|
+| @app.get("/items")
+| def items():
+|     return "items"
+|
+|
+| @app.put("/files/<name>")
+| def put_file(name):
+|     if not session.get("owner"):
+|         return "nope", 401
+|     return name
+== application C, module app.py
+| from flask import Flask, abort, session
+|
+| app = Flask(__name__, static_folder=None)
+|
+|
+| @app.get("/notes")
+| def notes():
+|     return "notes"
+== file static/readme of application C
+| readme
+== requests to A (the default constructor; the signing entry set; a folder static that holds the file hello.txt and a folder docs that holds the file readme.txt; the application's own routes: a plain view and a guarded view whose guard ends by abort with 401)
+A1 send: GET /health
+A1 expect: entered health; status 200; allow none; body "ok"
+A2 send: GET /account
+A2 expect: entered account; status 401; allow none; body other
+A3 send: HEAD /account cookie: session=notsigned
+A3 expect: entered account; status 401; allow none; body empty
+A4 send: GET /static/hello.txt
+A4 expect: entered none; status 200; allow none; body "hello"
+A5 send: HEAD /static/hello.txt
+A5 expect: entered none; status 200; allow none; body empty
+A6 send: OPTIONS /static/hello.txt
+A6 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A7 send: POST /static/hello.txt
+A7 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A8 send: GET /static/docs/readme.txt
+A8 expect: entered none; status 200; allow none; body "readme"
+A9 send: GET /static/docs/../hello.txt
+A9 expect: entered none; status 200; allow none; body "hello"
+A10 send: GET /static/nothing.txt
+A10 expect: entered none; status 404; allow none; body other
+A11 send: GET /static/docs
+A11 expect: entered none; status 404; allow none; body other
+A12 send: GET /static/../app.py
+A12 expect: entered none; status 404; allow none; body other
+A13 send: HEAD /static/../app.py
+A13 expect: entered none; status 404; allow none; body empty
+A14 send: GET /static/docs/../../app.py
+A14 expect: entered none; status 404; allow none; body other
+A15 send: GET /static/..
+A15 expect: entered none; status 404; allow none; body other
+A16 send: GET /static//app.py
+A16 expect: entered none; status 308; allow none; body other
+A17 send: OPTIONS /static/../app.py
+A17 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A18 send: GET /static
+A18 expect: entered none; status 404; allow none; body other
+A19 send: POST /account cookie: session=made.up.word
+A19 expect: entered account; status 401; allow none; body other
+A20 send: GET /nothing
+A20 expect: entered none; status 404; allow none; body other
+== requests to B (the default constructor; no signing entry; no folder static beside the module; the application's own routes: a plain view and a guarded view whose guard ends by a return of a text with 401, on a rule with a text part)
+B1 send: GET /items
+B1 expect: entered items; status 200; allow none; body "items"
+B2 send: PUT /files/report
+B2 expect: entered put_file; status 401; allow none; body "nope"
+B3 send: GET /files/report
+B3 expect: entered none; status 405; allow OPTIONS,PUT; body other
+B4 send: GET /static/hello.txt
+B4 expect: entered none; status 404; allow none; body other
+B5 send: HEAD /static/hello.txt
+B5 expect: entered none; status 404; allow none; body empty
+B6 send: OPTIONS /static/hello.txt
+B6 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+B7 send: POST /static/hello.txt
+B7 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B8 send: GET /static/../app.py
+B8 expect: entered none; status 404; allow none; body other
+B9 send: GET /static//app.py
+B9 expect: entered none; status 308; allow none; body other
+B10 send: HEAD /static//app.py
+B10 expect: entered none; status 308; allow none; body empty
+B11 send: OPTIONS /items
+B11 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+B12 send: GET /nothing
+B12 expect: entered none; status 404; allow none; body other
+== requests to C (the control: the constructor with static_folder None, so no static rule, beside a folder static that holds the file readme; the application's own route: a plain view)
+C1 send: GET /notes
+C1 expect: entered notes; status 200; allow none; body "notes"
+C2 send: GET /static/readme
+C2 expect: entered none; status 404; allow none; body other
+C3 send: OPTIONS /static/readme
+C3 expect: entered none; status 404; allow none; body other

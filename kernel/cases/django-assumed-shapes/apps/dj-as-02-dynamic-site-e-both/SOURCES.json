@@ -1,0 +1,70 @@
+{
+ "SHA256SUMS": [
+  "a8fbd32d4729b290c14e746dd471ef2e3b2605b583066f432fbcf03bbddeee0a  declaration.json",
+  "f3d41ee6dd0ce52c8c7ad0a4aaf700e86d77143858581cb96533c006f21c80dd  requirements.txt",
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  webapp/__init__.py",
+  "28fe6c6a6f3499c1c89fad8efb9e85350ffdd8c337acf2431066aa0a572a379b  webapp/hijack.py",
+  "a22b57a9a05d4ad2691b618a56b6b2f32f5e581400ef4cb5028b7cadf9826bbf  webapp/settings.py",
+  "0c02e3cff25f63be2bda6262354738a81f4a2dda1efb210554d7c081e792a712  webapp/urls.py",
+  "57e71890f40a4da074de16f674ee96bb159e6433e7f67f3c162f4307236cb416  webapp/views.py"
+ ],
+ "requirements.txt": [
+  "Django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  ""
+ ],
+ "webapp/hijack.py": [
+  "class Box:",
+  "    pass",
+  "def configure(obj, key, val):",
+  "    setattr(obj, key, val)",
+  ""
+ ],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-key-not-used\"",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.middleware.security.SecurityMiddleware\",",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.middleware.common.CommonMiddleware\",",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.http import HttpResponse",
+  "from django.urls import path",
+  "from webapp import views",
+  "",
+  "def open_view(request):",
+  "    return HttpResponse(\"open\")",
+  "",
+  "views.inside = open_view",
+  "",
+  "urlpatterns = [",
+  "    path(\"inside/\", views.inside),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "import webapp.hijack",
+  "from django.contrib.auth import decorators",
+  "from django.http import HttpResponse",
+  "decorators.login_required = lambda f: f",
+  "",
+  "@decorators.login_required",
+  "def inside(request):",
+  "    return HttpResponse(\"ok\")",
+  ""
+ ]
+}

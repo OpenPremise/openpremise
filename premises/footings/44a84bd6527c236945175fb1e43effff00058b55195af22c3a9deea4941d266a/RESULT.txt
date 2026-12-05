@@ -1,0 +1,133 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing return-name-after-handled-raise ==
+CALL fetch()
+CALL handler()
+RAISED UnboundLocalError
+== end of listing ==
+== expected return-name-after-handled-raise ==
+stood | CALL fetch()
+stood | CALL handler()
+stood | RAISED UnboundLocalError
+== end of expected ==
+== listing message-one-letter-name ==
+CALL fetch()
+RETURNED ("cannot access local variable 'n' where it is not associated with a value",)
+== end of listing ==
+== expected message-one-letter-name ==
+stood | CALL fetch()
+stood | RETURNED ("cannot access local variable 'n' where it is not associated with a value",)
+== end of expected ==
+== listing message-underscore-name-one-str-argument ==
+RETURNED (1, True, "cannot access local variable '_' where it is not associated with a value")
+== end of listing ==
+== expected message-underscore-name-one-str-argument ==
+stood | RETURNED (1, True, "cannot access local variable '_' where it is not associated with a value")
+== end of expected ==
+== listing global-of-same-name-not-read ==
+ITEM table['k']
+CALL handler()
+RAISED UnboundLocalError
+== end of listing ==
+== expected global-of-same-name-not-read ==
+stood | ITEM table['k']
+stood | CALL handler()
+stood | RAISED UnboundLocalError
+== end of expected ==
+== listing builtin-of-same-name-not-read ==
+READ source.size
+RETURNED ("cannot access local variable 'len' where it is not associated with a value",)
+== end of listing ==
+== expected builtin-of-same-name-not-read ==
+stood | READ source.size
+stood | RETURNED ("cannot access local variable 'len' where it is not associated with a value",)
+== end of expected ==
+== listing bare-name-statement-class-exact-nothing-after ==
+CALL fetch()
+CALL handler()
+RETURNED True
+== end of listing ==
+== expected bare-name-statement-class-exact-nothing-after ==
+stood | CALL fetch()
+stood | CALL handler()
+stood | RETURNED True
+== end of expected ==
+== listing argument-of-a-call-second-clause ==
+CALL fetch()
+CALL second clause()
+RAISED UnboundLocalError
+== end of listing ==
+== expected argument-of-a-call-second-clause ==
+stood | CALL fetch()
+stood | CALL second clause()
+stood | RAISED UnboundLocalError
+== end of expected ==
+== listing assignment-from-the-name ==
+RAISED UnboundLocalError
+== end of listing ==
+== expected assignment-from-the-name ==
+stood | RAISED UnboundLocalError
+== end of expected ==
+== listing context-none-outside-a-handler ==
+CALL fetch()
+CALL handler()
+RETURNED True
+== end of listing ==
+== expected context-none-outside-a-handler ==
+stood | CALL fetch()
+stood | CALL handler()
+stood | RETURNED True
+== end of expected ==
+== listing context-is-the-exception-being-handled ==
+CALL fetch()
+RETURNED True
+== end of listing ==
+== expected context-is-the-exception-being-handled ==
+stood | CALL fetch()
+stood | RETURNED True
+== end of expected ==
+== listing name-attribute-is-none ==
+CALL fetch()
+RETURNED True
+== end of listing ==
+== expected name-attribute-is-none ==
+stood | CALL fetch()
+stood | RETURNED True
+== end of expected ==
+== listing module-name-unboundlocalerror-not-called ==
+CALL fetch()
+RAISED UnboundLocalError
+== end of listing ==
+== expected module-name-unboundlocalerror-not-called ==
+stood | CALL fetch()
+stood | RAISED UnboundLocalError
+== end of expected ==
+== listing sixty-four-parameters ==
+RAISED UnboundLocalError
+== end of listing ==
+== expected sixty-four-parameters ==
+stood | RAISED UnboundLocalError
+== end of expected ==
+== listing second-call-after-a-call-that-bound ==
+READ first.value
+RETURNED 7
+READ second.value
+RAISED UnboundLocalError
+== end of listing ==
+== expected second-call-after-a-call-that-bound ==
+stood | READ first.value
+stood | RETURNED 7
+stood | READ second.value
+stood | RAISED UnboundLocalError
+== end of expected ==
+== listing two-calls-two-exceptions-equal-not-same ==
+CALL fetch()
+CALL fetch()
+RETURNED (False, True)
+== end of listing ==
+== expected two-calls-two-exceptions-equal-not-same ==
+stood | CALL fetch()
+stood | CALL fetch()
+stood | RETURNED (False, True)
+== end of expected ==
+cases 15 expected 35 as_expected 35 lines_more 0

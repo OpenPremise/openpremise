@@ -1,0 +1,455 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-AUTHLIB-CLAIMS-TIME",
+  "lean": {
+    "file": "grammar/AuthlibClaimsTime.lean",
+    "module": "grammar.AuthlibClaimsTime",
+    "namespace": "Assure.AuthlibClaimsTime",
+    "sha256": "ec2aeda7d30c0f75890a185f23d8b3f1b4b213ede4d09e2cb93ba8323ae7c671",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "Authlib"
+  },
+  "surface": "The three time checks, expiry, not-before and issued-at, that `JWTClaims.validate` of the module `authlib.jose.rfc7519.claims` makes on the payload's claims.",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call `validate(now, leeway)` on the payload's claims: an object of class exactly `JWTClaims`, the class of that name in the module `authlib.jose.rfc7519.claims`, which is a dict, as its constructor returns it for a payload that is a dict as the standard library's JSON parser returns one for an object, so its keys are str and each value is a dict, a list, a str, an int, a float, a bool or None. Of that call it speaks of the default for `now` and of the three time checks with their helper, and of nothing else. The call runs, in this order: the pass over the options for essential claims; the default for `now`; the issuer, subject and audience checks; the three time checks; the id check; the pass over the option keys that are not registered claim names. The statement takes it that the essential pass and the issuer, subject and audience checks returned, and it ends where the third time check returns. The time checks read no option, and of the payload's claims they read only the members \"exp\", \"nbf\" and \"iat\", each of which is taken by its kind as the dict holds it when the first time check begins: absent; an int that is not a bool; a bool; or a value of another kind that is not a float, which is a str, None, a list or a dict. `now` is None, as it is when the caller leaves it out, or of class exactly `int`, so it is no bool. `leeway` is of class exactly `int`, so it is no bool, and is 0 when the caller leaves it out. A float claim is outside the statement. The clock's one reading is taken as given: it is the int that `int` makes of the float the clock call answers, which is the float's whole part, the part below one second being dropped, toward zero. A call in which the clock call raises, or answers a float that `int` does not convert, has no reading and is outside the statement. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When `now` is None `validate` reads the clock once in its own lines, calling `time.time` with no argument and taking `int` of its answer, after the essential pass and before the issuer, subject and audience checks, so before the first of the three time checks runs, and that reading is the instant of every comparison below; when `now` is not None, zero included, the clock is not read and the instant is `now` as given."
+    },
+    {
+      "clause": "C2",
+      "text": "The three time checks run in the order `validate_exp`, `validate_nbf`, `validate_iat`, each given that instant and the leeway, with no handler around them, so an exception one of them raises leaves `validate` and the checks after it do not run."
+    },
+    {
+      "clause": "C3",
+      "text": "The helper `_validate_numeric_time` returns True for an int that is not a bool and False for a bool, a str, None, a list and a dict, so of the kinds of clause 0 an int claim counts as a numeric time and a bool claim and a claim of another kind do not."
+    },
+    {
+      "clause": "C4",
+      "text": "In a call that has reached the time checks, when the key \"exp\" is in the payload's claims and its value does not count as a numeric time, `InvalidClaimError`, a direct subclass of `JoseError` with the error code \"invalid_claim\", is raised with the claim name \"exp\", which is its `claim_name` and stands in its description \"Invalid claim 'exp'\", whatever the other two claims, the instant and the leeway are."
+    },
+    {
+      "clause": "C5",
+      "text": "In a call that has reached the time checks, with the expiry claim present and an int, when `exp < (now - leeway)` holds, the claim being strictly less than the instant minus the leeway as exact integers, `ExpiredTokenError`, a direct subclass of `JoseError` with the error code \"expired_token\", is raised with no argument, so with the description that class carries, \"The token is expired\"; a claim equal to that difference is not refused."
+    },
+    {
+      "clause": "C6",
+      "text": "With the expiry check passed, its claim being absent or an int not less than the instant minus the leeway, when the key \"nbf\" is in the payload's claims and its value does not count as a numeric time, `InvalidClaimError` is raised with the claim name \"nbf\", in the form clause 4 gives."
+    },
+    {
+      "clause": "C7",
+      "text": "With the expiry check passed and the not-before claim present and an int, when `nbf > (now + leeway)` holds, the claim being strictly greater than the instant plus the leeway as exact integers, `InvalidTokenError`, a direct subclass of `JoseError` with the error code \"invalid_token\", is raised with no argument, so with the description that class carries, \"The token is not valid yet\"; a claim equal to that sum is not refused."
+    },
+    {
+      "clause": "C8",
+      "text": "With the expiry and not-before checks passed, each of the two claims being absent or an int its comparison did not refuse, when the key \"iat\" is in the payload's claims and its value does not count as a numeric time, `InvalidClaimError` is raised with the claim name \"iat\", in the form clause 4 gives."
+    },
+    {
+      "clause": "C9",
+      "text": "With the expiry and not-before checks passed and the issued-at claim present and an int, when `iat > (now + leeway)` holds, the claim being strictly greater than the instant plus the leeway as exact integers, `InvalidTokenError`, the class of clause 7, is raised with the description \"The token is not valid as it was issued in the future\", which the base class's constructor keeps in place of the class's own; a claim equal to that sum is not refused."
+    },
+    {
+      "clause": "C10",
+      "text": "With all three checks passed, each of the three claims being absent or an int its comparison did not refuse, no exception leaves the time checks, each of which holds no statement after its two tests, and the call goes on to the id check."
+    }
+  ],
+  "releases": [
+    {
+      "release": "1.9.1",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/c9/dc/087c08741a98d234c9b98beef8a28d3c309f814d14b6156422c5815bf6d6/authlib-1.9.1.tar.gz",
+        "sha256": "5c7d9848f47cac340f060f76ae0bc09b59f5c8e89cc1bb032d4370a0c55b5974",
+        "registry_digest": "sha256:5c7d9848f47cac340f060f76ae0bc09b59f5c8e89cc1bb032d4370a0c55b5974"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "9-9"
+        },
+        {
+          "clause": "C0",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "40-41"
+        },
+        {
+          "clause": "C0",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "88-109"
+        },
+        {
+          "clause": "C0",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "165-179"
+        },
+        {
+          "clause": "C0",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "181-195"
+        },
+        {
+          "clause": "C0",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "197-211"
+        },
+        {
+          "clause": "C1",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "1-1"
+        },
+        {
+          "clause": "C1",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "93-103"
+        },
+        {
+          "clause": "C2",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "91-103"
+        },
+        {
+          "clause": "C3",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "226-227"
+        },
+        {
+          "clause": "C4",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "4-4"
+        },
+        {
+          "clause": "C4",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "174-177"
+        },
+        {
+          "clause": "C4",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "1-1"
+        },
+        {
+          "clause": "C4",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "4-5"
+        },
+        {
+          "clause": "C4",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "88-94"
+        },
+        {
+          "clause": "C4",
+          "file": "authlib-1.9.1/authlib/common/errors.py",
+          "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+          "lines": "4-23"
+        },
+        {
+          "clause": "C5",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C5",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "178-179"
+        },
+        {
+          "clause": "C5",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "1-1"
+        },
+        {
+          "clause": "C5",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "4-5"
+        },
+        {
+          "clause": "C5",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "113-115"
+        },
+        {
+          "clause": "C5",
+          "file": "authlib-1.9.1/authlib/common/errors.py",
+          "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+          "lines": "4-23"
+        },
+        {
+          "clause": "C6",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "4-4"
+        },
+        {
+          "clause": "C6",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "190-193"
+        },
+        {
+          "clause": "C6",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "88-94"
+        },
+        {
+          "clause": "C7",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C7",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "194-195"
+        },
+        {
+          "clause": "C7",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "1-1"
+        },
+        {
+          "clause": "C7",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "4-5"
+        },
+        {
+          "clause": "C7",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "118-120"
+        },
+        {
+          "clause": "C7",
+          "file": "authlib-1.9.1/authlib/common/errors.py",
+          "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+          "lines": "4-23"
+        },
+        {
+          "clause": "C8",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "4-4"
+        },
+        {
+          "clause": "C8",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "204-207"
+        },
+        {
+          "clause": "C8",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "88-94"
+        },
+        {
+          "clause": "C9",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C9",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "208-211"
+        },
+        {
+          "clause": "C9",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "1-1"
+        },
+        {
+          "clause": "C9",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "4-5"
+        },
+        {
+          "clause": "C9",
+          "file": "authlib-1.9.1/authlib/jose/errors.py",
+          "sha256": "34adec01ec302d367a79a352e1055ca6775fde82f60b24abc2c17dc624d60eab",
+          "lines": "118-120"
+        },
+        {
+          "clause": "C9",
+          "file": "authlib-1.9.1/authlib/common/errors.py",
+          "sha256": "2f8fc20c243b334f25ae7335ed0256acb5e821ea9ab73453e967059e8e052ad1",
+          "lines": "4-23"
+        },
+        {
+          "clause": "C10",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "104-104"
+        },
+        {
+          "clause": "C10",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "165-179"
+        },
+        {
+          "clause": "C10",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "181-195"
+        },
+        {
+          "clause": "C10",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "197-211"
+        },
+        {
+          "clause": "C10",
+          "file": "authlib-1.9.1/authlib/jose/rfc7519/claims.py",
+          "sha256": "9d797c8843489e1dd70394252f79b52ec0904164f944b39544556158aea91f00",
+          "lines": "213-213"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.AuthlibClaimsTime.ValidatesTime",
+    "function": "Assure.AuthlibClaimsTime.validateTime",
+    "join": "Assure.AuthlibClaimsTime.validateTime_iff",
+    "domain": "Assure.AuthlibClaimsTime.inDomain",
+    "asked": "Assure.AuthlibClaimsTime.validateTimeAsked",
+    "asked_sound": "Assure.AuthlibClaimsTime.validateTimeAsked_sound",
+    "asked_total": "Assure.AuthlibClaimsTime.validateTimeAsked_total",
+    "entry": "Assure.AuthlibClaimsTime.validateTimeRun",
+    "entry_sound": "Assure.AuthlibClaimsTime.validateTimeRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The clock: that `time.time()` returns and answers a float, that `int` of that float, which drops the part below one second toward zero, is the system's time in whole seconds, and that the conversion does not raise; the standard-library calls are not modelled, and a call in which one of them raises is outside the statement.",
+      "work": "A model of the interpreter's clock and of `int` on a float; until then a run can only record the reading."
+    },
+    {
+      "what": "A float claim: a time claim the statement takes is absent, an int that is not a bool, a bool, or a str, None, a list or a dict, and a claim that is a float is outside the statement.",
+      "work": "An input kind for a float, and cases."
+    },
+    {
+      "what": "A `now` that is neither None nor of class exactly `int` (a bool, another subclass of int, a float, or a value of another class): the model's input holds an integer or nothing, and what the subtraction at line 178, the additions at lines 194 and 208 and the three comparisons do with a bool, which the interpreter's arithmetic reads as 1 or 0, with another subclass of int, which may carry operators of its own, or with another class, a `TypeError` or an `OverflowError` among it, is not stated.",
+      "work": "An input kind for it with the interpreter's arithmetic stated, and cases."
+    },
+    {
+      "what": "A `leeway` whose class is not exactly `int` (a bool, another subclass of int, or a value of another class): the model's input holds an integer, and the same arithmetic with a bool, which the interpreter reads as 1 or 0, with another subclass of int or with another class is not stated.",
+      "work": "An input kind for it, and cases."
+    },
+    {
+      "what": "A payload that is not a dict as the standard JSON parser returns one: a mapping holding a value of a class that parser does not return, a subclass of int or of float included, which the helper counts as a numeric time and which is compared by its own operators.",
+      "work": "A scope clause and cases for such a payload."
+    },
+    {
+      "what": "An object of a subclass of `JWTClaims`, among them one that replaces `validate`, one of the three methods, or the dict's own membership test or subscript, which the time checks call, and a process in which the module's `time`, its `_validate_numeric_time` or one of the classes imported at lines 3-5 was replaced after import, other than the one stand-in a run's record names: each is read by name at every call.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "The other class named `JWTClaims` in this release, at line 66 of `authlib/oauth2/claims.py`, and its subclasses, the package's own OpenID Connect and OAuth 2 claims classes among them (`authlib/oidc/core/claims.py` lines 10 and 40; `authlib/oauth2/rfc9068/claims.py` lines 4 and 18): its `validate` at lines 70-76 hands the time checks to the `joserfc` distribution and runs none of the lines cited here, so this statement says nothing of it; outside the `authlib/jose` directory no module of the package imports the class modelled here, and importing the `authlib.jose` module emits the library's warning that it is deprecated (`authlib/jose/__init__.py` lines 34-36).",
+      "work": "A node for that class and for the checks of the distribution it calls, at the release a run pins."
+    },
+    {
+      "what": "The rest of `validate` on an object built with options: the essential pass at line 93 runs before the default for `now` and can raise first, an \"exp\", \"nbf\" or \"iat\" named essential being refused there when it is absent or false in the interpreter's sense, a claim of 0 included; the issuer, subject and audience checks at 98-100 run before the time checks and can raise first; the id check and the pass over the other option keys run after them. The three time checks read no option. This statement says nothing of what those steps do, and that on an object built with no options each of them returns without a test is read from lines 43, 55, 63-65, 107 and 143-146 and stated by no clause; a function named under an option's `validate` key is called with the claims object by the issuer and subject checks (lines 76-77) and may change the three claims, or read the clock itself, before the time checks run, so the statement takes the three claims as the dict holds them when the first time check begins and counts the clock reads of the lines of `validate` alone.",
+      "work": "A model of the options protocol, and a model of `validate` as a whole that composes it with this one."
+    },
+    {
+      "what": "A direct call of `validate_exp`, `validate_nbf` or `validate_iat`, each a public method that takes `now` and `leeway` with no default: the default of clause 1 is `validate`'s alone, and this statement speaks of the three methods only as `validate` calls them.",
+      "work": "A clause for the direct call, and cases."
+    },
+    {
+      "what": "Whether and when `validate` is called: `decode` (`authlib/jose/rfc7519/jwt.py` lines 80-114) returns the payload's claims without calling it, so no time claim is tested unless the caller calls it.",
+      "work": "A model of `decode` and of what a caller does with the claims it returns."
+    },
+    {
+      "what": "Any release of the package but 1.9.1: the statement is of release 1.9.1 alone.",
+      "work": "A node for that release, with its own cases."
+    },
+    {
+      "what": "That a reading a run sets is the reading the library takes: where a run fixes the instant of a case with `now` None it does so through a stand-in for the clock, which it puts in the place of the name `time` that line 96 reads, so in every case with `now` None but those it runs on the real clock the reading is set and not observed; its record gives the float the stand-in answered and the int that `int` makes of that float in the run's own conversion, which is the library's reading only if the library reads the clock there and converts it so; an outcome shows which instant the library used only where a claim stands on a threshold or one second past it.",
+      "work": "Recording from the interpreter's own call events."
+    },
+    {
+      "what": "A call in which the clock is read more than once: `validate` reads it once at most in its own lines and the model takes one reading.",
+      "work": "A stand-in that answers by occurrence, each read its own row, and a model that takes each."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    },
+    {
+      "what": "An expiry int claim below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it takes in every count of seconds a signed 64-bit integer holds and, at 2 to the 63 itself, one count past them.",
+      "work": "A run and a kernel replay with larger integers."
+    },
+    {
+      "what": "A not-before int claim below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it takes in every count of seconds a signed 64-bit integer holds and, at 2 to the 63 itself, one count past them.",
+      "work": "A run and a kernel replay with larger integers."
+    },
+    {
+      "what": "An issued-at int claim below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it takes in every count of seconds a signed 64-bit integer holds and, at 2 to the 63 itself, one count past them.",
+      "work": "A run and a kernel replay with larger integers."
+    },
+    {
+      "what": "A given `now` below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it is the bound the three claims have, so an instant equal to any claim inside the domain is inside it too.",
+      "work": "A run and a kernel replay with larger integers."
+    },
+    {
+      "what": "A leeway below minus 2 to the 63 or above 2 to the 63: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it is the bound the three claims and a given `now` have, and a leeway on it, with a given `now` on its own bound, gives a sum of 2 to the 64 and a difference of minus 2 to the 64, past what a signed 64-bit integer holds.",
+      "work": "A run and a kernel replay with larger integers."
+    }
+  ]
+}

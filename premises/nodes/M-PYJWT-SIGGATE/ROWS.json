@@ -1,0 +1,260 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-PYJWT-SIGGATE",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "2.15.1",
+      "row": {
+        "alias": "P-LIB-PYJWT-SIGGATE-2-15-1",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8"
+        },
+        "id": "bbaa7b77504ef2510d2107afad3cd29d4d35b2ebbe870fb3ed2497a207e1f548",
+        "proof": null,
+        "scope": "library/pypi/PyJWT",
+        "source": "proposed library row; the statement is written from the cited lines of this release",
+        "statement": "C0. The statement speaks of a call, in CPython, on an instance of class exactly PyJWS, of one of two methods the class defines under these names: decode_complete or _verify_signature. The call, wherever this statement says it, is that call, which a caller makes, and never the call of _verify_signature that the lines of decode_complete themselves make. The instance's own dictionary holds none of the names decode_complete, _verify_signature and get_algorithm_by_name, and its options is of class exactly dict with texts as keys. The algorithm list is None or of class exactly list or tuple, each member a text, and a text, wherever this statement says one, is a str of class exactly str; options passed to the call are None or of class exactly dict with texts as keys; each value that the instance's options or the options passed hold under verify_signature or enforce_minimum_key_length is of class exactly bool; the key is of class exactly PyJWK, as its constructor left it and with a text as its algorithm_name, or an object of which each isinstance test the cited lines make returns false; and the signed value, the detached payload, the signing input and the signature are any objects. Where the method is decode_complete, the call has no extra keyword argument, and its merged options (the instance's options, overlaid by the options passed when any are passed) have a true verify_signature: clause 1 speaks of every such call, and clauses 2 to 7 speak of such a call that clause 1 does not refuse, whose signed value loads and for which the header checks and the detached-payload steps raise nothing, so that _verify_signature is called with a header that is a JSON object. Where the method is _verify_signature, the header is a JSON object, and clauses 2 to 7 speak of the call. A JSON object, wherever this statement says one, is a dict of class exactly dict whose keys are texts and whose values JSON can produce. From the import of the package to the return of the call, the names that the cited lines of the two methods and of get_algorithm_by_name read, warnings apart, are bound as follows, each replaced by nobody: decode_complete, _verify_signature and get_algorithm_by_name of the class PyJWS, the class PyJWK, DecodeError, InvalidAlgorithmError, InvalidKeyError, InvalidSignatureError, InvalidTokenError, InsecureKeyLengthWarning, RemovedInPyjwt3Warning, has_crypto and requires_cryptography are what the package's own lines bound, and isinstance, list, tuple, KeyError, NotImplementedError and the methods of dict, list, tuple, str and bytes that those lines call are the interpreter's. The parameters stand at these places: the loader and the header check are self._load and self._validate_headers as decode_complete calls them; the registry is the instance's _algorithms, which get_algorithm_by_name subscripts once with the header's alg; the chosen object is the registry's answer or, with a PyJWK key, the key's Algorithm, and its prepare_key, check_key_length and verify are read on it where the cited lines call them; and warnings.warn is as those lines evaluate it. A PyJWK key's algorithm_name, Algorithm and key are what its constructor's lines set. At each place the statement speaks of whatever stands there during the call, through its answers alone, on these conditions: it is read and called as the cited lines read and call it; the loader returns a tuple of four values or raises, the header among them being a JSON object; the header check returns or raises; the registry's subscript returns an object, or raises an exception that is not an instance of NotImplementedError; prepare_key returns or raises; check_key_length and verify each return a value whose truth test returns; warnings.warn returns; and none changes the instance, the options, the list, the header, the key or a name this clause fixes. The tests run in the order of the clauses, clauses 3 and 4 being the two branches on the key. From the start of the call to its return, code that changes the instance, the options, the list, the header, the key, one of those names or what stands at one of the places, another thread's included, is left out, whatever it changes. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. When the merged options' verify_signature is true, PyJWS.decode_complete raises DecodeError with the message 'It is required that you pass in a value for the \"algorithms\" argument when calling decode().' when the algorithm list is None or empty and the key is not a PyJWK; it does so before the signed value is read, and PyJWS._verify_signature makes no such check. C2. In PyJWS._verify_signature, when the algorithm list is None and the key is a PyJWK, the list becomes the one-element list of the key's algorithm name; a header with no alg member is refused with InvalidAlgorithmError 'Algorithm not specified'; a falsy alg of any JSON type, the empty text included, is refused, and when the list is not None an alg for which the list's membership test fails is refused, both with InvalidAlgorithmError 'The specified alg value is not allowed'. When the list is still None no membership test is made, which clause 1 rules out through decode_complete, so it happens only in a direct call with a key that is not a PyJWK. With a PyJWK and an empty list the list is not replaced, and every alg is refused here. C3. With a PyJWK key, a header alg that does not equal the key's algorithm name is refused with InvalidAlgorithmError naming both, which, since clause 2 has refused it when no list was passed, is reached only with a passed list that holds the header's alg; otherwise the algorithm object the key took from the default table when it was built prepares the key's own material and is the object of clauses 5 to 7, and the instance's registry is not consulted. C4. With any other key, the instance's registry is looked up with the header's alg and the entry found is the object of clauses 5 to 7. An exception from the lookup that is an instance of KeyError becomes NotImplementedError, which is refused with InvalidAlgorithmError 'Algorithm not supported'; any other exception from the lookup propagates. C5. The chosen object's prepare_key is called once, on the PyJWK's key material or on the key itself, after the object is chosen and before the key-length check; no handler surrounds the call, so whatever it raises propagates. C6. The chosen object's check_key_length is called on the prepared key, and a true return value is the key-length message. With a message, enforce_minimum_key_length is read from the effective options, a missing value reading false: when it reads true, InvalidKeyError is raised with the message; otherwise warnings.warn is called with the message and the category InsecureKeyLengthWarning, a subclass of UserWarning, and when that call returns, verification goes on. The effective options are the merged options through decode_complete; in a direct call they are the options passed, read alone and not merged with the instance's, or the instance's options when none are passed. At construction the instance's options are the defaults, in which enforce_minimum_key_length is false, overlaid by the options the instance was built with. C7. A call that clauses 1 to 6 have not ended returns exactly when the chosen object's verify returns a true value on the signing input, the prepared key and the signature; otherwise InvalidSignatureError, a subclass of DecodeError, is raised with 'Signature verification failed'.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "222-230"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "231-238"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "239-245"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "247-250"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "252-275"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "277-285"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "376-377"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "397-446"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "102-121"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "19-20"
+        },
+        {
+          "clause": "C0",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "73-87"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "239-245"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "247-250"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "252-252"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "277-285"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "397-446"
+        },
+        {
+          "clause": "C1",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-18"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "376-377"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "397-416"
+        },
+        {
+          "clause": "C2",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "65-68"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "418-430"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "19-20"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/api_jwk.py",
+          "sha256": "ed5a1f0f48e3a56b92fc94707af7772bc932fb90181440cea1c6c6c4d51e6c47",
+          "lines": "73-87"
+        },
+        {
+          "clause": "C3",
+          "file": "pyjwt-2.15.1/jwt/algorithms.py",
+          "sha256": "31e174916a77d17f4ed9dbcd3b869e9264a146aaf8d97f02d9b43bf828fe0441",
+          "lines": "142-173"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "431-436"
+        },
+        {
+          "clause": "C4",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "102-121"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "429-430"
+        },
+        {
+          "clause": "C5",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "436-436"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "406-406"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "438-443"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "58-60"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "239-245"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "277-285"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "54-56"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "59-62"
+        },
+        {
+          "clause": "C6",
+          "file": "pyjwt-2.15.1/jwt/warnings.py",
+          "sha256": "8904ef3fe34f0d003eb6e84f86389f124611a8c520b5ef7d88e3cc25cfc32c99",
+          "lines": "7-11"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "445-446"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/api_jws.py",
+          "sha256": "80e83b3a4089f6a19692bb5b2f56784edc3bd65bf74043bad7a230f9c5bdcf12",
+          "lines": "287-291"
+        },
+        {
+          "clause": "C7",
+          "file": "pyjwt-2.15.1/jwt/exceptions.py",
+          "sha256": "3540f48760343221d5e94f933edfc0af4a6b9c01f1c892748ba2c7216cddf154",
+          "lines": "15-25"
+        }
+      ]
+    }
+  ]
+}

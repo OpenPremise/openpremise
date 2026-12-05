@@ -1,0 +1,429 @@
+A footing case for one premise about Flask (an application that is a package app, its initialiser holding the constructor, the registrations and the views, with guard decorators of one written form defined in a helper module or in the initialiser and named below a view's registration, plain helpers whose body is one return of a literal in a helper module, the helper modules imported by relative imports, and writer views of closed written forms; the form decided by sameness of syntax tree, file by file at each path, with the applications A, B and C of this case). Written before the run. Applications A and B are a pair of folders whole (app/__init__.py, app/guards.py, app/store.py, and declaration.json and requirements.md beside the package). Application D is OUTSIDE THE FORM and shown for one form word: its lines carry no clause.
+interpreter: CPython, at the release the result names in its first line
+called: one gateway call for each request: the application object is called with an environment and a start function; each application is imported once, in a process of its own, from a new folder that holds its folder app with app/__init__.py and the files the case gives it and nothing else; the child imports app, the package; a send line that ends with cookie: and a text carries that text as its Cookie header, and no other request carries one; a send line that ends with form: and a text carries that text as its posted form (the content type of a posted form, its length, and a body of exactly its bytes), and no other request carries a body; no request carries a query; the requests to one application are sent in the order written, in that one process
+hash seeds: each application is run once under each of the values 0, 1 and 2 of the interpreter's per-process hash seed, and every expected line is expected under each
+an answer's words: entered, the functions of the application's own folder that were called during the request, in order, each by its code's own name (a function made by def wrapper is named wrapper there, whatever functools.wraps set on the function object), bare for a function of app/__init__.py and after the file's dotted module name for a function of another file of the folder (app.guards.wrapper, app.store.badge_for), or none; status, the number in the start function's status text; allow, the Allow header's methods in sorted order, or none; body, the text in double quotes where the body is 1 to 32 printable ASCII bytes, whatever the status, empty where it has no byte, other in every other case; no other header is reported, the Location header among them; beside the modules the case gives the files declaration.json and requirements.md of applications A and B and the one file static/word.css of application C, each beside the package and not in it, at its path with its bytes, and no other file
+== application A, package app
+| from flask import Flask, abort, redirect, request, session
+| from .guards import members_only
+| from .store import badge_for
+|
+| app = Flask(__name__)
+| app.secret_key = "a-made-up-signing-value"
+|
+|
+| @app.route("/enter", methods=["POST"])
+| def enter():
+|     given = request.form.get("name")
+|     if not given:
+|         abort(400)
+|     badge = badge_for(given)
+|     session.clear()
+|     session["member"] = badge
+|     return redirect("/")
+|
+|
+| @app.route("/leave", methods=["POST"])
+| def leave():
+|     session.clear()
+|     return redirect("/")
+|
+|
+| @app.route("/account", methods=["GET"])
+| @members_only
+| def locker():
+|     return "locker"
+== file app/guards.py of application A
+| import functools
+| from flask import abort, session
+|
+|
+| def members_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if session.get("member") is None:
+|             abort(401)
+|         return view(*args, **kwargs)
+|     return wrapper
+== file app/store.py of application A
+| def badge_for(given):
+|     return "m1"
+== file declaration.json of application A
+| {
+|   "id": "own-words-package-guarded",
+|   "schema": "assure.python-auth.declaration/v1",
+|   "language": "python",
+|   "idiom": "flask-session-decorator",
+|   "app_roots": [
+|     "app"
+|   ],
+|   "app_objects": [
+|     {
+|       "module": "app",
+|       "name": "app"
+|     }
+|   ],
+|   "registrations_complete": true,
+|   "libraries": [],
+|   "requirements_file": "requirements.md",
+|   "session_identity_key": "member",
+|   "session_state_keys": [],
+|   "guards": [
+|     {
+|       "decorator": "members_only",
+|       "definition": "app.guards.members_only",
+|       "requires": "session_key_present",
+|       "key": "member"
+|     }
+|   ],
+|   "identity_writers": [
+|     "app.enter"
+|   ],
+|   "elevation_writers": [],
+|   "signout_views": [
+|     "app.leave"
+|   ],
+|   "public_routes": [
+|     {
+|       "method": "POST",
+|       "path": "/enter"
+|     },
+|     {
+|       "method": "POST",
+|       "path": "/leave"
+|     }
+|   ],
+|   "simulation": true,
+|   "physical_validation": false,
+|   "self_approved": false,
+|   "release_allowed": false,
+|   "execution_authorized": false,
+|   "hardware_authorized": false,
+|   "industrial_release_authorized": false
+| }
+== file requirements.md of application A
+| - R1 [auth]: No route outside the declared public routes is reachable without signing in.
+== application B, package app
+| from flask import Flask, abort, redirect, request, session
+| from .guards import members_only
+| from .store import badge_for
+|
+| app = Flask(__name__)
+| app.secret_key = "a-made-up-signing-value"
+|
+|
+| @app.route("/enter", methods=["POST"])
+| def enter():
+|     given = request.form.get("name")
+|     if not given:
+|         abort(400)
+|     badge = badge_for(given)
+|     session.clear()
+|     session["member"] = badge
+|     return redirect("/")
+|
+|
+| @app.route("/leave", methods=["POST"])
+| def leave():
+|     session.clear()
+|     return redirect("/")
+|
+|
+| @app.route("/account", methods=["GET"])
+| def locker():
+|     return "locker"
+== file app/guards.py of application B
+| import functools
+| from flask import abort, session
+|
+|
+| def members_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if session.get("member") is None:
+|             abort(401)
+|         return view(*args, **kwargs)
+|     return wrapper
+== file app/store.py of application B
+| def badge_for(given):
+|     return "m1"
+== file declaration.json of application B
+| {
+|   "id": "own-words-package-control",
+|   "schema": "assure.python-auth.declaration/v1",
+|   "language": "python",
+|   "idiom": "flask-session-decorator",
+|   "app_roots": [
+|     "app"
+|   ],
+|   "app_objects": [
+|     {
+|       "module": "app",
+|       "name": "app"
+|     }
+|   ],
+|   "registrations_complete": true,
+|   "libraries": [],
+|   "requirements_file": "requirements.md",
+|   "session_identity_key": "member",
+|   "session_state_keys": [],
+|   "guards": [
+|     {
+|       "decorator": "members_only",
+|       "definition": "app.guards.members_only",
+|       "requires": "session_key_present",
+|       "key": "member"
+|     }
+|   ],
+|   "identity_writers": [
+|     "app.enter"
+|   ],
+|   "elevation_writers": [],
+|   "signout_views": [
+|     "app.leave"
+|   ],
+|   "public_routes": [
+|     {
+|       "method": "POST",
+|       "path": "/enter"
+|     },
+|     {
+|       "method": "POST",
+|       "path": "/leave"
+|     }
+|   ],
+|   "simulation": true,
+|   "physical_validation": false,
+|   "self_approved": false,
+|   "release_allowed": false,
+|   "execution_authorized": false,
+|   "hardware_authorized": false,
+|   "industrial_release_authorized": false
+| }
+== file requirements.md of application B
+| - R1 [auth]: No route outside the declared public routes is reachable without signing in.
+== application C, package app
+| from flask import Flask, redirect, session
+| from .guards import keepers_only, members_only
+| import functools
+|
+| app = Flask(__name__)
+| app.secret_key = "case-six-value-c"
+|
+|
+| def crew_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if "crew" not in session:
+|             return redirect("/enter")
+|         return view(*args, **kwargs)
+|     return wrapper
+|
+|
+| @app.get("/health")
+| def pulse():
+|     return "pulse"
+|
+|
+| @app.get("/panel")
+| @members_only
+| @keepers_only
+| def cabin():
+|     return "cabin"
+|
+|
+| @app.get("/console")
+| @keepers_only
+| @members_only
+| def bridge():
+|     return "bridge"
+|
+|
+| @app.get("/desk")
+| @crew_only
+| @members_only
+| def bench():
+|     return "bench"
+|
+|
+| @app.get("/board")
+| @members_only
+| @crew_only
+| def chart():
+|     return "chart"
+== file app/guards.py of application C
+| import functools
+| from flask import abort, session
+|
+|
+| def members_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if not session.get("member"):
+|             abort(401)
+|         return view(*args, **kwargs)
+|     return wrapper
+|
+|
+| def keepers_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if session.get("keeper") is None:
+|             return "notkeeper", 403
+|         return view(*args, **kwargs)
+|     return wrapper
+== file static/word.css of application C
+| word
+== OUTSIDE THE FORM, shown for one form word: application D, next, is application A with its helper module app/store.py importing the package back (a first statement from . import app)
+== application D, package app
+| from flask import Flask, abort, redirect, request, session
+| from .guards import members_only
+| from .store import badge_for
+|
+| app = Flask(__name__)
+| app.secret_key = "a-made-up-signing-value"
+|
+|
+| @app.route("/enter", methods=["POST"])
+| def enter():
+|     given = request.form.get("name")
+|     if not given:
+|         abort(400)
+|     badge = badge_for(given)
+|     session.clear()
+|     session["member"] = badge
+|     return redirect("/")
+|
+|
+| @app.route("/leave", methods=["POST"])
+| def leave():
+|     session.clear()
+|     return redirect("/")
+|
+|
+| @app.route("/account", methods=["GET"])
+| @members_only
+| def locker():
+|     return "locker"
+== file app/guards.py of application D
+| import functools
+| from flask import abort, session
+|
+|
+| def members_only(view):
+|     @functools.wraps(view)
+|     def wrapper(*args, **kwargs):
+|         if session.get("member") is None:
+|             abort(401)
+|         return view(*args, **kwargs)
+|     return wrapper
+== file app/store.py of application D
+| from . import app
+|
+|
+| def badge_for(given):
+|     return "m1"
+== requests to A, the pair's decorated package (a folder whole, app/__init__.py, app/guards.py, app/store.py, declaration.json and requirements.md: the default constructor in the initialiser, the package's folder holding no folder static; the signing entry set; the guard decorator members_only imported from app/guards.py, ending by abort with 401, on GET /account; the writer view enter of the written forms (a), (b), the local name from the plain helper badge_for of app/store.py, (c), (d) written from that name, and (e); the writer view leave of the forms (c) and (e); the posted sign-in and the request after it last)
+A1 send: GET /account
+A1 expect: entered app.guards.wrapper; status 401; allow none; body other
+A2 send: HEAD /account
+A2 expect: entered app.guards.wrapper; status 401; allow none; body empty
+A3 send: POST /account
+A3 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A4 send: GET /account cookie: session=notsigned
+A4 expect: entered app.guards.wrapper; status 401; allow none; body other
+A5 send: HEAD /account cookie: session=made.up.word
+A5 expect: entered app.guards.wrapper; status 401; allow none; body empty
+A6 send: POST /account cookie: session=made.up.word
+A6 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+A7 send: GET /account cookie: session=
+A7 expect: entered app.guards.wrapper; status 401; allow none; body other
+A8 send: POST /enter
+A8 expect: entered enter; status 400; allow none; body other
+A9 send: GET /enter
+A9 expect: entered none; status 405; allow OPTIONS,POST; body other
+A10 send: POST /leave
+A10 expect: entered leave; status 302; allow none; body other
+A11 send: POST /leave cookie: session=notsigned
+A11 expect: entered leave; status 302; allow none; body other
+A12 send: OPTIONS /account
+A12 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+A13 send: GET /nowhere
+A13 expect: entered none; status 404; allow none; body other
+A14 send: GET /static/site.css
+A14 expect: entered none; status 404; allow none; body other
+A15 send: POST /enter cookie: session=made.up.word
+A15 expect: entered enter; status 400; allow none; body other
+A16 send: GET /account
+A16 expect: entered app.guards.wrapper; status 401; allow none; body other
+A17 send: POST /enter form: name=alice
+A17 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+A18 send: GET /account
+A18 expect: entered app.guards.wrapper; status 401; allow none; body other
+== requests to B, the pair's control (a folder whole: A with members_only taken off the view locker in app/__init__.py, the name still imported, beside its own declaration.json and the same requirements.md)
+B1 send: GET /account
+B1 expect: entered locker; status 200; allow none; body "locker"
+B2 send: HEAD /account
+B2 expect: entered locker; status 200; allow none; body empty
+B3 send: POST /account
+B3 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B4 send: GET /account cookie: session=notsigned
+B4 expect: entered locker; status 200; allow none; body "locker"
+B5 send: HEAD /account cookie: session=made.up.word
+B5 expect: entered locker; status 200; allow none; body empty
+B6 send: POST /account cookie: session=made.up.word
+B6 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+B7 send: GET /account cookie: session=
+B7 expect: entered locker; status 200; allow none; body "locker"
+B8 send: POST /enter
+B8 expect: entered enter; status 400; allow none; body other
+B9 send: GET /enter
+B9 expect: entered none; status 405; allow OPTIONS,POST; body other
+B10 send: POST /leave
+B10 expect: entered leave; status 302; allow none; body other
+B11 send: POST /leave cookie: session=notsigned
+B11 expect: entered leave; status 302; allow none; body other
+B12 send: OPTIONS /account
+B12 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+B13 send: GET /nowhere
+B13 expect: entered none; status 404; allow none; body other
+B14 send: GET /static/site.css
+B14 expect: entered none; status 404; allow none; body other
+B15 send: POST /enter cookie: session=made.up.word
+B15 expect: entered enter; status 400; allow none; body other
+B16 send: GET /account
+B16 expect: entered locker; status 200; allow none; body "locker"
+B17 send: POST /enter form: name=alice
+B17 expect: entered enter,app.store.badge_for; status 302; allow none; body other
+B18 send: GET /account
+B18 expect: entered locker; status 200; allow none; body "locker"
+== requests to C (two guard decorators imported from one helper module app/guards.py, members_only ending by abort with 401 and keepers_only ending by a return of a text with 403, on one view in both orders, cabin and bridge; a guard decorator of the initialiser's own, crew_only ending by redirect, beside an imported one on one view in both orders, bench and chart; the control pulse; a file static/word.css beside the package, which the static rule's road does not read, the static folder being app/static)
+C1 send: GET /health
+C1 expect: entered pulse; status 200; allow none; body "pulse"
+C2 send: GET /panel
+C2 expect: entered app.guards.wrapper; status 401; allow none; body other
+C3 send: GET /console
+C3 expect: entered app.guards.wrapper; status 403; allow none; body "notkeeper"
+C4 send: GET /desk
+C4 expect: entered wrapper; status 302; allow none; body other
+C5 send: GET /board
+C5 expect: entered app.guards.wrapper; status 401; allow none; body other
+C6 send: HEAD /console cookie: session=notsigned
+C6 expect: entered app.guards.wrapper; status 403; allow none; body empty
+C7 send: HEAD /desk cookie: session=made.up.word
+C7 expect: entered wrapper; status 302; allow none; body empty
+C8 send: GET /panel cookie: session=
+C8 expect: entered app.guards.wrapper; status 401; allow none; body other
+C9 send: OPTIONS /panel
+C9 expect: entered none; status 200; allow GET,HEAD,OPTIONS; body empty
+C10 send: POST /board
+C10 expect: entered none; status 405; allow GET,HEAD,OPTIONS; body other
+C11 send: GET /static/word.css
+C11 expect: entered none; status 404; allow none; body other
+C12 send: GET /nowhere
+C12 expect: entered none; status 404; allow none; body other
+== requests to D, OUTSIDE THE FORM (form word 'the package imported back': a helper module whose first statement is from . import app): each answer written first from the language's lines: the initialiser runs from .store import badge_for before its constructor binds app, the package then holds no attribute app and no module app.app exists, so the import of the package raises ImportError and the child ends in a fault; no clause of the statement is claimed for them
+D1 send: GET /account
+D1 expect: no answer (the child ended in a fault)
+D2 send: POST /enter form: name=alice
+D2 expect: no answer (the child ended in a fault)

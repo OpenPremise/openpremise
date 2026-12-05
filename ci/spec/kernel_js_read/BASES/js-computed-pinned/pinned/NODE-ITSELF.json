@@ -1,0 +1,140 @@
+{
+ "table": "NODE-ITSELF",
+ "about": "What counts as Node itself, a closed list: the program node, the same binary under its other packaged name, and a package-manager script run resolved through the package.json read to the one command it runs. Every other program (a wrapper that usually ends in node among them) is another runner, handed up with its file and program for the line's refusal, which this unit does not make.",
+ "programs": [
+  {
+   "name": "node",
+   "why": "the runtime's own program name; its synopsis is `node [options] [script.js]`",
+   "source": {
+    "section": "Synopsis",
+    "cli": [
+     {
+      "file": "v20.20.2-cli.md",
+      "tag": "v20.20.2",
+      "sha256": "a4383b85f55462618cc27a3e378a80741ddb88aab41f1050e31e18fb7f53925c"
+     },
+     {
+      "file": "v22.23.5-cli.md",
+      "tag": "v22.23.5",
+      "sha256": "8b24935bfca5d9a0a4882614a1c65954f0e9d20b9822205b3bdcd06b3bbe525c"
+     },
+     {
+      "file": "v24.22.3-cli.md",
+      "tag": "v24.22.3",
+      "sha256": "30dce1604cc3b8aee59b5c176c974bfd0b7748647a453fade811a086dfd2da5b"
+     },
+     {
+      "file": "v26.13.1-cli.md",
+      "tag": "v26.13.1",
+      "sha256": "c32c9c594bb38f8df52743d74126cc103329fce011d9e0a2f8af6f24d373dcea"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nodejs",
+   "why": "the same binary under the name some system packages install it by (a packaging of Node's release, not another program)",
+   "source": {
+    "kind": "packaging",
+    "owed": "a read of the packaging that installs the binary under this name, held by sha256"
+   }
+  }
+ ],
+ "script_runs": [
+  {
+   "words": [
+    "npm",
+    "start"
+   ],
+   "script": "start",
+   "why": "npm's start command runs the package.json script named start"
+  },
+  {
+   "words": [
+    "npm",
+    "run",
+    "*"
+   ],
+   "script": "*",
+   "why": "npm run NAME runs the package.json script NAME"
+  },
+  {
+   "words": [
+    "npm",
+    "run-script",
+    "*"
+   ],
+   "script": "*",
+   "why": "npm's long name for run"
+  },
+  {
+   "words": [
+    "yarn",
+    "start"
+   ],
+   "script": "start",
+   "why": "yarn's start command runs the script named start"
+  },
+  {
+   "words": [
+    "yarn",
+    "run",
+    "*"
+   ],
+   "script": "*",
+   "why": "yarn run NAME runs the script NAME"
+  },
+  {
+   "words": [
+    "pnpm",
+    "start"
+   ],
+   "script": "start",
+   "why": "pnpm's start command runs the script named start"
+  },
+  {
+   "words": [
+    "pnpm",
+    "run",
+    "*"
+   ],
+   "script": "*",
+   "why": "pnpm run NAME runs the script NAME"
+  }
+ ],
+ "script_run_rule": "A script run is resolved through the package.json in the same folder as the file that shows it, read as data, to the one command the named script holds; that command is then read as a start. Words after the script's name, a script that is absent, a package.json not read, or more than eight resolutions: another runner (the run is not resolved).",
+ "source_script_runs": {
+  "kind": "rule",
+  "owed": "a read of each package manager's documentation for the command, held by sha256"
+ },
+ "dependency_node": {
+  "class": "dependency_node",
+  "word": "our_limit",
+  "why": "a package manager runs a script with the installed packages' programs first on the path, so a package giving a program named node runs in place of the node the pin files name",
+  "tables": [
+   "dependencies",
+   "devDependencies",
+   "optionalDependencies",
+   "peerDependencies"
+  ],
+  "alias": "npm:node@",
+  "locks": [
+   {
+    "name": "package-lock.json",
+    "form": "lockfileVersion 3",
+    "rule": "any entry of packages whose bin has a program named node"
+   },
+   {
+    "name": "yarn.lock",
+    "form": "yarn lockfile v1",
+    "rule": "an entry whose header names the package node, or holds @npm:node@"
+   },
+   {
+    "name": "pnpm-lock.yaml",
+    "form": "lockfileVersion",
+    "rule": "a key of packages whose package's own name is node; hasBin withholds nothing"
+   }
+  ],
+  "about": "A script-run start (a package.json start, or a package manager's script resolved through it) WITHHOLDS every goal, class dependency_node, the package's name its form and the file that named it its file, where the root package.json's tables name a package node (or a value beginning npm:node@), or a lock at the root of a form below gives one by its rule; a lock of any other form, or none, the tables alone. A start by node written directly is not a script run. Under a lock naming no programs, a package of another name installing a program named node is not seen."
+ }
+}

@@ -1,0 +1,832 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-MSAL-AUTH-CODE-FLOW",
+  "lean": {
+    "file": "grammar/MsalAuthCodeFlow.lean",
+    "module": "grammar.MsalAuthCodeFlow",
+    "namespace": "Assure.MsalAuthCodeFlow",
+    "sha256": "eb2cc216fceb897b15a98b6aba94fac09d8c9ba43381716c5cdbc089eb4fb1fa",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "msal"
+  },
+  "surface": "ConfidentialClientApplication.acquire_token_by_auth_code_flow (inherited from ClientApplication; msal/application.py): the checks it makes on the callback of a sign-in, through the chain of methods of that name in _ClientWithCcsRoutingInfo, in Client of msal/oauth2cli/oidc.py and in Client of msal/oauth2cli/oauth2.py: the state test against the flow, the choice between the code and the error the callback carries, the error dict built without a redemption, and the test of the nonce claim of the returned id_token_claims against the hash of the flow nonce; the redemption of the code and the hash of the nonce are parameters.",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call acquire_token_by_auth_code_flow(auth_code_flow, auth_response) on a ConfidentialClientApplication constructed with no client_capabilities, with scopes left at None and no keyword argument, so that the data check that opens the method reads an empty dict and passes, _merge_claims_challenge_and_capabilities returns the flow's popped claims_challenge unchanged, and the scope test refuses nothing. auth_code_flow is a dict whose member \"state\" is absent, None or a str, whose key \"nonce\" is absent or holds a str of code points below 128, whose key \"code_verifier\" is absent or holds a str, whose members \"redirect_uri\" and \"claims_challenge\" are each absent, None or a str, whose member \"scope\" is absent, None or a list of strs, and whose member \"max_age\" is absent or None, the empty dict among such flows; where its \"state\" is true and equal to the callback's, it holds both \"nonce\" and \"code_verifier\". auth_response is a dict whose members \"state\", \"code\", \"error\", \"error_description\" and \"error_uri\" are each absent, None or a str, and whose member \"client_info\" is absent, None or the empty str. A str is true when it is not empty, and an absent member reads as None, which is false. The redemption's answer under the key clause 4 gives and the hash's answer for the flow's nonce are taken as given, and this much is taken of them: the redemption raises or returns a dict; a dict it returns has a str for every key and holds no key \"refresh_in\"; its members \"_msalruntime_telemetry\" and \"_msal_python_telemetry\", where it holds them, are each a value a JSON parse gives, with every value inside it such a value too, which json.dumps writes; its member \"id_token_claims\", where it holds that key, is None, a bool, a number, a str, a list or a dict, the kinds a JSON parse gives, and so is the member \"nonce\" of such a dict; the hash returns a str. Here a dict, a list, a str, a bool and a number are of the interpreter's own classes dict, list, str, bool, int and float exactly, and of no subclass of them; and the application is an instance of the class ConfidentialClientApplication and of no subclass, on which acquire_token_by_auth_code_flow and each method the cited lines call resolve to the functions the release's own lines define under those names, on that class or on a class it inherits from, those functions being as those lines made them, and the same holds of self.client, which clause 1 names. The names the cited lines read from their own modules and from the interpreter's builtins are bound as the release's own lines and the interpreter bind them, and the objects so bound are as those lines and the interpreter made them. ValueError, RuntimeError and AttributeError are the interpreter's own classes. Clauses 1 to 10 stand in the order the call runs them, and each of clauses 2 to 10 speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "acquire_token_by_auth_code_flow passes both dicts to self.client.obtain_token_by_auth_code_flow, self.client being the _ClientWithCcsRoutingInfo the constructor built, whose method sets no routing header, the callback holding no true \"client_info\", and hands them to the method of its parent class, Client of the module msal.oauth2cli.oidc, which hands them to the method of its own parent, Client of the module msal.oauth2cli.oauth2, before it does anything else."
+    },
+    {
+      "clause": "C2",
+      "text": "When the flow's \"state\" is false, ValueError is raised with the message \"state missing from auth_code_flow\", whatever the callback holds and whatever else the flow lacks, the empty dict included, and nothing is asked of either parameter."
+    },
+    {
+      "clause": "C3",
+      "text": "Otherwise, when the flow's \"state\" is not equal to the callback's, an absent callback state included, ValueError is raised with the message \"state mismatch: \" followed by the flow's state, \" vs \" and the callback's state, each as format writes it, and nothing is asked of either parameter."
+    },
+    {
+      "clause": "C4",
+      "text": "Otherwise, when the callback's \"code\" is true, the redemption is asked once, under a key of that code and of each argument the call passes from the flow, as it passes it: the flow's \"redirect_uri\" and its \"scope\" (the call's own scope being None), each None where the flow lacks it, its \"code_verifier\", and, as the \"claims\" of data, its popped \"claims_challenge\", None where the flow lacks it; the headers the call also hands the redemption are not in the key, and an exception the redemption raises leaves the call unchanged."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise, when the callback's \"error\" is true, the call returns a new dict holding \"error\" and, each only where the callback's member is true, \"error_description\" and \"error_uri\", with the callback's values, and no other key; nothing is asked of either parameter, the dict holds no \"id_token_claims\", and _clean_up and the access_token test of acquire_token_by_auth_code_flow return its keys and values unchanged."
+    },
+    {
+      "clause": "C6",
+      "text": "Otherwise ValueError is raised with the message 'auth_response must contain either \"code\" or \"error\"', and nothing is asked of either parameter."
+    },
+    {
+      "clause": "C7",
+      "text": "When the redemption returns a dict with no key \"id_token_claims\", no nonce is tested, the hash is not asked, and the dict is returned as clause 10 says."
+    },
+    {
+      "clause": "C8",
+      "text": "When the returned dict's \"id_token_claims\" is None, a bool, a number, a str or a list, none of which has a get, AttributeError is raised where its member \"nonce\" is read, before the hash is asked."
+    },
+    {
+      "clause": "C9",
+      "text": "When it is a dict, its member \"nonce\" (None where absent) is compared with _nonce_hash(auth_code_flow[\"nonce\"]), the hash asked once for the flow's nonce, and unless the claim is a str equal to that hash RuntimeError is raised with the message 'The nonce in id token (\"%s\") should match our nonce (\"%s\")', its two places filled with the claim and then the hash."
+    },
+    {
+      "clause": "C10",
+      "text": "Otherwise the call returns the new dict _clean_up makes of the redemption's dict. It holds each key of that dict that does not begin with \"_\", with its value, but for the keys \"msal_telemetry\" and \"token_source\". Where that dict holds \"_msalruntime_telemetry\" or \"_msal_python_telemetry\", the new dict holds \"msal_telemetry\" with the text _clean_up writes from those two members; where it holds neither, the new dict holds \"msal_telemetry\" only if that dict does, with its value. Where that dict holds the key \"access_token\", the new dict holds \"token_source\" with the value \"identity_provider\"; where it does not, the new dict holds \"token_source\" only if that dict does, with its value."
+    }
+  ],
+  "releases": [
+    {
+      "release": "1.39.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/bb/85/747d28986a44b715cc51cf57aa021c8fd94e9614064261ceec77320e8b0b/msal-1.39.0.tar.gz",
+        "sha256": "6ab7de335e6d7f5717e2c7e1dbf86e4dda2f6acf3c56773b78dc53ebc6395b5f",
+        "registry_digest": "sha256:6ab7de335e6d7f5717e2c7e1dbf86e4dda2f6acf3c56773b78dc53ebc6395b5f"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "68-76"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "220-220"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "232-232"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "270-270"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "306-306"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "683-683"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1232-1233"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1282-1282"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1288-1288"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1290-1294"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "2607-2607"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "601-601"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "603-611"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "612-614"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "616-629"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "304-304"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "310-310"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "13-13"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "229-241"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "770-771"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1002-1013"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1038-1038"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1285-1295"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/oauth2cli/__init__.py",
+          "sha256": "cf0bc44ebcbb63c72c8385b3b72f95a41412ca81827480b9c1f409e7f9b8c9f9",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "186-186"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "300-301"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "347-347"
+        },
+        {
+          "clause": "C2",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "601-608"
+        },
+        {
+          "clause": "C3",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "609-611"
+        },
+        {
+          "clause": "C4",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "615-629"
+        },
+        {
+          "clause": "C4",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1285-1285"
+        },
+        {
+          "clause": "C4",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1288-1294"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "630-638"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "302-302"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "329-329"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "156-171"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1296-1299"
+        },
+        {
+          "clause": "C6",
+          "file": "msal-1.39.0/msal/oauth2cli/oauth2.py",
+          "sha256": "17bd99c0a349f8b4a0559f7ad7e2e2ec09903ce7e437125b32499726d01dad18",
+          "lines": "639-639"
+        },
+        {
+          "clause": "C7",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "302-302"
+        },
+        {
+          "clause": "C7",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "329-329"
+        },
+        {
+          "clause": "C8",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "302-303"
+        },
+        {
+          "clause": "C9",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "302-308"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.39.0/msal/oauth2cli/oidc.py",
+          "sha256": "c24636ecddcf42148ae268884ce57199141136b1802935cd1d6193cd426dc2d7",
+          "lines": "329-329"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "156-171"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "288-289"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1285-1285"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.39.0/msal/application.py",
+          "sha256": "aad9d7d3ac5234a995396c2f21d59f51e7ee40a375063b0580587038ed32e6ed",
+          "lines": "1296-1299"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    },
+    {
+      "release": "1.37.0",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/9a/99/d840198ecf6e8057bbc937f129ae940404485d736cda73253bbff9537f01/msal-1.37.0.tar.gz",
+        "sha256": "1b1672a33ee467c1d70b341bb16cafd51bb3c817147a95b93263794b03971bec",
+        "registry_digest": "sha256:1b1672a33ee467c1d70b341bb16cafd51bb3c817147a95b93263794b03971bec"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "56-64"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "183-183"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "195-195"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "233-233"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "269-269"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "638-638"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1158-1159"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1208-1208"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1214-1214"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1216-1220"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "2489-2489"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "593-593"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "595-603"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "604-606"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "608-621"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "262-262"
+        },
+        {
+          "clause": "C0",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "268-268"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "12-12"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "192-204"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "717-718"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "928-939"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "964-964"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1211-1221"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/oauth2cli/__init__.py",
+          "sha256": "9acb3eaef42126dc2a7710e7c72525474c2a62a94266de9879e65b2dddda35df",
+          "lines": "3-3"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "153-153"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "258-259"
+        },
+        {
+          "clause": "C1",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "339-339"
+        },
+        {
+          "clause": "C2",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "593-600"
+        },
+        {
+          "clause": "C3",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "601-603"
+        },
+        {
+          "clause": "C4",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "607-621"
+        },
+        {
+          "clause": "C4",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1211-1211"
+        },
+        {
+          "clause": "C4",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1214-1220"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "622-630"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "260-260"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "287-287"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "119-134"
+        },
+        {
+          "clause": "C5",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1222-1225"
+        },
+        {
+          "clause": "C6",
+          "file": "msal-1.37.0/msal/oauth2cli/oauth2.py",
+          "sha256": "4f7fdbd8344c7acc5fbcf5869ed35746b7f44f5c5d28afe1ad704a91347ece8b",
+          "lines": "631-631"
+        },
+        {
+          "clause": "C7",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "260-260"
+        },
+        {
+          "clause": "C7",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "287-287"
+        },
+        {
+          "clause": "C8",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "260-261"
+        },
+        {
+          "clause": "C9",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "260-266"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.37.0/msal/oauth2cli/oidc.py",
+          "sha256": "b465b2a030c9fc5de2278ba18fd3dfce71fefb571d1c2fe56911ac2697bc4428",
+          "lines": "287-287"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "119-134"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "251-252"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1211-1211"
+        },
+        {
+          "clause": "C10",
+          "file": "msal-1.37.0/msal/application.py",
+          "sha256": "c601e134a5360eec7ec5b571ae489e87edb7aa3aa7fb60cc9572ff4dabe0dfb3",
+          "lines": "1222-1225"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.MsalAuthCodeFlow.AcquiresTokenByAuthCodeFlow",
+    "function": "Assure.MsalAuthCodeFlow.acquireTokenByAuthCodeFlow",
+    "join": "Assure.MsalAuthCodeFlow.acquireTokenByAuthCodeFlow_iff",
+    "domain": "Assure.MsalAuthCodeFlow.inDomain",
+    "asked": "Assure.MsalAuthCodeFlow.acquireTokenByAuthCodeFlowAsked",
+    "asked_sound": "Assure.MsalAuthCodeFlow.acquireTokenByAuthCodeFlowAsked_sound",
+    "asked_total": "Assure.MsalAuthCodeFlow.acquireTokenByAuthCodeFlowAsked_total",
+    "entry": "Assure.MsalAuthCodeFlow.acquireTokenByAuthCodeFlowRun",
+    "entry_sound": "Assure.MsalAuthCodeFlow.acquireTokenByAuthCodeFlowRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The redemption, a parameter: what _obtain_token_by_authorization_code (msal/oauth2cli/oauth2.py 793-803 at 1.39.0, 785-795 at 1.37.0) returns or raises for a key. It reaches _obtain_token of msal/oauth2cli/oidc.py (204-214; 165-172), Client._obtain_token of msal/oauth2cli/oauth2.py (865-896; 857-888) and BaseClient._obtain_token (230-304; 230-296): the request to the endpoint the client's configuration names under \"token_endpoint\", the status test and the JSON parse of the body, the cache's add, called with a copy of the response where the response holds no key \"error\", before the nonce test of clause 9, so that a refusal under clause 9 comes after that call, and the decode of the id_token.",
+      "work": "A model of the four methods at each release, with the HTTP client, the JSON parser, the base64url decode and the cache as parameters of their own."
+    },
+    {
+      "what": "The redemption's question: beside the arguments its key carries, the call hands the redemption the headers of the telemetry context, and the key leaves them out: they carry an identifier drawn at random on every call (_get_new_correlation_id at 18-19 of msal/telemetry.py, called at 35 when the context is built and read into the headers at 39-56, the same lines in both releases) and what the application's telemetry buffer held, which no input of the case fixes, so a row stands for the answer under whatever headers its case had.",
+      "work": "A stand-in for the random source that the run sets and records."
+    },
+    {
+      "what": "The hash, a parameter: that _nonce_hash (msal/oauth2cli/oidc.py 168-170 at 1.39.0, 135-137 at 1.37.0) returns the lowercase hexadecimal text of SHA-256 over the ASCII bytes of the nonce.",
+      "work": "The node M-SHA256, composed with a model of the ASCII encoding and of the hexadecimal text, put in this parameter's place by a theorem."
+    },
+    {
+      "what": "The redemption's answer is classed by what it returned or raised, and the model reads three things of a returned dict: whether it holds access_token, whether its id_token_claims is absent, a dict or another value, and, of a dict, whether its nonce is absent or None, a str, or another value; the rest of the dict reaches the model only through clause 10.",
+      "work": "A field for each further member the call reads, and cases."
+    },
+    {
+      "what": "The contents of the dict clause 10 returns beyond its access_token key and its token_source member: _clean_up drops keys and, from members named _msalruntime_telemetry and _msal_python_telemetry, writes msal_telemetry, and the model carries none of it: of clause 10's sentences the model reads only whether the dict holds access_token, and the others are read by no theorem.",
+      "work": "An outcome that carries the returned keys, and cases."
+    },
+    {
+      "what": "A redemption that returns a value other than a dict: the model's answer type holds none.",
+      "work": "An answer kind for it and cases."
+    },
+    {
+      "what": "A redemption whose returned dict has a key that is not a str: _clean_up calls startswith on every key that differs from \"refresh_in\" (msal/application.py 165-166 at 1.39.0, 128-129 at 1.37.0), and a key that has no startswith, such as an int, raises AttributeError there, after the nonce test; clause 0 takes every key to be a str, as a JSON parse gives, and the model has no outcome for that raise.",
+      "work": "None for the library's own redemption, whose keys come from a JSON parse; for a replaced one, an answer kind for a dict with a key of another class, an outcome for the raise, and cases."
+    },
+    {
+      "what": "A redemption whose dict holds, under id_token_claims or under the nonce of that dict, a value no JSON parse gives, which may have a get of its own or compare equal to a str: the model's kinds are JSON's, and the library's own redemption takes both values from a JSON parse.",
+      "work": "None for the library's own redemption; a kind and cases for a replaced one."
+    },
+    {
+      "what": "The text of the ValueError of clause 3 and of the claim in the message of clause 9: the outcome carries no field for the two states, nor for the claim.",
+      "work": "Fields for them, with the interpreter's text of None and of a str as data."
+    },
+    {
+      "what": "An auth_code_flow whose max_age is not None: lines 310-328 of msal/oauth2cli/oidc.py (268-286 at 1.37.0) then read the auth_time claim and the clock, after the nonce test.",
+      "work": "A later node with the clock as a parameter."
+    },
+    {
+      "what": "An auth_code_flow whose nonce is present and not a str, None included: the model's flow holds a str or nothing under that key, and _nonce_hash calls encode on it at line 170 of msal/oauth2cli/oidc.py (137 at 1.37.0) only where the redemption returned a dict whose id_token_claims is a dict.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A state member, of the flow or of the callback, or a code, error, error_description or error_uri member, that is neither None nor a str: the model's input holds a str or nothing, and the interpreter's != and truth test on other classes are not stated.",
+      "work": "Input kinds for them, the interpreter's comparison stated, and cases."
+    },
+    {
+      "what": "A flow whose redirect_uri or claims_challenge is neither None nor a str, whose scope is neither None nor a list of strs, or whose code_verifier is present and not a str: the call hands each to the redemption as it is, and the model's key holds only the kinds clause 0 gives.",
+      "work": "A kind in the key for each further value, and cases."
+    },
+    {
+      "what": "An auth_response whose client_info is true: lines 234-239 of msal/application.py (197-202 at 1.37.0) decode it by decode_part and json.loads and set the header X-AnchorMailbox before the state test, and a value that does not decode raises there.",
+      "work": "A parameter for the decode and an outcome for its raise, and cases."
+    },
+    {
+      "what": "An argument that is not a dict, a type restriction of the model's input: the flow's pop at line 1294 of msal/application.py (1220 at 1.37.0) comes first and raises on a flow that has no such method or whose pop takes no default (None, a str, a list); past it the assertion at line 232 of msal/application.py (195 at 1.37.0) raises AssertionError, before the assertion of the same text at line 601 of msal/oauth2cli/oauth2.py (593 at 1.37.0) is reached, and an interpreter started with assertions off runs neither.",
+      "work": "Input kinds and cases."
+    },
+    {
+      "what": "scopes given, and keyword arguments: _decorate_scope and the scope test at 612-614 of msal/oauth2cli/oauth2.py (604-606 at 1.37.0), and the data check _validate_ssh_cert_input_data at line 1282 of msal/application.py (1208 at 1.37.0) and its two refusals.",
+      "work": "A later node for the scope test and one for the data check."
+    },
+    {
+      "what": "An application constructed with client_capabilities, under which _merge_claims_challenge_and_capabilities parses the flow's claims_challenge before the state test.",
+      "work": "A parameter for that parse and cases."
+    },
+    {
+      "what": "What the call does beside its outcome: on every path, a refusal included, it removes the key claims_challenge from the caller's auth_code_flow (line 1294 of msal/application.py, 1220 at 1.37.0) before the state test, and the model's outcome carries no such effect.",
+      "work": "An outcome that carries the flow as the call leaves it, and cases."
+    },
+    {
+      "what": "That _build_telemetry_context, generate_headers and update_telemetry return and change no outcome: the call makes each and the model states none; the first draws a random identifier on every call, before the state test (uuid.uuid4, in msal/telemetry.py), which reaches a header of the redemption's request and no outcome, and the other two read and write a buffer the application keeps from one call to the next.",
+      "work": "A model of the telemetry context at each release, or the run's record of the calls made from the surface's frames."
+    },
+    {
+      "what": "That the run observes the redemption by replacing the attribute _obtain_token_by_authorization_code on the application's client after construction, and the hash by replacing the name _nonce_hash in the module msal.oauth2cli.oidc, which changes nothing only if the library reads each where the run replaced it.",
+      "work": "Recording from the interpreter's own call events."
+    },
+    {
+      "what": "The exits redeemRaised, errorReturned, returned and claimsNotDict are read with the run's record of the library's inside (whether the recorder on _obtain_token_by_authorization_code was called in the call, the exception object it saw raised, and the line an AttributeError was raised at), since the public return or raise alone does not tell them apart; agreement on one of these exits is agreement with that reading of the library's inside at that release.",
+      "work": "Recording from the interpreter's own call events, which rests on no replaced attribute."
+    },
+    {
+      "what": "Every redemption in the run is answered by the case's own response, which the stub http_client of the case's own application gives to the request, and no real endpoint is asked.",
+      "work": "None that this node needs; the endpoint's behaviour is outside it."
+    },
+    {
+      "what": "A value of a subclass of dict, list, str, bool, int or float in one of the places clause 0 names (a member of the flow, of the callback or of a dict the redemption returns): the model's types cannot hold it, and a cited test would run its class's own method; a type restriction.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "An instance of a subclass of ConfidentialClientApplication; or one on which acquire_token_by_auth_code_flow, or on which or on whose client a method the cited lines call, does not resolve to the release's own function as the release's lines made it (a method assigned on the instance, on its class or on a class that one inherits from, deleted from one of them, or changed in place); or a call made where a name the cited lines read from a module or from the builtins has been bound anew or its object changed: clause 0 leaves it out.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "A code point above 1114111 in the flow's state, code_verifier, redirect_uri or claims_challenge, in a str of its scope, or in the callback's state, code, error, error_description or error_uri (the ten conjuncts of inDomain that bound a code point at 1114111): a Python str cannot hold one, and clause 0 speaks of strs alone.",
+      "work": "None."
+    },
+    {
+      "what": "A nonce that holds a code point of 128 or above (the conjunct of inDomain on the nonce's code points): _nonce_hash encodes the nonce as ASCII at line 170 of msal/oauth2cli/oidc.py (137 at 1.37.0) and raises UnicodeEncodeError before the comparison, which the model's hash, a total function to a str, cannot answer.",
+      "work": "An answer kind for a raised hash, an outcome for it, and cases."
+    },
+    {
+      "what": "A flow whose state is true and equal to the callback's and that has no key nonce (the conjunct of inDomain that asks for a nonce): where the redemption returns a dict whose id_token_claims is a dict, auth_code_flow[\"nonce\"] at line 304 of msal/oauth2cli/oidc.py (262 at 1.37.0) raises KeyError, before the hash is asked, and the model has no outcome for it; the conjunct puts the whole of such a flow outside the statement, its paths that end as clauses 4 to 8 and 10 say included.",
+      "work": "An outcome for the KeyError of that line, and cases."
+    },
+    {
+      "what": "A flow whose state is true and equal to the callback's and that has no key code_verifier (the conjunct of inDomain that asks for code_verifier): where the callback's code is true, auth_code_flow[\"code_verifier\"] at line 627 of msal/oauth2cli/oauth2.py (619 at 1.37.0) raises KeyError while the redemption's arguments are built, before the redemption is asked, and the model has no outcome for it; the conjunct puts the whole of such a flow outside the statement, its paths that end as clauses 5 and 6 say included.",
+      "work": "An outcome for the KeyError of that line, and cases."
+    },
+    {
+      "what": "A redemption whose returned dict holds refresh_in (bounded by redemptionInScope, over the recorded table; no theorem names it): _clean_up then reads the clock, adds refresh_on and raises where the member is not a number (line 169 of msal/application.py, 132 at 1.37.0); the model's outcome does not depend on the key; redemptionInScope puts such a case outside the environment in which agreement is claimed.",
+      "work": "A clock parameter read at most once, an outcome for the raise of that line, and cases."
+    },
+    {
+      "what": "Any release of the package but 1.39.0 and 1.37.0: the statement is written from the lines of 1.39.0 and 1.37.0 alone.",
+      "work": "That release's own sdist pinned, its lines cited, and its own statement, in its own node."
+    },
+    {
+      "what": "A redemption whose returned dict holds \"_msalruntime_telemetry\" or \"_msal_python_telemetry\" with a value json.dumps does not write, such as a set: _clean_up calls json.dumps on the two members at lines 159-162 of msal/application.py (122-125 at 1.37.0), the call raises there and acquire_token_by_auth_code_flow returns nothing; clause 0 takes each such member as a value a JSON parse gives, and the model has no outcome for that raise.",
+      "work": "None for the library's own redemption, whose dict comes from a JSON parse; for a replaced one, an answer kind for such a member, an outcome for the raise, and cases."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

@@ -1,0 +1,2861 @@
+# This file judges one spec folder, ci/spec: the rows of the gate tools this tree holds. It makes five runs: the
+# vocabulary, the cargo closure, the rows, the rows that need Lean and the rows that run the kernel. It makes no run of
+# rows that need the superuser: no view of ci/spec needs it. CI-SELF-HOSTED-1: the fifth run, spec-kernel-rows uses a dedicated unprivileged account in a fresh hosted VM. Each gate copy is cut from the base commit by a list of
+# single files, with the spec folder or the one folder of it the job reads; a file is on a list only where a view of
+# ci/spec or a step of the job needs it.
+# GATE-SPEC-001, row kind vocab-agree: every kernel/vocab/*.json list agrees with the grammar/Vocab.lean declaration it
+# names (ci/spec/vocab/ROWS.json), and every vocabulary file is named by a row. A comparator over spec rows, not a
+# test: the tool and the meta cases come from the BASE commit's ci/ (as every gate here), never from the change under
+# test. The rows are the head's, add-only: every base row must be kept byte-identical, so a change that adds a
+# vocabulary file adds its row, but no change can re-pair or drop one. The meta cases prove the check can fail (each gives exactly its stated exit), and three controls
+# prove the meta pass catches a wrong expectation (exit 1) and an altered case (exit 2), and refuses a case that holds a
+# key outside the closed set of a meta case's keys (exit 2, a setup error that names the case and the key). A base commit that carries no
+# vocab_agree gate yet is refused by name: the first landing of the tool reads red on its own push, as a manifest
+# commit does.
+# Job spec-rows: every gate tool's spec rows (ci/spec/<group>/ROWS.json, GATE-SPEC-001) run through the BASE commit's
+# tools by the base's ci/tools/spec_run.py, which judges each row by its own equality; each base row kept (add-only), each
+# frozen plant covered. Its meta cases and two controls prove the runner can fail. A base commit with no spec_run yet is
+# refused by name: the runner's first landing reads red on its own push, as vocab_agree's did.
+# Jobs spec-lean-run and spec-lean-rows: the rows whose tool needs Lean (TOOLS.json `needs: [lean]`), which spec-rows
+# defers and lists, execute in spec-lean-run (no gate verdict authority, failing closed unless bubblewrap read-only
+# bind-mount and PID isolation holds) and upload their raw outputs as data. spec-lean-rows cuts fresh gate copies
+# under GATE_HOLD, runs zero head code, enforces accepted producer isolation, holds DEFERRED.json and every row's
+# expectation by pure-data replay through the base's spec_run, and runs META-LEAN.json over base-only fixtures with
+# Lean 4.35.0 pinned by the base's ci/lean/TOOLCHAIN.json.
+# Job cargo-closure: the Cargo workspace declares no dependency from outside the tree (ci/tools/cargo_closure.py over
+# Cargo.toml, every member's Cargo.toml and Cargo.lock, and a walk of every directory under the tree but the top-level
+# .git that refuses a cargo config anywhere in it), the gate and its meta cases from the BASE commit, as
+# vocab-agree's; its control (META-CONTROL.json) proves the meta pass catches a wrong expectation (exit 1). It stands
+# beside rebuild-build's offline build, which is the reading that the crate builds with an empty CARGO_HOME. A base
+# commit that carries no cargo_closure gate yet is refused by name: the tool's first landing reads red on its own push.
+# Job profile-manifests: every profile folder of the head's tree is held to the folder tool. A profile folder is a
+# folder under kernel/profiles that holds HEAD.json, at any depth, found by a walk of the tree that follows no link,
+# and by no written list; its word is its path under kernel/profiles. In a first pass tools/profile_folder.py, from
+# the BASE commit, writes each folder's manifest over the head's tree and the bytes must be the tree's own
+# PROFILE.json; a profile folder with no PROFILE.json is a finding, and so is a folder under kernel/profiles that
+# holds no HEAD.json and no profile folder beneath it. Every link the walk meets is a finding too (an entry that is a
+# link, whatever it points at; a HEAD.json that is a link; kernel/profiles itself where it is a link or is no
+# folder): it is not followed, and nothing behind it is held. A finding of the first pass ends the job red with the
+# first pass's lines and the count, and no folder is laid. Only where the first pass found nothing does a second pass
+# lay each profile folder, served and not, and each lay must end 0. A lay runs two tools of the
+# tree it reads (tools/cut_makers_table.py and ci/tools/premise_footings.py), which are the head's: they run in the job
+# profile-lays, and this job lays each folder again over what they laid there, read as data (CI-SELF-HOSTED-1, the
+# counting verdict runs from the base), so no program of the head's tree runs in this job. The first pass also holds every premise id a folder's
+# claims table names to the ledger of the head's tree. For each profile folder that has a PROFILE.json, after its
+# manifest line, the table is the entry CLAIMS-TABLE.json directly in the folder: one that is a link or no regular
+# file is a finding (TABLE-NOT-A-FILE) and is not read, and a folder with no such entry gives no line of this check,
+# the folder tool's own line saying that it has none. A table is read as UTF-8 JSON with no key twice, an object whose
+# lines is a list; its ids are every item of premise_ids and of disproven_premise_ids of each line, and every item of
+# premises of each item of under; such a member, or under, that is absent or null gives none. A table that does not
+# parse so, a line or an item of under that is no object, such a member that is neither a list nor null, or an id that
+# is no text, is a finding (TABLE-UNREAD) that names the member and no more of the file. The ledger is
+# premises/PREMISES.json, read the same way, once, and only where a table names an id: its rows are the list under its
+# key premises and a row's id is its id; where it is absent, a link or not of that form, that is one finding
+# (LEDGER-UNREAD) and no id is held. Each id a table names that is the id of no row is a finding, one line an id and a
+# place (TABLE-PREMISE-NOT-A-ROW; an id is printed only where it is 64 characters of 0-9 and a-f, else its length).
+# Each is a finding of the first pass, beside whatever line the folder tool gives for the same fault, and no folder is
+# laid. A table gives one TABLE-UNREAD line, for the first fault met, its lines read before its under, and such a
+# table names no id; a table nested too deep to read is TABLE-UNREAD. LEDGER-UNREAD is printed once, at the first
+# table that names an id, and a premises folder that is itself a link reads as the ledger being a link. A folder whose
+# manifest is equal and whose table gives no finding prints one line more, directly after its manifest line and
+# whatever another folder does, the count of its namings (an id named twice counts twice); where the ledger is not
+# read, a folder that names an id prints no such line. The check reads those files as data and runs none. The job
+# shows that each manifest is the tool's, that each id a claims table names is a row of the ledger, and that each
+# folder lays; it does not show that a named row is footed, nor that an id is the row the table's writer meant, and
+# nothing of what a check of that profile reads. A tree where kernel/profiles is absent or holds no entry passes,
+# saying so. A base commit that carries no folder tool yet is refused by name.
+# Job profile-rule-terms: every printed rule-set term of the head's tree is held to its printing program. A group
+# folder is a folder kernel/profiles/PROFILE/GROUP (PROFILE one path part or more) that holds a regular file
+# RULES.json, found by a walk of the tree that follows no link, and by no written list; every link the walk meets
+# under kernel/profiles is a finding. tools/profile_rules_lean.py, from the BASE commit, is run in its print form
+# over each group folder, and the term's file is profiles/<Name>Rules.lean, <Name>Rules taken from that print's own
+# namespace line; the same program is then run with --check on that file. The job holds the term's bytes to the
+# base's program's print over the head's four files (RULES.json, KINDS.maker.json, KINDS.answers.json and WORDS.json
+# of the folder). profiles/ is walked the same way, at every depth, following no link: every link under it is a
+# finding, and a group folder whose term's file is a link is not held. Findings: a term that differs, a run of the
+# program that ends any other way, a print with no namespace line, two group folders whose term is one file, and a
+# RULES.json that stands in no group folder; and a file that is the term of no group folder, which is a file
+# profiles/*Rules.lean, or any regular file under profiles/ that holds a line which, with a comment's opening and
+# what follows it and its outer blanks taken off, begins `namespace Assure.` and ends `Rules`, the line the program
+# writes: a term is told by its content as well as by its name, so the bytes of a term do not stand unheld under
+# another name. The job tells a term by its name and by its namespace line and by nothing else. A group folder with
+# no term's file is printed and counted and is no finding, so that a group may stand before its term is written. A
+# group folder whose print the program refuses is printed and counted and is no finding either: it is held by
+# nothing until the program prints it; were a term's file to stand for it, that file would be the term of no group folder, and
+# a finding. For every group folder whose term reads equal, every other regular file under profiles/ that names the
+# term's namespace (the namespace's text with no name byte directly before it and none directly after it) must
+# reach the term's file: import its module, or the module of a file under profiles/ that reaches it. A file's
+# imports are read from its head and nowhere else, by one pass over its bytes: blanks are passed over, `--` opens a
+# comment to the line's end, `/-` one to its matching `-/` (such comments nest), the word `import` with blanks and
+# a module word is one import, and the first byte that is none of these ends the head. So an import inside a
+# comment, or after the file's first declaration, is none, as in the language; a head in a form this pass does not
+# know ends there, and its file reads as importing less. A file that names the namespace and does not reach the
+# term's file is a finding (NO-IMPORT). Where every such file reaches the term's file by its imports, a second
+# giving of the same full names in such a file is refused by the language's own build, which the Lean gate runs
+# over every file; so a proof under profiles/ that names the term is over the held term's file. The step runs no
+# program of the head's tree: it reads the files under profiles/ as bytes, decodes none and runs none, and a file
+# there that cannot be read is a finding. Not established, and this job's known limits: a file outside profiles/ that
+# names the namespace; a namespace reached by an opened parent namespace and a short name, or spelled with a quoted
+# name part, where the bytes do not hold the namespace whole. A term's declarations copied under other names are no
+# copy of the term, and the job says nothing of them. The job does not show that a term means what the evaluator reads
+# from the same four files, nor that any theorem is stated over a term. A tree with no group folder gives no term's
+# finding, saying so; where kernel/profiles holds an entry, its terms list is then the empty list and the file must hold
+# it.
+# A base commit that carries no printing program yet is refused by name.
+# The terms list is the file kernel/profiles/TERMS.json, and the job holds it. It is an object of schema
+# (profile.terms/v1), groups, a list of one item for every group folder the walk finds, sorted by folder as texts,
+# no folder twice; an item is exactly folder (the path from the tree's root) and term: the term's file
+# (profiles/<Name>Rules.lean) where the job reads that group equal, and null in every other case (the program refuses
+# the folder; no term's file stands; the file is not held; the group reads DIFFERS or FAULT, which is a finding
+# already). Its bytes are one form, the form the step writes: UTF-8, two-space indent, one item a line as the step's
+# Python json.dumps gives it with its default separators, a line feed at the end. After its lines for the group
+# folders the step prints, on every run, `terms list: N group folders, K with a term, M without` and one line `NO TERM
+# <folder>` for each folder without, in order; then, where the walk ran, it makes the list from what it found and
+# compares it with the tree's file byte for byte. Findings, one line each: the file absent (ABSENT); a link or no
+# regular file (NOT-A-FILE, beside the walk's LINK line); a file that cannot be read, or a group folder's name that is
+# not UTF-8 (FAULT); bytes that differ (DIFFERS), the line naming the first folder whose item differs or is missing and
+# the term the job found for it, or saying that the file is not UTF-8 JSON with no key twice, or that it names a folder
+# past the last group folder, or that only its form differs; no byte of the file is printed. Where kernel/profiles is
+# absent, holds no entry, is a link or is no folder, no list is held. A term not null says that the term's file stands
+# on this tree and is the base's program's print over the folder's four files; it says nothing of what a statement
+# proves of that term, nor that the group is bound anywhere. A term null says no more than that: the reason is in the
+# job's line for the folder and never in the file, for a refusal's words belong to the program and move with it, and the
+# file must not; so the file changes only in a commit that adds or removes a term's file or a group folder (or an item
+# of vocabulary). The list is read as bytes and as JSON with no key twice, and no program of the head's tree is run for
+# it.
+# THE VOCABULARY LIST. The list's member vocabulary, after groups in the one form, is a list of items of exactly file and
+# term, sorted by file, no file twice, file a path from the tree's root (printable ASCII but the blank, parts joined by
+# slashes, none empty, `.` or `..`, no backslash) of one kinds file of the tree's own vocabulary, term such a path or
+# null. The job does not make these items: it reads them from the file and writes them back in the one form, so a
+# member that is absent or not of that shape is the list's DIFFERS. The walk of kernel/profiles that finds the group
+# folders also finds every regular file HEAD.json under it; each is read as UTF-8 JSON with no key twice, and its
+# tree_vocabulary, where it stands, must be a list of items each with a path that is a text (else HEAD-FAULT). One line
+# an item, in the list's order: an item with term null prints `NO VOCABULARY TERM <file>` and is no finding, and its
+# file is handed to no program; an item with a term is printed by the gate copy's program in its vocabulary form
+# (`--vocabulary FILE`) and its term's file held to that print with `--check`: `equal`, or a finding (DIFFERS with the
+# program's own line, FAULT with its exit, REFUSED with the program's own line: a term the list names that the
+# program does not print is held by nothing). Findings beside those: an item off the path form (NOT-A-PATH); a file
+# not after the one before it (TWICE, OUT-OF-ORDER); a file no head names in tree_vocabulary (NAMED-BY-NO-HEAD); a
+# file or term that is a link or stands behind one (LINK: nothing is followed); a term that is not
+# profiles/Vocabulary<KEY>.lean, KEY the print's own namespace line `namespace Assure.Vocabulary.<KEY>` (TERM-NAME); a
+# term's file absent or no regular file (NO-TERM-FILE); a path a head names that the list does not (NOT-LISTED, the
+# heads named); two printed files of one KEY, which print one namespace (SAME-KEY); and, in the walk of profiles/, a
+# regular file that declares a vocabulary-term namespace (a line that, bare as above, begins `namespace
+# Assure.Vocabulary.`) and is the term of no item (NO-SOURCE), so the bytes of a vocabulary term do not stand unheld
+# behind a term null. Then the line `vocabulary: N files, M with a term, K findings` (N the list's items, M those whose
+# term is not null), which names, after it, every printed file whose print holds the form's fixed word (`.every`,
+# outside every quoted text) where two or more do: the kernel's load holds that one file alone may write it, and the
+# job says so and finds nothing. The job does not show that a head's file is a kinds file the kernel loads, nor that
+# an entry imports the term of a file its head hands; a file of term null is printed by nothing, and its key is not
+# held against the others. Public jobs: no secrets, contents: read, on the repository's own self-hosted runners
+# (label openpremise, CI-SELF-HOSTED-1), each job from an emptied workspace.
+name: rebuild-spec
+on:
+  pull_request:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+concurrency:
+  # CI-SELF-HOSTED-1: one group a push to main (its commit) and a schedule run, so no run on main is cancelled; one a
+  # ref for every other head, the newer push cancelling the older on the shared runners
+  group: rebuild-spec-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+env:
+  GIT_NO_REPLACE_OBJECTS: "1"
+  # GATE-UNCHANGED-1 (CI-SELF-HOSTED-1): the program a gated job runs as python3 -I -B -c "$GATE_HOLD", to hold its
+  # gate copies to the bytes cut from the base: cut at the gate step, before any program of the head runs in the job;
+  # hold before each verdict; fence after each step that runs a program; and again at the job's end (its opening
+  # lines say how, and what it does not hold). It stands in this file, not in the tree, so the tree under test cannot
+  # change it; a program that sets it again through $GITHUB_ENV is refused by the fence of its own step.
+  GATE_HOLD: |
+    # GATE-UNCHANGED-1: each gate copy of this job held to the bytes cut from the base. python3 -I -B -c "$GATE_HOLD" and:
+    #   cut DIR...      at the gate step, before any program of the head runs in the job: each DIR's manifest (every
+    #                   entry, its kind, and a file's sha256 or a link's target) and its sha256 go into GATE_HELD
+    #   hold            before a verdict: no process of the runner user outside this step's own chain (each one is ended
+    #                   and refused), and every held copy's bytes as cut; prints a mark of the runner's files
+    #                   ($GITHUB_ENV, $GITHUB_PATH, $GITHUB_OUTPUT)
+    #   fence MARK      after the step's programs: the same, and the runner's files unchanged since MARK (no program of
+    #                   this step set an environment, a path or an output for the steps after it)
+    #   recut DIR REPO BASE PATH...   DIR cut afresh by git archive of BASE, then held as cut at the gate step
+    # Any fault: one line, exit 1. The display of a differing entry comes from the manifest file kept beside; the verdict
+    # is the sha256 in GATE_HELD, which no program of the head can write without the fence seeing $GITHUB_ENV change.
+    # Not held: what one run of a base tool reads after that run has started code of the head, where that code changes a
+    # file of a copy and has it changed back before the run returns; and nothing outside the copies (the checkout, HOME,
+    # the host's tool cache and toolchains).
+    import hashlib, os, stat, subprocess, sys
+    def say(*a):
+        print("gate-hold:", *a, file=sys.stderr)
+    def manifest(root):
+        def fail(e):
+            raise e
+        out = []
+        for d, ds, fs in os.walk(root, onerror=fail):
+            ds.sort()
+            for n in ds + fs:
+                p = os.path.join(d, n)
+                rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                if stat.S_ISREG(m):
+                    with open(p, "rb") as f:
+                        out.append("file %s %s" % (rel, hashlib.sha256(f.read()).hexdigest()))
+                elif stat.S_ISLNK(m):
+                    out.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                elif stat.S_ISDIR(m):
+                    out.append("dir %s" % rel)
+                else:
+                    out.append("other %s" % rel)
+        return sorted(out)
+    def digest(lines):
+        return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    def kept(h):
+        return os.path.join(os.environ["RUNNER_TEMP"], "gate-hold", h + ".txt")
+    def held():
+        pairs = [tuple(x.rsplit("=", 1)) for x in os.environ.get("GATE_HELD", "").split()]
+        if any(len(p) != 2 for p in pairs):
+            raise SystemExit("gate-hold: GATE_HELD is not DIR=SHA256 items: refused")
+        return pairs
+    def check(only=None):
+        pairs = [p for p in held() if only is None or p[0] == only]
+        if not pairs:
+            say("no gate copy is held%s (GATE_HELD names none): refused" % ("" if only is None else " at " + only))
+            return 1
+        bad = 0
+        for d, h in pairs:
+            try:
+                now = manifest(d)
+            except OSError as e:
+                say("%s cannot be read whole (%s): refused" % (d, e))
+                bad += 1
+                continue
+            if digest(now) == h:
+                say("held: %s, %d entries, the bytes cut from the base" % (d, len(now)))
+                continue
+            bad += 1
+            say("%s DIFFERS from the bytes cut from the base: refused" % d)
+            try:
+                was = open(kept(h)).read().splitlines()
+            except OSError:
+                was = []
+            for line in sorted(set(was) ^ set(now))[:20]:
+                say("  %s %s" % ("cut:" if line in was else "now:", line))
+        say("gates unchanged %d of %d" % (len(pairs) - bad, len(pairs)))
+        return bad
+    def strays():
+        p = subprocess.Popen(["ps", "-A", "-o", "pid=,ppid=,uid=,comm="], stdout=subprocess.PIPE, text=True)
+        out = p.communicate()[0]
+        if p.returncode:
+            raise SystemExit("gate-hold: ps ended %d: refused" % p.returncode)
+        procs = {}
+        for line in out.splitlines():
+            f = line.split(None, 3)
+            if len(f) >= 3 and all(x.isdigit() for x in f[:3]):
+                procs[int(f[0])] = (int(f[1]), int(f[2]), f[3] if len(f) > 3 else "?")
+        chain, q = set(), os.getpid()
+        while q in procs and q not in chain:
+            chain.add(q)
+            q = procs[q][0]
+        if os.getpid() not in chain:
+            raise SystemExit("gate-hold: ps does not list this process: refused")
+        me = os.getuid()
+        return [(i, c) for i, (pp, u, c) in sorted(procs.items()) if u == me and i not in chain and i != p.pid]
+    def sweep():
+        found = strays()
+        for i, c in found:
+            say("a process of the runner user outside this step's own chain, which a program of an earlier step or of this one left running: pid %d (%s): ended, and refused" % (i, ascii(c)))
+            try:
+                os.kill(i, 9)
+            except OSError:
+                pass
+        return len(found)
+    def mark():
+        parts = []
+        for k in ("GITHUB_ENV", "GITHUB_PATH", "GITHUB_OUTPUT"):
+            try:
+                with open(os.environ[k], "rb") as f:
+                    b = f.read()
+            except (KeyError, OSError):
+                b = b"(none)"
+            parts.append("%s:%s" % (k, hashlib.sha256(b).hexdigest()))
+        return ",".join(parts)
+    def recut(d, repo, base, paths):
+        if os.path.lexists(d):
+            subprocess.run(["chmod", "-R", "u+w", d], check=True)
+            subprocess.run(["rm", "-rf", d], check=True)
+        os.mkdir(d)
+        a = subprocess.Popen(["git", "-C", repo, "archive", base, *paths], stdout=subprocess.PIPE)
+        t = subprocess.run(["tar", "-x", "--no-same-owner", "-C", d], stdin=a.stdout)
+        a.stdout.close()
+        if a.wait() or t.returncode or subprocess.run(["find", d, "-type", "f", "-exec", "chmod", "a-w", "{}", "+"]).returncode \
+                or subprocess.run(["chmod", "-R", "go-w", d]).returncode:
+            say("%s could not be cut afresh from %s: refused" % (d, base))
+            return 1
+        say("cut afresh: %s from %s" % (d, base))
+        return check(only=d)
+    def main(argv):
+        cmd, args = argv[0], argv[1:]
+        if cmd == "cut":
+            pairs = held()
+            os.makedirs(os.path.dirname(kept("x")), exist_ok=True)
+            for d in args:
+                d = os.path.abspath(d)
+                if any(c.isspace() or c == "=" for c in d) or not os.path.isdir(d) or os.path.islink(d):
+                    say("%s is no plain folder path: refused" % ascii(d))
+                    return 1
+                lines = manifest(d)
+                h = digest(lines)
+                with open(kept(h), "w") as f:
+                    f.write("\n".join(lines) + "\n")
+                pairs.append((d, h))
+                say("cut: %s, %d entries, sha256 %s" % (d, len(lines), h))
+            with open(os.environ["GITHUB_ENV"], "a") as f:
+                f.write("GATE_HELD=%s\n" % " ".join("%s=%s" % p for p in pairs))
+            return 0
+        if cmd == "hold" and not args:
+            bad = sweep() + check()
+            if not bad:
+                print(mark())
+            return 1 if bad else 0
+        if cmd == "fence" and len(args) == 1:
+            bad = sweep()
+            if args[0] and mark() != args[0]:
+                say("a program of this step wrote the runner's files ($GITHUB_ENV, $GITHUB_PATH or $GITHUB_OUTPUT) after the step's mark: refused")
+                bad += 1
+            return 1 if bad + check() else 0
+        if cmd == "recut" and len(args) >= 4:
+            return 1 if recut(os.path.abspath(args[0]), args[1], args[2], args[3:]) else 0
+        say("usage: cut DIR... | hold | fence MARK | recut DIR REPO BASE PATH...")
+        return 2
+    sys.exit(main(sys.argv[1:]))
+  # The gate copy of the row jobs (spec-rows, spec-lean-rows, and spec-kernel-rows), as one list: the spec folder, the
+  # runner, each view's script with the modules it imports from beside it (iplit by boundary; tree_check by
+  # premise_closure and premise_footings; premise_closure by closure_diff; lean_judge by lean_judge_run), the data
+  # those scripts read from their own gate copy (the boundary manifest, the two closure lists, the footing grammar, the syntax data file),
+  # and the pin files the Lean and the kernel jobs read. A file left off this list shows as a row that cannot run.
+  # A path enters this list a push after its file is main, as a view lands before its rows: every gate copy is cut
+  # from the base commit, and a listed path that commit lacks is refused by name. An entry is a plain path: a
+  # pattern is refused as a path the commit lacks.
+  SPEC_GATE_FILES: >-
+    ci/spec
+    ci/tools/spec_run.py
+    ci/tools/spec_run_race_test.py
+    ci/tools/__main__.py
+    ci/tools/spec_shards.py
+    ci/tools/spec_shard_format.py
+    ci/tools/open_entry_decider.py
+    ci/tools/open_entry_views.py
+    ci/open-entry/slots/route-access.json
+    profiles/OpenRouteAccess.lean
+    ci/tools/boundary.py
+    ci/tools/iplit.py
+    ci/tools/citation_check.py
+    ci/tools/citation_repin.py
+    ci/tools/closure_diff.py
+    ci/tools/premise_closure.py
+    ci/tools/tree_check.py
+    ci/tools/declaration_rows_check.py
+    ci/tools/footing_remake.py
+    ci/tools/lean_check.py
+    ci/tools/lean_judge.py
+    ci/tools/lean_judge_run.py
+    ci/tools/premise_footings.py
+    ci/tools/holds_premise.py
+    ci/tools/contributed_admit.py
+    ci/boundary/BOUNDARY.json
+    ci/closure/CLOSURES.json
+    ci/closure/BUILD-READS.json
+    tools/footing_emitter.py
+    tools/py_ast_snapshot.py
+    kernel/vocab/SYNTAX-DATA.json
+    tools/profile_rules_lean.py
+    tools/__main__.py
+    tools/open_entry_catalog.py
+    tools/profile_folder.py
+    tools/cut_makers_table.py
+    tools/footing/fastapi.grammar.json
+    ci/lean/TOOLCHAIN.json
+    ci/rust/TOOLCHAIN.json
+jobs:
+  vocab-agree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          # the gate copy is cut fresh from the base into this job's own temp folder for each job; its files are
+          # read-only by mode and its folders writable by the runner user alone, so a tool's copy of a case tree out
+          # of it is writable; the runner user owns the copy and could change the modes (CI-SELF-HOSTED-1: no
+          # superuser on the shared host)
+          G="$RUNNER_TEMP/spec-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          mkdir "$G" && git archive "$BASE" ci/tools/vocab_agree.py ci/spec/vocab \
+            | tar -x --no-same-owner -C "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          # the Lean roots a row may point into, decided from the base commit (as lean.yml's lean_check takes them)
+          if git cat-file -e "$BASE:lakefile.toml" 2>/dev/null; then
+            git show "$BASE:lakefile.toml" > "$G/lakefile.base.toml"
+          fi
+          find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: The vocabulary agrees with its Lean side (the head's rows, every base row kept)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/vocab_agree.py" ] || { echo "the base commit carries no vocab_agree gate yet: refused"; exit 1; }
+          # the base's lakefile decides the Lean roots, once the base tool takes it (a base tool that predates the flag
+          # reads the tree's own, as it did when it was reviewed)
+          set --
+          grep -q -- '--lakefile-base' "$GATE/ci/tools/vocab_agree.py" && set -- --lakefile-base "$GATE/lakefile.base.toml"
+          python3 -I -B "$GATE/ci/tools/vocab_agree.py" --root tree --rows tree/ci/spec/vocab/ROWS.json \
+            --base-rows "$GATE/ci/spec/vocab/ROWS.json" "$@" --out "$GITHUB_WORKSPACE/vocab-agree.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The check can fail (meta cases from the base, each its stated exit)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          python3 -I -B "$GATE/ci/tools/vocab_agree.py" --root "$GATE" --meta "$GATE/ci/spec/vocab/META.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The meta pass catches a wrong expectation (exit 1), an altered case (exit 2) and an unknown key (exit 2)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          set +e
+          python3 -I -B "$GATE/ci/tools/vocab_agree.py" --root "$GATE" --meta "$GATE/ci/spec/vocab/META-CONTROL-EXPECT.json"; rc=$?
+          [ "$rc" = 1 ] || { echo "control-wrong-expect: exit $rc, expected 1"; exit 1; }
+          python3 -I -B "$GATE/ci/tools/vocab_agree.py" --root "$GATE" --meta "$GATE/ci/spec/vocab/META-CONTROL-SHA.json"; rc=$?
+          [ "$rc" = 2 ] || { echo "control-wrong-sha: exit $rc, expected 2"; exit 1; }
+          python3 -I -B "$GATE/ci/tools/vocab_agree.py" --root "$GATE" --meta "$GATE/ci/spec/vocab/META-CONTROL-KEY.json"; rc=$?
+          [ "$rc" = 2 ] || { echo "control-key-unknown: exit $rc, expected 2"; exit 1; }
+          echo "controls: wrong expectation exit 1, altered case exit 2, unknown key exit 2"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The meta pass catches a wrong count line tail (exit 1)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          set +e
+          python3 -I -B "$GATE/ci/tools/vocab_agree.py" --root "$GATE" --meta "$GATE/ci/spec/vocab/META-CONTROL-TAIL.json"; rc=$?
+          [ "$rc" = 1 ] || { echo "control-wrong-count-tail: exit $rc, expected 1"; exit 1; }
+          echo "control: wrong count line tail exit 1"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: vocab-agree
+          path: vocab-agree.json
+          if-no-files-found: ignore
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""
+  cargo-closure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          # the gate copy is cut fresh from the base into this job's own temp folder for each job; its files are
+          # read-only by mode and its folders writable by the runner user alone, so a tool's copy of a case tree out
+          # of it is writable; the runner user owns the copy and could change the modes (CI-SELF-HOSTED-1: no
+          # superuser on the shared host)
+          G="$RUNNER_TEMP/spec-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          mkdir "$G" && git archive "$BASE" ci/tools/cargo_closure.py ci/spec/cargo_closure \
+            | tar -x --no-same-owner -C "$G" && find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: The workspace declares no dependency from outside the tree
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/cargo_closure.py" ] || { echo "the base commit carries no cargo_closure gate yet: refused"; exit 1; }
+          python3 -I -B "$GATE/ci/tools/cargo_closure.py" --root tree --out "$GITHUB_WORKSPACE/cargo-closure.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The check can fail (meta cases from the base, each its stated exit)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          python3 -I -B "$GATE/ci/tools/cargo_closure.py" --root "$GATE" --meta "$GATE/ci/spec/cargo_closure/META.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The meta pass catches a wrong expectation (exit 1)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          set +e
+          python3 -I -B "$GATE/ci/tools/cargo_closure.py" --root "$GATE" --meta "$GATE/ci/spec/cargo_closure/META-CONTROL.json"; rc=$?
+          [ "$rc" = 1 ] || { echo "control-wrong-expect: exit $rc, expected 1"; exit 1; }
+          echo "control: wrong expectation exit 1"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: cargo-closure
+          path: cargo-closure.json
+          if-no-files-found: ignore
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""
+  spec-rows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      deferred: ${{ steps.deferred.outputs.written }}
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          # every path of the list stands in the base commit, or the step ends here and names each that does not, where
+          # git's own error named none; a list that names no path is refused, since an emptied list would lay the whole
+          # commit as the gate copy and say nothing
+          set -f
+          [ -n "$(printf '%s' "$SPEC_GATE_FILES" | tr -d ' \t\n')" ] \
+            || { echo "SPEC_GATE_FILES names no path: refused"; exit 1; }
+          miss=0
+          if git cat-file -e "$BASE:contributed" 2>/dev/null; then
+            SPEC_GATE_FILES="$SPEC_GATE_FILES contributed"
+          fi
+          for p in $SPEC_GATE_FILES; do
+            git cat-file -e "$BASE:$p" 2>/dev/null \
+              || { echo "the base commit carries no $p, a path of SPEC_GATE_FILES: refused"; miss=1; }
+          done
+          set +f
+          [ "$miss" = 0 ] || exit 1
+          # the files of SPEC_GATE_FILES, all from BASE: the spec folder and the single files its views and these jobs
+          # need; cut fresh into this job's own temp folder, files read-only by mode and folders writable by the
+          # runner user, as the vocab-agree job's (the meta step copies case trees out of it and writes in the copies)
+          G="$RUNNER_TEMP/spec-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py)
+          elif [ -e packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          if git cat-file -e "$BASE:ci/tools/discover_dropins.py" 2>/dev/null; then
+            pack_tools+=(ci/tools/discover_dropins.py)
+          fi
+          echo "OPPACK_BASE=$BASE" >> "$GITHUB_ENV"
+          mkdir "$G" && git archive "$BASE" $SPEC_GATE_FILES "${pack_tools[@]}" \
+            | tar -x --no-same-owner -C "$G" && find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: The JavaScript snapshot runtime and compiler file, installed from their verified archives (the gate's pin)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          # The pin read is the base's, the gate copy's ci/js/SNAPSHOT-PIN.json, as the Rust step reads its pin: a
+          # head that moves the pin shows the move in a push of its own. ci/tools/js_snapshot_run.py starts the runtime
+          # and the compiler file only from /opt/js-gate/<binary_sha256>/node and /opt/js-gate/<file_sha256>/compiler.js,
+          # root-owned. A self-hosted runner has no superuser (CI-SELF-HOSTED-1), so the host places them, once a pin, by
+          # a host act that fetches each asset over https from the pin's url and holds it, and the file taken from it, to
+          # their sums; the place is named by those sums, so it is never another pin's. This step holds the placed files
+          # to the pin and refuses by name where the host has not placed them.
+          P="$GATE/ci/js/SNAPSHOT-PIN.json"
+          if [ ! -f "$P" ]; then echo "the gate copy holds no ci/js/SNAPSHOT-PIN.json: no runtime or compiler file placed"; exit 0; fi
+          echo "the pin file: $P"
+          V="$(python3 -I -c 'import json, re, sys
+          d = json.load(open(sys.argv[1]))
+          r, c = d["runtime"], d["compiler"]
+          h, a = re.compile(r"[0-9a-f]{64}"), re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+          m = re.compile(r"[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*")
+          ok = all(h.fullmatch(x) for x in (r["sha256"], r["binary_sha256"], c["sha256"], c["file_sha256"])) \
+              and all(a.fullmatch(x) for x in (r["asset"], c["asset"])) \
+              and all(m.fullmatch(x) and ".." not in x.split("/") for x in (r["binary"], c["file"])) \
+              and all(re.fullmatch(r"https://[!-~]+", x) for x in (r["url"], c["url"]))
+          if not ok:
+              sys.exit("the pin is off its form")
+          print(r["asset"], r["url"], r["sha256"], r["binary"], r["binary_sha256"],
+                c["asset"], c["url"], c["sha256"], c["file"], c["file_sha256"])' "$P")" \
+            || { echo "the pin file cannot be read to its form: refused"; exit 1; }
+          read -r R_ASSET R_URL R_SHA R_BIN R_BIN_SHA C_ASSET C_URL C_SHA C_FILE C_FILE_SHA <<< "$V"
+          set -euo pipefail
+          printf '%s  %s\n' 091b3977dffe668d935d335260ec799cdf2a775387b92f9bf5469593a7e53fa0 "$P" | sha256sum -c -
+          (
+            staging="$(mktemp -d "$RUNNER_TEMP/js-install.XXXXXX")"
+            trap 'rm -rf -- "$staging"' EXIT
+            cd "$staging"
+            install_member() {
+              local url="$1" archive_sha="$2" member="$3" member_sha="$4" name="$5" mode="$6"
+              curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' "$url" -o archive
+              printf '%s  archive\n' "$archive_sha" | sha256sum -c -
+              tar -xOf archive -- "$member" > member
+              printf '%s  member\n' "$member_sha" | sha256sum -c -
+              sudo -- install -d -o root -g root -m 0755 /opt/js-gate "/opt/js-gate/$member_sha"
+              sudo -- install -o root -g root -m "$mode" member "/opt/js-gate/$member_sha/$name"
+            }
+            install_member "$R_URL" "$R_SHA" "$R_BIN" "$R_BIN_SHA" node 0755
+            install_member "$C_URL" "$C_SHA" "$C_FILE" "$C_FILE_SHA" compiler.js 0644
+          )
+          for f in "/opt/js-gate/$R_BIN_SHA/node" "/opt/js-gate/$C_FILE_SHA/compiler.js"; do
+            { [ -f "$f" ] && [ ! -L "$f" ]; } \
+              || { echo "this host holds no $f: the host act places the pin's pair ($R_URL, $C_URL) root-owned: refused"; exit 1; }
+            echo "placed: $(sha256sum < "$f" | cut -d' ' -f1) $(stat -c '%a %U:%G %F' "$f") $f"
+          done
+          # in build.yml's form for the toolchains, and as js_snapshot_run.py holds the place at each use: no link on the
+          # way from / to either file, and the file, its digest folder and /opt/js-gate root-owned without group or other
+          # write, else refused here, before any row runs
+          for p in /opt /opt/js-gate "/opt/js-gate/$R_BIN_SHA" "/opt/js-gate/$R_BIN_SHA/node" "/opt/js-gate/$C_FILE_SHA" "/opt/js-gate/$C_FILE_SHA/compiler.js"; do
+            [ ! -L "$p" ] || { echo "$p is a symbolic link: refused"; exit 1; }
+          done
+          for p in /opt/js-gate "/opt/js-gate/$R_BIN_SHA" "/opt/js-gate/$R_BIN_SHA/node" "/opt/js-gate/$C_FILE_SHA" "/opt/js-gate/$C_FILE_SHA/compiler.js"; do
+            W="$(find "$p" -maxdepth 0 \( ! -user root -o -perm /022 \) -print)"
+            [ -z "$W" ] || { echo "$p is not root-owned without group or other write: refused"; exit 1; }
+          done
+          echo "$R_BIN_SHA  /opt/js-gate/$R_BIN_SHA/node" | sha256sum -c - \
+            && echo "$C_FILE_SHA  /opt/js-gate/$C_FILE_SHA/compiler.js" | sha256sum -c - \
+            || { echo "a placed file is not the pinned bytes: refused"; exit 1; }
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Every spec row gives its expected verdict (the head's rows, every base row kept)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/spec_run.py" ] || { echo "the base commit carries no spec_run gate yet: refused"; exit 1; }
+          # no SUPERSEDED entry exists yet: the first one adds the base's lean_check report and axiom allow-list here
+          # (spec_run refuses an entry without them, exit 2)
+          BASE_SPEC="$GATE/ci/spec"
+          if [ -f "$GATE/tools/stage_oppacks.py" ]; then
+            BASE_SPEC_ROOT="$(mktemp -d "$RUNNER_TEMP/pack-base-spec.XXXXXX")"
+            BASE_SPEC="$BASE_SPEC_ROOT/ci/spec"
+            mkdir -p "$BASE_SPEC"
+            cp -R "$GATE/ci/spec/." "$BASE_SPEC/"
+            if [ -d "$GATE/contributed" ]; then cp -R "$GATE/contributed" "$BASE_SPEC_ROOT/contributed"; fi
+            if [ -d "$GATE/ci/open-entry" ]; then cp -R "$GATE/ci/open-entry" "$BASE_SPEC_ROOT/ci/open-entry"; fi
+            if [ -f "$GATE/profiles/OpenRouteAccess.lean" ]; then mkdir -p "$BASE_SPEC_ROOT/profiles" && cp "$GATE/profiles/OpenRouteAccess.lean" "$BASE_SPEC_ROOT/profiles/OpenRouteAccess.lean"; fi
+            chmod -R u+w "$BASE_SPEC"
+            python3 -I -B "$GATE/tools/stage_oppacks.py" --repo tree --scope spec --contribution "$OPPACK_BASE" \
+              --base "$OPPACK_BASE" --base-spec "$BASE_SPEC"
+          fi
+          # A base cut before parallel groups still runs its complete serial verdict.
+          group_args=()
+          if grep -q -- '"--group-timings"' "$GATE/ci/tools/spec_run.py"; then
+            group_args=(--jobs auto --group-timings "$RUNNER_TEMP/spec-group-timings.json")
+          fi
+          python3 -I -B "$GATE/ci/tools/spec_run.py" "${group_args[@]}" --gate "$GATE" --spec tree/ci/spec --base-spec "$BASE_SPEC" \
+            --root tree --out "$GITHUB_WORKSPACE/spec-rows"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The deferred list was written (spec-lean-rows runs its lean rows, and spec-kernel-rows its kernel rows before landing, whatever this job's verdict)
+        id: deferred
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        run: |
+          F="$GITHUB_WORKSPACE/spec-rows/DEFERRED.json"
+          if [ ! -f "$F" ]; then
+            echo "no DEFERRED.json: the spec rows did not reach their run (a setup error above), so spec-lean-rows does not run"
+            exit 0
+          fi
+          echo "written=yes" >> "$GITHUB_OUTPUT"
+          # the needs this workflow's rows are run for, written here and nowhere else: lean (spec-lean-rows) and kernel
+          # (spec-kernel-rows, which takes this job's artifact; CI-SELF-HOSTED-1). A deferred row of any other need would be run by no job and the workflow would read green:
+          # it is refused by name. written=yes is set first, so the jobs that run the list still run and the one red is
+          # this job's, with its reason in its own log.
+          python3 -I -B - "$F" lean=spec-lean-rows kernel=spec-kernel-rows <<'PY'
+          import json, sys
+          # one line a need the list is run for, with its count and the job that runs it: a job of this workflow, or a
+          # seat-host job (seat:NAME), which this workflow does not run and the landing rule runs before landing; one line
+          # a deferred row whose need no job runs; then the count line. Exit 1 where such a row stands or the file is not
+          # the runner's list. An entry without "needs" is a lean row's, as the runner writes it.
+          path = sys.argv[1]
+          where = dict(a.split("=", 1) for a in sys.argv[2:])
+          SCHEMA = "assure-core.spec.deferred/v1"
+          try:
+              with open(path, encoding="utf-8") as handle:
+                  got = json.load(handle)
+              rows = got["rows"] if isinstance(got, dict) and got.get("schema") == SCHEMA else None
+              ok = isinstance(rows, list) and all(
+                  isinstance(x, dict) and isinstance(x.get("id"), str) and isinstance(x.get("needs", "lean"), str) for x in rows)
+          except (OSError, ValueError):
+              ok = False
+          if not ok:
+              print("DEFERRED.json: not a %s list: refused" % SCHEMA)
+              sys.exit(1)
+          count, lacking = {}, []
+          for x in sorted(rows, key=lambda x: x["id"]):
+              need = x.get("needs", "lean")
+              count[need] = count.get(need, 0) + 1
+              if need not in where:
+                  lacking.append((x["id"], need))
+          for need, job in sorted(where.items()):
+              if job.startswith("seat:"):
+                  print("DEFERRED.json: %d %s rows deferred to the seat-host job %s, run before landing: this workflow does not run them" % (count.get(need, 0), need, job[5:]))
+              else:
+                  print("DEFERRED.json: %d %s rows run by the job %s of this workflow" % (count.get(need, 0), need, job))
+          for row_id, need in lacking:   # one line of ASCII a row
+              print("NO-JOB %s needs %s: neither a job of this workflow nor a seat-host job runs it" % tuple(
+                  "".join(c if " " <= c <= "~" else "?" for c in t[:200]) for t in (row_id, need)))
+          print("DEFERRED.json: %d rows (%s); needing a job that neither this workflow nor a seat-host job has: %d"
+                % (len(rows), ", ".join("%s %d" % (n, count[n]) for n in sorted(count)), len(lacking)))
+          sys.exit(1 if lacking else 0)
+          PY
+      - name: The runner can fail (meta cases from the base, each its stated exit)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          python3 -I -B "$GATE/ci/tools/spec_run.py" --gate "$GATE" --meta "$GATE/ci/spec/META.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The meta pass catches a wrong expectation (exit 1) and an altered case (exit 2)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          set +e
+          python3 -I -B "$GATE/ci/tools/spec_run.py" --gate "$GATE" --meta "$GATE/ci/spec/META-CONTROL-EXPECT.json"; rc=$?
+          [ "$rc" = 1 ] || { echo "control-wrong-expect: exit $rc, expected 1"; exit 1; }
+          python3 -I -B "$GATE/ci/tools/spec_run.py" --gate "$GATE" --meta "$GATE/ci/spec/META-CONTROL-SHA.json"; rc=$?
+          [ "$rc" = 2 ] || { echo "control-wrong-sha: exit $rc, expected 2"; exit 1; }
+          echo "controls: wrong expectation exit 1, altered case exit 2"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The hand-over passes over an entry gone (the base's race test of both walks)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          python3 -I -B "$GATE/ci/tools/spec_run_race_test.py"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: spec-rows
+          path: spec-rows
+          if-no-files-found: ignore
+      - name: Group wall times
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: spec-group-timings-${{ github.job }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/spec-group-timings.json
+          if-no-files-found: ignore
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""
+  spec-lean-run:
+    outputs:
+      probe_nonce: ${{ steps.probe_challenge.outputs.nonce }}
+    # The lean spec rows run in a job of their own with no gate verdict authority (intra-step gate isolation): head
+    # Lean and footing-kit subprocesses run here and never in spec-lean-rows. Every tool invocation runs inside
+    # bubblewrap read-only bind mounts and PID namespaces (--ro-bind / / --unshare-pid) with the filesystem read-only
+    # outside its single row work directory; if bwrap is absent or the EROFS/remount/PID probe fails, this job fails
+    # closed before executing any row or publishing any artifact. Raw per-row tool outputs are uploaded as data
+    # (artifact spec-lean-run); spec-lean-rows gives the counting verdict from a freshly cut base gate copy.
+    needs: spec-rows
+    if: always() && needs.spec-rows.outputs.deferred == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: Base tools cut for untrusted lean-row execution (no gate verdict here)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"
+          elif [ "$EVENT" = push ]; then
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          BASE="$(git rev-parse --verify "$BASE^{commit}")"
+          set -f
+          [ -n "$(printf '%s' "$SPEC_GATE_FILES" | tr -d ' \t\n')" ] \
+            || { echo "SPEC_GATE_FILES names no path: refused"; exit 1; }
+          miss=0
+          for p in $SPEC_GATE_FILES; do
+            git cat-file -e "$BASE:$p" 2>/dev/null \
+              || { echo "the base commit carries no $p, a path of SPEC_GATE_FILES: refused"; miss=1; }
+          done
+          set +f
+          [ "$miss" = 0 ] || exit 1
+          T="$RUNNER_TEMP/spec-run-tool"; [ ! -e "$T" ] || { chmod -R u+w "$T" && rm -rf "$T"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          if git cat-file -e "$BASE:ci/tools/cache_verify.py" 2>/dev/null; then
+            pack_tools+=(ci/tools/cache_verify.py)
+          fi
+          if git cat-file -e "$BASE:ci/tools/discover_dropins.py" 2>/dev/null; then
+            pack_tools+=(ci/tools/discover_dropins.py)
+          fi
+          mkdir "$T" && git archive "$BASE" $SPEC_GATE_FILES "${pack_tools[@]}" \
+            | tar -x --no-same-owner -C "$T" && find "$T" -type f -exec chmod a-w {} + && chmod -R go-w "$T"
+          echo "TOOL_DIR=$T" >> "$GITHUB_ENV"
+          echo "SPEC_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "untrusted runner tools from $BASE (verdict runs in spec-lean-rows)"
+      - name: Lean 4.35.0, held to the base toolchain digest
+        if: env.ON_MAIN != 'true'
+        run: |
+          T="$TOOL_DIR/ci/lean/TOOLCHAIN.json"
+          URL=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["url"])' "$T")
+          SHA=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$T")
+          BIN=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["lean"])' "$T")
+          mkdir -p "$RUNNER_TEMP/lean" && cd "$RUNNER_TEMP/lean"
+          fetch_twice() {
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch ended with exit code $rc: the part file is removed and the fetch is tried once more in 10 seconds"
+            rm -f "$1"
+            sleep 10
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch failed twice (exit code $rc): this job gives no answer about the change"
+            return "$rc"
+          }
+          if [ ! -f "$TOOL_DIR/ci/tools/cache_verify.py" ] || ! python3 -I -B "$TOOL_DIR/ci/tools/cache_verify.py" \
+               lean "$T" /opt/openpremise-cache/v1 "$PWD/lean.tar.zst"; then
+            if [ ! -f "$GATE/ci/tools/cache_verify.py" ] || ! python3 -I -B "$GATE/ci/tools/cache_verify.py" \
+               lean "$T" /opt/openpremise-cache/v1 "$PWD/lean.tar.zst"; then
+            fetch_twice lean.tar.zst "$URL" || exit $?
+          fi
+          fi
+          echo "$SHA  lean.tar.zst" | sha256sum -c - || { echo "the Lean archive is not the pinned one"; exit 1; }
+          tar --zstd -xf lean.tar.zst && rm lean.tar.zst
+          echo "LEAN=$RUNNER_TEMP/lean/$BIN" >> "$GITHUB_ENV"
+      - name: The deferred list spec-rows wrote (that job's artifact)
+        if: env.ON_MAIN != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: spec-rows
+          path: spec-rows-artifact
+      - name: Issue the isolation probe challenge for this job attempt
+        id: probe_challenge
+        if: env.ON_MAIN != 'true'
+        run: |
+          python3 -I -B - <<'PY'
+          import os
+          run_id = os.environ["GITHUB_RUN_ID"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          job = os.environ["GITHUB_JOB"]
+          nonce = f"{run_id}:{attempt}:{job}:{os.urandom(32).hex()}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print(f"nonce={nonce}", file=out)
+          PY
+      - name: Execute deferred lean rows and capture raw tool outputs as data
+        if: env.ON_MAIN != 'true'
+        env:
+          PROBE_NONCE: ${{ steps.probe_challenge.outputs.nonce }}
+        run: |
+          mapfile -t F < <(find "$GITHUB_WORKSPACE/spec-rows-artifact" -maxdepth 2 -name DEFERRED.json -type f)
+          [ "${#F[@]}" = 1 ] || { echo "spec-rows' artifact holds ${#F[@]} DEFERRED.json files, not one: refused"; exit 1; }
+          if [ -f "$TOOL_DIR/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$TOOL_DIR/tools/stage_oppacks.py" --repo "$GITHUB_WORKSPACE/tree" --scope spec --contribution "$SPEC_BASE"
+          fi
+          mkdir -p "$RUNNER_TEMP/spec-work"
+          DRV="$RUNNER_TEMP/spec-lean-run-driver"
+          rm -rf "$DRV" && mkdir -p "$DRV/ci/tools"
+          for f in "$TOOL_DIR"/ci/tools/*.py; do
+            [ "$(basename "$f")" = "__main__.py" ] && continue
+            cp "$f" "$DRV/ci/tools/"
+          done
+          if [ -d "$TOOL_DIR/ci/open-entry" ]; then cp -R "$TOOL_DIR/ci/open-entry" "$DRV/ci/open-entry"; fi
+          if [ -f "$TOOL_DIR/profiles/OpenRouteAccess.lean" ]; then mkdir -p "$DRV/profiles" && cp "$TOOL_DIR/profiles/OpenRouteAccess.lean" "$DRV/profiles/OpenRouteAccess.lean"; fi
+          cat <<'PY' > "$DRV/__main__.py"
+          import base64, hashlib, json, os, pathlib, shutil, stat, subprocess, sys, tempfile
+          tool_dir = pathlib.Path(sys.argv[1]).resolve()
+          spec_dir = pathlib.Path(sys.argv[2]).resolve()
+          tree_dir = pathlib.Path(sys.argv[3]).resolve()
+          lean_bin = pathlib.Path(sys.argv[4]).resolve()
+          def_file = pathlib.Path(sys.argv[5]).resolve()
+          out_dir = pathlib.Path(sys.argv[6]).resolve()
+          base_sha, head_sha = sys.argv[7], sys.argv[8]
+          work_root = pathlib.Path(sys.argv[9]).resolve()
+
+          def dir_digest(root: pathlib.Path) -> str:
+              lines = []
+              for d, ds, fs in os.walk(root):
+                  ds.sort()
+                  for n in ds + fs:
+                      p = os.path.join(d, n)
+                      rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                      if stat.S_ISREG(m):
+                          lines.append("file %s %s" % (rel, hashlib.sha256(open(p, "rb").read()).hexdigest()))
+                      elif stat.S_ISLNK(m):
+                          lines.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                      elif stat.S_ISDIR(m):
+                          lines.append("dir %s" % rel)
+                      else:
+                          lines.append("other %s" % rel)
+              return hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()
+
+          bwrap_bin = shutil.which("bwrap")
+          lean_root = lean_bin.parent.parent
+
+          def require_bwrap() -> dict:
+              if not bwrap_bin:
+                  raise SystemExit("spec-lean-run: bwrap absent on PATH: fail-closed refused before execution")
+              with tempfile.TemporaryDirectory(prefix="bwrap-probe-", dir=str(work_root)) as td:
+                  ro = pathlib.Path(td) / "ro"
+                  rw = pathlib.Path(td) / "rw"
+                  ro.mkdir(); rw.mkdir()
+                  f = ro / "t.txt"; f.write_bytes(b"ok\n"); os.chmod(f, 0o444)
+                  nonce = os.environ["PROBE_NONCE"]
+                  if not nonce:
+                      raise SystemExit("missing isolation probe challenge: refused")
+                  p = subprocess.run(
+                      [bwrap_bin, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                       "--tmpfs", "/tmp", "--ro-bind", str(ro), str(ro), "--bind", str(rw), str(rw),
+                       "--unshare-pid", "--die-with-parent", "--",
+                       sys.executable, "-I", "-B", "-c",
+                       "import errno,json,os,pathlib,subprocess,sys\n"
+                       "f=pathlib.Path(sys.argv[1]); w=pathlib.Path(sys.argv[2]); nonce=sys.argv[3]\n"
+                       "c_err=w_err=None\n"
+                       "try: os.chmod(f, 0o644)\n"
+                       "except OSError as e: c_err=e.errno\n"
+                       "try: f.write_bytes(b'forged')\n"
+                       "except OSError as e: w_err=e.errno\n"
+                       "try: m_rc=subprocess.run(['mount','-o','remount,rw,bind',str(f.parent)],capture_output=True).returncode\n"
+                       "except OSError: m_rc=127\n"
+                       "c2_err=None\n"
+                       "try: os.chmod(f, 0o644)\n"
+                       "except OSError as e: c2_err=e.errno\n"
+                       "(w/'nonce.txt').write_text(nonce, encoding='utf-8')\n"
+                       "res={'chmod_erofs': c_err==errno.EROFS and c2_err==errno.EROFS, 'write_erofs': w_err==errno.EROFS, 'remount_blocked': m_rc!=0, 'pid_isolated': os.getpid()<=2}\n"
+                       "print(json.dumps(res, sort_keys=True))\n"
+                       "sys.exit(0 if all(res.values()) else 1)\n",
+                       str(f), str(rw), nonce],
+                      capture_output=True, text=True, timeout=30,
+                  )
+                  nonce_p = rw / "nonce.txt"
+                  observed_nonce = nonce_p.read_text(encoding="utf-8") if nonce_p.is_file() else None
+                  if p.returncode != 0 or f.read_bytes() != b"ok\n" or observed_nonce != nonce:
+                      raise SystemExit(f"spec-lean-run: bwrap isolation probe failed (rc={p.returncode}): fail-closed refused before execution")
+                  try:
+                      probe = json.loads(p.stdout.strip().splitlines()[-1])
+                  except Exception:
+                      raise SystemExit("spec-lean-run: bwrap isolation probe output malformed: fail-closed refused before execution")
+                  want = {"chmod_erofs": True, "write_erofs": True, "remount_blocked": True, "pid_isolated": True}
+                  if not isinstance(probe, dict) or probe.keys() != want.keys() or not all(value is True for value in probe.values()):
+                      raise SystemExit(f"spec-lean-run: bwrap isolation probe incomplete ({probe}): fail-closed refused before execution")
+                  return {**probe, "nonce": observed_nonce}
+
+          iso_probe = require_bwrap()
+          iso_mode = "bwrap-ro-pid"
+          print(f"spec-lean-run: isolation={iso_mode} probe={json.dumps(iso_probe, sort_keys=True)}")
+          base_tool_digest = dir_digest(tool_dir)
+          sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ci" / "tools"))
+          import spec_run as sr
+
+          orig_one_run = sr.one_run
+          orig_sub_run = sr.subprocess.run
+          records: dict[str, list[dict]] = {}
+          cur: dict = {}
+
+          def norm_argv(cmd: list[str], work: pathlib.Path) -> list[str]:
+              w, g, l, py = str(work), str(tool_dir), str(lean_bin), sys.executable
+              out = []
+              for a in cmd:
+                  s = str(a)
+                  if s == py:
+                      s = "{{python}}"
+                  else:
+                      s = s.replace(w, "{{work}}").replace(g, "{{gate}}").replace(l, "{{lean}}")
+                  out.append(s)
+              return out
+
+          def snap_state(state_dir: pathlib.Path) -> dict[str, dict]:
+              snap: dict[str, dict] = {}
+              for d, ds, fs in os.walk(state_dir, followlinks=False):
+                  ds.sort()
+                  for n in sorted(fs):
+                      p = pathlib.Path(d) / n
+                      rel = p.relative_to(state_dir).as_posix()
+                      st = os.lstat(p)
+                      if stat.S_ISLNK(st.st_mode):
+                          snap[rel] = {"kind": "link", "target": os.readlink(p)}
+                      elif stat.S_ISREG(st.st_mode):
+                          raw = p.read_bytes()
+                          if len(raw) > 10_485_760:
+                              raise RuntimeError(f"state file too large: {rel}")
+                          snap[rel] = {"kind": "file", "mode": stat.S_IMODE(st.st_mode), "b64": base64.b64encode(raw).decode("ascii")}
+              return snap
+
+          def wrapped_sub_run(cmd, *a, **kw):
+              if not cur or not cmd or str(cmd[0]) == "git":
+                  return orig_sub_run(cmd, *a, **kw)
+              if dir_digest(tool_dir) != base_tool_digest:
+                  raise RuntimeError("tool copy changed before row invocation: refused")
+              work = cur["work"]
+              row = cur["row"]
+              t = cur["t"]
+              exp = cur["exp"]
+              report = cur["report"]
+              ctx = cur["ctx"]
+              cwd = kw.get("cwd") or str(work)
+              run_cmd = [
+                  bwrap_bin, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                  "--tmpfs", "/tmp",
+                  "--ro-bind", str(tool_dir), str(tool_dir),
+                  "--ro-bind", str(lean_root), str(lean_root),
+                  "--bind", str(work), str(work),
+                  "--chdir", str(cwd), "--unshare-pid", "--die-with-parent", "--", *list(cmd),
+              ]
+              p = orig_sub_run(run_cmd, *a, **kw)
+              if dir_digest(tool_dir) != base_tool_digest:
+                  raise RuntimeError(f"tool copy changed during row {row['id']}: refused")
+              need_state = (
+                  ("steps" in row)
+                  or any(k in exp for k in ("state_globs", "state_count", "state_fields"))
+                  or bool(t.get("state_json"))
+                  or bool(t.get("state_jsonl"))
+              )
+              key = f"{row['id']}@{sr.row_sha(row)}"
+              records.setdefault(key, []).append({
+                  "exit": p.returncode,
+                  "stdout": p.stdout,
+                  "stderr": p.stderr,
+                  "report_b64": base64.b64encode(report.read_bytes()).decode("ascii") if report.is_file() else None,
+                  "state_files": snap_state(ctx.state) if need_state else None,
+                  "norm_cmd": norm_argv(list(cmd), work),
+              })
+              return p
+
+          def wrapped_one_run(row, t, ctx, args, exp, report, vals):
+              cur.clear()
+              cur.update({"row": row, "t": t, "ctx": ctx, "exp": exp, "report": report, "work": report.parent})
+              try:
+                  return orig_one_run(row, t, ctx, args, exp, report, vals)
+              finally:
+                  cur.clear()
+
+          sr.subprocess.run = wrapped_sub_run
+          sr.one_run = wrapped_one_run
+          rc = sr.run(tool_dir, spec_dir, None, tree_dir, None, None, None, mode="lean", lean=str(lean_bin), deferred=str(def_file))
+          if dir_digest(tool_dir) != base_tool_digest:
+              raise SystemExit("spec-lean-run: tool copy changed after run: refused")
+          out_dir.mkdir(parents=True, exist_ok=True)
+          rec_bytes = (json.dumps(records, sort_keys=True) + "\n").encode("utf-8")
+          (out_dir / "records.json").write_bytes(rec_bytes)
+          meta = {
+              "schema": "assure-core.spec-lean-run/v1",
+              "base": base_sha,
+              "head": head_sha,
+              "deferred_sha256": hashlib.sha256(def_file.read_bytes()).hexdigest(),
+              "records_sha256": hashlib.sha256(rec_bytes).hexdigest(),
+              "rows_recorded": len(records),
+              "runner_rc": rc,
+              "isolation": iso_mode,
+              "isolation_probe": iso_probe,
+          }
+          (out_dir / "meta.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+          print(f"spec-lean-run: recorded {len(records)} rows (runner_rc={rc}, isolation={iso_mode})")
+          PY
+          TMPDIR="$RUNNER_TEMP/spec-work" python3 -I -S -B "$DRV" "$TOOL_DIR" "$GITHUB_WORKSPACE/tree/ci/spec" "$GITHUB_WORKSPACE/tree" "$LEAN" "${F[0]}" "$GITHUB_WORKSPACE/spec-lean-run" "$SPEC_BASE" "$GITHUB_SHA" "$RUNNER_TEMP/spec-work"
+      - name: Upload raw lean-row outputs for spec-lean-rows (data only, no verdict authority)
+        if: steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: spec-lean-run
+          path: spec-lean-run
+          retention-days: 1
+          if-no-files-found: error
+  spec-lean-rows:
+    needs: [spec-rows, spec-lean-run]
+    if: always() && needs.spec-rows.outputs.deferred == 'yes' && needs.spec-lean-run.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          BASE="$(git rev-parse --verify "$BASE^{commit}")"
+          # every path of the list stands in the base commit, or the step ends here and names each that does not, where
+          # git's own error named none; a list that names no path is refused, since an emptied list would lay the whole
+          # commit as the gate copy and say nothing
+          set -f
+          [ -n "$(printf '%s' "$SPEC_GATE_FILES" | tr -d ' \t\n')" ] \
+            || { echo "SPEC_GATE_FILES names no path: refused"; exit 1; }
+          miss=0
+          if git cat-file -e "$BASE:contributed" 2>/dev/null; then
+            SPEC_GATE_FILES="$SPEC_GATE_FILES contributed"
+          fi
+          for p in $SPEC_GATE_FILES; do
+            git cat-file -e "$BASE:$p" 2>/dev/null \
+              || { echo "the base commit carries no $p, a path of SPEC_GATE_FILES: refused"; miss=1; }
+          done
+          set +f
+          [ "$miss" = 0 ] || exit 1
+          # cut fresh into this job's own temp folder, files read-only by mode and folders writable by the runner
+          # user, as the vocab-agree job's
+          G="$RUNNER_TEMP/spec-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py)
+          elif [ -e packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          if git cat-file -e "$BASE:ci/tools/cache_verify.py" 2>/dev/null; then
+            pack_tools+=(ci/tools/cache_verify.py)
+          fi
+          if git cat-file -e "$BASE:ci/tools/discover_dropins.py" 2>/dev/null; then
+            pack_tools+=(ci/tools/discover_dropins.py)
+          fi
+          echo "OPPACK_BASE=$BASE" >> "$GITHUB_ENV"
+          mkdir "$G" && git archive "$BASE" $SPEC_GATE_FILES "${pack_tools[@]}" \
+            | tar -x --no-same-owner -C "$G" && find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "SPEC_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: The base gate runs lean rows (refused by name until it does)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/spec_run.py" ] && grep -q -- '--needs' "$GATE/ci/tools/spec_run.py" \
+            || { echo "the base commit's spec_run takes no --needs yet (no lean rows): refused"; exit 1; }
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The deferred list spec-rows wrote (that job's artifact)
+        if: env.ON_MAIN != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: spec-rows
+          path: spec-rows-artifact
+      - name: The raw outputs spec-lean-run recorded (data only, zero head code runs here)
+        if: env.ON_MAIN != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: spec-lean-run
+          path: spec-lean-run-artifact
+      - name: Every lean row gives its expected verdict (pure-data replay through base spec_run over DEFERRED.json)
+        if: env.ON_MAIN != 'true'
+        env:
+          EXPECTED_NONCE: ${{ needs.spec-lean-run.outputs.probe_nonce }}
+          RUNNER_RESULT: ${{ needs.spec-lean-run.result }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ "$RUNNER_RESULT" = success ] || { echo "spec-lean-run ended $RUNNER_RESULT, not success: refused"; exit 1; }
+          mapfile -t F < <(find "$GITHUB_WORKSPACE/spec-rows-artifact" -maxdepth 2 -name DEFERRED.json -type f)
+          [ "${#F[@]}" = 1 ] || { echo "spec-rows' artifact holds ${#F[@]} DEFERRED.json files, not one: refused"; exit 1; }
+          if [ -f "$GATE/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$GATE/tools/stage_oppacks.py" --repo "$GITHUB_WORKSPACE/tree" --scope spec --contribution "$SPEC_BASE"
+          fi
+          DRV="$RUNNER_TEMP/spec-lean-rows-driver"
+          rm -rf "$DRV" && mkdir -p "$DRV/ci/tools"
+          for f in "$GATE"/ci/tools/*.py; do
+            [ "$(basename "$f")" = "__main__.py" ] && continue
+            cp "$f" "$DRV/ci/tools/"
+          done
+          if [ -d "$GATE/ci/open-entry" ]; then cp -R "$GATE/ci/open-entry" "$DRV/ci/open-entry"; fi
+          if [ -f "$GATE/profiles/OpenRouteAccess.lean" ]; then mkdir -p "$DRV/profiles" && cp "$GATE/profiles/OpenRouteAccess.lean" "$DRV/profiles/OpenRouteAccess.lean"; fi
+          cat <<'PY' > "$DRV/__main__.py"
+          import base64, hashlib, json, os, pathlib, re, shutil, stat, subprocess, sys
+          gate_dir = pathlib.Path(sys.argv[1]).resolve()
+          spec_dir = pathlib.Path(sys.argv[2]).resolve()
+          tree_dir = pathlib.Path(sys.argv[3]).resolve()
+          def_file = pathlib.Path(sys.argv[4]).resolve()
+          art_dir = pathlib.Path(sys.argv[5]).resolve()
+          out_dir = pathlib.Path(sys.argv[6]).resolve()
+          base_sha, head_sha = sys.argv[7], sys.argv[8]
+          sentinel_lean = "/nonexistent/spec-lean-replay-sentinel"
+
+          def probe_matches(probe, expected_nonce, run_id, attempt, job):
+              flags = ("chmod_erofs", "write_erofs", "remount_blocked", "pid_isolated")
+              prefix = f"{run_id}:{attempt}:{job}:"
+              return (isinstance(expected_nonce, str)
+                      and re.fullmatch(re.escape(prefix) + r"[0-9a-f]{64}", expected_nonce) is not None
+                      and isinstance(probe, dict) and set(probe) == {*flags, "nonce"}
+                      and probe["nonce"] == expected_nonce and all(probe[key] is True for key in flags))
+
+          for p in art_dir.rglob("*"):
+              if p.is_symlink():
+                  raise SystemExit(f"spec-lean-rows: symlink in spec-lean-run artifact ({p.name}): refused")
+          meta_p = art_dir / "meta.json"
+          rec_p = art_dir / "records.json"
+          if not meta_p.is_file() or not rec_p.is_file():
+              raise SystemExit("spec-lean-rows: spec-lean-run artifact lacks meta.json or records.json: refused")
+          meta = json.loads(meta_p.read_text(encoding="utf-8"))
+          rec_raw = rec_p.read_bytes()
+          if meta.get("schema") != "assure-core.spec-lean-run/v1":
+              raise SystemExit("spec-lean-rows: wrong spec-lean-run artifact schema: refused")
+          if meta.get("head") != head_sha or meta.get("base") != base_sha:
+              raise SystemExit("spec-lean-rows: spec-lean-run artifact head/base mismatch: refused")
+          if meta.get("deferred_sha256") != hashlib.sha256(def_file.read_bytes()).hexdigest():
+              raise SystemExit("spec-lean-rows: spec-lean-run artifact DEFERRED.json sha256 mismatch: refused")
+          if meta.get("records_sha256") != hashlib.sha256(rec_raw).hexdigest():
+              raise SystemExit("spec-lean-rows: spec-lean-run artifact records_sha256 mismatch: refused")
+          if meta.get("isolation") != "bwrap-ro-pid" or not probe_matches(
+                  meta.get("isolation_probe"), os.environ["EXPECTED_NONCE"],
+                  os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], "spec-lean-run"):
+              raise SystemExit(f"spec-lean-rows: unaccepted producer isolation {meta.get('isolation')!r}: refused")
+          records = json.loads(rec_raw.decode("utf-8"))
+          if not isinstance(records, dict):
+              raise SystemExit("spec-lean-rows: records.json is not an object: refused")
+
+          sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ci" / "tools"))
+          import spec_run as sr
+          if hashlib.sha256((gate_dir / "ci/tools/spec_run.py").read_bytes()).hexdigest() != hashlib.sha256(pathlib.Path(sr.__file__).read_bytes()).hexdigest():
+              raise SystemExit("spec-lean-rows: staged spec_run.py differs from base gate: refused")
+          orig_one_run = sr.one_run
+          orig_sub_run = sr.subprocess.run
+          cur: dict = {}
+          consumed: dict[str, int] = {}
+
+          def norm_argv(cmd: list[str], work: pathlib.Path) -> list[str]:
+              w, g, py = str(work), str(gate_dir), sys.executable
+              out = []
+              for a in cmd:
+                  s = str(a)
+                  if s == py:
+                      s = "{{python}}"
+                  else:
+                      s = s.replace(w, "{{work}}").replace(g, "{{gate}}").replace(sentinel_lean, "{{lean}}")
+                  out.append(s)
+              return out
+
+          def restore_state(state_dir: pathlib.Path, snap: dict) -> None:
+              for child in list(state_dir.iterdir()):
+                  if child.is_dir() and not child.is_symlink():
+                      shutil.rmtree(child)
+                  else:
+                      child.unlink()
+              state_real = os.path.realpath(state_dir)
+              for rel, entry in sorted(snap.items()):
+                  pp = pathlib.PurePosixPath(rel)
+                  if pp.is_absolute() or ".." in pp.parts or not rel:
+                      raise SystemExit(f"spec-lean-rows: unsafe state path {rel!r}: refused")
+                  dst = state_dir / rel
+                  dst.parent.mkdir(parents=True, exist_ok=True)
+                  if os.path.commonpath([state_real, os.path.realpath(dst.parent)]) != state_real:
+                      raise SystemExit(f"spec-lean-rows: escaping state path {rel!r}: refused")
+                  if entry.get("kind") == "link":
+                      tgt = entry.get("target")
+                      if not isinstance(tgt, str) or pathlib.Path(tgt).is_absolute():
+                          raise SystemExit(f"spec-lean-rows: unsafe state link {rel!r}: refused")
+                      resolved = os.path.normpath(os.path.join(os.path.realpath(dst.parent), tgt))
+                      if os.path.commonpath([state_real, resolved]) != state_real:
+                          raise SystemExit(f"spec-lean-rows: escaping state link {rel!r}: refused")
+                      os.symlink(tgt, dst)
+                  elif entry.get("kind") == "file":
+                      dst.write_bytes(base64.b64decode(entry["b64"]))
+                      os.chmod(dst, int(entry.get("mode", 0o644)) & 0o777)
+                  else:
+                      raise SystemExit(f"spec-lean-rows: bad state entry kind for {rel!r}: refused")
+
+          def replay_sub_run(cmd, *a, **kw):
+              if cmd and str(cmd[0]) == "git":
+                  return orig_sub_run(cmd, *a, **kw)
+              if not cur:
+                  raise SystemExit(f"SPEC_LEAN_REPLAY_ONLY: unexpected subprocess {cmd!r}: refused")
+              row, ctx, report, work = cur["row"], cur["ctx"], cur["report"], cur["work"]
+              key = f"{row['id']}@{sr.row_sha(row)}"
+              steps = records.get(key)
+              idx = consumed.get(key, 0)
+              if not isinstance(steps, list) or idx >= len(steps):
+                  raise SystemExit(f"spec-lean-rows: missing recorded output for {key} step {idx}: refused")
+              rec = steps[idx]
+              consumed[key] = idx + 1
+              want_cmd = norm_argv(list(cmd), work)
+              if rec.get("norm_cmd") != want_cmd:
+                  raise SystemExit(f"spec-lean-rows: argv mismatch for {key} step {idx}: refused")
+              if rec.get("report_b64") is not None:
+                  report.write_bytes(base64.b64decode(rec["report_b64"]))
+              if rec.get("state_files") is not None:
+                  restore_state(ctx.state, rec["state_files"])
+              return subprocess.CompletedProcess(cmd, int(rec["exit"]), str(rec["stdout"]), str(rec["stderr"]))
+
+          def wrapped_one_run(row, t, ctx, args, exp, report, vals):
+              cur.clear()
+              cur.update({"row": row, "ctx": ctx, "report": report, "work": report.parent})
+              try:
+                  return orig_one_run(row, t, ctx, args, exp, report, vals)
+              finally:
+                  cur.clear()
+
+          sr.subprocess.run = replay_sub_run
+          sr.one_run = wrapped_one_run
+          rc = sr.run(gate_dir, spec_dir, None, tree_dir, None, None, str(out_dir), mode="lean", lean=sentinel_lean, deferred=str(def_file))
+          if rc == 0:
+              extra = sorted(set(records) - set(consumed))
+              if extra:
+                  raise SystemExit(f"spec-lean-rows: unconsumed extra records {extra[:5]}: refused")
+              for k, steps in records.items():
+                  if consumed.get(k, 0) != len(steps):
+                      raise SystemExit(f"spec-lean-rows: step count mismatch for {k}: refused")
+          raise SystemExit(rc)
+          PY
+          SPEC_LEAN_REPLAY_ONLY=1 python3 -I -S -B "$DRV" "$GATE" "$GITHUB_WORKSPACE/tree/ci/spec" "$GITHUB_WORKSPACE/tree" "${F[0]}" "$GITHUB_WORKSPACE/spec-lean-run-artifact" "$GITHUB_WORKSPACE/spec-lean-rows" "$SPEC_BASE" "$GITHUB_SHA"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Lean 4.35.0, held to the gate's pinned digest (for base-only META-LEAN.json)
+        if: env.ON_MAIN != 'true'
+        run: |
+          python3 -I -B -c "$GATE_HOLD" hold > /dev/null || exit 1
+          T="$GATE/ci/lean/TOOLCHAIN.json"
+          URL=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["url"])' "$T")
+          SHA=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$T")
+          BIN=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["lean"])' "$T")
+          mkdir -p "$RUNNER_TEMP/lean" && cd "$RUNNER_TEMP/lean"
+          fetch_twice() {
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch ended with exit code $rc: the part file is removed and the fetch is tried once more in 10 seconds"
+            rm -f "$1"
+            sleep 10
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch failed twice (exit code $rc): this job gives no answer about the change"
+            return "$rc"
+          }
+          fetch_twice lean.tar.zst "$URL" || exit $?
+          echo "$SHA  lean.tar.zst" | sha256sum -c - || { echo "the Lean archive is not the pinned one"; exit 1; }
+          tar --zstd -xf lean.tar.zst && rm lean.tar.zst
+          echo "LEAN=$RUNNER_TEMP/lean/$BIN" >> "$GITHUB_ENV"
+      - name: The lean readings can fail (meta cases from the base alone, each its stated exit)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          python3 -I -B "$GATE/ci/tools/spec_run.py" --gate "$GATE" --meta "$GATE/ci/spec/META-LEAN.json" --lean "$LEAN"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: spec-lean-rows
+          path: spec-lean-rows
+          if-no-files-found: ignore
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""
+  spec-kernel-rows:
+    # A fresh VM isolates the root-owned base gate and the unprivileged kernel process.
+    needs: spec-rows
+    if: always() && needs.spec-rows.outputs.deferred == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Prepare the workspace
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test), root-owned where the harness user reads it
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          # every path of the list stands in the base commit, or the step ends here and names each that does not, where
+          # git's own error named none; a list that names no path is refused, since an emptied list would lay the whole
+          # commit as the gate copy and say nothing
+          set -f
+          [ -n "$(printf '%s' "$SPEC_GATE_FILES" | tr -d ' \t\n')" ] \
+            || { echo "SPEC_GATE_FILES names no path: refused"; exit 1; }
+          miss=0
+          for p in $SPEC_GATE_FILES; do
+            git cat-file -e "$BASE:$p" 2>/dev/null \
+              || { echo "the base commit carries no $p, a path of SPEC_GATE_FILES: refused"; miss=1; }
+          done
+          set +f
+          [ "$miss" = 0 ] || exit 1
+          sudo install -d -o root -g root -m 0755 /opt/spec-gate
+          git archive "$BASE" $SPEC_GATE_FILES | sudo tar -x --no-same-owner -C /opt/spec-gate && sudo chmod -R go-w /opt/spec-gate
+          echo "SPEC_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "GATE=/opt/spec-gate" >> "$GITHUB_ENV"
+          echo "PY=$(command -v python3)" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+      - name: The base gate digest before execution
+        if: env.ON_MAIN != 'true'
+        run: |
+          [ "$RUNNER_ENVIRONMENT" = github-hosted ] || { echo "not a GitHub-hosted VM ($RUNNER_ENVIRONMENT): refused"; exit 1; }
+          digest() { ( cd "$1" && find . -mindepth 1 -print0 | LC_ALL=C sort -z | while IFS= read -r -d '' f; do
+            if [ -L "$f" ]; then printf 'link %s -> %s\n' "$f" "$(readlink -- "$f")"
+            elif [ -f "$f" ]; then printf 'file %s %s %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "$(stat -c %a "$f")" "$f"
+            elif [ -d "$f" ]; then printf 'folder %s %s\n' "$(stat -c %a "$f")" "$f"
+            else printf 'other %s %s\n' "$(stat -c %a "$f")" "$f"; fi; done ) | sha256sum | cut -d' ' -f1; }
+          D="$(digest "$GATE")"; echo "gate copy digest $D"; echo "GATE_DIGEST=$D" >> "$GITHUB_ENV"
+      - name: The Rust toolchain, checked against the pinned digest
+        if: env.ON_MAIN != 'true'
+        run: |
+          T="$GATE/ci/rust/TOOLCHAIN.json"
+          echo "the pin file: $T"
+          read -r VERSION ASSET URL SHA < <(python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); print(d["version"], d["asset"], d["url"], d["sha256"])' "$T")
+          CH="$(python3 -I -c 'import re, sys; print(" ".join(re.findall(r"^channel = \"([^\"]+)\"$", open(sys.argv[1]).read(), re.M)))' tree/rust-toolchain.toml)"
+          [ "$CH" = "$VERSION" ] || { echo "the head's rust-toolchain.toml channel ($CH) is not the pin's version ($VERSION): pin the release first, in a push of its own: refused"; exit 1; }
+          mkdir "$RUNNER_TEMP/dl" "$RUNNER_TEMP/rust"
+          fetch_twice() {
+            curl -fsSL --proto '=https' -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch ended with exit code $rc: the part file is removed and the fetch is tried once more in 10 seconds"
+            rm -f "$1"
+            sleep 10
+            curl -fsSL --proto '=https' -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch failed twice (exit code $rc): this job gives no answer about the change"
+            return "$rc"
+          }
+          fetch_twice "$RUNNER_TEMP/dl/$ASSET" "$URL" || exit $?
+          echo "$SHA  $RUNNER_TEMP/dl/$ASSET" | sha256sum -c - || { echo "the Rust archive is not the pinned bytes: refused"; exit 1; }
+          tar -xzf "$RUNNER_TEMP/dl/$ASSET" --no-same-owner -C "$RUNNER_TEMP/rust"
+          U="$RUNNER_TEMP/rust/${ASSET%.tar.gz}"
+          cat "$U/components"
+          sudo install -d -o root -g root -m 0755 /opt/spec-rust
+          sudo bash "$U/install.sh" --prefix=/opt/spec-rust --sysconfdir=/opt/spec-rust/etc \
+            --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig
+          sudo chmod -R go-w /opt/spec-rust
+          V="$(/opt/spec-rust/bin/cargo --version)"; echo "$V"
+          case "$V" in "cargo $VERSION "*) ;; *) echo "cargo is not $VERSION: refused"; exit 1;; esac
+      - name: The kernel user and the build, as that user, offline and locked
+        if: env.ON_MAIN != 'true'
+        run: |
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin spec-kernel
+          R="$GATE"
+          sudo install -d -o root -g root -m 0755 /opt/spec-head
+          git -C tree archive HEAD | sudo tar -x --no-same-owner -C /opt/spec-head && sudo chmod -R go-w /opt/spec-head
+          sudo install -d -o root -g root -m 0755 /opt/spec-build
+          git -C tree archive HEAD | sudo tar -x --no-same-owner -C /opt/spec-build
+          sudo install -d -m 0700 /opt/spec-build/cargo-home /opt/spec-build/target /opt/spec-build/tmp
+          sudo chown -R spec-kernel:spec-kernel /opt/spec-build
+          C="$(sudo "$PY" -I -B "$R/ci/tools/spec_run.py" --kernel-user-count spec-kernel)"; echo "$C"
+          [ "$C" = "spec_run --kernel-user-count: spec-kernel: 0 processes" ] || { echo "the kernel user has processes before the build: refused"; exit 1; }
+          KU="$(id -u spec-kernel)"; KG="$(id -g spec-kernel)"
+          sudo unshare -n -- setpriv --no-new-privs --inh-caps=-all --bounding-set=-all --reuid="$KU" --regid="$KG" \
+            --clear-groups -- env -i PATH=/opt/spec-rust/bin:/usr/bin:/bin CARGO_HOME=/opt/spec-build/cargo-home \
+            CARGO_TARGET_DIR=/opt/spec-build/target TMPDIR=/opt/spec-build/tmp \
+            sh -c 'cd /opt/spec-build && exec cargo build --locked --offline --release -p assure-kernel'
+          N="$(sudo find /tmp /var/tmp /dev/shm -user spec-kernel -print | wc -l)"
+          [ "$N" = 0 ] || { echo "the build left $N entries of the kernel user under /tmp, /var/tmp or /dev/shm: refused"; exit 1; }
+          E="$(sudo "$PY" -I -B "$R/ci/tools/spec_run.py" --kernel-user-count spec-kernel --end)" || true; echo "$E"
+          case "$E" in "spec_run --kernel-user-count --end: spec-kernel: 0 processes found, 0 after ending them") ;;
+            *) echo "the build left processes of the kernel user: refused"; exit 1;; esac
+          git -C tree show HEAD:Cargo.lock | cmp - /opt/spec-build/Cargo.lock \
+            || { echo "the build changed Cargo.lock: refused"; exit 1; }
+      - name: The kernel copy, the one file taken from the build
+        if: env.ON_MAIN != 'true'
+        run: |
+          B=/opt/spec-build/target/release/assure-kernel
+          S="$(sudo stat -c '%F|%U' "$B")"; echo "$S"; echo "links: $(sudo stat -c %h "$B")"
+          [ "$S" = "regular file|spec-kernel" ] || { echo "the build output is not a regular file owned by spec-kernel: refused"; exit 1; }
+          sudo install -d -o root -g root -m 0755 /opt/spec-kernel
+          sudo "$PY" -I -c 'import os, sys
+          src = os.open(sys.argv[1], os.O_RDONLY | os.O_NOFOLLOW)
+          dst = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o755)
+          while True:
+              b = os.read(src, 1 << 20)
+              if not b:
+                  break
+              os.write(dst, b)
+          os.fchmod(dst, 0o755)' "$B" /opt/spec-kernel/assure-kernel
+          K="$(sha256sum /opt/spec-kernel/assure-kernel | cut -d' ' -f1)"; echo "kernel copy sha256 $K"
+          echo "KERNEL=/opt/spec-kernel/assure-kernel" >> "$GITHUB_ENV"; echo "KERNEL_SHA=$K" >> "$GITHUB_ENV"
+      - name: The deferred list spec-rows wrote (that job's artifact)
+        if: env.ON_MAIN != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: spec-rows
+          path: spec-rows-artifact
+      - name: Lay the profiles named by deferred rows with the base's folder tool
+        if: env.ON_MAIN != 'true'
+        run: |
+          mapfile -t F < <(find "$GITHUB_WORKSPACE/spec-rows-artifact" -maxdepth 2 -name DEFERRED.json -type f)
+          [ "${#F[@]}" = 1 ] || { echo "spec-rows must supply exactly one deferred list"; exit 1; }
+          STAGE="$(mktemp -d "$RUNNER_TEMP/kernel-gate.XXXXXX")"
+          git -C tree archive "$SPEC_BASE" tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py tools/__main__.py ci/spec/TOOLS.json \
+            | tar -x --no-same-owner -C "$STAGE"
+          BASE_SPEC="$STAGE/baseline/ci/spec"
+          mkdir -p "$BASE_SPEC"
+          cp -R "$GATE/ci/spec/." "$BASE_SPEC/"
+          chmod -R u+w "$BASE_SPEC"
+          python3 -I -B "$STAGE/tools/stage_oppacks.py" --repo tree --scope all --contribution "$SPEC_BASE" --base "$SPEC_BASE" --base-spec "$BASE_SPEC"
+          echo "KERNEL_BASE_SPEC=$BASE_SPEC" >> "$GITHUB_ENV"
+          python3 -I -B - "$GATE/tools/profile_folder.py" "$GITHUB_WORKSPACE/tree" "${F[0]}" "$RUNNER_TEMP/spec-laid" <<'PY'
+          import json, re, subprocess, sys
+          from pathlib import Path
+          tool, tree, deferred, out = sys.argv[1:]
+          pattern = re.compile(r"\{\{laid\}\}/([A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)?)")
+          # Read only profile names. spec_run independently validates the deferred row set against the spec.
+          words = set()
+          def collect(value):
+              if isinstance(value, dict):
+                  for member in value.values():
+                      collect(member)
+              elif isinstance(value, list):
+                  for member in value:
+                      collect(member)
+              elif isinstance(value, str):
+                  match = pattern.fullmatch(value)
+                  if match and not any(part in (".", "..") for part in match[1].split("/")):
+                      words.add(match[1])
+          root = Path(out)
+          root.mkdir()
+          # The deferred artifact can contain only IDs/hashes. Collect the named profile inputs from the
+          # staged spec files too, with spec_run's own deferred and profile checks still authoritative.
+          collect(json.loads(Path(deferred).read_text()))
+          spec = Path(tree) / "ci/spec"
+          for path in sorted(spec.rglob("ROWS.json")):
+              relative = path.relative_to(spec).parts
+              if len(relative) == 2 or (relative[0] == "shards" and len(relative) == 4):
+                  collect(json.loads(path.read_text()))
+          for word in sorted(words):
+              dest = root / word
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              subprocess.run([sys.executable, "-I", "-B", tool, "lay", "--repo", tree, "--profile", word,
+                              "--served", "yes", "--out", str(dest)], check=True)
+          PY
+          sudo install -d -o root -g root -m 0755 /opt/spec-laid
+          tar -C "$RUNNER_TEMP/spec-laid" -cf - . | sudo tar --no-same-owner -xf - -C /opt/spec-laid
+          sudo chmod -R a+rX,go-w /opt/spec-laid
+      - name: Every kernel row gives its expected verdict, and the kernel readings can fail (the base's runner and cases)
+        if: env.ON_MAIN != 'true'
+        run: |
+          mapfile -t F < <(find "$GITHUB_WORKSPACE/spec-rows-artifact" -maxdepth 2 -name DEFERRED.json -type f)
+          [ "${#F[@]}" = 1 ] || { echo "spec-rows' artifact holds ${#F[@]} DEFERRED.json files, not one: refused"; exit 1; }
+          sudo "$PY" -I -B "$GATE/ci/tools/spec_run.py" --gate "$GATE" --spec tree/ci/spec --base-spec "$KERNEL_BASE_SPEC" --root tree --needs kernel \
+            --kernel "$KERNEL" --head-tree /opt/spec-head --laid-root /opt/spec-laid --deferred "${F[0]}" --out "$GITHUB_WORKSPACE/spec-kernel-rows"
+          sudo "$PY" -I -B "$GATE/ci/tools/spec_run.py" --gate "$GATE" --meta "$GATE/ci/spec/META-KERNEL.json" \
+            --kernel "$KERNEL" --head-tree /opt/spec-head --laid-root /opt/spec-laid
+      - name: The base gate and kernel digests after judgment
+        if: always() && env.ON_MAIN != 'true'
+        run: |
+          digest() { ( cd "$1" && find . -mindepth 1 -print0 | LC_ALL=C sort -z | while IFS= read -r -d '' f; do
+            if [ -L "$f" ]; then printf 'link %s -> %s\n' "$f" "$(readlink -- "$f")"
+            elif [ -f "$f" ]; then printf 'file %s %s %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "$(stat -c %a "$f")" "$f"
+            elif [ -d "$f" ]; then printf 'folder %s %s\n' "$(stat -c %a "$f")" "$f"
+            else printf 'other %s %s\n' "$(stat -c %a "$f")" "$f"; fi; done ) | sha256sum | cut -d' ' -f1; }
+          ok=1
+          D="$(digest "$GATE")"; echo "gate copy digest $D"; [ -n "$GATE_DIGEST" ] && [ "$D" = "$GATE_DIGEST" ] || ok=0
+          if [ -n "$KERNEL_SHA" ]; then
+            K="$(sha256sum /opt/spec-kernel/assure-kernel | cut -d' ' -f1)"; echo "kernel copy sha256 $K"; [ "$K" = "$KERNEL_SHA" ] || ok=0
+          fi
+          [ "$ok" = 1 ] || { echo "a digest moved: refused"; exit 1; }
+      - name: Report
+        if: always() && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: spec-kernel-rows
+          path: spec-kernel-rows
+          if-no-files-found: ignore
+  profile-lays:
+    # The lays of profile-manifests, in a job of their own (CI-SELF-HOSTED-1, the counting verdict runs from the base):
+    # a lay runs two tools of the head's tree (tools/cut_makers_table.py and ci/tools/premise_footings.py), so the head's
+    # code runs here and in no job that gives a verdict. Each profile folder (a folder under kernel/profiles holding a
+    # regular HEAD.json, found by a walk that follows no link and does not walk into a profile folder) is laid served
+    # and not, by the base's folder tool cut from the base commit; what each lay laid, or its exit and its last words,
+    # is the artifact profile-lays. This job's own exit says nothing of the lays: profile-manifests lays each folder
+    # again with the base's folder tool, the head's two tools replaced by a program of that job's step that hands the
+    # tool these files as the tools' outputs, and the verdict is that job's.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The base commit, as profile-manifests chooses it, and the base's folder tool cut from it (no gate verdict here)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          if ! git cat-file -e "${BASE}:tools/profile_folder.py" 2>/dev/null; then
+            echo "the base commit carries no tools/profile_folder.py: nothing is laid (profile-manifests refuses by name)"
+            echo "NO_TOOL=true" >> "$GITHUB_ENV"; exit 0
+          fi
+          T="$RUNNER_TEMP/lay-tool"; [ ! -e "$T" ] || { chmod -R u+w "$T" && rm -rf "$T"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py ci/spec/TOOLS.json)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          mkdir "$T" && git archive "$BASE" tools/profile_folder.py "${pack_tools[@]}" | tar -x --no-same-owner -C "$T"
+          echo "LAY_TOOL=$T/tools/profile_folder.py" >> "$GITHUB_ENV"
+          echo "LAY_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "the folder tool from $BASE"
+      - name: Each profile folder laid, served and not (the head's two tools run here; what each lay laid is kept as files)
+        if: env.ON_MAIN != 'true' && env.NO_TOOL != 'true'
+        run: |
+          if [ -f "$(dirname "$LAY_TOOL")/stage_oppacks.py" ]; then
+            python3 -I -B "$(dirname "$LAY_TOOL")/stage_oppacks.py" --repo tree --scope all --contribution "$LAY_BASE"
+          fi
+          python3 -I -B - "$LAY_TOOL" "$GITHUB_WORKSPACE/tree" "$RUNNER_TEMP/profile-lays" "$LAY_BASE" <<'PY'
+          import json, os, re, subprocess, sys
+          tool, tree, out, base = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3], sys.argv[4]
+          root = os.path.join(tree, "kernel", "profiles")
+          plain = re.compile(r"[A-Za-z0-9._-]+")
+          words = []
+          def walk(folder, word):
+              for e in sorted(os.scandir(folder), key=lambda e: e.name):
+                  if e.is_symlink() or not e.is_dir() or not plain.fullmatch(e.name):
+                      continue
+                  w = word + "/" + e.name if word else e.name
+                  head = os.path.join(e.path, "HEAD.json")
+                  if os.path.isfile(head) and not os.path.islink(head):
+                      words.append(w)
+                  else:
+                      walk(e.path, w)
+          if os.path.isdir(root) and not os.path.islink(root):
+              walk(root, "")
+          os.mkdir(out)
+          from concurrent.futures import ThreadPoolExecutor
+          def lay(item):
+              i, w, served = item
+              d = "%d.%s" % (i, served)
+              p = subprocess.run([sys.executable, "-I", "-B", tool, "lay", "--repo", tree, "--profile", w, "--served", served,
+                                  "--out", os.path.join(out, d)], capture_output=True, text=True, errors="backslashreplace")
+              return {"word": w, "served": served, "dir": d, "exit": p.returncode, "stderr": p.stderr[-2000:]}
+          items = [(i, w, served) for i, w in enumerate(words) for served in ("yes", "no")]
+          with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+              lays = list(pool.map(lay, items))
+          for row in lays:
+              print("%s lay served %s: exit %d (here; the verdict is profile-manifests')" %
+                    (row["word"], row["served"], row["exit"]))
+          json.dump({"base": base, "lays": lays}, open(os.path.join(out, "LAYS.json"), "w"), indent=1)
+          print("profile-lays: %d folders, %d lays kept as files for profile-manifests" % (len(words), len(lays)))
+          PY
+      - name: Hand on what each lay laid
+        if: env.ON_MAIN != 'true' && env.NO_TOOL != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: profile-lays
+          path: ${{ runner.temp }}/profile-lays
+          retention-days: 1
+  profile-manifests:
+    needs: profile-lays
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          git cat-file -e "${BASE}:tools/profile_folder.py" 2>/dev/null \
+            || { echo "the base commit carries no tools/profile_folder.py yet: refused"; exit 1; }
+          # the gate copy is cut fresh from the base into this job's own temp folder for each job; its files are
+          # read-only by mode and its folders writable by the runner user alone, so a tool's copy of a case tree out
+          # of it is writable; the runner user owns the copy and could change the modes (CI-SELF-HOSTED-1: no
+          # superuser on the shared host)
+          G="$RUNNER_TEMP/profile-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          mkdir "$G" && git archive "$BASE" tools/profile_folder.py \
+            | tar -x --no-same-owner -C "$G" && find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "PROFILE_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          # the premise judge's copy, where the base holds one, is cut here with the folder tool, before any program
+          # runs in this job, and held with it (the next step says which copy judges)
+          HG=""
+          if git cat-file -e "${BASE}:ci/tools/holds_premise.py" 2>/dev/null; then
+            HG="$RUNNER_TEMP/holds-premise-gate"; [ ! -e "$HG" ] || { chmod -R u+w "$HG" && rm -rf "$HG"; }
+            mkdir "$HG" && git archive "$BASE" ci/tools/holds_premise.py \
+              | tar -x --no-same-owner -C "$HG" && find "$HG" -type f -exec chmod a-w {} + && chmod -R go-w "$HG"
+            echo "HOLDS_GATE=$HG" >> "$GITHUB_ENV"
+          fi
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py ci/spec/TOOLS.json)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          PG=""
+          if [ "${#pack_tools[@]}" -gt 0 ]; then
+            PG="$RUNNER_TEMP/profile-pack-gate"; [ ! -e "$PG" ] || { chmod -R u+w "$PG" && rm -rf "$PG"; }
+            mkdir "$PG" && git archive "$BASE" "${pack_tools[@]}" | tar -x --no-same-owner -C "$PG"
+            find "$PG" -type f -exec chmod a-w {} + && chmod -R go-w "$PG"
+            echo "PROFILE_PACK_GATE=$PG" >> "$GITHUB_ENV"
+          fi
+          python3 -I -B -c "$GATE_HOLD" cut "$G" ${HG:+"$HG"} ${PG:+"$PG"}
+      - name: Every built line's holds and disproven rest on a premise (the base's judge, or the head's own where it brings it)
+        if: env.ON_MAIN != 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          # Before this step's verdict no program of the head runs in this job, at every head but one: the change that
+          # brings the judge. Above the step stand the checkout, the Python set-up and the gate step (git, and the base's
+          # archive cut with its files read-only by mode); it stands before the manifests step, whose lays read profile-lays' outputs as data. The
+          # premise gate's static step: the three refusals and the listing, read from the tree's files, no kernel; the
+          # kernel's words of a round are held by a later step, not here.
+          # The base is chosen as the gate step above chooses it. WHERE THE JUDGE COMES FROM, in the model-word job's
+          # form: where the base holds ci/tools/holds_premise.py, the judge is the base's copy, cut fresh into the
+          # job's temp folder (its files read-only by mode, its folders writable by the runner user alone, who owns it and could change the modes), and no program of the head runs before the verdict. Where the base holds none
+          # and main's tip holds one, the head stands on history older than the judge and is refused: it is carried
+          # onto main and judged there. Where the base holds none and main's tip holds none either (on a push to main:
+          # where the earlier tip holds none), the judge is the head's own copy, there being no other. That is the one
+          # head where a program of the head runs before the verdict: at the landing of the change that brings the
+          # judge (its round, and main's push of it), the head's copy runs as the runner user, plain `python3 -I -B`, a
+          # tool that starts no program and opens the tree's files as data; it is the standing exception the model-word
+          # job makes for the change that brings its tool. From the next push on the base holds the judge, and its
+          # copy runs. A head that holds none either is refused by name. The step prints which copy is the judge and
+          # why. The head's tree is read as data, and the base's own profile folders and ledger, cut from the base
+          # commit, are the listing's other side. The listing is printed first and never changes the exit; the exit is
+          # the judge's (0, 1 a refusal, 2 a setup error).
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"
+          else
+            BASE="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$BASE" ]; then echo "no merge base with main: refused"; exit 1; fi
+          fi
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || { echo "base commit $BASE is not in this clone: refused"; exit 1; }
+          if git cat-file -e "${BASE}:ci/tools/holds_premise.py" 2>/dev/null; then
+            [ -n "${HOLDS_GATE:-}" ] && [ "$BASE" = "$PROFILE_BASE" ] \
+              || { echo "the gate step cut no copy of the judge from the base $BASE: refused"; exit 1; }
+            JUDGE="$HOLDS_GATE/ci/tools/holds_premise.py"
+            echo "holds_premise step: the judge is the BASE's copy (base $BASE)"
+          else
+            if [ "$REF" != refs/heads/main ]; then
+              TIP="$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || true)"
+              [ -n "$TIP" ] || { echo "this clone holds no refs/remotes/origin/main: refused"; exit 1; }
+              HELD="$(git ls-tree -r --name-only "$TIP" -- ci/tools/holds_premise.py)" \
+                || { echo "whether main's tip holds the judge could not be read: refused"; exit 1; }
+              if [ "$HELD" = ci/tools/holds_premise.py ]; then
+                echo "the base $BASE holds no ci/tools/holds_premise.py and main's tip holds one: this head stands on history older than the judge; carry it onto main: refused"
+                exit 1
+              fi
+            fi
+            [ -f ci/tools/holds_premise.py ] || { echo "neither the base nor the head holds ci/tools/holds_premise.py: refused"; exit 1; }
+            JUDGE="$PWD/ci/tools/holds_premise.py"
+            if [ "$REF" = refs/heads/main ]; then
+              echo "holds_premise step: the judge is the HEAD's own copy: the earlier tip $BASE holds none (the push that brings the judge to main)"
+            else
+              echo "holds_premise step: the judge is the HEAD's own copy: the base $BASE holds none, nor does main's tip (the change that brings the judge)"
+            fi
+          fi
+          SIDE="$(mktemp -d)"
+          if [ -n "${PROFILE_PACK_GATE:-}" ]; then
+            python3 -I -B "$PROFILE_PACK_GATE/tools/stage_oppacks.py" --repo "$PWD" --scope all --contribution "$BASE"
+          fi
+          if git cat-file -e "$BASE:packs" 2>/dev/null; then
+            [ -n "${PROFILE_PACK_GATE:-}" ] || { echo "base packs have no trusted compiler"; exit 1; }
+            # The other side of the listing is the linked base too. Its native
+            # inputs and its programs come from the same reviewed commit.
+            git archive "$BASE" packs kernel profiles premises/PREMISES.json | tar -x -C "$SIDE"
+            python3 -I -B "$PROFILE_PACK_GATE/tools/stage_oppacks.py" --repo "$SIDE" --scope all
+          else
+            git archive "$BASE" kernel/profiles premises/PREMISES.json | tar -x -C "$SIDE"
+          fi
+          python3 -I -B "$JUDGE" --repo "$GITHUB_WORKSPACE/tree" --base "$SIDE" \
+            --out "$RUNNER_TEMP/holds-premise.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: What profile-lays laid (that job's artifact, read here as data)
+        if: env.ON_MAIN != 'true' && needs.profile-lays.result == 'success'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: profile-lays
+          path: ${{ runner.temp }}/profile-lays
+      - name: Every profile folder's manifest is the folder tool's, and the folder lays
+        if: env.ON_MAIN != 'true'
+        env:
+          LAYS_RESULT: ${{ needs.profile-lays.result }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          # first pass, one line a folder: its word and `equal`, or DIFFERS with the first differing line; then, for
+          # the folder's claims tables, one line a finding (TABLE-NOT-A-FILE, TABLE-UNREAD, LEDGER-UNREAD once, or
+          # TABLE-PREMISE-NOT-A-ROW with the table's path, the place and the id), or where the folder is equal and
+          # every id its tables name is a row of the ledger, `table ids: K named, K rows of the ledger`. A finding
+          # there ends the step 1 with the count and no lay. Second pass, only where the first found nothing: one line
+          # a lay with its exit; then the count; exit 1 where a lay stopped. The tool is the gate copy's; the tree is
+          # the head's; no program of the tree runs in this job (the lays read profile-lays' outputs). One function prints every
+          # name of the tree, each byte but a letter, a digit, a full stop, an underscore, a hyphen and a slash written \xHH,
+          # so a printed path is that form of the name; a second prints every line of the tool the step repeats, each byte
+          # outside printable ASCII and the backslash written \xHH, never at a line's start, so no line holds a line feed or
+          # a runner's command the step did not write. An entry the walk meets whose name holds a byte outside printable
+          # ASCII is one NAME line and one finding of the count line, and it is not walked into and is handed to no tool.
+          HOLD_MARK="$HOLD_MARK" python3 -I -B - "$GATE/tools/profile_folder.py" "$GITHUB_WORKSPACE/tree" <<'PY'
+          import json, os, re, shutil, subprocess, sys, tempfile
+          # the stand-in for the head's two tools in the lays' copy of the tree: it runs nothing of the head; it hands the
+          # folder tool what that tool laid in profile-lays for this folder and served word, or refuses
+          STAND_IN = """import json, os, re, sys
+          name = "BUILT-MAKERS.json" if os.path.basename(__file__) == "cut_makers_table.py" else "FOOTINGS.json"
+          art, word, served = os.environ["LAY_REPLAY"], os.environ["LAY_REPLAY_WORD"], os.environ["LAY_REPLAY_SERVED"]
+          try:
+              lays = json.load(open(os.path.join(art, "LAYS.json"), encoding="utf-8"))["lays"]
+          except (OSError, ValueError, KeyError, TypeError):
+              sys.exit("profile-lays' LAYS.json cannot be read: refused")
+          hit = [x for x in lays if isinstance(x, dict) and x.get("word") == word and x.get("served") == served]
+          if len(hit) != 1:
+              sys.exit("profile-lays holds %d lays of this folder served %s, not one: refused" % (len(hit), served))
+          if hit[0].get("exit") != 0:
+              sys.exit("in profile-lays this lay ended %r: refused" % (hit[0].get("exit"),))
+          d = hit[0].get("dir")
+          f = os.path.join(art, d, name) if isinstance(d, str) and re.fullmatch(r"[0-9]+[.](yes|no)", d) else ""
+          if not f or os.path.islink(f) or not os.path.isfile(f):
+              sys.exit("profile-lays' lay of this folder served %s holds no %s: refused" % (served, name))
+          if "--out" in sys.argv[1:-1]:
+              with open(sys.argv[sys.argv.index("--out") + 1], "wb") as out:
+                  out.write(open(f, "rb").read())
+          """.replace("\n          ", "\n")
+          tool, tree = sys.argv[1], os.path.abspath(sys.argv[2])
+          root = os.path.join(tree, "kernel", "profiles")
+          profiles, strays, links, unplain = [], [], [], []
+          NAMEBYTES = frozenset(b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/")
+          def lineform(name):   # L1: the one function that writes a name of the tree into a line; no other byte stands plain
+              return "".join(chr(b) if b in NAMEBYTES else "\\x%02X" % b for b in os.fsencode(name))
+          def textform(text):   # L4: the one function that writes a line another program printed; never at a line's start
+              return "".join(chr(b) if 0x20 <= b <= 0x7E and b != 0x5C else "\\x%02X" % b for b in os.fsencode(text))
+          def plain(name):   # L2: a name of printable ASCII alone; any other is a finding and is not walked
+              return all(0x20 <= b <= 0x7E for b in os.fsencode(name))
+          def walk(folder, word):   # True where the folder is a profile folder or a way to one; no link is followed
+              head = os.path.join(folder, "HEAD.json")
+              if os.path.islink(head):
+                  links.append(word + "/HEAD.json" if word else "HEAD.json")
+              elif word and os.path.isfile(head):
+                  profiles.append(word)
+                  return True   # a profile folder is not walked into: the tool holds what stands in one
+              way = False
+              for e in sorted(os.scandir(folder), key=lambda e: e.name):
+                  w = word + "/" + e.name if word else e.name
+                  if not plain(e.name):   # not walked and handed to no tool; the folder is not judged to hold no profile
+                      unplain.append(w)
+                      way = True
+                  elif e.is_symlink():
+                      if e.name != "HEAD.json":
+                          links.append(w)   # whatever it points at
+                  elif e.is_dir(follow_symlinks=False):
+                      way = walk(e.path, w) or way
+              if word and not way:
+                  strays.append(word)
+              return way
+          if os.path.islink(root):
+              print("kernel/profiles LINK: kernel/profiles is a link: it is not followed and nothing behind it is held")
+              print("profile manifests: 0 folders, 1 findings")
+              sys.exit(1)
+          if os.path.lexists(root) and not os.path.isdir(root):
+              print("kernel/profiles NOT-A-FOLDER: kernel/profiles is no folder: nothing under it is held")
+              print("profile manifests: 0 folders, 1 findings")
+              sys.exit(1)
+          if not os.path.lexists(root) or not os.listdir(root):
+              print("profile manifests: kernel/profiles is absent or holds no entry: nothing to hold")
+              sys.exit(0)
+          walk(root, "")
+          scratch = tempfile.mkdtemp(prefix="profile-manifests-")
+          def run(*words):
+              return subprocess.run([sys.executable, "-I", "-B", tool, *words], capture_output=True, text=True)
+          ID = re.compile("[0-9a-f]{64}")
+          ledger = {"read": False, "rows": None}   # the ledger is opened once, at the first table that names an id
+          def no_twice(pairs):
+              keys = [k for k, _ in pairs]
+              if len(set(keys)) != len(keys):
+                  raise ValueError("a key twice")
+              return dict(pairs)
+          def parsed(path):   # UTF-8 JSON with no key twice
+              with open(path, "rb") as handle:
+                  return json.loads(handle.read().decode("utf-8"), object_pairs_hook=no_twice)
+          def named(table):   # ([(place, id)], None), or (None, what of the table is not of its form): the first fault met
+              if not isinstance(table, dict) or not isinstance(table.get("lines"), list):
+                  return None, "the table is not an object whose lines is a list"
+              ids = []
+              def take(item, member, place, of):
+                  got = item.get(member)
+                  if got is None:
+                      return None
+                  if not isinstance(got, list):
+                      return "the member %s of %s is neither a list nor null" % (member, of)
+                  if not all(isinstance(i, str) for i in got):
+                      return "an item of the member %s of %s is not a text" % (member, of)
+                  ids.extend((place, i) for i in got)
+                  return None
+              for i, line in enumerate(table["lines"]):
+                  if not isinstance(line, dict):
+                      return None, "item %d of lines is not an object" % i
+                  for member in ("premise_ids", "disproven_premise_ids"):
+                      fault = take(line, member, "line %d %s" % (i, member), "line %d" % i)
+                      if fault:
+                          return None, fault
+              under = table.get("under")
+              if under is not None and not isinstance(under, list):
+                  return None, "the member under is neither a list nor null"
+              for i, item in enumerate(under or []):
+                  if not isinstance(item, dict):
+                      return None, "item %d of under is not an object" % i
+                  fault = take(item, "premises", "under %d" % i, "under %d" % i)
+                  if fault:
+                      return None, fault
+              return ids, None
+          def ledger_rows():   # the ids of the ledger's rows, or the words of why it is not read
+              path = os.path.join(tree, "premises", "PREMISES.json")
+              if os.path.islink(os.path.join(tree, "premises")) or os.path.islink(path) or not os.path.isfile(path):
+                  return None, "the ledger is absent, a link or no regular file"
+              try:
+                  doc = parsed(path)
+              except (OSError, ValueError, RecursionError):
+                  return None, "the ledger is not UTF-8 JSON with no key twice"
+              if not isinstance(doc, dict) or not isinstance(doc.get("premises"), list):
+                  return None, "the ledger is not an object whose premises is a list"
+              return {r["id"] for r in doc["premises"] if isinstance(r, dict) and isinstance(r.get("id"), str)}, None
+          def table_ids(word, same):   # every premise id the folder's claims table names, held to the ledger; its findings
+              folder = os.path.join(root, *word.split("/"))
+              own = os.path.join(folder, "CLAIMS-TABLE.json")
+              tables = [own] if os.path.lexists(own) else []   # a folder's table stands beside its head, or the folder has none
+              found, count, held = 0, 0, True
+              for path in tables:
+                  rel = "kernel/profiles/%s/CLAIMS-TABLE.json" % word
+                  if os.path.islink(path) or not os.path.isfile(path):
+                      print("%s TABLE-NOT-A-FILE %s: a claims table that is a link or no regular file is not read" % (lineform(word), lineform(rel)))
+                      found += 1
+                      continue
+                  try:
+                      ids, fault = named(parsed(path))
+                  except (OSError, ValueError, RecursionError):   # no table is passed over in silence
+                      ids, fault = None, "the bytes are not UTF-8 JSON with no key twice"
+                  if fault:
+                      print("%s TABLE-UNREAD %s: %s" % (lineform(word), lineform(rel), fault))
+                      found += 1
+                      continue
+                  count += len(ids)
+                  if not ids:
+                      continue   # where no table names an id the ledger is not opened
+                  if not ledger["read"]:
+                      ledger["read"] = True
+                      ledger["rows"], why = ledger_rows()
+                      if ledger["rows"] is None:
+                          print("premises/PREMISES.json LEDGER-UNREAD: %s: no table's id is held" % why)
+                          found += 1
+                  if ledger["rows"] is None:
+                      held = False
+                      continue
+                  for place, i in ids:
+                      if i not in ledger["rows"]:   # an id is printed only where it has an id's form
+                          shown = i if ID.fullmatch(i) else "%d characters, not of an id's form" % len(i)
+                          print("%s TABLE-PREMISE-NOT-A-ROW %s %s %s" % (lineform(word), lineform(rel), place, shown))
+                          found += 1
+              if same and tables and held and not found:
+                  print("%s table ids: %d named, %d rows of the ledger" % (lineform(word), count, count))
+              return found
+          bad, held_by = 0, []
+          rows = [(i, w) for i, w in enumerate(sorted(profiles))] + [("stray", w) for w in strays] + [("link", w) for w in links]
+          rows += [("name", w) for w in unplain]
+          for k, n in sorted(rows, key=lambda x: x[1]):
+              if k == "name":
+                  print("%s %s" % (lineform(n), "NAME: a name outside printable ASCII is not walked"))
+                  bad += 1
+                  continue
+              if k == "link":
+                  print("%s LINK: a link under kernel/profiles is not followed and nothing behind it is held" % lineform(n))
+                  bad += 1
+                  continue
+              if k == "stray":
+                  print("%s NOT-A-PROFILE: a folder under kernel/profiles that holds no HEAD.json and no profile folder beneath it" % lineform(n))
+                  bad += 1
+                  continue
+              own = os.path.join(root, *n.split("/"), "PROFILE.json")
+              if not os.path.isfile(own) or os.path.islink(own):
+                  print("%s NO-MANIFEST: a profile folder that holds no PROFILE.json" % lineform(n))
+                  bad += 1
+                  continue
+              held_by.append((k, n))
+              out = os.path.join(scratch, "%d.manifest.json" % k)   # by the word's place in the sorted list, never by the word
+              p = run("manifest", "--repo", tree, "--profile", n, "--out", out)
+              same = False
+              if p.returncode != 0:
+                  print("%s MANIFEST-STOPPED exit %d: %s" % (lineform(n), p.returncode, textform(p.stderr.strip()[-300:])))
+                  bad += 1
+              else:
+                  made = open(out, "rb").read().split(b"\n")
+                  held = open(own, "rb").read().split(b"\n")
+                  if made == held:
+                      print("%s equal" % lineform(n))
+                      same = True
+                  else:
+                      i = next((j for j in range(min(len(made), len(held))) if made[j] != held[j]), min(len(made), len(held)))
+                      line = lambda rows: "'%s'" % textform(rows[i]) if i < len(rows) else "no such line"
+                      print("%s DIFFERS at line %d: the tool writes %s; the tree holds %s" % (lineform(n), i + 1, line(made), line(held)))
+                      bad += 1
+              bad += table_ids(n, same)   # after the folder's manifest line: read as data, and no file of the tree is run
+          if bad:   # the first pass found something: the verdict is given and no program of the head's tree is run
+              print("profile manifests: %d folders, %d findings; no folder is laid" % (len(profiles), bad))
+              sys.exit(1)
+          # A lay runs two tools of the head's tree, and no program of the head runs in this job: so the head's tools ran
+          # in profile-lays, and here the base's folder tool lays each folder again over a copy of the head's tree whose
+          # two tools are a program of this step (STAND_IN) that hands the folder tool, as data, what that tool laid in
+          # profile-lays (the artifact). The folder tool's checks over those outputs, and its exit, are this job's. Before
+          # each lay this step's fence runs and the folder tool's copy is cut afresh from the base and held to its bytes.
+          if os.environ.get("LAYS_RESULT") != "success":
+              print("profile manifests: profile-lays ended %s, so no lay of the head's tools is at hand: refused" % textform(str(os.environ.get("LAYS_RESULT"))))
+              sys.exit(1)
+          art = os.path.join(os.environ["RUNNER_TEMP"], "profile-lays")
+          try:
+              laid_base = json.load(open(os.path.join(art, "LAYS.json"), encoding="utf-8")).get("base")
+          except (OSError, ValueError, AttributeError):
+              laid_base = None
+          if laid_base != os.environ["PROFILE_BASE"]:
+              print("profile manifests: profile-lays did not lay for this job's base: refused")
+              sys.exit(1)
+          lay_tree = os.path.join(scratch, "lay-tree")
+          shutil.copytree(tree, lay_tree, symlinks=True, ignore=lambda d, names: [".git"] if d == tree else [])
+          for parts in (("tools", "cut_makers_table.py"), ("ci", "tools", "premise_footings.py")):
+              at = os.path.join(lay_tree, *parts)
+              if os.path.lexists(at):
+                  os.remove(at)
+              os.makedirs(os.path.dirname(at), exist_ok=True)
+              with open(at, "w", encoding="ascii") as f:
+                  f.write(STAND_IN)
+          os.environ["LAY_REPLAY"] = art
+          hold = [sys.executable, "-I", "-B", "-c", os.environ["GATE_HOLD"]]
+          gate_dir = os.path.dirname(os.path.dirname(tool))
+          for k, n in held_by:
+              for served in ("yes", "no"):
+                  if subprocess.run(hold + ["fence", os.environ["HOLD_MARK"]]).returncode \
+                          or subprocess.run(hold + ["recut", gate_dir, tree, os.environ["PROFILE_BASE"], "tools/profile_folder.py"]).returncode:
+                      print("%s lay served %s: the folder tool's copy is not the base's bytes (the lines above): refused" % (lineform(n), served))
+                      sys.exit(1)
+                  os.environ["LAY_REPLAY_WORD"], os.environ["LAY_REPLAY_SERVED"] = n, served
+                  p = run("lay", "--repo", lay_tree, "--profile", n, "--served", served, "--out", os.path.join(scratch, "%d.lay-%s" % (k, served)))
+                  print("%s lay served %s: exit %d%s" % (lineform(n), served, p.returncode, "" if p.returncode == 0 else ": " + textform(p.stderr.strip()[-300:])))
+                  bad += p.returncode != 0
+          print("profile manifests: %d folders, %d findings" % (len(profiles), bad))
+          sys.exit(1 if bad else 0)
+          PY
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""
+  profile-rule-terms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          git cat-file -e "${BASE}:tools/profile_rules_lean.py" 2>/dev/null \
+            || { echo "the base commit carries no tools/profile_rules_lean.py yet: refused"; exit 1; }
+          # the gate copy is cut fresh from the base into this job's own temp folder for each job; its files are
+          # read-only by mode and its folders writable by the runner user alone, so a tool's copy of a case tree out
+          # of it is writable; the runner user owns the copy and could change the modes (CI-SELF-HOSTED-1: no
+          # superuser on the shared host)
+          G="$RUNNER_TEMP/rule-terms-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py ci/spec/TOOLS.json)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          echo "RULES_BASE=$BASE" >> "$GITHUB_ENV"
+          mkdir "$G" && git archive "$BASE" tools/profile_rules_lean.py "${pack_tools[@]}" \
+            | tar -x --no-same-owner -C "$G" && find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: Every rule-set term is the printing program's print over its group folder
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          if [ -f "$GATE/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$GATE/tools/stage_oppacks.py" --repo tree --scope all --contribution "$RULES_BASE"
+          fi
+          # one line a group folder, in the order of its path: `equal`; DIFFERS with the program's own line; FAULT with
+          # its exit; NO-TERM where the term's file is absent; REFUSED with the program's own line where it does not
+          # print the folder (no finding). Then the terms list's count line, its NO TERM lines and its finding line
+          # where kernel/profiles/TERMS.json is not the list the job makes (ABSENT, NOT-A-FILE, FAULT, DIFFERS); then
+          # the vocabulary list's lines (HEAD-FAULT, one line an item, NOT-LISTED, SAME-KEY) and its count line; then
+          # the SAME-TERM lines, the lines of profiles/ (LINK, NO-SOURCE, FAULT) and the NO-IMPORT lines, then the
+          # count; exit 1 where a finding stands. The program is the gate copy's; the tree is the head's; no program of
+          # the tree is run. One function prints every name of the tree, each byte but a letter, a digit, a full stop, an
+          # underscore, a hyphen and a slash written \xHH, so a printed path is that form of the name; a second prints every
+          # line of the program the step repeats, each byte outside printable ASCII and the backslash written \xHH, never at a
+          # line's start, so no line holds a line feed or a runner's command the step did not write. An entry either walk
+          # meets whose name holds a byte outside printable ASCII is one NAME line and one finding of the count line, and it
+          # is not walked into and is handed to no program.
+          python3 -I -B - "$GATE/tools/profile_rules_lean.py" "$GITHUB_WORKSPACE/tree" <<'PY'
+          import json, os, re, subprocess, sys
+          tool, tree = sys.argv[1], os.path.abspath(sys.argv[2])
+          os.chdir(tree)   # every path below is spelled from the tree's root, as the program's print spells its folder
+          ROOT = "kernel/profiles"
+          groups, strays, links, unplain, heads = [], [], [], [], []
+          NAMEBYTES = frozenset(b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/")
+          def lineform(name):   # L1: the one function that writes a name of the tree into a line; no other byte stands plain
+              return "".join(chr(b) if b in NAMEBYTES else "\\x%02X" % b for b in os.fsencode(name))
+          def textform(text):   # L4: the one function that writes a line another program printed; never at a line's start
+              return "".join(chr(b) if 0x20 <= b <= 0x7E and b != 0x5C else "\\x%02X" % b for b in os.fsencode(text))
+          def plain(name):   # L2: a name of printable ASCII alone; any other is a finding and is not walked
+              return all(0x20 <= b <= 0x7E for b in os.fsencode(name))
+          def walk(folder, depth):   # no link is followed; every link met is named
+              for e in sorted(os.scandir(folder), key=lambda e: e.name):
+                  w = folder + "/" + e.name
+                  if not plain(e.name):   # not walked and handed to no program
+                      unplain.append(w)
+                  elif e.is_symlink():
+                      links.append(w)
+                  elif e.is_dir(follow_symlinks=False):
+                      walk(w, depth + 1)
+                  elif e.name == "RULES.json" and e.is_file(follow_symlinks=False):
+                      (groups if depth >= 2 else strays).append(folder)
+                  elif e.name == "HEAD.json" and e.is_file(follow_symlinks=False):   # a head: its tree_vocabulary
+                      heads.append(w)
+          def run(*words):
+              try:
+                  p = subprocess.run([sys.executable, "-I", "-B", tool, *words], capture_output=True, timeout=300)
+              except subprocess.TimeoutExpired:
+                  return "none in 300 seconds", b"", b""
+              return p.returncode, p.stdout, p.stderr
+          def last(err):   # the program's own line: the last line of its standard error, in the second function's form
+              rows = err.decode("utf-8", "surrogateescape").strip().splitlines()
+              return textform(rows[-1][:300]) if rows else ""
+          bad, walked = 0, False
+          on_the_way = [p for p in ("kernel", "profiles") if os.path.islink(p)]   # a link above the walk or the terms
+          if "kernel" not in on_the_way and os.path.islink(ROOT):
+              on_the_way.insert(0, ROOT)
+          for p in sorted(on_the_way):
+              print("%s LINK: a link on the way is not followed and nothing behind it is held" % lineform(p))
+              bad += 1
+          if "kernel" in on_the_way or ROOT in on_the_way:
+              pass   # no walk: the group folders would stand behind the link
+          elif os.path.lexists(ROOT) and not os.path.isdir(ROOT):
+              print("kernel/profiles NOT-A-FOLDER: kernel/profiles is no folder: nothing under it is held")
+              bad += 1
+          elif not os.path.lexists(ROOT) or not os.listdir(ROOT):
+              print("profile rule terms: kernel/profiles is absent or holds no entry: no group folder")
+          else:
+              walk(ROOT, 0)
+              walked = True
+          term_of, with_term, refused, held = {}, 0, 0, []
+          listed = {w: None for w in groups}   # a group's term in the terms list: its term's file where it reads equal
+          lines = [(w, "link") for w in links] + [(w, "stray") for w in strays] + [(w, "group") for w in groups]
+          lines += [(w, "name") for w in unplain]
+          for w, kind in sorted(lines):
+              if kind == "name":
+                  print("%s %s" % (lineform(w), "NAME: a name outside printable ASCII is not walked"))
+                  bad += 1
+                  continue
+              if kind == "link":
+                  print("%s LINK: a link under kernel/profiles is not followed and nothing behind it is held" % lineform(w))
+                  bad += 1
+                  continue
+              if kind == "stray":
+                  print("%s NOT-A-GROUP: a RULES.json that stands in no folder kernel/profiles/PROFILE/GROUP" % lineform(w))
+                  bad += 1
+                  continue
+              code, out, err = run(w)   # the print form: the term's file is named by the program's own namespace line
+              if code == 2:   # a group the program does not print: said and counted, no finding; it has no term to hold
+                  print("%s REFUSED: %s" % (lineform(w), last(err)))
+                  refused += 1
+                  continue
+              if code != 0:
+                  print("%s FAULT exit %s" % (lineform(w), code))
+                  bad += 1
+                  continue
+              names = [ln for ln in out.decode("utf-8", "replace").split("\n")
+                       if ln.startswith("namespace Assure.") and ln.endswith("Rules")]
+              if not names:
+                  print("%s FAULT no namespace line" % lineform(w))
+                  bad += 1
+                  continue
+              name = names[0][len("namespace Assure."):]
+              if not re.fullmatch("[A-Za-z0-9]+", name):   # letters and digits alone: the term's file stands in profiles/
+                  print("%s FAULT a namespace line that gives no file's name" % lineform(w))
+                  bad += 1
+                  continue
+              term = "profiles/%s.lean" % name
+              term_of.setdefault(term, []).append(w)
+              if "profiles" in on_the_way:
+                  print("%s NOT-HELD: its term's file would stand behind the link profiles" % lineform(w))
+                  continue
+              if os.path.islink(term):   # named below as a link under profiles: that line is the finding
+                  print("%s NOT-HELD: its term's file %s is a link" % (lineform(w), lineform(term)))
+                  continue
+              if not os.path.lexists(term):
+                  print("%s NO-TERM" % lineform(w))
+                  continue
+              with_term += 1
+              code, out, err = run(w, "--check", term)
+              if code == 0:
+                  print("%s equal" % lineform(w))
+                  listed[w] = term
+                  held.append((b"Assure." + name.encode("ascii"), term))
+                  continue
+              if code == 1 and re.fullmatch("differs: line [0-9]+", err.decode("utf-8", "replace").strip()):
+                  print("%s DIFFERS: %s" % (lineform(w), last(err)))
+              else:   # a refusal here too: the print over the same files gave a name
+                  print("%s FAULT exit %s" % (lineform(w), code))
+              bad += 1
+          # the terms list, kernel/profiles/TERMS.json: made from what the pass above found and held to the tree's file
+          LIST = ROOT + "/TERMS.json"
+          order = sorted(groups)   # by folder, as texts
+          without = [w for w in order if listed[w] is None]
+          print("terms list: %d group folders, %d with a term, %d without"
+                % (len(order), len(order) - len(without), len(without)))
+          for w in without:
+              print("NO TERM %s" % lineform(w))
+          def no_twice(pairs):
+              keys = [k for k, _ in pairs]
+              if len(set(keys)) != len(keys):
+                  raise ValueError("a key twice")
+              return dict(pairs)
+          def json_of(raw):   # UTF-8 JSON with no key twice, or None
+              try:
+                  return json.loads(raw.decode("utf-8"), object_pairs_hook=no_twice)
+              except (UnicodeDecodeError, ValueError, RecursionError):
+                  return None
+          def vocabulary_of(got):   # the list's member vocabulary as written, each item (file, term); None off form
+              items = got.get("vocabulary") if isinstance(got, dict) else None
+              if not isinstance(items, list):
+                  return None
+              out = []
+              for x in items:
+                  if not (isinstance(x, dict) and sorted(x) == ["file", "term"] and isinstance(x["file"], str)
+                          and (x["term"] is None or isinstance(x["term"], str))):
+                      return None
+                  out.append((x["file"], x["term"]))
+              return out
+          data, stands = None, False   # the tree's file's bytes, where the walk ran and the file is read
+          if walked:
+              if os.path.islink(LIST) or (os.path.lexists(LIST) and not os.path.isfile(LIST)):
+                  print("%s NOT-A-FILE: the terms list is a link or no regular file and is not read" % lineform(LIST))
+                  bad += 1
+              elif not os.path.lexists(LIST):
+                  print("%s ABSENT: no terms list stands; the job's list names %d group folders" % (lineform(LIST), len(order)))
+                  bad += 1
+              else:
+                  stands = True
+                  try:
+                      with open(LIST, "rb") as handle:
+                          data = handle.read()
+                  except OSError:
+                      print("%s FAULT: the file cannot be read" % lineform(LIST))
+                      bad += 1
+          # the vocabulary items are the file's own (the job finds no list of kinds files to make them from); where the
+          # member is not read they are none, the made list holds none, and the file's bytes differ from it (DIFFERS)
+          vocab = (vocabulary_of(json_of(data)) if data is not None else None) or []
+          def made():   # the one form: UTF-8, two-space indent, one item a line, a line feed at the end
+              rows = ["    " + json.dumps({"folder": w, "term": listed[w]}, ensure_ascii=False) for w in order]
+              body = "\n" + ",\n".join(rows) + "\n  " if rows else ""
+              vrows = ["    " + json.dumps({"file": f, "term": t}, ensure_ascii=False) for f, t in vocab]
+              vbody = "\n" + ",\n".join(vrows) + "\n  " if vrows else ""
+              return ('{\n  "schema": "profile.terms/v1",\n  "groups": [' + body + '],\n  "vocabulary": [' + vbody
+                      + "]\n}\n").encode("utf-8")
+          def parts(data):   # where the tree's file first parts from the job's list; no byte of the file is printed
+              try:
+                  text = data.decode("utf-8")
+              except UnicodeDecodeError:
+                  return "the file is not UTF-8"
+              try:
+                  got = json.loads(text, object_pairs_hook=no_twice)
+              except ValueError as e:
+                  why = "a key twice" if str(e) == "a key twice" else "not JSON"
+                  return "the file is not JSON with no key twice (%s)" % why
+              except RecursionError:
+                  return "the file is not JSON with no key twice (nested too deep to read)"
+              items = got.get("groups") if isinstance(got, dict) else None
+              if not isinstance(items, list):
+                  return "the file holds no list groups"
+              for i, w in enumerate(order):
+                  if i >= len(items) or items[i] != {"folder": w, "term": listed[w]}:
+                      has = any(isinstance(x, dict) and x.get("folder") == w for x in items)
+                      how = "the file's item for it differs or is out of place" if has else "the file has no item for it"
+                      return "first at %s: %s; the job finds term %s" % (lineform(w), how, lineform(listed[w] or "null"))
+              if len(items) > len(order):
+                  return "an item after the last group folder: the file names a folder that is no group folder"
+              if vocabulary_of(got) is None:
+                  return "the file holds no list vocabulary of items of exactly file (a text) and term (a text or null)"
+              return "every item is the job's and the file's other bytes are not the one form (or its schema differs)"
+          if stands:
+              try:
+                  want = made()
+              except UnicodeEncodeError:
+                  want = None
+                  print("%s FAULT: a group folder's name is not UTF-8 and the list cannot be written" % lineform(LIST))
+                  bad += 1
+              if data is not None and want is not None and data != want:
+                  print("%s DIFFERS: %s" % (lineform(LIST), parts(data)))   # the step's own text; a name in it is by L1
+                  bad += 1
+          # the vocabulary list: each item with a term printed by the gate copy's vocabulary form and its term's file
+          # held to the print; every tree_vocabulary path of a head under kernel/profiles listed, every listed file named
+          vbad, vkeys, vevery, named = 0, {}, [], {}
+          for h in sorted(heads):   # a head's tree_vocabulary: a list of items, each with a path that is a text
+              try:
+                  with open(h, "rb") as handle:
+                      got = json_of(handle.read())
+              except OSError:
+                  got = None
+              tv = got.get("tree_vocabulary", []) if isinstance(got, dict) else None
+              if not isinstance(tv, list) or not all(isinstance(x, dict) and isinstance(x.get("path"), str) for x in tv):
+                  print("%s HEAD-FAULT: the head is not read as UTF-8 JSON with no key twice whose tree_vocabulary,"
+                        " where it stands, is a list of items each with a path that is a text" % lineform(h))
+                  vbad += 1
+                  continue
+              for x in tv:
+                  named.setdefault(x["path"], []).append(h)
+          def treepath(p):   # a path from the tree's root: printable ASCII but the blank, parts by slashes, none . or ..
+              return (p != "" and all(0x21 <= ord(c) <= 0x7E for c in p) and "\\" not in p
+                      and all(q not in ("", ".", "..") for q in p.split("/")))
+          def linked(p):   # a link at p or on the way to it: not followed, and nothing behind it is handed to a program
+              q = p.split("/")
+              return any(os.path.islink("/".join(q[:i + 1])) for i in range(len(q)))
+          QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
+          vterm = {t for _, t in vocab if t is not None}   # every term the list names: no other file declares its kind
+          prev = None
+          for f, t in vocab:
+              shown = lineform(f)
+              if not treepath(f) or (t is not None and not treepath(t)):
+                  print("%s NOT-A-PATH: the item's file or term is no path from the tree's root" % shown)
+                  vbad += 1
+                  continue
+              if prev is not None and f <= prev:
+                  print("%s %s" % (shown, "TWICE: the list names the file twice" if f == prev
+                                   else "OUT-OF-ORDER: the list is not sorted by file"))
+                  vbad += 1
+              prev = f if prev is None or f > prev else prev
+              if f not in named:
+                  print("%s NAMED-BY-NO-HEAD: no HEAD.json under kernel/profiles names it in tree_vocabulary" % shown)
+                  vbad += 1
+              if t is None:
+                  print("NO VOCABULARY TERM %s" % shown)
+                  continue
+              if linked(f) or linked(t):
+                  print("%s LINK: the file or its term, or a folder on the way, is a link and is not followed" % shown)
+                  vbad += 1
+                  continue
+              code, out, err = run("--vocabulary", f)
+              if code == 2:   # a term the list names that the program does not print: held by nothing, so a finding
+                  print("%s REFUSED: %s" % (shown, last(err)))
+                  vbad += 1
+                  continue
+              if code != 0:
+                  print("%s FAULT exit %s" % (shown, code))
+                  vbad += 1
+                  continue
+              printed = out.decode("utf-8", "replace")
+              keys = [ln[len("namespace Assure.Vocabulary."):] for ln in printed.split("\n")
+                      if ln.startswith("namespace Assure.Vocabulary.")]
+              if not keys or not re.fullmatch("[A-Z][A-Za-z0-9]*", keys[0]):
+                  print("%s FAULT no namespace line that gives a key" % shown)
+                  vbad += 1
+                  continue
+              vkeys.setdefault(keys[0], []).append(f)
+              if re.search(r"\.every\b", QUOTED.sub('""', printed)):   # the fixed word, outside every quoted text
+                  vevery.append(f)
+              if t != "profiles/Vocabulary%s.lean" % keys[0]:
+                  print("%s TERM-NAME: the list's term %s is not profiles/Vocabulary%s.lean, the file its print's"
+                        " namespace names" % (shown, lineform(t), keys[0]))
+                  vbad += 1
+                  continue
+              if not os.path.isfile(t):
+                  print("%s NO-TERM-FILE: the list's term %s is absent or no regular file" % (shown, lineform(t)))
+                  vbad += 1
+                  continue
+              code, out, err = run("--vocabulary", f, "--check", t)
+              if code == 0:
+                  print("%s equal" % shown)
+              elif code == 1 and re.fullmatch("differs: line [0-9]+", err.decode("utf-8", "replace").strip()):
+                  print("%s DIFFERS: %s" % (shown, last(err)))
+                  vbad += 1
+              else:
+                  print("%s FAULT exit %s" % (shown, code))
+                  vbad += 1
+          files_listed = {f for f, _ in vocab}
+          for p in sorted(named):
+              if p not in files_listed:
+                  print("%s NOT-LISTED: named in tree_vocabulary by %s and not listed in the terms list's vocabulary"
+                        % (lineform(p), " and ".join(map(lineform, named[p]))))
+                  vbad += 1
+          for key, fs in sorted(vkeys.items()):
+              if len(fs) > 1:
+                  print("Assure.Vocabulary.%s SAME-KEY: the namespace of %s" % (key, " and ".join(map(lineform, fs))))
+                  vbad += 1
+          line = "vocabulary: %d files, %d with a term, %d findings" % (
+              len(vocab), sum(1 for _, t in vocab if t is not None), vbad)
+          if len(vevery) > 1:   # the kernel's load holds that one file alone may write it: said, and no finding here
+              line += "; the fixed word is printed for %s" % " and ".join(map(lineform, vevery))
+          print(line)
+          bad += vbad
+          for term, ws in sorted(term_of.items()):
+              if len(ws) > 1:
+                  print("%s SAME-TERM: the term's file of %s" % (lineform(term), " and ".join(map(lineform, ws))))
+                  bad += 1
+          found = []   # under profiles/: every link, every file that is a term of no group folder, every file not readable
+          files = {}   # every regular file under profiles/ that could be read: its bytes, read once and never decoded
+          NAME = frozenset(b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_'!?") | frozenset(range(128, 256))
+          def bare(ln):   # a line with a comment's opening and what follows it, and its outer blanks, taken off
+              return ln.split(b"--", 1)[0].split(b"/-", 1)[0].strip(b" \t\r")
+          def declares(data):   # a line that opens the namespace of a rule-set term
+              return any(ln.startswith(b"namespace Assure.") and ln.endswith(b"Rules") for ln in map(bare, data.split(b"\n")))
+          def declares_vocabulary(data):   # a line that opens the namespace of a vocabulary term
+              return any(ln.startswith(b"namespace Assure.Vocabulary.") for ln in map(bare, data.split(b"\n")))
+          def names(data, ns):   # the namespace's text with no name byte directly before it and none directly after
+              i = data.find(ns)
+              while i != -1:
+                  j = i + len(ns)
+                  if (i == 0 or data[i - 1] not in NAME) and (j == len(data) or data[j] not in NAME):
+                      return True
+                  i = data.find(ns, i + 1)
+              return False
+          def module(path):   # a file's module: its path without .lean, its slashes written as dots
+              return path[:-len(".lean")].replace("/", ".") if path.endswith(".lean") else None
+          BLANK = b" \t\r\n"
+          def imports(data):   # a file's imports, read from its head and nowhere else, by one pass over its bytes
+              out, i, n = [], 0, len(data)
+              while i < n:
+                  if data[i] in BLANK:
+                      i += 1
+                  elif data.startswith(b"--", i):   # a comment to the line's end
+                      i = data.find(b"\n", i) + 1 or n
+                  elif data.startswith(b"/-", i):   # a comment to its matching close; such comments nest
+                      depth, i = 1, i + 2
+                      while i < n and depth:
+                          if data.startswith(b"/-", i):
+                              depth, i = depth + 1, i + 2
+                          elif data.startswith(b"-/", i):
+                              depth, i = depth - 1, i + 2
+                          else:
+                              i += 1
+                      if depth:   # not closed by the file's end: the head ends with the imports read so far
+                          break
+                  elif data.startswith(b"import", i) and i + 6 < n and data[i + 6] in BLANK:
+                      i += 6
+                      while i < n and data[i] in BLANK:
+                          i += 1
+                      j = i
+                      while j < n and (data[j] in NAME or data[j] == 0x2E):
+                          j += 1
+                      if j == i:   # no module word: the head ends here
+                          break
+                      out.append(data[i:j])
+                      i = j
+                  else:   # the first byte that is none of these ends the head; nothing after it is an import
+                      break
+              return out
+          def reaches(path, goal):   # by an import of the goal's module, or of a file under profiles/ that reaches it
+              todo, seen = [path], {path}
+              while todo:
+                  for word in imports(files.get(todo.pop(), b"")):
+                      q = by_module.get(word)
+                      if q == goal:
+                          return True
+                      if q is not None and q not in seen:
+                          seen.add(q)
+                          todo.append(q)
+              return False
+          def terms(folder):   # no link is followed; a term is told by its name at the top of profiles/, and by its content
+              for e in sorted(os.scandir(folder), key=lambda e: e.name):
+                  w = folder + "/" + e.name
+                  if not plain(e.name):   # not walked into and not read
+                      found.append((w, "NAME: a name outside printable ASCII is not walked"))
+                  elif e.is_symlink():
+                      found.append((w, "LINK: a link under profiles is not followed and nothing behind it is held"))
+                  elif e.is_dir(follow_symlinks=False):
+                      terms(w)
+                  elif e.is_file(follow_symlinks=False):
+                      by_name = w not in term_of and folder == "profiles" and e.name.endswith("Rules.lean")
+                      if by_name:
+                          found.append((w, "NO-SOURCE: the term's file of no group folder"))
+                      try:
+                          with open(w, "rb") as handle:
+                              files[w] = handle.read()
+                      except OSError:   # no file is passed over in silence; a group's own term is said by its check
+                          if w not in term_of:
+                              found.append((w, "FAULT: the file cannot be read"))
+                          continue
+                      if w not in term_of and not by_name and declares(files[w]):
+                          found.append((w, "NO-SOURCE: it declares a rule-term namespace and is the term's file of no "
+                                           "group folder"))
+                      if w not in vterm and declares_vocabulary(files[w]):
+                          found.append((w, "NO-SOURCE: it declares a vocabulary-term namespace and is the term of no "
+                                           "item of the terms list's vocabulary"))
+          if "profiles" not in on_the_way and os.path.isdir("profiles"):
+              terms("profiles")
+          for w, words in sorted(found):
+              print("%s %s" % (lineform(w), words))
+              bad += 1
+          by_module = {module(p).encode("utf-8", "surrogateescape"): p for p in files if module(p)}
+          for ns, term in held:   # every file that names a held term's namespace reaches the term's file by import lines
+              for p in sorted(files):
+                  if p != term and names(files[p], ns) and not reaches(p, term):
+                      print("NO-IMPORT %s names %s and does not reach %s" % (lineform(p), ns.decode("ascii"), lineform(module(term))))
+                      bad += 1
+          print("profile rule terms: %d group folders, %d with a term, %d refused, %d findings"
+                % (len(groups), with_term, refused, bad))
+          sys.exit(1 if bad else 0)
+          PY
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""

@@ -1,0 +1,301 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-REQUESTS-STRIP-AUTH",
+  "lean": {
+    "file": "grammar/RequestsStripAuth.lean",
+    "module": "grammar.RequestsStripAuth",
+    "namespace": "Assure.RequestsStripAuth",
+    "sha256": "52a66c786455628a6f592d80eb0c602652a3630c964d9ba8977edd7e473b8ec6",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "pypi",
+    "package": "requests"
+  },
+  "surface": "requests.Session and the method should_strip_auth(old_url, new_url) it inherits from SessionRedirectMixin: the bool the method returns for the two URLs of a redirect, when it returns True and when False, and what leaves it otherwise: the two parses, the test of the two host names, the special case of the scheme http moving to https on the standard ports, the test of the default ports under one scheme, and the last comparison of the ports and the schemes",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call should_strip_auth(old_url, new_url) on an instance of the class Session and of no subclass, as requests.Session() returns it, whose own dictionary holds what its constructor's own lines put there, the class and its base SessionRedirectMixin being as the release's own lines made them, so that should_strip_auth is the function the lines of SessionRedirectMixin define, in the module as imported, where old_url and new_url are each a str of class exactly str; the method's body reads nothing of the instance. The parse of a URL is the call urlparse(url) that the method's first two statements make, one for old_url and one for new_url, urlparse being the name the module requests.sessions binds from requests.compat, which binds it from the interpreter's urllib.parse. What the parse answers for each URL is taken as given: it raises, or it returns a result whose scheme is a str of class exactly str and whose hostname is a str of class exactly str or None, each of the two answering the same at every read of one result; and what a read of that result's port property answers is taken as given, at each place where the method reads it: None, an int of class exactly int and of zero or more, or a raise of ValueError. The statement speaks only of calls in which, where old_url and new_url are one text, the two parses give one answer: both raise, or both return results of one scheme and one hostname. Clauses 4 to 8 speak of a call in which every read of one URL's port gives one answer, on whichever result of that URL's parse and wherever it is read; a call in which two reads of one URL's port differ is outside the statement. The mapping of default ports is the module's mapping, which maps the scheme text http to 80 and https to 443 and holds nothing else, unchanged. Clauses 1 to 8 stand in the order of the first place at which each can end the call, and each of clauses 2 to 8 speaks only of a call that no earlier clause has ended. A port is read first in the special case's test where that test's earlier conditions reach the read, and else where the method computes whether the port changed; a read that raises ends the call at the first of those reads, so that a raise in the computation of whether the port changed comes after the special case's test has failed at a scheme or at the old port's value, and before the default-port test. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "The first action is the parse of old_url, and an exception from it leaves the method unchanged, before new_url is parsed."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise the parse of new_url follows, and an exception from it leaves the method unchanged."
+    },
+    {
+      "clause": "C3",
+      "text": "When the two results' hostname values differ, None against a str included, the method returns True, whatever the schemes and the ports are and whether a port read would raise."
+    },
+    {
+      "clause": "C4",
+      "text": "Otherwise, when reading the old result's port raises ValueError, that exception leaves the method, whatever the new result's port is."
+    },
+    {
+      "clause": "C5",
+      "text": "Otherwise, when reading the new result's port raises ValueError, that exception leaves the method."
+    },
+    {
+      "clause": "C6",
+      "text": "Otherwise, when the old scheme is http with port 80 or None and the new scheme is https with port 443 or None, the method returns False."
+    },
+    {
+      "clause": "C7",
+      "text": "Otherwise, when the two schemes are equal and each port is None or the old scheme's default port from the module's mapping of default ports, the method returns False, so that for a scheme the mapping does not hold only two ports of None pass."
+    },
+    {
+      "clause": "C8",
+      "text": "Otherwise the method returns True when the two ports differ or the two schemes differ, and False when both are equal."
+    }
+  ],
+  "releases": [
+    {
+      "release": "2.34.2",
+      "artefact": {
+        "kind": "sdist",
+        "url": "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz",
+        "sha256": "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed",
+        "registry_digest": "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "23-23"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "48-49"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "127-127"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "154-184"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "395-395"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "442-503"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/utils.py",
+          "sha256": "657fd02343b2586bbd138a4ec0f03ceeb7610c2712f96ac54f28a708bf7d079c",
+          "lines": "85-85"
+        },
+        {
+          "clause": "C0",
+          "file": "requests-2.34.2/src/requests/compat.py",
+          "sha256": "5d79ba289690b5015044341a1f7bc7d24134fc13a2db3efcf852515bf9aa18b4",
+          "lines": "88-99"
+        },
+        {
+          "clause": "C1",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "156-156"
+        },
+        {
+          "clause": "C2",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "157-157"
+        },
+        {
+          "clause": "C3",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "158-159"
+        },
+        {
+          "clause": "C4",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "164-166"
+        },
+        {
+          "clause": "C4",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "173-173"
+        },
+        {
+          "clause": "C5",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "164-168"
+        },
+        {
+          "clause": "C5",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "173-173"
+        },
+        {
+          "clause": "C6",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "164-170"
+        },
+        {
+          "clause": "C7",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "172-181"
+        },
+        {
+          "clause": "C7",
+          "file": "requests-2.34.2/src/requests/utils.py",
+          "sha256": "657fd02343b2586bbd138a4ec0f03ceeb7610c2712f96ac54f28a708bf7d079c",
+          "lines": "85-85"
+        },
+        {
+          "clause": "C8",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "173-174"
+        },
+        {
+          "clause": "C8",
+          "file": "requests-2.34.2/src/requests/sessions.py",
+          "sha256": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6",
+          "lines": "183-184"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.RequestsStripAuth.StripsAuth",
+    "function": "Assure.RequestsStripAuth.shouldStripAuth",
+    "join": "Assure.RequestsStripAuth.shouldStripAuth_iff",
+    "domain": "Assure.RequestsStripAuth.inDomain",
+    "asked": "Assure.RequestsStripAuth.shouldStripAuthAsked",
+    "asked_sound": "Assure.RequestsStripAuth.shouldStripAuthAsked_sound",
+    "asked_total": "Assure.RequestsStripAuth.shouldStripAuthAsked_total",
+    "entry": "Assure.RequestsStripAuth.shouldStripAuthRun",
+    "entry_sound": "Assure.RequestsStripAuth.shouldStripAuthRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The parse: that urlparse and the properties scheme and hostname give, for a URL, the scheme lowered to small letters and the host name lowered as the property lowers it or None, and for which URLs the parse itself raises; none of it is read from a cited line. The parse is called at lines 156 and 157 of src/requests/sessions.py; the name is the standard library's urllib.parse.urlparse (src/requests/compat.py lines 88-99, the name at line 96).",
+      "work": "A model of the standard library's urllib.parse.urlsplit, urlparse and the properties scheme and hostname at CPython 3.14.8, composed with this node by a theorem that puts its function in the parse's place."
+    },
+    {
+      "what": "The port read: that the property port gives the port as the interpreter's own rules read it (None for an empty port after the colon; ValueError for a port that is not ASCII digits or lies outside 0 to 65535); none of it is read from a cited line. The method reads it at lines 166, 168, 173, 178 and 179 of src/requests/sessions.py.",
+      "work": "A model of the property port of the standard library's parse result at CPython 3.14.8, composed with this node by a theorem that puts its function in the port read's place."
+    },
+    {
+      "what": "That scheme and hostname each answer the same at every read of one result: the method reads the old result's scheme up to three times (lines 165, 174 and 175) and the new one's up to twice (lines 167 and 174), and each hostname once (line 158), and the model takes one answer for each of the two properties of each result, as the recorder read them straight after the parse returned. The port property is no part of this item, and has the next one.",
+      "work": "Recording each of those reads as its own row, as the port's are, or the same model of the properties, which are functions of the result's stored fields."
+    },
+    {
+      "what": "An outside function that answers one question two ways: urlparse, which the method calls twice with one text where the two URLs are equal, and the port property, which the method reads on the old result up to three times (lines 166, 173 and 178) and on the new one up to twice (lines 168 and 173, or lines 173 and 179: line 168 is reached only with the old scheme http and the new scheme https, and line 179 only with equal schemes). Each call and each read is recorded as it happens, keyed by the URL; the model takes one answer of each of the two for each URL, and a case in which one URL's parse or one URL's port was answered two ways, at two calls, at two reads or on the two results of equal URLs, is void, stays in the list and is counted as void.",
+      "work": "The models of urlparse and of the port property that the first two items name, each with a theorem that its answer is a function of the URL's text."
+    },
+    {
+      "what": "A hostname or scheme read that raises: the model's parse answer has no kind for it.",
+      "work": "An answer kind and an outcome for it, and cases."
+    },
+    {
+      "what": "A port read that gives an int below zero: the model's Port.num holds a natural and the statement takes the port as None, an int of class exactly int and of zero or more, or a read that raises; no cited line bounds what the property gives, and a case whose recorded port is below zero is reported and is not counted as agreement.",
+      "work": "The statement, in the model of the port property, of the range it returns, or an answer kind for it and cases."
+    },
+    {
+      "what": "A port read that raises an exception other than ValueError, or gives a value that is neither None nor an int of class exactly int: the statement takes a read as None, an int of class exactly int and of zero or more, or a raise of ValueError, the model's Port has no kind for another answer, and a case that records one is reported and is not counted as agreement.",
+      "work": "An answer kind and an outcome for it, and cases."
+    },
+    {
+      "what": "The class and the text of the exception that leaves under clauses 1, 2, 4 and 5: the model says only which URL's parse or port read raised it.",
+      "work": "The classes and messages of the parse's model and of the port property's model, as data in those nodes and in this one."
+    },
+    {
+      "what": "An old_url or new_url that is not a str of class exactly str: bytes, which the parse takes and under which the scheme is bytes, never equal to the text http, and the mapping's lookup misses; None or another object. The model's input type holds a list of code points.",
+      "work": "An input kind for each and cases."
+    },
+    {
+      "what": "A process in which the name urlparse in requests.sessions, or the mapping of default ports, or the port property of the class of the result the parse returns, was replaced or changed after import, other than by the run's two recorders, which have their own item below; and a subclass or an instance that replaces the method.",
+      "work": "A scope clause and cases."
+    },
+    {
+      "what": "The callers: rebuild_auth (src/requests/sessions.py lines 309-332) calls the method only where the request carries the credentials header \"Authorization\" it tests at line 324; what it does with the answer, at line 327 (the body of that test, lines 325-327), and its netrc step at lines 330-332 (get_netrc_auth, then prepare_auth), which reads nothing of the answer, are its own; resolve_redirects (lines 186-307) calls rebuild_auth at line 273. This statement says nothing of any of them, and nothing of the credentials header: it is of the returned bool.",
+      "work": "A node for rebuild_auth, with the netrc lookup and the header's preparation as its parameters, composed with this one."
+    },
+    {
+      "what": "That the run observes the parse by putting a recorder in the place of the name urlparse in requests.sessions, and the port read by putting a recorder in the place of the port property on the class of the result the parse returns, no argument of the call carrying either, which changes nothing only if the method reads the parse by that name at each call and reaches each port read through that class's property.",
+      "work": "Recording from the interpreter's own call events."
+    },
+    {
+      "what": "The interpreter's own rules, which clauses 0 and 3 to 8 lean on and no cited line carries: that != and == between two str values of class exactly str compare them code point by code point and a str against None is unequal, that in on a pair finds an int of class exactly int or None by equality, that != between two ports compares them so, and that or of two bools gives a bool. The library's own metadata allows Python 3.10 and later (pyproject.toml line 17).",
+      "work": "A cited reading of the pinned interpreter's source for these types, or a model of them; for another interpreter release, the run repeated on it."
+    },
+    {
+      "what": "A value of a subclass of str or of int in one of those places (a URL, a scheme, a host name, a port; a bool is of a subclass of int): the model's types cannot hold it, and a cited comparison would run its class's own method; a type restriction.",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "An instance of a subclass of Session, or one whose own dictionary holds the name should_strip_auth, or one made while the class or its base SessionRedirectMixin is not as the release's own lines made it (the method assigned on one of them, deleted, or changed in place): clause 0 leaves it out.",
+      "work": "A scope clause and a statement for each."
+    },
+    {
+      "what": "An old URL above 2048 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay with longer URLs."
+    },
+    {
+      "what": "A new URL above 2048 code points: the theorems hold at every length, and the bound is where agreement with the library is claimed, as for the old URL.",
+      "work": "A run and a kernel replay with longer URLs."
+    },
+    {
+      "what": "An old URL holding a code point of 1114112 or more: the interpreter's str holds no such code point, so no URL that clause 0 speaks of holds one.",
+      "work": "None for a str; the model's input type is wider than the library's."
+    },
+    {
+      "what": "A new URL holding a code point of 1114112 or more: as for the old URL.",
+      "work": "None for a str."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+ "app/__init__.py": [
+  "from fastapi import Depends, FastAPI",
+  "",
+  "from .guards import caller_of",
+  "",
+  "api = FastAPI()",
+  "",
+  "",
+  "@api.get(\"/entries\")",
+  "def entries(caller: dict = Depends(caller_of)):",
+  "    return {\"entries\": []}",
+  ""
+ ],
+ "app/guards.py": [
+  "import os",
+  "",
+  "from fastapi import HTTPException, Request",
+  "",
+  "CALLER_HEADER = os.environ.get(\"SVC_CALLER_HEADER\")",
+  "",
+  "",
+  "def caller_of(request: Request):",
+  "    if CALLER_HEADER is None:",
+  "        raise HTTPException(status_code=401)",
+  "    who = request.headers.get(CALLER_HEADER)",
+  "    return {\"sub\": who}",
+  ""
+ ]
+}

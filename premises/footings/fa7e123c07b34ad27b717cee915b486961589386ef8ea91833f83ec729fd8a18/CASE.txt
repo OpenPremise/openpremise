@@ -1,0 +1,637 @@
+FORM RUN CASE
+release: 3.14.8
+run: each case is the text of a small module of our own; it is compiled by the built-in compile (mode exec, no flag inherited, optimization level 0), run as a module's body, and its function CASE is called; the objects it hands in write down each read, call, truth test, subscript and membership test in order, and how each tried call ended
+== program runcase.py ==
+#!/usr/bin/env python3
+"""runcase.py CASE.txt RESULT.txt: one RUN OF RECORD of small programs of a written form.
+
+CASE.txt names one interpreter release and holds one or more cases; each case is the text of a small module of
+our own and the lines the run is held to, written before the run. The program stops unless the running
+interpreter is exactly that release. For each case it compiles the text with the built-in compile (mode exec, no
+flag inherited, optimization level 0), runs the code as a module's body in a namespace of its own that holds the
+few names below, then calls the function CASE that the text defines. The objects those names make WRITE DOWN, in
+order, each read of one of their attributes, each call of them, each test of their truth, each subscript of them
+and each membership test of them; TRY writes down how a call ended. What is written down is the case's listing.
+It writes RESULT.txt: for each case its listing, then one line for each expected line saying whether it stood,
+then the counts. Exit 0 where every expected line stood and no listing holds a line more; 1 otherwise; 3 for a
+stop. It imports nothing but sys and builtins, opens no file but its two, and starts nothing.
+
+The names a case's text may use:
+  Obj(name, **attrs)        an object; reading attribute x writes  READ name.x  and gives attrs[x]; where attrs[x]
+                            was made by Raises, the read raises it instead; an attribute not given raises the
+                            interpreter's own AttributeError after the line is written
+  Truthy(name, answer, **attrs)  an Obj whose truth test writes  TRUTH name  and gives answer (or raises it)
+  Table(name, items)        an Obj whose subscript writes  ITEM name[key]  and gives items[key] (items a dict, or
+                            made by Raises: then the subscript raises it)
+  Holder(name, items)       an Obj whose membership test writes  CONTAINS name: key  and answers from items (a
+                            tuple, or made by Raises: then the test raises it)
+  Fn(name, result=None)     a callable; a call writes  CALL name(arguments)  and returns result (or raises it)
+  Raises(cls, word)         stands for: raise an instance cls(word) made at that moment and marked as ours
+  OURS(cls, *args)          an instance cls(*args) marked as ours
+  CALLED(name, args)        writes  CALL name(arguments)  (for a class or a function the text itself defines)
+  TRY(f, *args)             calls f(*args) and writes  RETURNED value  or  RAISED Class  (for an exception marked
+                            as ours, or whose class has the attribute ours:  RAISED Class(arguments))
+
+The case file's form, every line printable ASCII:
+    FORM RUN CASE
+    release: X.Y.Z
+    run: <words; not read by the program>
+    cites: <words; not read by the program>      (zero or more such lines)
+    == program runcase.py ==
+    <this program's own lines, whole: the run stops unless they are this file's, line for line>
+    == end of program ==
+    == case NAME ==
+    <the module's lines>
+    == end of case ==
+    == expected NAME ==
+    <the expected lines, in order>
+    == end of expected ==
+(the last six lines' blocks once for each case)."""
+import builtins, sys
+
+
+def stop(why):
+    print('STOP: ' + why)
+    sys.exit(3)
+
+
+class _Raise:
+    def __init__(self, cls, word):
+        self.cls, self.word = cls, word
+
+    def make(self):
+        e = self.cls(self.word)
+        e.ours = True
+        return e
+
+
+def make_kit(log):
+    def give(v):
+        if isinstance(v, _Raise):
+            raise v.make()
+        return v
+
+    def args_text(a):
+        return ', '.join(repr(x) for x in a)
+
+    class Obj:
+        def __init__(self, name, **attrs):
+            object.__setattr__(self, '_n', name)
+            object.__setattr__(self, '_a', attrs)
+
+        def __getattr__(self, x):
+            log.append('READ %s.%s' % (object.__getattribute__(self, '_n'), x))
+            a = object.__getattribute__(self, '_a')
+            if x not in a:
+                raise AttributeError(x)
+            return give(a[x])
+
+        def __repr__(self):
+            return '<%s>' % object.__getattribute__(self, '_n')
+
+    class Truthy(Obj):
+        def __init__(self, name, answer, **attrs):
+            Obj.__init__(self, name, **attrs)
+            object.__setattr__(self, '_t', answer)
+
+        def __bool__(self):
+            log.append('TRUTH %s' % object.__getattribute__(self, '_n'))
+            return give(object.__getattribute__(self, '_t'))
+
+    class Table(Obj):
+        def __init__(self, name, items):
+            Obj.__init__(self, name)
+            object.__setattr__(self, '_i', items)
+
+        def __getitem__(self, k):
+            log.append('ITEM %s[%r]' % (object.__getattribute__(self, '_n'), k))
+            return give(object.__getattribute__(self, '_i'))[k]
+
+    class Holder(Obj):
+        def __init__(self, name, items):
+            Obj.__init__(self, name)
+            object.__setattr__(self, '_i', items)
+
+        def __contains__(self, k):
+            log.append('CONTAINS %s: %r' % (object.__getattribute__(self, '_n'), k))
+            return k in give(object.__getattribute__(self, '_i'))
+
+    class Fn:
+        def __init__(self, name, result=None):
+            self._n, self._r = name, result
+
+        def __call__(self, *a):
+            log.append('CALL %s(%s)' % (self._n, args_text(a)))
+            return give(self._r)
+
+        def __repr__(self):
+            return '<fn %s>' % self._n
+
+    def OURS(cls, *args):
+        e = cls(*args)
+        e.ours = True
+        return e
+
+    def CALLED(name, args):
+        log.append('CALL %s(%s)' % (name, args_text(args)))
+
+    def TRY(f, *args):
+        try:
+            v = f(*args)
+        except BaseException as e:
+            if isinstance(e, (KeyboardInterrupt, SystemExit, MemoryError, RecursionError)):
+                raise
+            ours = getattr(e, 'ours', False)
+            log.append('RAISED %s%s' % (type(e).__name__, '(%s)' % args_text(e.args) if ours else ''))
+        else:
+            log.append('RETURNED %r' % (v,))
+
+    return {'Obj': Obj, 'Truthy': Truthy, 'Table': Table, 'Holder': Holder, 'Fn': Fn, 'Raises': _Raise, 'OURS': OURS, 'CALLED': CALLED, 'TRY': TRY}
+
+
+def listing(text, name):
+    log = []
+    try:
+        code = compile(text, name, 'exec', dont_inherit=True, optimize=0)
+    except SyntaxError as e:
+        stop('the case does not compile under this interpreter: %s: %s' % (name, e.msg))
+    ns = {'__name__': 'case', '__builtins__': builtins}
+    ns.update(make_kit(log))
+    try:
+        exec(code, ns)
+        ns['CASE']()
+    except (KeyboardInterrupt, SystemExit, MemoryError, RecursionError):
+        raise
+    except BaseException as e:
+        log.append('THE CASE ITSELF RAISED %s' % type(e).__name__)
+    bad = [l for l in log if any(ord(c) < 32 or ord(c) > 126 for c in l)]
+    if bad:
+        stop('a line written down holds a character outside printable ASCII: ' + name)
+    return log
+
+
+def main():
+    case_path, result_path = sys.argv[1], sys.argv[2]
+    raw = open(case_path, 'rb').read()
+    if any((b < 32 and b != 10) or b > 126 for b in raw):
+        stop('the case holds a byte outside printable ASCII and line feeds')
+    lines = raw.decode('ascii').split('\n')
+    if len(lines) < 3 or lines[0] != 'FORM RUN CASE' or not lines[1].startswith('release: ') or not lines[2].startswith('run: '):
+        stop('the case does not begin with its three head lines')
+    want = lines[1][len('release: '):]
+    have = '%d.%d.%d' % sys.version_info[:3]
+    print('interpreter: ' + sys.version.split('\n')[0])
+    print('optimization flag of the process: %d' % sys.flags.optimize)
+    if have != want:
+        stop('the interpreter is %s, not the %s the case asks' % (have, want))
+    if sys.gettrace() is not None or sys.getprofile() is not None:
+        stop('a trace or profile hook is set in this process')
+    sources, expected, order, i = {}, {}, [], 3
+    while i < len(lines) and lines[i].startswith('cites: '):
+        i += 1   # words for a reader; not read by the program
+    if i >= len(lines) or lines[i] != '== program runcase.py ==' or '== end of program ==' not in lines[i + 1:]:
+        stop('the case file does not hold this program whole')
+    j = lines.index('== end of program ==', i + 1)
+    own = open(__file__, 'rb').read().decode('ascii').split('\n')
+    if own and own[-1] == '':
+        own = own[:-1]
+    if lines[i + 1:j] != own:
+        stop('the program the case file holds is not this program, line for line')
+    i = j + 1
+    while i < len(lines):
+        l = lines[i]
+        if l == '' and i == len(lines) - 1:
+            break
+        for kind, store, end in (('case', sources, '== end of case =='), ('expected', expected, '== end of expected ==')):
+            if l.startswith('== %s ' % kind) and l.endswith(' =='):
+                name = l[len('== %s ' % kind):-3]
+                if name in store or end not in lines[i + 1:]:
+                    stop('a %s block named twice, or one with no end: %s' % (kind, name))
+                j = lines.index(end, i + 1)
+                store[name] = lines[i + 1:j]
+                if kind == 'case':
+                    order.append(name)
+                i = j + 1
+                break
+        else:
+            stop('line %d of the case is of no block' % (i + 1))
+    if not order or sorted(sources) != sorted(expected):
+        stop('the file holds no case, or a case with no expected block, or the reverse')
+    res, n_exp, n_ok, extra = ['FORM RUN RESULT', 'release: ' + have], 0, 0, 0
+    for name in order:
+        got = listing('\n'.join(sources[name]) + '\n', name)
+        exp = expected[name]
+        res.append('== listing %s ==' % name)
+        res += got
+        res.append('== end of listing ==')
+        res.append('== expected %s ==' % name)
+        for k, e in enumerate(exp):
+            n_exp += 1
+            if k < len(got) and got[k] == e:
+                n_ok += 1
+                res.append('stood | ' + e)
+            else:
+                res.append('DID NOT STAND | expected: %s | written down: %s' % (e, got[k] if k < len(got) else 'no line'))
+        for x in got[len(exp):]:
+            extra += 1
+            res.append('A LINE MORE THAN EXPECTED | written down: ' + x)
+        res.append('== end of expected ==')
+    res.append('cases %d expected %d as_expected %d lines_more %d' % (len(order), n_exp, n_ok, extra))
+    open(result_path, 'w', encoding='ascii').write('\n'.join(res) + '\n')
+    print(res[-1])
+    sys.exit(0 if n_exp == n_ok and extra == 0 else 1)
+
+
+if __name__ == '__main__':
+    main()
+== end of program ==
+== case get-absent-empty-dict ==
+def get_it(d, k):
+    return d.get(k)
+
+
+def get_is_none(d, k):
+    return d.get(k) is None
+
+
+def CASE():
+    d = {}
+    TRY(get_it, d, "a")
+    TRY(get_is_none, d, "a")
+    TRY(len, d)
+    TRY(sorted, d)
+== end of case ==
+== expected get-absent-empty-dict ==
+RETURNED None
+RETURNED True
+RETURNED 0
+RETURNED []
+== end of expected ==
+== case get-absent-dict-not-empty ==
+def get_it(d, k):
+    return d.get(k)
+
+
+def get_is_none(d, k):
+    return d.get(k) is None
+
+
+def pairs(d):
+    return sorted(d.items())
+
+
+def CASE():
+    d = {"a": 1, "b": 2}
+    TRY(get_it, d, "c")
+    TRY(get_is_none, d, "c")
+    TRY(get_it, d, "A")
+    TRY(len, d)
+    TRY(sorted, d)
+    TRY(pairs, d)
+== end of case ==
+== expected get-absent-dict-not-empty ==
+RETURNED None
+RETURNED True
+RETURNED None
+RETURNED 2
+RETURNED ['a', 'b']
+RETURNED [('a', 1), ('b', 2)]
+== end of expected ==
+== case get-held-key-contrast ==
+def get_it(d, k):
+    return d.get(k)
+
+
+def pairs(d):
+    return sorted(d.items())
+
+
+def CASE():
+    d = {"a": 1, "ab": 2}
+    TRY(get_it, d, "a")
+    TRY(get_it, d, "".join(["a", "b"]))
+    TRY(len, d)
+    TRY(pairs, d)
+== end of case ==
+== expected get-held-key-contrast ==
+RETURNED 1
+RETURNED 2
+RETURNED 2
+RETURNED [('a', 1), ('ab', 2)]
+== end of expected ==
+== case item-get-empty-dict ==
+def item(d, k):
+    return d[k]
+
+
+def CASE():
+    TRY(item, {}, "a")
+    TRY(item, dict(), "a")
+    TRY(item, {}, "")
+== end of case ==
+== expected item-get-empty-dict ==
+RAISED KeyError
+RAISED KeyError
+RAISED KeyError
+== end of expected ==
+== case item-get-dict-emptied ==
+def item(d, k):
+    return d[k]
+
+
+def CASE():
+    d = {"a": 1}
+    TRY(item, d, "a")
+    d.clear()
+    TRY(len, d)
+    TRY(item, d, "a")
+== end of case ==
+== expected item-get-dict-emptied ==
+RETURNED 1
+RETURNED 0
+RAISED KeyError
+== end of expected ==
+== case item-get-dict-not-empty-lacks-key ==
+def item(d, k):
+    return d[k]
+
+
+def CASE():
+    d = {"a": 1, "b": 2}
+    TRY(item, d, "c")
+    TRY(len, d)
+    TRY(sorted, d)
+== end of case ==
+== expected item-get-dict-not-empty-lacks-key ==
+RAISED KeyError
+RETURNED 2
+RETURNED ['a', 'b']
+== end of expected ==
+== case item-get-held-key-contrast ==
+def item(d, k):
+    return d[k]
+
+
+def CASE():
+    d = {"a": 1, "b": 2}
+    TRY(item, d, "b")
+== end of case ==
+== expected item-get-held-key-contrast ==
+RETURNED 2
+== end of expected ==
+== case try-keyerror-handler-runs-else-does-not ==
+def run(d, k):
+    try:
+        CALLED("before", ())
+        v = d[k]
+        CALLED("after", (v,))
+    except KeyError:
+        CALLED("handler", ())
+    else:
+        CALLED("else", ())
+    CALLED("past-try", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, {}, "a")
+== end of case ==
+== expected try-keyerror-handler-runs-else-does-not ==
+CALL before()
+CALL handler()
+CALL past-try()
+RETURNED 'end'
+== end of expected ==
+== case try-nothing-raised-else-runs-contrast ==
+def run(d, k):
+    try:
+        CALLED("before", ())
+        v = d[k]
+        CALLED("after", (v,))
+    except KeyError:
+        CALLED("handler", ())
+    else:
+        CALLED("else", ())
+    CALLED("past-try", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, {"a": 1}, "a")
+== end of case ==
+== expected try-nothing-raised-else-runs-contrast ==
+CALL before()
+CALL after(1)
+CALL else()
+CALL past-try()
+RETURNED 'end'
+== end of expected ==
+== case try-except-names-another-class-contrast ==
+def run(d, k):
+    try:
+        CALLED("before", ())
+        v = d[k]
+        CALLED("after", (v,))
+    except IndexError:
+        CALLED("handler", ())
+    else:
+        CALLED("else", ())
+    CALLED("past-try", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, {}, "a")
+== end of case ==
+== expected try-except-names-another-class-contrast ==
+CALL before()
+RAISED KeyError
+== end of expected ==
+== case try-raise-statement-handler-with-as-name ==
+def run():
+    try:
+        CALLED("before", ())
+        raise KeyError("x")
+        CALLED("after", ())
+    except KeyError as e:
+        CALLED("handler", e.args)
+    else:
+        CALLED("else", ())
+    CALLED("past-try", ())
+    return "end"
+
+
+def CASE():
+    TRY(run)
+== end of case ==
+== expected try-raise-statement-handler-with-as-name ==
+CALL before()
+CALL handler('x')
+CALL past-try()
+RETURNED 'end'
+== end of expected ==
+== case try-get-absent-raises-nothing ==
+def run(d, k):
+    try:
+        v = d.get(k)
+        CALLED("after", (v,))
+    except KeyError:
+        CALLED("handler", ())
+    else:
+        CALLED("else", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, {}, "a")
+    TRY(run, {"b": 2}, "a")
+== end of case ==
+== expected try-get-absent-raises-nothing ==
+CALL after(None)
+CALL else()
+RETURNED 'end'
+CALL after(None)
+CALL else()
+RETURNED 'end'
+== end of expected ==
+== case keyerror-two-calls-down-reaches-the-try ==
+def inner(d, k):
+    CALLED("inner", (k,))
+    v = d[k]
+    CALLED("inner-after", (v,))
+    return v
+
+
+def middle(d, k):
+    CALLED("middle", (k,))
+    v = inner(d, k)
+    CALLED("middle-after", (v,))
+    return v
+
+
+def run(d, k):
+    try:
+        v = middle(d, k)
+        CALLED("after", (v,))
+    except KeyError:
+        CALLED("handler", ())
+    else:
+        CALLED("else", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, {}, "a")
+== end of case ==
+== expected keyerror-two-calls-down-reaches-the-try ==
+CALL middle('a')
+CALL inner('a')
+CALL handler()
+RETURNED 'end'
+== end of expected ==
+== case two-calls-down-key-held-contrast ==
+def inner(d, k):
+    CALLED("inner", (k,))
+    v = d[k]
+    CALLED("inner-after", (v,))
+    return v
+
+
+def middle(d, k):
+    CALLED("middle", (k,))
+    v = inner(d, k)
+    CALLED("middle-after", (v,))
+    return v
+
+
+def run(d, k):
+    try:
+        v = middle(d, k)
+        CALLED("after", (v,))
+    except KeyError:
+        CALLED("handler", ())
+    else:
+        CALLED("else", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, {"a": 7}, "a")
+== end of case ==
+== expected two-calls-down-key-held-contrast ==
+CALL middle('a')
+CALL inner('a')
+CALL inner-after(7)
+CALL middle-after(7)
+CALL after(7)
+CALL else()
+RETURNED 'end'
+== end of expected ==
+== case two-calls-down-the-same-exception-object ==
+def inner(e):
+    CALLED("inner", ())
+    raise e
+    CALLED("inner-after", ())
+
+
+def middle(e):
+    CALLED("middle", ())
+    inner(e)
+    CALLED("middle-after", ())
+
+
+def run(e):
+    try:
+        middle(e)
+        CALLED("after", ())
+    except KeyError as got:
+        return got is e
+    else:
+        CALLED("else", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, KeyError("a"))
+== end of case ==
+== expected two-calls-down-the-same-exception-object ==
+CALL middle()
+CALL inner()
+RETURNED True
+== end of expected ==
+== case two-calls-down-another-class-leaves-the-try ==
+class Other(Exception):
+    ours = True
+
+
+def inner(word):
+    CALLED("inner", (word,))
+    raise Other(word)
+    CALLED("inner-after", ())
+
+
+def middle(word):
+    CALLED("middle", (word,))
+    inner(word)
+    CALLED("middle-after", ())
+
+
+def run(word):
+    try:
+        middle(word)
+        CALLED("after", ())
+    except KeyError:
+        CALLED("handler", ())
+    else:
+        CALLED("else", ())
+    return "end"
+
+
+def CASE():
+    TRY(run, "no")
+== end of case ==
+== expected two-calls-down-another-class-leaves-the-try ==
+CALL middle('no')
+CALL inner('no')
+RAISED Other('no')
+== end of expected ==

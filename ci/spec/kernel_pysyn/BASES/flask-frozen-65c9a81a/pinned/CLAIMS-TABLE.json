@@ -1,0 +1,426 @@
+{
+ "schema": "assure-core.claims.answer-table/v1",
+ "profile_id": "python/flask",
+ "stack": "python/flask",
+ "release": {
+  "kind": "pysyn.pinned_package",
+  "operand": "release",
+  "where": {
+   "operand": "package",
+   "text": "flask"
+  }
+ },
+ "under": [
+  {
+   "subject": "werkzeug.release",
+   "kind": "pysyn.pinned_package",
+   "operand": "release",
+   "text": null,
+   "where": {
+    "operand": "package",
+    "text": "werkzeug"
+   },
+   "premises": [
+    "322cb2568c84dfc81a991bea93dcee97608be3d4558bf4317e455b3f80bbe34f"
+   ]
+  },
+  {
+   "subject": "interpreter.release",
+   "kind": "pysyn.declared_interpreter_release",
+   "operand": "release",
+   "text": null,
+   "where": null,
+   "premises": [
+    "f1fce8ccd409c4f673ee6e5484dfb94b7b72e3ad876348bd805908dca9ec7313",
+    "62f451f744d22b9f8041e9e0f75abac5a9da3bfed864edbdf49924d5193d7e07",
+    "672f3b7a95bfd68093b7c48bf75a59e24f6806885ea37e537e7dc06cbd46ce7f",
+    "51ad8680d66ee5238966fc45135caa52f721372a8f13e6da5250b95c112678a4",
+    "dbbf662ac0454b4a33a0dd01301386100324b8ca0d42fa78d2edf4a713fa6316"
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "obligation_id": "AUTH-1",
+   "answer_kind": "flaska.obligation",
+   "answer_rule": "auth1_obligation",
+   "premise_ids": [
+    "f1fce8ccd409c4f673ee6e5484dfb94b7b72e3ad876348bd805908dca9ec7313",
+    "62f451f744d22b9f8041e9e0f75abac5a9da3bfed864edbdf49924d5193d7e07",
+    "672f3b7a95bfd68093b7c48bf75a59e24f6806885ea37e537e7dc06cbd46ce7f",
+    "51ad8680d66ee5238966fc45135caa52f721372a8f13e6da5250b95c112678a4",
+    "21a8a0ede463794195efc795cbbfb40e27283778b8f0fe1ebf413e8da71ebb2a",
+    "322cb2568c84dfc81a991bea93dcee97608be3d4558bf4317e455b3f80bbe34f",
+    "dbbf662ac0454b4a33a0dd01301386100324b8ca0d42fa78d2edf4a713fa6316"
+   ],
+   "disproven_premise_ids": [
+    "f1fce8ccd409c4f673ee6e5484dfb94b7b72e3ad876348bd805908dca9ec7313",
+    "21a8a0ede463794195efc795cbbfb40e27283778b8f0fe1ebf413e8da71ebb2a",
+    "322cb2568c84dfc81a991bea93dcee97608be3d4558bf4317e455b3f80bbe34f",
+    "dbbf662ac0454b4a33a0dd01301386100324b8ca0d42fa78d2edf4a713fa6316"
+   ],
+   "disproven_rests_on_nothing": null,
+   "release": null,
+   "theorem": null,
+   "unproved": [
+    {
+     "what": "The declaration does not state `public_routes`, so no route is read as public or as not public.",
+     "work": "State `public_routes` in the declaration; an empty list where no route is public."
+    },
+    {
+     "what": "No theorem in this tree states that the rule this answer was read by says what the requirement's sentence says.",
+     "work": "A Lean statement and its proof that where this rule's table answers holds over a document of facts, the requirement's sentence is true of every application those facts are true of."
+    },
+    {
+     "what": "Flask runs every before-request function the application registers before its own OPTIONS answer and before the static rule's view, and a value one returns ends the request there; where one is registered those routes are not read from the own routes table, and what it does is not read for them.",
+     "work": "A reading of each before-request function the application registers, so that Flask's own OPTIONS and static routes are read under it."
+    },
+    {
+     "what": "A holds that rests on a session credential rests on the key the session is signed with being kept from every caller; where it is kept is not read here, and where the files sent hold it as a literal text it is named by its file and line alone.",
+     "work": "Keep the signing key out of the files sent and out of reach of callers, and say where it is kept."
+    }
+   ],
+   "work": "An answer of this requirement's rule over the application sent: the facts the rule reads, each read whole, at an interpreter release its premises cover.",
+   "limits": [
+    {
+     "what": "Where the application hands its application object, or a value Flask keeps for the request, to code that is not among the files sent, what that code does with it is not read.",
+     "work": "Send the files of that code, or state `machinery` in the declaration."
+    },
+    {
+     "what": "This answer takes as given that the sent folder holds every module of the application that its files import by a name belonging to Python 3.14.8's standard library or by a name whose first part (in package-index normal form) matches a library named in the declaration; any such imported module absent from the sent folder is read as that outside library, and an unsent application module sharing that name is not read. It likewise takes as given that any module imported by another top-level name and used in the code, and absent from the sent folder, is an outside library, and that neither the import-time nor the runtime effects of any outside library (declared or unlisted) alter what this answer reads.",
+     "work": "Send every module of the application that its files import, name each outside library in the declaration, and read each outside library at its release for import-time and runtime effects."
+    },
+    {
+     "what": "An error handler the application registers answers in place of a view that raises or aborts. Its answer is no route's answer, and what it returns is not read.",
+     "work": "A requirement that speaks of error handlers, and a reading of what each returns."
+    },
+    {
+     "what": "Flask and Werkzeug are read as their releases ship them. Where other code in the process replaces a function, method or class of theirs, or writes a value they keep for their own use (a name beginning with an underscore, or a value they have cached), as an error-reporting or tracing library may, what the changed code does is not read.",
+     "work": "A reading of each such library at its release for what it changes of Flask."
+    },
+    {
+     "what": "The Python source is read as the interpreter at the stated release runs it: a return or a raise ends the function, an import binds the name the module defines, and a decorated name holds what its decorators return.",
+     "work": "A statement, with its proof, that the reading of returns, raises, imports and decorators is the interpreter's at the stated release."
+    }
+   ]
+  },
+  {
+   "obligation_id": "AUTH-2",
+   "answer_kind": null,
+   "answer_rule": null,
+   "premise_ids": [],
+   "disproven_premise_ids": [],
+   "disproven_rests_on_nothing": null,
+   "release": null,
+   "theorem": null,
+   "unproved": [],
+   "work": "This engine does not read this requirement yet. Nothing was checked, and not established here is no finding about the application. What is needed: a rule for this requirement, the facts it reads and the premises it names."
+  },
+  {
+   "obligation_id": "AUTH-3",
+   "answer_kind": null,
+   "answer_rule": null,
+   "premise_ids": [],
+   "disproven_premise_ids": [],
+   "disproven_rests_on_nothing": null,
+   "release": null,
+   "theorem": null,
+   "unproved": [],
+   "work": "This engine does not read this requirement yet. Nothing was checked, and not established here is no finding about the application. What is needed: a rule for this requirement, the facts it reads and the premises it names."
+  },
+  {
+   "obligation_id": "AUTH-4",
+   "answer_kind": null,
+   "answer_rule": null,
+   "premise_ids": [],
+   "disproven_premise_ids": [],
+   "disproven_rests_on_nothing": null,
+   "release": null,
+   "theorem": null,
+   "unproved": [],
+   "work": "This engine does not read this requirement yet. Nothing was checked, and not established here is no finding about the application. What is needed: a rule for this requirement, the facts it reads and the premises it names."
+  },
+  {
+   "obligation_id": "AUTH-5",
+   "answer_kind": null,
+   "answer_rule": null,
+   "premise_ids": [],
+   "disproven_premise_ids": [],
+   "disproven_rests_on_nothing": null,
+   "release": null,
+   "theorem": null,
+   "unproved": [],
+   "work": "This engine does not read this requirement yet. Nothing was checked, and not established here is no finding about the application. What is needed: a rule for this requirement, the facts it reads and the premises it names."
+  },
+  {
+   "obligation_id": "AUTH-6",
+   "answer_kind": null,
+   "answer_rule": null,
+   "premise_ids": [],
+   "disproven_premise_ids": [],
+   "disproven_rests_on_nothing": null,
+   "release": null,
+   "theorem": null,
+   "unproved": [],
+   "work": "This engine does not read this requirement yet. Nothing was checked, and not established here is no finding about the application. What is needed: a rule for this requirement, the facts it reads and the premises it names."
+  }
+ ],
+ "word_readings": {
+  "holds": "holds",
+  "holds_on_stated_machinery": "holds",
+  "holds_on_assumed_machinery": "not_established",
+  "fails": "disproven",
+  "public_row_matches_several_rules": "not_established",
+  "state_written_before_view": "not_established",
+  "session_interface_replaced": "not_established",
+  "run_mode_unread": "not_established",
+  "guard_form_outside_subset": "not_established",
+  "refusal_form_unread": "not_established",
+  "route_form_unread": "not_established",
+  "no_guard_of_a_read_form": "not_established",
+  "public_list_outside_plain_form": "not_established",
+  "public_comparison_not_stated": "not_established",
+  "no_signout_view_declared": "not_established",
+  "session_model_outside_two_states": "not_established",
+  "signout_not_registered_once": "not_established",
+  "signout_form_unread": "not_established",
+  "state_after_signout_not_shown": "not_established",
+  "session_model_unread": "not_established",
+  "folder_not_a_tried_application": "not_established",
+  "view_parameters_outside_rule": "not_established",
+  "view_kind_outside_the_rows": "not_established"
+ },
+ "no_case": null,
+ "stated": [],
+ "answer_words_carried": true,
+ "assumed_shapes": {
+  "kind": "flask.assumed_shape",
+  "classes": [
+   {
+    "class": "guard_form",
+    "kind": "subject",
+    "shapes": [
+     "flask.guard_form"
+    ],
+    "sentence": "The guard at the listed lines always refuses unauthenticated requests, even though its refusal statement or function signature uses a Python form not read directly on Free or Pro.",
+    "closer": "On Enterprise: add a profile rule that reads that guard ending or typed function signature directly, or rewrite the guard as a plain function whose refusal branch calls abort(401) or abort(403) directly."
+   },
+   {
+    "class": "decorator_form",
+    "kind": "subject",
+    "shapes": [
+     "flask.decorator_form"
+    ],
+    "sentence": "The decorator at the listed lines applies the declared guard to the routed view as read for this claim without bypassing, weakening, or replacing it.",
+    "closer": "On Enterprise: add a profile rule that reads that decorator call, decorator order, or decorator stack directly, or apply the declared guard directly beneath the route decorator."
+   },
+   {
+    "class": "url_rule_part",
+    "kind": "subject",
+    "shapes": [
+     "flask.url_rule_part"
+    ],
+    "sentence": "The URL rule converter or pattern at the listed lines matches only the route paths covered by this claim.",
+    "closer": "On Enterprise: add a profile rule that reduces that URL converter or pattern directly so the matched path set is established for the route."
+   },
+   {
+    "class": "view_form",
+    "kind": "subject",
+    "shapes": [
+     "flask.view_form"
+    ],
+    "sentence": "The non-function view at the listed lines answers requests under the guard read for this route without bypassing or adding authentication outside it.",
+    "closer": "On Enterprise: add a profile rule that models that view class, functools.partial, or callable view object directly, or expose the route as a plain view function."
+   },
+   {
+    "class": "guards_form",
+    "kind": "subject",
+    "shapes": [
+     "flask.guards_form"
+    ],
+    "sentence": "The declared guard definitions at the listed lines match their declared behaviour, even though those definitions are not read directly on Free or Pro.",
+    "closer": "On Enterprise: add a profile rule that reads those guard definitions in full, or write each declared guard as a top-level function this profile reads directly."
+   },
+   {
+    "class": "claim_file_unread",
+    "kind": "subject",
+    "shapes": [
+     "flask.claim_file_unread"
+    ],
+    "sentence": "The unread repository file at the listed path holding this claim's own route, view, or guard implements the route and guard behaviour read for this claim without bypassing authentication.",
+    "closer": "On Enterprise: include the listed claim file under a declared import root, in UTF-8 and within the file size limit, using Python syntax the reader can parse."
+   },
+   {
+    "class": "guard_indirect_store",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.guard_indirect_store"
+    ],
+    "sentence": "No assignment or setattr call at the listed lines through an alias, parameter, subscript, loop variable, call result, or sys.modules replaces the guard this answer rests on.",
+    "closer": "On Enterprise: add a whole-program alias and store trace that resolves the target of each listed write, or rewrite the listed writes with direct, statically resolved targets."
+   },
+   {
+    "class": "abort_indirect_store",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.abort_indirect_store"
+    ],
+    "sentence": "No indirect attribute assignment at the listed lines replaces abort or another helper the guard calls to refuse a request.",
+    "closer": "On Enterprise: add a whole-program alias and store trace that resolves the target object at each listed assignment so abort and other guard helpers are established untouched."
+   },
+   {
+    "class": "binding_ambiguous",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.binding_ambiguous"
+    ],
+    "sentence": "The star import or repeated binding at the listed lines does not rebind the guard or view name away from the definition read for this claim.",
+    "closer": "On Enterprise: resolve all names exported by the star import and every binding of the name in scope, or replace the star import or repeated binding with one explicit named import or definition."
+   },
+   {
+    "class": "view_object_load",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.view_object_load"
+    ],
+    "sentence": "No code using the view object loaded at the listed lines replaces, unwraps, or alters the guarded view.",
+    "closer": "On Enterprise: trace every downstream use of the loaded view reference across files to establish that the registered view is neither replaced, unwrapped, nor altered."
+   },
+   {
+    "class": "config_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.config_unread"
+    ],
+    "sentence": "No configuration write, alias, mapping update, or unread config base class at the listed lines enables LOGIN_DISABLED or adds a guarded HTTP method to EXEMPT_METHODS.",
+    "closer": "On Enterprise: add a configuration trace covering aliased app.config writes, dynamic keys, and inherited config classes, or bind configuration values as static literals."
+   },
+   {
+    "class": "login_manager_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.login_manager_unread"
+    ],
+    "sentence": "No LoginManager hook, callback, loader, login_view, anonymous-user setting, subclass, or attribute use at the listed lines lets an unauthenticated request past login_required.",
+    "closer": "On Enterprise: add a version-pinned Flask-Login premise and profile rule modelling that exact LoginManager hook, callback, loader, setting, or subclass."
+   },
+   {
+    "class": "signin_helper_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.signin_helper_unread"
+    ],
+    "sentence": "The sign-in call at the listed lines outside a declared sign-in route does not sign in an unauthenticated visitor before this route runs.",
+    "closer": "On Enterprise: trace all call paths reaching that sign-in call across the repository to establish that it runs only inside an authorized sign-in flow."
+   },
+   {
+    "class": "in_reach_store",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.in_reach_store"
+    ],
+    "sentence": "No assignment through the aliased application or session reference at the listed lines alters the session, route table, or request hooks before the view runs.",
+    "closer": "On Enterprise: resolve the aliased target of each listed assignment to establish that neither the session state nor Flask's route or hook tables are modified."
+   },
+   {
+    "class": "reflective_or_unknown_name",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.reflective_or_unknown_name"
+    ],
+    "sentence": "No reflective call or unmodelled name at the listed lines alters Flask's route table, replaces a view, or changes how routes are guarded or answered.",
+    "closer": "On Enterprise: add a profile rule that traces that reflective call or unmodelled API in this repository, or remove the reflective access from reachable code."
+   },
+   {
+    "class": "machinery_not_stated",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.machinery_not_stated"
+    ],
+    "sentence": "The deployed Flask and Werkzeug packages (and Flask-Login where used) match the pinned releases listed in the repository's dependency lock.",
+    "closer": "On Enterprise: declare machinery as \"as_sent\" in the repository declaration, or bind the run to the deployment's pinned package manifest."
+   },
+   {
+    "class": "registration_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.registration_unread"
+    ],
+    "sentence": "The unread route or blueprint registration at the listed lines does not expose an unguarded view or alter the routes covered by this claim.",
+    "closer": "On Enterprise: add a profile rule that resolves the target and arguments of that registration call so every registered route is established."
+   },
+   {
+    "class": "request_hook_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.request_hook_unread"
+    ],
+    "sentence": "The request hook at the listed lines does not short-circuit, bypass, or add authentication outside the guard read for the routes covered by this claim.",
+    "closer": "On Enterprise: add a profile rule that reads the hook body's return paths and session effects before each route runs."
+   },
+   {
+    "class": "signal_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.signal_unread"
+    ],
+    "sentence": "No signal handler connected at the listed lines alters authentication state or answers a guarded request.",
+    "closer": "On Enterprise: add a profile rule that reads each connected signal handler and establishes its effect on request handling."
+   },
+   {
+    "class": "flask_own_routes",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.flask_own_routes"
+    ],
+    "sentence": "Flask's built-in static and automatic OPTIONS routes are not altered by unread code at the listed lines.",
+    "closer": "On Enterprise: read the full route and hook set around Flask's built-in static and OPTIONS handlers so their behaviour is established directly."
+   },
+   {
+    "class": "auxiliary_file_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.auxiliary_file_unread"
+    ],
+    "sentence": "No code in the unread auxiliary repository file at the listed path replaces the guard, view, or configuration this answer rests on.",
+    "closer": "On Enterprise: include the listed auxiliary file under a declared import root, in UTF-8 and within the file size limit, using Python syntax the reader can parse."
+   },
+   {
+    "class": "module_missing",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.module_missing"
+    ],
+    "sentence": "The imported module named at the listed lines is either a declared external library as released or contains no code that alters this route's guard.",
+    "closer": "On Enterprise: include the missing module in the submitted repository or pin it as a declared library with its release."
+   },
+   {
+    "class": "dynamic_syntax",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.dynamic_syntax"
+    ],
+    "sentence": "No dynamic call or unread Python syntax at the listed lines modifies the guard, view, or routing behaviour this answer rests on.",
+    "closer": "On Enterprise: add a Python syntax and dynamic-site rule covering that construct, or rewrite the listed lines in static Python this profile reads directly."
+   },
+   {
+    "class": "app_object_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.app_object_unread"
+    ],
+    "sentence": "The Flask application constructed or accessed at the listed lines is the declared application object and is not replaced or wrapped elsewhere.",
+    "closer": "On Enterprise: add a profile rule that traces that Flask application factory, constructor, or reference form to the declared application object."
+   },
+   {
+    "class": "run_mode_unread",
+    "kind": "surroundings",
+    "shapes": [
+     "flask.run_mode_unread"
+    ],
+    "sentence": "The application runs in the mode declared for it, even though the startup call at the listed lines uses a form not read directly on Free or Pro.",
+    "closer": "On Enterprise: declare the deployment run mode explicitly or add a profile rule that reads that startup call form directly."
+   }
+  ]
+ }
+}

@@ -1,0 +1,109 @@
+[
+ {
+  "id": "lean_axioms/native-option",
+  "plant": "lean_check.py#native-by-option",
+  "tool": "lean",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "Cert/Model.lean": "theorem model_ok : (2 : Nat) + 2 = 4 := rfl\n",
+    "PlantNativeOption.lean": "theorem plant_native_option : (10 : Nat) + 10 = 20 := by decide +native\n"
+   }
+  },
+  "args": [],
+  "expect": {
+   "exit": 1,
+   "refused": [],
+   "results": [
+    [
+     "Cert/Model.lean",
+     "pass",
+     null,
+     null,
+     false,
+     null,
+     null,
+     null,
+     null,
+     null,
+     false
+    ],
+    [
+     "PlantNativeOption.lean",
+     "fail",
+     "axioms_outside",
+     [
+      "axioms_outside"
+     ],
+     true,
+     null,
+     null,
+     null,
+     null,
+     {
+      "plant_native_option": [
+       "plant_native_option._native.decide.ax_1_1"
+      ],
+      "plant_native_option._native.decide.ax_1_1": [
+       "plant_native_option._native.decide.ax_1_1"
+      ]
+     },
+     false
+    ]
+   ]
+  },
+  "formal": "none yet",
+  "fixture_sha256": "1dd0ffcc0ee4afc7c57b942b866f21ea4227a3a60a248f85adb972ecf00da020"
+ },
+ {
+  "id": "lean_axioms/sorryax-name-raw",
+  "plant": "lean_check.py#axiom-outside-by-name",
+  "tool": "lean",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "Cert/Model.lean": "theorem model_ok : (2 : Nat) + 2 = 4 := rfl\n",
+    "PlantSorryAxName.lean": "theorem plant_sorryax_name : True := sorryAx True false\n"
+   }
+  },
+  "args": [],
+  "expect": {
+   "exit": 1,
+   "refused": [],
+   "results": [
+    [
+     "Cert/Model.lean",
+     "pass",
+     null,
+     null,
+     false,
+     null,
+     null,
+     null,
+     null,
+     null,
+     false
+    ],
+    [
+     "PlantSorryAxName.lean",
+     "fail",
+     "forbidden_token",
+     [
+      "forbidden_token"
+     ],
+     true,
+     [
+      "sorryAx"
+     ],
+     null,
+     null,
+     null,
+     null,
+     false
+    ]
+   ]
+  },
+  "formal": "none yet",
+  "fixture_sha256": "4316e3ab0f67d2924f30c747108684567b031fba6c6bdcffbabd3ce6c03fbd40"
+ }
+]

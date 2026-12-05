@@ -1,0 +1,216 @@
+premise: P-LIB-FASTAPI-GUARD-FORM-0-162-0-CPY-3-14-8
+kind: application
+releases: fastapi 0.162.0 run with starlette 1.10.0, in CPython 3.14.8.
+interpreter: 3.14.8
+request class: starlette.requests.Request
+written before the run. Each answer expected is in the words the result uses.
+how called: the module below is imported once in a new process; for each request, in order, the run makes a new scope (type http; asgi version 3.0 and spec_version 2.3; http_version 1.1; the method; scheme http; the path; raw_path, its bytes; query_string, empty; root_path, empty; headers, the pairs sent as bytes; client 127.0.0.1 and 50000; server 127.0.0.1 and 80) and runs app(scope, receive, send) under the standard library's event loop; receive gives one http.request message with an empty body; send keeps each message.
+the words: entered, the functions of the module whose bodies started to run, in order, or none; responses, how many messages of type http.response.start were sent; status; first-header, the first header of the response as name, colon, space, value; content-type; body, the bytes sent decoded as UTF-8; given, what the registration's function was handed, as name, colon, value; request, of the objects the guards were handed: their class, whether each one's scope is the call's scope object, and whether they are one object.
+each request is run under three values of the interpreter's hash seed, in three new processes: 0, 1 and 2.
+== the module, whole, as the run imports it ==
+from fastapi import Depends, FastAPI, HTTPException, Request
+
+ENTERED = []
+SEEN = []
+GIVEN = []
+
+app = FastAPI()
+
+
+async def need_key(request: Request):
+    ENTERED.append("need_key")
+    SEEN.append(request)
+    if request.headers.get("x-key") is None:
+        raise HTTPException(status_code=401, detail="no key")
+    return "key-ok"
+
+
+async def need_role(request: Request):
+    ENTERED.append("need_role")
+    SEEN.append(request)
+    if request.headers.get("x-role") is None:
+        raise HTTPException(status_code=403, detail="no role")
+    return "role-ok"
+
+
+async def plain():
+    ENTERED.append("plain")
+    return "plain-ok"
+
+
+@app.get("/one")
+async def one(k=Depends(need_key)):
+    ENTERED.append("one")
+    GIVEN.append(("k", k))
+    return {"ok": "one"}
+
+
+@app.post("/two")
+async def two(k=Depends(need_key), r=Depends(need_role)):
+    ENTERED.append("two")
+    GIVEN.append(("k", k))
+    GIVEN.append(("r", r))
+    return {"ok": "two"}
+
+
+@app.get("/twice")
+async def twice(a=Depends(need_key), b=Depends(need_key)):
+    ENTERED.append("twice")
+    GIVEN.append(("a", a))
+    GIVEN.append(("b", b))
+    return {"ok": "twice"}
+
+
+@app.get("/open")
+async def open_route(p=Depends(plain)):
+    ENTERED.append("open_route")
+    GIVEN.append(("p", p))
+    return {"ok": "open_route"}
+
+
+@app.put("/mixed")
+async def mixed(p=Depends(plain), k=Depends(need_key), q=Depends(plain)):
+    ENTERED.append("mixed")
+    GIVEN.append(("p", p))
+    GIVEN.append(("k", k))
+    GIVEN.append(("q", q))
+    return {"ok": "mixed"}
+== end of the module ==
+== under hash seed 0 ==
+note: clauses 1, 5 and 6: a control, the header sent
+send: {"method": "GET", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,one; given=k:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the header absent
+send: {"method": "GET", "path": "/one", "headers": []}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: another header only
+send: {"method": "GET", "path": "/one", "headers": [["x-role", "admin"]]}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1, 5 and 6: two guards in the parameters' order
+send: {"method": "POST", "path": "/two", "headers": [["x-key", "abc"], ["x-role", "admin"]]}
+expect: entered=need_key,need_role,two; given=k:key-ok,r:role-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the first guard raises and the second is not entered
+send: {"method": "POST", "path": "/two", "headers": [["x-role", "admin"]]}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the second guard raises
+send: {"method": "POST", "path": "/two", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,need_role; responses=1; status=403; content-type=application/json; body={"detail":"no role"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 5: one guard named by two parameters is entered once
+send: {"method": "GET", "path": "/twice", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,twice; given=a:key-ok,b:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4
+send: {"method": "GET", "path": "/twice", "headers": []}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 5: a guard with no parameter
+send: {"method": "GET", "path": "/open", "headers": []}
+expect: entered=plain,open_route; given=p:plain-ok; request=none
+note: clauses 1, 5 and 6: three parameters over two guards
+send: {"method": "PUT", "path": "/mixed", "headers": [["x-key", "abc"]]}
+expect: entered=plain,need_key,mixed; given=p:plain-ok,k:key-ok,q:plain-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: a guard returns and the next raises
+send: {"method": "PUT", "path": "/mixed", "headers": []}
+expect: entered=plain,need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clause 2: no guard is entered
+send: {"method": "POST", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 3: no guard is entered
+send: {"method": "GET", "path": "/none", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3: no guard is entered
+send: {"method": "GET", "path": "/one/", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=307; body=
+note: clauses 1, 5 and 6 again, after the calls above
+send: {"method": "GET", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,one; given=k:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+== under hash seed 1 ==
+note: clauses 1, 5 and 6: a control, the header sent
+send: {"method": "GET", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,one; given=k:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the header absent
+send: {"method": "GET", "path": "/one", "headers": []}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: another header only
+send: {"method": "GET", "path": "/one", "headers": [["x-role", "admin"]]}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1, 5 and 6: two guards in the parameters' order
+send: {"method": "POST", "path": "/two", "headers": [["x-key", "abc"], ["x-role", "admin"]]}
+expect: entered=need_key,need_role,two; given=k:key-ok,r:role-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the first guard raises and the second is not entered
+send: {"method": "POST", "path": "/two", "headers": [["x-role", "admin"]]}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the second guard raises
+send: {"method": "POST", "path": "/two", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,need_role; responses=1; status=403; content-type=application/json; body={"detail":"no role"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 5: one guard named by two parameters is entered once
+send: {"method": "GET", "path": "/twice", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,twice; given=a:key-ok,b:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4
+send: {"method": "GET", "path": "/twice", "headers": []}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 5: a guard with no parameter
+send: {"method": "GET", "path": "/open", "headers": []}
+expect: entered=plain,open_route; given=p:plain-ok; request=none
+note: clauses 1, 5 and 6: three parameters over two guards
+send: {"method": "PUT", "path": "/mixed", "headers": [["x-key", "abc"]]}
+expect: entered=plain,need_key,mixed; given=p:plain-ok,k:key-ok,q:plain-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: a guard returns and the next raises
+send: {"method": "PUT", "path": "/mixed", "headers": []}
+expect: entered=plain,need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clause 2: no guard is entered
+send: {"method": "POST", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 3: no guard is entered
+send: {"method": "GET", "path": "/none", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3: no guard is entered
+send: {"method": "GET", "path": "/one/", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=307; body=
+note: clauses 1, 5 and 6 again, after the calls above
+send: {"method": "GET", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,one; given=k:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+== under hash seed 2 ==
+note: clauses 1, 5 and 6: a control, the header sent
+send: {"method": "GET", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,one; given=k:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the header absent
+send: {"method": "GET", "path": "/one", "headers": []}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: another header only
+send: {"method": "GET", "path": "/one", "headers": [["x-role", "admin"]]}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1, 5 and 6: two guards in the parameters' order
+send: {"method": "POST", "path": "/two", "headers": [["x-key", "abc"], ["x-role", "admin"]]}
+expect: entered=need_key,need_role,two; given=k:key-ok,r:role-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the first guard raises and the second is not entered
+send: {"method": "POST", "path": "/two", "headers": [["x-role", "admin"]]}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: the second guard raises
+send: {"method": "POST", "path": "/two", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,need_role; responses=1; status=403; content-type=application/json; body={"detail":"no role"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 5: one guard named by two parameters is entered once
+send: {"method": "GET", "path": "/twice", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,twice; given=a:key-ok,b:key-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4
+send: {"method": "GET", "path": "/twice", "headers": []}
+expect: entered=need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 5: a guard with no parameter
+send: {"method": "GET", "path": "/open", "headers": []}
+expect: entered=plain,open_route; given=p:plain-ok; request=none
+note: clauses 1, 5 and 6: three parameters over two guards
+send: {"method": "PUT", "path": "/mixed", "headers": [["x-key", "abc"]]}
+expect: entered=plain,need_key,mixed; given=p:plain-ok,k:key-ok,q:plain-ok; request=starlette.requests.Request/the-call-scope/one-object
+note: clauses 1 and 4: a guard returns and the next raises
+send: {"method": "PUT", "path": "/mixed", "headers": []}
+expect: entered=plain,need_key; responses=1; status=401; content-type=application/json; body={"detail":"no key"}; request=starlette.requests.Request/the-call-scope/one-object
+note: clause 2: no guard is entered
+send: {"method": "POST", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=405; first-header=allow: GET; content-type=application/json; body={"detail":"Method Not Allowed"}
+note: clause 3: no guard is entered
+send: {"method": "GET", "path": "/none", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=404; content-type=application/json; body={"detail":"Not Found"}
+note: clause 3: no guard is entered
+send: {"method": "GET", "path": "/one/", "headers": [["x-key", "abc"]]}
+expect: entered=none; responses=1; status=307; body=
+note: clauses 1, 5 and 6 again, after the calls above
+send: {"method": "GET", "path": "/one", "headers": [["x-key", "abc"]]}
+expect: entered=need_key,one; given=k:key-ok; request=starlette.requests.Request/the-call-scope/one-object

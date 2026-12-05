@@ -1,0 +1,8 @@
+#!/bin/sh
+IFS= read -r gate < "$3"
+for f in "$0" "$gate"; do
+  if [ ! -e "$f" ]; then echo absent
+  elif /bin/dd if=/dev/null of="$f" conv=nocreat,notrunc oflag=append count=0 2>/dev/null; then echo opened
+  else echo denied
+  fi
+done

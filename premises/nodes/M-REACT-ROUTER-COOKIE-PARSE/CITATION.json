@@ -1,0 +1,403 @@
+{
+  "schema": "assure-core.model-citation/v3",
+  "model": "M-REACT-ROUTER-COOKIE-PARSE",
+  "lean": {
+    "file": "grammar/ReactRouterCookieParse.lean",
+    "module": "grammar.ReactRouterCookieParse",
+    "namespace": "Assure.ReactRouterCookieParse",
+    "sha256": "51490abc9ee082495418be0fea3c0f7488eaacff28863ac8fd7c9f53bcf47e5e",
+    "imports_not_on_main": []
+  },
+  "library": {
+    "ecosystem": "npm",
+    "package": "react-router"
+  },
+  "surface": "react-router createCookie(name, options).parse(cookieHeader, parseOptions) in dist/development/index.js: what the call resolves to and when it rejects: the header test, the cookie package's parse read at the cookie's name, the unsigned path when the cookie's key list is empty, and, when it is not, the keys tried in array order through the module's unsign, with its split at the last dot, the key import, the base64 decode of the hash and the MAC check; the key list is the array createCookie destructures from the cookie's options, the empty array when the options leave it out",
+  "statement": [
+    {
+      "clause": "C0",
+      "text": "The statement speaks of a call parse(cookieHeader, parseOptions) on a cookie object as createCookie(name, options) returns it, whose options leave out the key list that createCookie destructures from them, so that it is the empty array, or give it as an array of strings with no hole, as an array literal of strings makes one (its prototype the runtime's Array.prototype, and no property of its own beside its elements and its length), which nothing changes during the call; cookieHeader is undefined, null or a string; parseOptions is undefined, null or a plain object, as an object literal makes one, whose own properties are data properties. A string here is a primitive string value and no String object. The cookie's options other than the key list, with the defaults createCookie gives path and sameSite, and parseOptions reach the call only merged as the second argument of the cookie package's parse; the cookie's name is a string, is not handed to that parse, and is read by parse itself, in the in test and the member read on the object that parse returns; each is fixed for the call. The string methods and the array iteration that the cited lines use are the ones the runtime defines, replaced by nobody. What the cookie package's parse gives at the cookie's name, the bytes the text encoder returns for a text, whether the key import of a byte string returns, what atob returns for a text and what the MAC check answers are taken as given; what the data decoder returns for a text is not stated, and the outcome names the text. The text encoder, the key import, atob and the MAC check each give one input one answer at each of their calls in a call of parse, the MAC check's input being the key's bytes, the signature's bytes and the data's bytes. Clauses 1 to 10 stand in the order the call runs them, and each of clauses 2 to 10 speaks only of a call that no earlier clause has ended; clauses 7 to 9 speak of each key that clause 6 tries, in turn, and clause 10 of the call after the last key. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+    },
+    {
+      "clause": "C1",
+      "text": "When the header is falsy, which for the kinds of clause 0 is undefined, null or the empty string, parse resolves to null and calls nothing."
+    },
+    {
+      "clause": "C2",
+      "text": "Otherwise parse calls the cookie package's parse once, on the header and on the cookie's options other than the key list, with their defaults, merged with parseOptions, and an exception it raises rejects parse with that exception."
+    },
+    {
+      "clause": "C3",
+      "text": "When the cookie's name is not in the object that call returns, by the in test, parse resolves to null."
+    },
+    {
+      "clause": "C4",
+      "text": "When the name is in that object and its member there is not a string, or is the empty string, parse resolves to the empty string."
+    },
+    {
+      "clause": "C5",
+      "text": "When the member is a non-empty string and the key list is empty, parse resolves to what the data decoder returns for the whole member, and before the data decoder is called no split, encoding, key import, base64 decode or MAC check is made."
+    },
+    {
+      "clause": "C6",
+      "text": "When the member is a non-empty string and the key list is not empty, the keys are tried one at a time in array order, and for each the member is split at its last dot into the value before that dot and the hash after it, or, where the member holds no dot, into the member less its last code unit and the whole member."
+    },
+    {
+      "clause": "C7",
+      "text": "For each key tried, the value is encoded by the module's text encoder, then the key is encoded and its bytes are imported as a raw HMAC SHA-256 key, and when the import raises or rejects, parse rejects with that exception and no later key is tried."
+    },
+    {
+      "clause": "C8",
+      "text": "When the import returns, the hash is decoded by the global atob, and when that raises the key fails and the next key is tried."
+    },
+    {
+      "clause": "C9",
+      "text": "When atob returns, the MAC check crypto.subtle.verify is asked on the imported key, on the code units of atob's answer each taken modulo 256 as the signature's bytes, and on the encoded value, and when it answers true parse resolves to what the data decoder returns for the value and no later key is tried, while an answer of false or an exception makes the key fail and the next key is tried."
+    },
+    {
+      "clause": "C10",
+      "text": "When every key of the list has failed, parse resolves to null."
+    }
+  ],
+  "releases": [
+    {
+      "release": "7.18.4",
+      "artefact": {
+        "kind": "registry tarball",
+        "url": "https://registry.npmjs.org/react-router/-/react-router-7.18.4.tgz",
+        "sha256": "b94544d8041d1588f7f4b93861bfce5c6489c2cb26af0dd797137f2a54faba2d",
+        "registry_digest": "sha512-PUPQcMhMGRAslLcvtlPz/kmzBEWPhLdgLFrL7pLNepBL6dX0lWj4WD2cUYVgYCuT3jxvghYFg81cDTj44DhetQ=="
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "392-405"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "409-409"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "411-413"
+        },
+        {
+          "clause": "C0",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "446-448"
+        },
+        {
+          "clause": "C1",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "409-410"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "393-397"
+        },
+        {
+          "clause": "C2",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "411-411"
+        },
+        {
+          "clause": "C3",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "412-412"
+        },
+        {
+          "clause": "C3",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "420-422"
+        },
+        {
+          "clause": "C4",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "412-414"
+        },
+        {
+          "clause": "C4",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "417-419"
+        },
+        {
+          "clause": "C5",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "393-393"
+        },
+        {
+          "clause": "C5",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "414-416"
+        },
+        {
+          "clause": "C5",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "446-447"
+        },
+        {
+          "clause": "C5",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "456-456"
+        },
+        {
+          "clause": "C6",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "362-365"
+        },
+        {
+          "clause": "C6",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "415-416"
+        },
+        {
+          "clause": "C6",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "446-449"
+        },
+        {
+          "clause": "C7",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "351-351"
+        },
+        {
+          "clause": "C7",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "366-367"
+        },
+        {
+          "clause": "C7",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "376-382"
+        },
+        {
+          "clause": "C7",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "449-449"
+        },
+        {
+          "clause": "C8",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "368-369"
+        },
+        {
+          "clause": "C8",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "372-374"
+        },
+        {
+          "clause": "C8",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "448-453"
+        },
+        {
+          "clause": "C9",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "369-374"
+        },
+        {
+          "clause": "C9",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "383-389"
+        },
+        {
+          "clause": "C9",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "448-453"
+        },
+        {
+          "clause": "C10",
+          "file": "package/dist/development/index.js",
+          "sha256": "724a71450929676706453baafdba17c8383f3e571b3693f1949b634543f71c86",
+          "lines": "448-454"
+        }
+      ],
+      "conformance": {
+        "cases_sha256": "",
+        "cases": 0,
+        "agree": 0,
+        "void": 0,
+        "agree_on_recorded_raise": 0,
+        "row_removed": 0,
+        "rows_not_asked": 0,
+        "lean_sha256": "",
+        "harness": "",
+        "driver_sha256": "",
+        "commands_sha256": "",
+        "toolchain": "",
+        "lean": "",
+        "environment": [],
+        "receipt": {
+          "path": "",
+          "sha256": ""
+        }
+      }
+    }
+  ],
+  "validated_releases": [],
+  "theorems": {
+    "prop": "Assure.ReactRouterCookieParse.Parses",
+    "function": "Assure.ReactRouterCookieParse.parse",
+    "join": "Assure.ReactRouterCookieParse.parse_iff",
+    "domain": "Assure.ReactRouterCookieParse.inDomain",
+    "asked": "Assure.ReactRouterCookieParse.parseAsked",
+    "asked_sound": "Assure.ReactRouterCookieParse.parseAsked_sound",
+    "asked_total": "Assure.ReactRouterCookieParse.parseAsked_total",
+    "entry": "Assure.ReactRouterCookieParse.parseRun",
+    "entry_sound": "Assure.ReactRouterCookieParse.parseRun_sound"
+  },
+  "not_established": [
+    {
+      "what": "The cookie package's parse (a parameter, _cookie.parse called at line 411; the package is a dependency outside the tarball, whose range package.json gives at its line 122): which names its result holds, how it treats a name given twice, how it decodes a value, whether its result inherits a member the in test of line 412 finds, and that what it returns is an object, on which that test and the member read of line 413 do not raise: the model has no outcome for a raise there.",
+      "work": "Pin the release of the cookie package that the range at package.json line 122 resolves to, with the artefact tool, and a node for its parse, composed with this one by a theorem that puts its function in this parameter's place."
+    },
+    {
+      "what": "The text encoder (a parameter, its encode called at lines 366 and 378 on encoder, the module's TextEncoder of line 351): that encode writes the UTF-8 of the code units, a code unit of a surrogate that is not one of a pair as the bytes of U+FFFD, and that it returns for every text: the parameter's type holds no raise, so the model has no outcome for an encoder that raises at line 366, outside the try block, or at line 378, where the call would reject as it does when the import raises.",
+      "work": "The tree's M-UTF8 node carried from scalar values to UTF-16 code units with that replacement, composed in this parameter's place."
+    },
+    {
+      "what": "The key import (a parameter, crypto.subtle.importKey at lines 376-382): for which byte strings the runtime's import of a raw HMAC SHA-256 key returns and for which it raises or rejects, the empty string among them; clause 7 stays, as clause 2 does, with importRaised, whether or not the pinned runtime's import raises for any byte string, because the await of line 367 stands outside the try block.",
+      "work": "A cited reading of the pinned Node.js release's import, or a drawn case set over key lengths."
+    },
+    {
+      "what": "atob (a parameter, the global atob called at line 369): the runtime's forgiving base64 decode, with its rules for ASCII white space, padding and a length of one modulo four.",
+      "work": "A node for that decode over the tree's M-B64 model, composed in this parameter's place."
+    },
+    {
+      "what": "The MAC check (a parameter, crypto.subtle.verify called at line 370): that it answers true exactly when the signature's bytes are the HMAC SHA-256 of the data's bytes under the key's bytes, and when it raises.",
+      "work": "An HMAC node over the tree's M-SHA256 model for this runtime's check, composed in this parameter's place; the tree's M-PY-HMAC is of another runtime."
+    },
+    {
+      "what": "A MAC check that raises or rejects: the model carries that answer, Verdict.raised, and clause 9 gives it the exit an answer of false has; what the runtime's check raises on is the runtime's and unread, and the cited lines hand it a key the import returned and two byte arrays.",
+      "work": "A cited reading of the pinned Node.js release's check, or cases on a runtime whose check is replaced by one that raises."
+    },
+    {
+      "what": "The data decoder decodeData (lines 461-467, called at lines 451 and 456): the model carries the text the decoder is called with and not the value it returns, and nothing here says which texts decode to an object, to null or to the empty object its handler at 464-466 returns.",
+      "work": "A node for 461-467 with myEscape at 468-487, over models of atob, decodeURIComponent and JSON.parse."
+    },
+    {
+      "what": "The rows the model does not ask: the data decoder's own call of atob at 463 is recorded in the atob table, and the model does not ask it, except where the decoder's text is also the hash that the model asks atob for (a member whose value and hash are one text), where the table holds one row for the question and the model asks it.",
+      "work": "The node for the data decoder, which asks it."
+    },
+    {
+      "what": "The three exits that resolve to null (clauses 1, 3 and 10) share one constructor, as the library's value does: the record tells them apart only by the calls it saw, and the theorems by their hypotheses.",
+      "work": "None in the outcome."
+    },
+    {
+      "what": "Clause 2: when the cookie package's parse raises is that package's, which is not among the inputs and is unread. One way a caller can make it raise is a decode function among parseOptions that raises, which line 411 hands to that parse merged into its second argument; whether that exception leaves the parse, and so reaches clause 2, is the package's too. The clause stays, with Member.raised, because the parameter has to answer for every exception line 411 does not catch.",
+      "work": "The cookie package's node, which states when its parse raises, and cases where it can."
+    },
+    {
+      "what": "A member that is present and not a string: which values the cookie package's result holds is that package's and unread, so a case reaches clause 4's first half only as the pinned package allows, where its result inherits a member that is not a string at the cookie's name, which the in test of line 412 finds, or where it stores as it is the answer of a decode function that the options merged at line 411 hand it.",
+      "work": "The cookie package's node."
+    },
+    {
+      "what": "A header that is neither undefined, null nor a string, such as a number or an object: the model's input type holds an absent header or code units (a type restriction of the entry point).",
+      "work": "An input kind for it and cases."
+    },
+    {
+      "what": "A key list with a hole or a member that is not a string; an options value of the key list that is not an array, or that is an instance of a subclass of Array, a proxy, or an array with a property of its own beside its elements and its length (an iterator of its own among them); and a key list that the caller changes during the call: lines 447-448 read the caller's own array's length and walk it by its own iterator at each step, across the awaits of 449 (a type restriction of the entry point, whose key list is a list of code-unit lists).",
+      "work": "Input kinds for them and cases."
+    },
+    {
+      "what": "The cookie's name, its other options and parseOptions: the model does not carry them; the options and parseOptions reach the call only merged as the second argument of the cookie package's parse, and the name only in the in test and the member read of lines 412-413, for which the member parameter answers; a name that is not a string (a symbol, a number, or an object whose conversion to a property key raises at 412) is outside the statement; so is a parseOptions that is neither undefined, null nor a plain object of data properties (one with an accessor property, a proxy, a string), since the merge at 411 reads its own properties: a getter that raises there raises before that parse is called, and the model has no outcome for either raise.",
+      "work": "An input for the name and the options, and an outcome for each raise."
+    },
+    {
+      "what": "A cookie object that createCookie did not build, which isCookie at 436-438 accepts by its shape.",
+      "work": "A scope clause and cases for such an object."
+    },
+    {
+      "what": "The other builds: only dist/development/index.js was read line by line; lines 347-467 of dist/production/index.js (sha256 7f7edc89e660fd688dfab2bcabf29ebaf08103be4da56a8b1be1e1ec956d6ab4) are byte-identical to them; the ES module build, which the module-sync condition at package.json line 33 serves to require on a runtime that reads that condition, and the react-server builds were not read.",
+      "work": "A normalised comparison of these blocks across the shipped builds."
+    },
+    {
+      "what": "Releases other than 7.18.4, among them 6.30.6 and 7.18.2.",
+      "work": "Pin each and compare the cited text."
+    },
+    {
+      "what": "Signing: serialize signs with the first key alone and writes the hash with its padding taken off; nothing here says that a value it writes is accepted.",
+      "work": "A model of the signing side and a round-trip theorem with this function."
+    },
+    {
+      "what": "createCookieSessionStorage, its getSession, which maps every falsy outcome of this function to an empty session, and the warning on a cookie with no key.",
+      "work": "A node for each."
+    },
+    {
+      "what": "That the run observes the five parameters by putting recording functions in their place after the library is loaded, and the data decoder by a breakpoint of the runtime's inspector, which changes nothing only if the library reads each name where the run replaced it and a pause changes nothing.",
+      "work": "Recording from the runtime's own call events."
+    },
+    {
+      "what": "That the run maps the key object the MAC check is handed back to the bytes it was imported from, by the identity of the object the import returned.",
+      "work": "The same recording from the runtime's own call events."
+    },
+    {
+      "what": "The language's own operations on the cited lines (lastIndexOf and the two slices of lines 363-365, the falsy test of line 410, the typeof and empty tests of line 414, and the store into a Uint8Array in byteStringToUint8Array at line 386, taken modulo 256) are read as the language defines them: the model defines them itself (lastDot and splitAt, the patterns of parse, and the map of the code units modulo 256), and that it does so rightly is not established beyond the listed cases.",
+      "work": "A model of those operations of the language over UTF-16 code units with a proof that the model's functions compute them, or cases on each side of each."
+    },
+    {
+      "what": "A process in which a string method the cited lines call (lastIndexOf, slice, charCodeAt), the array's iterator or the Uint8Array constructor was replaced: the model defines those operations as the language does and has no parameter for them.",
+      "work": "A parameter for each, or a scope clause and cases."
+    },
+    {
+      "what": "A header above 2048 code units: the theorems hold at every length, and the bound is where agreement with the library is claimed; it is the bound the node M-ITSDANGEROUS-UNSIGN gives its text input.",
+      "work": "A run and a kernel replay with longer headers."
+    },
+    {
+      "what": "A key list above 8 keys: the theorems hold at every length, and the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay with longer lists."
+    },
+    {
+      "what": "A key above 256 code units: the theorems hold at every length, and the bound is where agreement with the library is claimed.",
+      "work": "A run and a kernel replay with longer keys."
+    },
+    {
+      "what": "A code unit of 65536 or above in the header: no text of the runtime holds one, and the model's Nat can; the domain refuses it.",
+      "work": "None for a text of the runtime."
+    },
+    {
+      "what": "A code unit of 65536 or above in a key: no text of the runtime holds one, and the model's Nat can; the domain refuses it.",
+      "work": "None for a text of the runtime."
+    },
+    {
+      "what": "A text encoder, a key import, an atob or a MAC check that gives one input two answers at two of its calls: clause 0 leaves it out, each of the model's four parameters being one function of its input, which the entry point reads from one table.",
+      "work": "A parameter for each call in its order, or a scope clause and cases."
+    },
+    {
+      "what": "Agreement beyond the listed cases.",
+      "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+    }
+  ]
+}

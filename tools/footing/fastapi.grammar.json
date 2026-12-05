@@ -1,0 +1,715 @@
+{
+ "schema": "footing.grammar/v1",
+ "framework": "fastapi",
+ "note": "The closed grammar of the first form for one ASGI framework, read by tools/footing_emitter.py. The releases and the paths the release registers for itself rest on one paper's read of the release's lines, with nothing run. Its methods_unregistered is taken from the paper's sentences 1.7.A.3 and 4.2, its self_path_methods from 1.1.A.5 and 4.2; the emitter reads neither.",
+ "releases": [
+  {
+   "archive": "fastapi-0.162.0.tar.gz",
+   "sha256": "6a22c1e2e6e32e0633ee7e170f00009a29b8228b16feb219ee42f32fd8d88a8f"
+  },
+  {
+   "archive": "starlette-1.10.0.tar.gz",
+   "sha256": "b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b"
+  }
+ ],
+ "shape_schema": "footing.shape/v1",
+ "manifest": {
+  "file": "MANIFEST.json",
+  "schema": "footing.manifest/v1"
+ },
+ "subfolder": "app",
+ "declaration": {
+  "file": "declaration.json",
+  "fixed": {
+   "schema": "assure.identity.declaration/v1",
+   "stack": "python/fastapi"
+  },
+  "roots_key": "app_roots",
+  "objects_key": "app_objects",
+  "guards_key": "guards",
+  "guard_forms": {
+   "guard_dependency": "dependency",
+   "guard_decorator": "decorator"
+  },
+  "empty_lists": [
+   "credentials",
+   "test_only_definitions"
+  ]
+ },
+ "methods": {
+  "DELETE": "delete",
+  "GET": "get",
+  "PATCH": "patch",
+  "POST": "post",
+  "PUT": "put"
+ },
+ "self_paths": [
+  "/openapi.json",
+  "/docs",
+  "/docs/oauth2-redirect",
+  "/redoc"
+ ],
+ "methods_unregistered": [
+  "HEAD",
+  "OPTIONS"
+ ],
+ "self_path_methods": {
+  "/openapi.json": [
+   "GET",
+   "HEAD"
+  ],
+  "/docs": [
+   "GET",
+   "HEAD"
+  ],
+  "/docs/oauth2-redirect": [
+   "GET",
+   "HEAD"
+  ],
+  "/redoc": [
+   "GET",
+   "HEAD"
+  ]
+ },
+ "bounds": {
+  "modules": 8,
+  "routes": 32,
+  "guards": 16,
+  "guard_depth": 3,
+  "ways_out": 1,
+  "name_length": 32,
+  "segment_length": 32,
+  "prefix_segments": 4,
+  "path_segments": 6,
+  "params": 8,
+  "routers": 64,
+  "includes": 64
+ },
+ "module_head": {
+  "lines": [
+   "ANSWERS = {}",
+   "from fastapi import APIRouter, Depends, FastAPI",
+   "from functools import wraps",
+   "from typing import Annotated"
+  ],
+  "counts": {}
+ },
+ "imports_from": [
+  "fastapi",
+  "functools",
+  "typing"
+ ],
+ "bodies": {
+  "first": {
+   "lines": [
+    "    return ANSWERS[\"<<name>>\"](<<args>>)"
+   ],
+   "counts": {
+    "answers": 1
+   }
+  },
+  "second": {
+   "lines": [
+    "def <<name>>(fn):",
+    "    @wraps(fn)",
+    "    async def wrapper(*args, **kwargs):",
+    "        ANSWERS[\"<<name>>\"]()",
+    "        return await fn(*args, **kwargs)",
+    "    return wrapper"
+   ],
+   "counts": {
+    "defs": 2,
+    "decorators": 1,
+    "answers": 1,
+    "calls": {
+     "wraps": 1,
+     "fn": 1
+    }
+   }
+  },
+  "third": {
+   "lines": [
+    "def <<function>>(fn):",
+    "    async def wrapper(*args, **kwargs):",
+    "        return await fn(*args, **kwargs)",
+    "    return wrapper"
+   ],
+   "counts": {
+    "defs": 2,
+    "calls": {
+     "fn": 1
+    }
+   }
+  }
+ },
+ "constructs": {
+  "application": {
+   "fields": {
+    "name": {
+     "class": "name"
+    },
+    "guards": {
+     "class": "list",
+     "refs": [
+      "guard_dependency"
+     ],
+     "optional": true,
+     "item": "Depends(<<value>>)",
+     "sep": ", ",
+     "item_counts": {
+      "calls": {
+       "Depends": 1
+      }
+     },
+     "present": "dependencies=[<<items>>], "
+    }
+   },
+   "template": [
+    "<<name>> = FastAPI(<<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "FastAPI": 1
+    }
+   }
+  },
+  "router": {
+   "fields": {
+    "name": {
+     "class": "name"
+    },
+    "prefix": {
+     "class": "prefix",
+     "optional": true,
+     "present": "prefix=\"<<value>>\", "
+    },
+    "guards": {
+     "class": "list",
+     "refs": [
+      "guard_dependency"
+     ],
+     "optional": true,
+     "item": "Depends(<<value>>)",
+     "sep": ", ",
+     "item_counts": {
+      "calls": {
+       "Depends": 1
+      }
+     },
+     "present": "dependencies=[<<items>>], "
+    }
+   },
+   "template": [
+    "<<name>> = APIRouter(<<prefix>><<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "APIRouter": 1
+    }
+   }
+  },
+  "include_after": {
+   "fields": {
+    "parent": {
+     "class": "ref",
+     "refs": [
+      "application",
+      "router"
+     ]
+    },
+    "router": {
+     "class": "ref",
+     "refs": [
+      "router"
+     ]
+    },
+    "prefix": {
+     "class": "prefix",
+     "optional": true,
+     "present": "prefix=\"<<value>>\", "
+    },
+    "guards": {
+     "class": "list",
+     "refs": [
+      "guard_dependency"
+     ],
+     "optional": true,
+     "item": "Depends(<<value>>)",
+     "sep": ", ",
+     "item_counts": {
+      "calls": {
+       "Depends": 1
+      }
+     },
+     "present": "dependencies=[<<items>>], "
+    }
+   },
+   "template": [
+    "<<parent>>.include_router(<<router>>, <<prefix>><<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "include_router": 1
+    }
+   }
+  },
+  "guard_dependency": {
+   "fields": {
+    "name": {
+     "class": "name"
+    },
+    "params": {
+     "class": "params",
+     "refs": [
+      "guard_dependency"
+     ],
+     "optional": true,
+     "renders": {
+      "params": {
+       "item": "<<pname>>=Depends(<<ref>>)",
+       "sep": ", ",
+       "item_counts": {
+        "calls": {
+         "Depends": 1
+        }
+       }
+      },
+      "args": {
+       "item": "<<pname>>",
+       "sep": ", ",
+       "item_counts": {}
+      }
+     }
+    }
+   },
+   "template": [
+    "async def <<name>>(<<params>>):"
+   ],
+   "body": "first",
+   "counts": {
+    "defs": 1
+   }
+  },
+  "guard_decorator": {
+   "fields": {
+    "name": {
+     "class": "name"
+    }
+   },
+   "template": [],
+   "body": "second",
+   "counts": {}
+  },
+  "route": {
+   "fields": {
+    "name": {
+     "class": "name"
+    },
+    "on": {
+     "class": "ref",
+     "refs": [
+      "application",
+      "router"
+     ]
+    },
+    "method": {
+     "class": "method"
+    },
+    "path": {
+     "class": "path"
+    },
+    "guards": {
+     "class": "list",
+     "refs": [
+      "guard_dependency"
+     ],
+     "optional": true,
+     "item": "Depends(<<value>>)",
+     "sep": ", ",
+     "item_counts": {
+      "calls": {
+       "Depends": 1
+      }
+     },
+     "present": ", dependencies=[<<items>>]"
+    },
+    "params": {
+     "class": "params",
+     "refs": [
+      "guard_dependency"
+     ],
+     "optional": true,
+     "renders": {
+      "params": {
+       "item": "<<pname>>=Depends(<<ref>>)",
+       "sep": ", ",
+       "item_counts": {
+        "calls": {
+         "Depends": 1
+        }
+       }
+      },
+      "args": {
+       "item": "<<pname>>",
+       "sep": ", ",
+       "item_counts": {}
+      }
+     }
+    },
+    "above": {
+     "class": "list",
+     "refs": [
+      "guard_decorator"
+     ],
+     "optional": true,
+     "block": true,
+     "item": "@<<value>>",
+     "item_counts": {
+      "decorators": 1
+     }
+    },
+    "below": {
+     "class": "list",
+     "refs": [
+      "guard_decorator"
+     ],
+     "optional": true,
+     "block": true,
+     "item": "@<<value>>",
+     "item_counts": {
+      "decorators": 1
+     }
+    }
+   },
+   "template": [
+    "<<above>>",
+    "@<<on>>.<<method>>(\"<<path>>\"<<guards>>)",
+    "<<below>>",
+    "async def <<name>>(<<params>>):"
+   ],
+   "body": "first",
+   "counts": {
+    "defs": 1,
+    "decorators": 1,
+    "calls": {
+     "<<method>>": 1
+    }
+   }
+  },
+  "import_from": {
+   "fields": {
+    "module": {
+     "class": "name"
+    },
+    "name": {
+     "class": "name"
+    }
+   },
+   "template": [
+    "from <<module>> import <<name>>"
+   ],
+   "counts": {}
+  },
+  "include_before": {
+   "fields": {
+    "parent": {
+     "class": "ref",
+     "refs": [
+      "application",
+      "router"
+     ]
+    },
+    "router": {
+     "class": "ref",
+     "refs": [
+      "router"
+     ]
+    },
+    "prefix": {
+     "class": "prefix",
+     "optional": true,
+     "present": "prefix=\"<<value>>\", "
+    },
+    "guards": {
+     "class": "list",
+     "refs": [
+      "guard_dependency"
+     ],
+     "optional": true,
+     "item": "Depends(<<value>>)",
+     "sep": ", ",
+     "item_counts": {
+      "calls": {
+       "Depends": 1
+      }
+     },
+     "present": "dependencies=[<<items>>], "
+    }
+   },
+   "template": [
+    "<<parent>>.include_router(<<router>>, <<prefix>><<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "include_router": 1
+    }
+   }
+  }
+ },
+ "parts": {
+  "guard_param": "a parameter of a guard_dependency (field params) whose default is a dependency on another guard; depth counts guard-to-guard edges",
+  "route_param": "a parameter of a route (field params) whose default is a dependency on a guard",
+  "route_guards": "a route's field guards: a list of guards on the registering decorator",
+  "decorator_above": "a route's field above: a guard used as a decorator, written above the registering decorator",
+  "decorator_below": "a route's field below: a guard used as a decorator, written below the registering decorator",
+  "repeated_guard": "one guard attached at more than one place before one route, by the fields above",
+  "application_guards": "an application's field guards",
+  "router_prefix": "a router's field prefix",
+  "router_guards": "a router's field guards",
+  "include_prefix": "an include's field prefix",
+  "include_guards": "an include's field guards"
+ },
+ "ways_out": {
+  "router_sum_prefix": {
+   "on": [
+    "router"
+   ],
+   "on_kind": "construct",
+   "scope": "beneath",
+   "fields": {
+    "head": {
+     "class": "prefix"
+    },
+    "tail": {
+     "class": "prefix"
+    }
+   },
+   "excludes": [
+    "prefix"
+   ],
+   "template": [
+    "<<name>> = APIRouter(prefix=\"<<head>>\" + \"<<tail>>\", <<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "APIRouter": 1
+    }
+   }
+  },
+  "include_sum_prefix": {
+   "on": [
+    "include_after",
+    "include_before"
+   ],
+   "on_kind": "construct",
+   "scope": "beneath",
+   "fields": {
+    "head": {
+     "class": "prefix"
+    },
+    "tail": {
+     "class": "prefix"
+    }
+   },
+   "excludes": [
+    "prefix"
+   ],
+   "template": [
+    "<<parent>>.include_router(<<router>>, prefix=\"<<head>>\" + \"<<tail>>\", <<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "include_router": 1
+    }
+   }
+  },
+  "route_plain_decorator": {
+   "on": [
+    "route"
+   ],
+   "on_kind": "construct",
+   "scope": "route",
+   "fields": {
+    "function": {
+     "class": "name"
+    }
+   },
+   "prelude": "third",
+   "below_first": "@<<function>>",
+   "below_counts": {
+    "decorators": 1
+   }
+  },
+  "guards_call": {
+   "on": [
+    "route",
+    "application",
+    "router",
+    "include_after",
+    "include_before"
+   ],
+   "on_kind": "construct",
+   "scope": {
+    "route": "route",
+    "application": "application",
+    "router": "beneath",
+    "include_after": "beneath",
+    "include_before": "beneath"
+   },
+   "fields": {
+    "function": {
+     "class": "name"
+    }
+   },
+   "requires": [
+    "guards"
+   ],
+   "prelude_lines": [
+    "def <<function>>():",
+    "    return [<<items>>]"
+   ],
+   "prelude_counts": {
+    "defs": 1
+   },
+   "guards_present": {
+    "route": ", dependencies=<<function>>()",
+    "*": "dependencies=<<function>>(), "
+   }
+  },
+  "double_dependency": {
+   "on": [
+    "route"
+   ],
+   "on_kind": "construct",
+   "scope": "application",
+   "fields": {
+    "param": {
+     "class": "name"
+    },
+    "second": {
+     "class": "ref",
+     "refs": [
+      "guard_dependency"
+     ]
+    }
+   },
+   "param_item": "<<pname>>: Annotated[object, Depends(<<second>>)] = Depends(<<ref>>)",
+   "param_counts": {
+    "calls": {
+     "Depends": 2
+    }
+   }
+  },
+  "route_in_if_true": {
+   "on": [
+    "route"
+   ],
+   "on_kind": "construct",
+   "scope": "route",
+   "fields": {},
+   "wrap": [
+    "if True:",
+    "    <<route>>"
+   ],
+   "counts": {}
+  },
+  "route_in_outer_function": {
+   "on": [
+    "route"
+   ],
+   "on_kind": "construct",
+   "scope": "route",
+   "fields": {
+    "function": {
+     "class": "name"
+    }
+   },
+   "wrap": [
+    "def <<function>>():",
+    "    <<route>>",
+    "<<function>>()"
+   ],
+   "counts": {
+    "defs": 1
+   }
+  },
+  "include_in_loop": {
+   "on": [
+    "include_after",
+    "include_before"
+   ],
+   "on_kind": "construct",
+   "scope": "beneath_list",
+   "fields": {
+    "list": {
+     "class": "name"
+    },
+    "routers": {
+     "class": "list",
+     "refs": [
+      "router"
+     ],
+     "item": "<<value>>",
+     "sep": ", "
+    }
+   },
+   "template": [
+    "<<list>> = [<<routers>>]",
+    "for each_router in <<list>>:",
+    "    <<parent>>.include_router(each_router, <<prefix>><<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "include_router": 1
+    }
+   }
+  },
+  "application_prefix": {
+   "on": [
+    "application"
+   ],
+   "on_kind": "construct",
+   "scope": "application",
+   "fields": {
+    "prefix": {
+     "class": "prefix"
+    }
+   },
+   "template": [
+    "<<name>> = FastAPI(prefix=\"<<prefix>>\", <<guards>>)"
+   ],
+   "counts": {
+    "calls": {
+     "FastAPI": 1
+    }
+   }
+  }
+ },
+ "file_ways_out": {},
+ "template_names": [
+  "ANSWERS",
+  "APIRouter",
+  "Annotated",
+  "Depends",
+  "FastAPI",
+  "app",
+  "args",
+  "delete",
+  "dependencies",
+  "each_router",
+  "fastapi",
+  "fn",
+  "functools",
+  "get",
+  "include_router",
+  "kwargs",
+  "object",
+  "patch",
+  "post",
+  "prefix",
+  "put",
+  "typing",
+  "wrapper",
+  "wraps"
+ ]
+}

@@ -1,0 +1,923 @@
+# REBUILD-001 P0-1b (RUST-KERNEL-001): the build. The kernel crate builds with the pinned Rust release from an empty
+# CARGO_HOME (optional registry sources from matching reviewed lock bytes), and the Lean project builds with the pinned
+# Lean release, with any warning (a sorry included) failing the build. A build job: it runs no test but the verdict reader's own rows (the cargo job's last step).
+# A public job: no secrets, contents: read; it runs on the repository's own self-hosted runners (label openpremise,
+# CI-SELF-HOSTED-1), each job starting from an emptied workspace. The toolchains come from the tree's pin files
+# (rust-toolchain.toml, lean-toolchain): Rust is the host's root-owned /opt/rust-<channel> (the host has no rustup;
+# a channel the host lacks is refused by name), and Lean is unpacked from the verified host archive when available.
+# Otherwise elan installs the release. The lake job may restore matching module facets from a successful
+# main-push artifact when its reviewed compiler and project configuration match, then runs lake with --rehash. The caches are restored on any run but saved only by a push to main, after the
+# toolchain install and before the build, so a cached toolchain holds the installer's bytes and never anything the
+# code under build wrote.
+# Job closure-diff, the closure comparison: the files the compiler read to build the kernel crate, as the dependency
+# files of the dev and release builds name them, set beside the files the closure gate read. The comparison is the
+# base commit's ci/tools/closure_diff.py, and its data list and closure list are the base's own, read from beside it
+# (the job passes neither list): nothing it judges by comes from the change under test. The base's closure gate runs
+# over the head tree in this job, and no program of the head runs in it (CI-SELF-HOSTED-1: the counting verdict runs
+# from the base). The builds are the job closure-build's: the crates the base's closure list names, each by its own
+# manifest, from a new empty CARGO_HOME and a new target directory, neither cached; their dependency files reach this
+# job only as that job's artifact, read as data. Where the closure gate passes, its cargo rule has refused a build
+# script, every dependency and any Cargo configuration in the tree, so those builds ran no program of the head.
+# The report and the dependency files are kept as one artefact, so a red run can be read. A base commit that carries
+# no closure_diff gate yet is refused by name.
+# Job sealed-rules: the base's build_kernel --rules over the head's tree, every refusal of the sealed build's tree
+# rules on one page (its own opening comment says how).
+name: rebuild-build
+on:
+  pull_request:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+concurrency:
+  # CI-SELF-HOSTED-1: one group a push to main (its commit) and a schedule run, so no run on main is cancelled; one a
+  # ref for every other head, the newer push cancelling the older on the shared runners
+  group: rebuild-build-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+env:
+  GIT_NO_REPLACE_OBJECTS: "1"
+  # GATE-UNCHANGED-1 (CI-SELF-HOSTED-1): the program a gated job runs as python3 -I -B -c "$GATE_HOLD", to hold its
+  # gate copies to the bytes cut from the base: cut at the gate step, before any program of the head runs in the job;
+  # hold before each verdict; fence after each step that runs a program; and again at the job's end (its opening
+  # lines say how, and what it does not hold). It stands in this file, not in the tree, so the tree under test cannot
+  # change it; a program that sets it again through $GITHUB_ENV is refused by the fence of its own step.
+  GATE_HOLD: |
+    # GATE-UNCHANGED-1: each gate copy of this job held to the bytes cut from the base. python3 -I -B -c "$GATE_HOLD" and:
+    #   cut DIR...      at the gate step, before any program of the head runs in the job: each DIR's manifest (every
+    #                   entry, its kind, and a file's sha256 or a link's target) and its sha256 go into GATE_HELD
+    #   hold            before a verdict: no process of the runner user outside this step's own chain (each one is ended
+    #                   and refused), and every held copy's bytes as cut; prints a mark of the runner's files
+    #                   ($GITHUB_ENV, $GITHUB_PATH, $GITHUB_OUTPUT)
+    #   fence MARK      after the step's programs: the same, and the runner's files unchanged since MARK (no program of
+    #                   this step set an environment, a path or an output for the steps after it)
+    #   recut DIR REPO BASE PATH...   DIR cut afresh by git archive of BASE, then held as cut at the gate step
+    # Any fault: one line, exit 1. The display of a differing entry comes from the manifest file kept beside; the verdict
+    # is the sha256 in GATE_HELD, which no program of the head can write without the fence seeing $GITHUB_ENV change.
+    # Not held: what one run of a base tool reads after that run has started code of the head, where that code changes a
+    # file of a copy and has it changed back before the run returns; and nothing outside the copies (the checkout, HOME,
+    # the host's tool cache and toolchains).
+    import hashlib, os, stat, subprocess, sys
+    def say(*a):
+        print("gate-hold:", *a, file=sys.stderr)
+    def manifest(root):
+        def fail(e):
+            raise e
+        out = []
+        for d, ds, fs in os.walk(root, onerror=fail):
+            ds.sort()
+            for n in ds + fs:
+                p = os.path.join(d, n)
+                rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                if stat.S_ISREG(m):
+                    with open(p, "rb") as f:
+                        out.append("file %s %s" % (rel, hashlib.sha256(f.read()).hexdigest()))
+                elif stat.S_ISLNK(m):
+                    out.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                elif stat.S_ISDIR(m):
+                    out.append("dir %s" % rel)
+                else:
+                    out.append("other %s" % rel)
+        return sorted(out)
+    def digest(lines):
+        return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    def kept(h):
+        return os.path.join(os.environ["RUNNER_TEMP"], "gate-hold", h + ".txt")
+    def held():
+        pairs = [tuple(x.rsplit("=", 1)) for x in os.environ.get("GATE_HELD", "").split()]
+        if any(len(p) != 2 for p in pairs):
+            raise SystemExit("gate-hold: GATE_HELD is not DIR=SHA256 items: refused")
+        return pairs
+    def check(only=None):
+        pairs = [p for p in held() if only is None or p[0] == only]
+        if not pairs:
+            say("no gate copy is held%s (GATE_HELD names none): refused" % ("" if only is None else " at " + only))
+            return 1
+        bad = 0
+        for d, h in pairs:
+            try:
+                now = manifest(d)
+            except OSError as e:
+                say("%s cannot be read whole (%s): refused" % (d, e))
+                bad += 1
+                continue
+            if digest(now) == h:
+                say("held: %s, %d entries, the bytes cut from the base" % (d, len(now)))
+                continue
+            bad += 1
+            say("%s DIFFERS from the bytes cut from the base: refused" % d)
+            try:
+                was = open(kept(h)).read().splitlines()
+            except OSError:
+                was = []
+            for line in sorted(set(was) ^ set(now))[:20]:
+                say("  %s %s" % ("cut:" if line in was else "now:", line))
+        say("gates unchanged %d of %d" % (len(pairs) - bad, len(pairs)))
+        return bad
+    def strays():
+        p = subprocess.Popen(["ps", "-A", "-o", "pid=,ppid=,uid=,comm="], stdout=subprocess.PIPE, text=True)
+        out = p.communicate()[0]
+        if p.returncode:
+            raise SystemExit("gate-hold: ps ended %d: refused" % p.returncode)
+        procs = {}
+        for line in out.splitlines():
+            f = line.split(None, 3)
+            if len(f) >= 3 and all(x.isdigit() for x in f[:3]):
+                procs[int(f[0])] = (int(f[1]), int(f[2]), f[3] if len(f) > 3 else "?")
+        chain, q = set(), os.getpid()
+        while q in procs and q not in chain:
+            chain.add(q)
+            q = procs[q][0]
+        if os.getpid() not in chain:
+            raise SystemExit("gate-hold: ps does not list this process: refused")
+        me = os.getuid()
+        return [(i, c) for i, (pp, u, c) in sorted(procs.items()) if u == me and i not in chain and i != p.pid]
+    def sweep():
+        found = strays()
+        for i, c in found:
+            say("a process of the runner user outside this step's own chain, which a program of an earlier step or of this one left running: pid %d (%s): ended, and refused" % (i, ascii(c)))
+            try:
+                os.kill(i, 9)
+            except OSError:
+                pass
+        return len(found)
+    def mark():
+        parts = []
+        for k in ("GITHUB_ENV", "GITHUB_PATH", "GITHUB_OUTPUT"):
+            try:
+                with open(os.environ[k], "rb") as f:
+                    b = f.read()
+            except (KeyError, OSError):
+                b = b"(none)"
+            parts.append("%s:%s" % (k, hashlib.sha256(b).hexdigest()))
+        return ",".join(parts)
+    def recut(d, repo, base, paths):
+        if os.path.lexists(d):
+            subprocess.run(["chmod", "-R", "u+w", d], check=True)
+            subprocess.run(["rm", "-rf", d], check=True)
+        os.mkdir(d)
+        a = subprocess.Popen(["git", "-C", repo, "archive", base, *paths], stdout=subprocess.PIPE)
+        t = subprocess.run(["tar", "-x", "--no-same-owner", "-C", d], stdin=a.stdout)
+        a.stdout.close()
+        if a.wait() or t.returncode or subprocess.run(["find", d, "-type", "f", "-exec", "chmod", "a-w", "{}", "+"]).returncode \
+                or subprocess.run(["chmod", "-R", "go-w", d]).returncode:
+            say("%s could not be cut afresh from %s: refused" % (d, base))
+            return 1
+        say("cut afresh: %s from %s" % (d, base))
+        return check(only=d)
+    def main(argv):
+        cmd, args = argv[0], argv[1:]
+        if cmd == "cut":
+            pairs = held()
+            os.makedirs(os.path.dirname(kept("x")), exist_ok=True)
+            for d in args:
+                d = os.path.abspath(d)
+                if any(c.isspace() or c == "=" for c in d) or not os.path.isdir(d) or os.path.islink(d):
+                    say("%s is no plain folder path: refused" % ascii(d))
+                    return 1
+                lines = manifest(d)
+                h = digest(lines)
+                with open(kept(h), "w") as f:
+                    f.write("\n".join(lines) + "\n")
+                pairs.append((d, h))
+                say("cut: %s, %d entries, sha256 %s" % (d, len(lines), h))
+            with open(os.environ["GITHUB_ENV"], "a") as f:
+                f.write("GATE_HELD=%s\n" % " ".join("%s=%s" % p for p in pairs))
+            return 0
+        if cmd == "hold" and not args:
+            bad = sweep() + check()
+            if not bad:
+                print(mark())
+            return 1 if bad else 0
+        if cmd == "fence" and len(args) == 1:
+            bad = sweep()
+            if args[0] and mark() != args[0]:
+                say("a program of this step wrote the runner's files ($GITHUB_ENV, $GITHUB_PATH or $GITHUB_OUTPUT) after the step's mark: refused")
+                bad += 1
+            return 1 if bad + check() else 0
+        if cmd == "recut" and len(args) >= 4:
+            return 1 if recut(os.path.abspath(args[0]), args[1], args[2], args[3:]) else 0
+        say("usage: cut DIR... | hold | fence MARK | recut DIR REPO BASE PATH...")
+        return 2
+    sys.exit(main(sys.argv[1:]))
+jobs:
+  cargo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          persist-credentials: false
+      - name: This job takes no gate copy
+        run: |
+          echo "this job takes no gate copy: it runs cargo build --locked --offline on the head's tree, with the Rust release the head's own pin file names"
+      - name: The pinned Rust release (rust-toolchain.toml), verified distribution on the hosted runner
+        run: |
+          cd tree
+          CHANNEL="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)"
+          test -n "$CHANNEL" || { echo "no channel in rust-toolchain.toml"; exit 1; }
+          # the channel names a folder of the host, so it is held to a release's form first
+          echo "$CHANNEL" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' || { echo "channel $CHANNEL is not a numbered release: refused"; exit 1; }
+          R="/opt/rust-$CHANNEL"
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test "$CHANNEL" = 1.99.1
+          printf '%s  %s\n' 2f4b30fbe9e4ac53504f4f4da602ccb96d6ae689fb73918b20a1c67c1190df80 ci/rust/TOOLCHAIN.json | sha256sum -c -
+          (
+            staging="$(mktemp -d "$RUNNER_TEMP/rust-install.XXXXXX")"
+            trap 'rm -rf -- "$staging"' EXIT
+            cd "$staging"
+            package=rust-1.99.1-x86_64-unknown-linux-gnu
+            curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
+              "https://static.rust-lang.org/dist/$package.tar.gz" -o rust.tar.gz
+            printf '%s  rust.tar.gz\n' aded4e6c1d580415e7b594a3080d8e23e9cbe06f159f97e300aa6875211f71bf | sha256sum -c -
+            tar -xzf rust.tar.gz --exclude="$package/rust-docs*" --exclude="$package/llvm*" --exclude="$package/rust-analyzer*"
+            sudo -- bash "$package/install.sh" --prefix="$R" --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig
+          )
+          [ -x "$R/bin/rustc" ] && [ -x "$R/bin/cargo" ] \
+            || { echo "this host holds no Rust $CHANNEL at $R: a host act installs it (RUST-INSTALL-SUITES form): refused"; exit 1; }
+          W="$(find "$R" \( ! -user root -o -perm /022 \) -print -quit)"
+          [ -z "$W" ] || { echo "$R is not root-owned without group or other write ($W): refused"; exit 1; }
+          echo "$R/bin" >> "$GITHUB_PATH"
+          "$R/bin/rustc" --version
+          "$R/bin/rustc" --version | grep -q "^rustc $CHANNEL " || { echo "rustc is not $CHANNEL"; exit 1; }
+          "$R/bin/cargo" --version
+      - name: cargo build --locked --offline
+        env:
+          VERIFY_SHA256: fc8594f6d93c925e019fe6ffbc4512b9ce7e9b0bfde0ef4ddb8bc9d34a530689
+          PIN_SHA256: 5e81262993c5417077ec043a3be46722c03dbee9a5d2986585379997e197a074
+        run: |
+          cd tree
+          export CARGO_HOME="$RUNNER_TEMP/cargo-home" CARGO_TARGET_DIR="$RUNNER_TEMP/target"
+          mkdir "$CARGO_HOME"
+          verifier="$RUNNER_TEMP/cache_verify.py"
+          lock="$RUNNER_TEMP/Cargo.base.lock"
+          vendor="$RUNNER_TEMP/cargo-vendor"
+          # Only an unchanged reviewed registry lock may supply source bytes. The current
+          # kernel has no registry packages. Build outputs always come from a fresh target.
+          if grep -q '^checksum = ' Cargo.lock && git show HEAD:Cargo.lock > "$lock" \
+             && echo "$PIN_SHA256  $lock" | sha256sum -c - && cmp -s Cargo.lock "$lock" \
+             && git show HEAD:ci/tools/cache_verify.py > "$verifier" \
+             && echo "$VERIFY_SHA256  $verifier" | sha256sum -c - \
+             && python3 -I -B "$verifier" cargo "$lock" /opt/openpremise-cache/v1 "$vendor"; then
+            printf '[source.crates-io]\nreplace-with = "verified"\n[source.verified]\ndirectory = "%s"\n' \
+              "$vendor" > "$CARGO_HOME/config.toml"
+          fi
+          cargo build --locked --offline
+          git diff --exit-code -- Cargo.lock
+      - name: The verdict reader's own rows (the head's tools/read_verdict.py under tools/read_verdict_rows/ROWS.json; red where a row differs)
+        run: |
+          cd tree
+          python3 -I -B tools/read_verdict_rows/run_rows.py
+      - name: The head's own copy of the runner guard (this job takes no gate copy; the gate's run is closure-diff's, from the base or main's tip)
+        run: |
+          # the head judging its own workflows: no gate, and so it is said. It is the only run of the guard for the change
+          # that brings it, where neither the base nor main's tip carries one; once main carries it, closure-diff runs
+          # main's or the base's copy as the gate, and this run stays beside it
+          cd tree
+          python3 -I -B ci/tests/test_no_hosted_runners.py --selftest
+          python3 -I -B ci/tests/test_no_hosted_runners.py --root .
+      - name: The head's own copy of the lean-gate isolation guard (this job takes no gate copy; the gate's run is closure-diff's, from the base or main's tip)
+        run: |
+          cd tree
+          python3 -I -B ci/tests/test_lean_gate_isolation.py --selftest
+          python3 -I -B ci/tests/test_lean_gate_isolation.py --root .
+  lake:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 30
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          persist-credentials: false
+      - name: The host's Lean archive, checked against the reviewed pin
+        id: verified_host_lean
+        env:
+          VERIFY_SHA256: fc8594f6d93c925e019fe6ffbc4512b9ce7e9b0bfde0ef4ddb8bc9d34a530689
+          PIN_SHA256: 33c95349e0af1ca1526a4d35ffbea8bb64f33f00469ab520e6a65998781e0029
+        run: |
+          cd tree
+          verifier="$RUNNER_TEMP/cache_verify.py"
+          pin="$RUNNER_TEMP/lean-pin.json"
+          archive="$RUNNER_TEMP/lean.tar.zst"
+          if git show HEAD:ci/tools/cache_verify.py > "$verifier" \
+             && echo "$VERIFY_SHA256  $verifier" | sha256sum -c - \
+             && git show HEAD:ci/lean/TOOLCHAIN.json > "$pin" \
+             && echo "$PIN_SHA256  $pin" | sha256sum -c - \
+             && python3 -I -B "$verifier" lean "$pin" /opt/openpremise-cache/v1 "$archive"; then
+            version="$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$pin")"
+            if [ "$(cat lean-toolchain)" = "leanprover/lean4:v$version" ]; then
+              mkdir "$RUNNER_TEMP/lean"
+              tar --zstd -xf "$archive" --strip-components=1 -C "$RUNNER_TEMP/lean"
+              "$RUNNER_TEMP/lean/bin/lean" --version
+              echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"; echo "HOST_LEAN=true" >> "$GITHUB_ENV"
+              echo "verified=true" >> "$GITHUB_OUTPUT"
+            fi
+            rm "$archive"
+          fi
+      - name: Verified Lake modules from a successful main push
+        id: lake_gate
+        if: steps.verified_host_lean.outputs.verified == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          G="$RUNNER_TEMP/lake-gate"
+          mkdir "$G" || exit 1
+          mkdir -p "$G/ci/tools"
+          cd tree
+          for f in lean_check.py lean_cache_anchor.py; do
+            git show "HEAD:ci/tools/$f" > "$G/ci/tools/$f" || { echo "no matching gate helper, building cold"; exit 0; }
+          done
+          git show HEAD:ci/tools/lake_module_cache.py > "$G/__main__.py" || {
+            echo "no matching gate helper, building cold"; exit 0;
+          }
+          cd "$G"
+          sha256sum -c - <<'PINS' || { echo "gate helper differs, building cold"; exit 0; }
+          2c4d1c93d6e1440b0074e64688525433d679998443eb6238c347359fc823fca1  ci/tools/lean_check.py
+          74a8d8a96617beb2ebcc9343468a81ecc5ea32f3fc0cbf1f73c4d7d17c23c0bf  ci/tools/lean_cache_anchor.py
+          0b56b332782217edd79dd24aa482cdf2a1f196a76901e822ed8ea5d34d412106  __main__.py
+          PINS
+          if ! python3 -I -B -c 'import tomllib, hashlib; assert callable(hashlib.file_digest)'; then
+            echo "runner Python lacks cache verifier support, building cold"
+            exit 0
+          fi
+          # The verified directory supplies __main__.py and its static imports under isolated Python.
+          python3 -I -S -B "$G" prepare "$GITHUB_WORKSPACE/tree" "$G/module-keys.json" || {
+            echo "cache verifier unavailable, building cold"; exit 0;
+          }
+          if [ -f "$G/module-keys.json" ]; then
+            python3 -I -B -c "$GATE_HOLD" cut "$G"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: A job-local elan home
+        if: env.HOST_LEAN != 'true'
+        run: |
+          echo "this job takes no gate copy: it runs lake build --wfail on the head's tree, with the Lean release the head's own pin file names"
+          echo "ELAN_HOME=$RUNNER_TEMP/elan" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/elan/bin" >> "$GITHUB_PATH"
+      - id: elan-cache
+        if: env.HOST_LEAN != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/elan
+          key: elan-v4.2.4-${{ runner.os }}-${{ hashFiles('tree/lean-toolchain') }}
+      - name: elan v4.2.4 (sha256 checked) and the pinned Lean release (lean-toolchain)
+        if: env.HOST_LEAN != 'true'
+        env:
+          ELAN_URL: https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz
+          ELAN_SHA256: 42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63
+        run: |
+          if [ ! -x "$ELAN_HOME/bin/elan" ]; then
+            fetch_twice() {
+              curl -fsSL -o "$1" "$2" && return 0
+              rc=$?
+              echo "the fetch ended with exit code $rc: the part file is removed and the fetch is tried once more in 10 seconds"
+              rm -f "$1"
+              sleep 10
+              curl -fsSL -o "$1" "$2" && return 0
+              rc=$?
+              echo "the fetch failed twice (exit code $rc): this job gives no answer about the change"
+              return "$rc"
+            }
+            fetch_twice "$RUNNER_TEMP/elan.tar.gz" "$ELAN_URL" || exit $?
+            echo "$ELAN_SHA256  $RUNNER_TEMP/elan.tar.gz" | sha256sum -c -
+            tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+            "$RUNNER_TEMP/elan-init" -y --default-toolchain none --no-modify-path
+          fi
+          cd tree
+          TOOLCHAIN="$(cat lean-toolchain)"
+          elan toolchain install "$TOOLCHAIN"
+          lean --version
+          lean --version | grep -q "version ${TOOLCHAIN##*:v}" || { echo "lean is not $TOOLCHAIN"; exit 1; }
+          lake --version
+      - name: Save the installed toolchain (a push to main only, before anything builds)
+        if: env.HOST_LEAN != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.elan-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/elan
+          key: elan-v4.2.4-${{ runner.os }}-${{ hashFiles('tree/lean-toolchain') }}
+      - name: lake build --wfail (a warning, a sorry included, fails the build)
+        env:
+          LAKE_MODULES_READY: ${{ steps.lake_gate.outputs.ready }}
+        run: |
+          cd tree
+          lean --version
+          lake --version
+          if [ "${LAKE_MODULES_READY:-}" = true ]; then
+            HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+            lake build --wfail --rehash
+            python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+          else
+            lake build --wfail
+          fi
+      - name: Stage the successful main build for reuse
+        id: lake_publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.lake_gate.outputs.ready == 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          G="$RUNNER_TEMP/lake-gate"
+          READY=false
+          if python3 -I -S -B "$G" publish "$GITHUB_WORKSPACE/tree" \
+             "$G/module-keys.json" "$RUNNER_TEMP/lake-facets"; then READY=true; fi
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+          echo "publish=$READY" >> "$GITHUB_OUTPUT"
+      - name: Save the main build's verified Lake facets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.lake_publish.outputs.publish == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: lake-module-build
+          path: ${{ runner.temp }}/lake-facets
+          if-no-files-found: error
+          overwrite: true
+      - name: The Lake gate at the end of the job
+        if: always() && steps.lake_gate.outputs.ready == 'true'
+        run: python3 -I -B -c "$GATE_HOLD" fence ""
+  closure-build:
+    # The head's dev and release builds for closure-diff, in a job of their own (CI-SELF-HOSTED-1, the counting
+    # verdict runs from the base): this job takes no gate copy, and whatever of the head's code runs in a build runs
+    # here and in no job that gives a verdict. Its one output to closure-diff is the artifact closure-dep-info (the
+    # dependency files of both profiles, the build's root and the base it built for), which the base's closure_diff
+    # reads there as data. The crates built are the crate_dir rows of the base's closure list, read from the base
+    # commit as data. Where premise_closure passes in closure-diff (no build script, no dependency, no proc macro,
+    # no Cargo configuration in the tree), these builds ran no program of the head, so the files are the compiler's.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The base commit, as closure-diff chooses it (its closure list read as data; no gate copy here)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
+          git show "$BASE:ci/closure/CLOSURES.json" > "$RUNNER_TEMP/closures.base.json" 2>/dev/null \
+            || { echo "the base commit carries no ci/closure/CLOSURES.json: nothing is built (closure-diff refuses by name)"; echo "NO_LIST=true" >> "$GITHUB_ENV"; }
+      - name: The pinned Rust release (rust-toolchain.toml), verified distribution on the hosted runner
+        if: env.ON_MAIN != 'true' && env.NO_LIST != 'true'
+        run: |
+          cd tree
+          CHANNEL="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)"
+          test -n "$CHANNEL" || { echo "no channel in rust-toolchain.toml"; exit 1; }
+          # the channel names a folder of the host, so it is held to a release's form first
+          echo "$CHANNEL" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' || { echo "channel $CHANNEL is not a numbered release: refused"; exit 1; }
+          R="/opt/rust-$CHANNEL"
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test "$CHANNEL" = 1.99.1
+          printf '%s  %s\n' 2f4b30fbe9e4ac53504f4f4da602ccb96d6ae689fb73918b20a1c67c1190df80 ci/rust/TOOLCHAIN.json | sha256sum -c -
+          (
+            staging="$(mktemp -d "$RUNNER_TEMP/rust-install.XXXXXX")"
+            trap 'rm -rf -- "$staging"' EXIT
+            cd "$staging"
+            package=rust-1.99.1-x86_64-unknown-linux-gnu
+            curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
+              "https://static.rust-lang.org/dist/$package.tar.gz" -o rust.tar.gz
+            printf '%s  rust.tar.gz\n' aded4e6c1d580415e7b594a3080d8e23e9cbe06f159f97e300aa6875211f71bf | sha256sum -c -
+            tar -xzf rust.tar.gz --exclude="$package/rust-docs*" --exclude="$package/llvm*" --exclude="$package/rust-analyzer*"
+            sudo -- bash "$package/install.sh" --prefix="$R" --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig
+          )
+          [ -x "$R/bin/rustc" ] && [ -x "$R/bin/cargo" ] \
+            || { echo "this host holds no Rust $CHANNEL at $R: a host act installs it (RUST-INSTALL-SUITES form): refused"; exit 1; }
+          W="$(find "$R" \( ! -user root -o -perm /022 \) -print -quit)"
+          [ -z "$W" ] || { echo "$R is not root-owned without group or other write ($W): refused"; exit 1; }
+          echo "$R/bin" >> "$GITHUB_PATH"
+          "$R/bin/rustc" --version
+          "$R/bin/rustc" --version | grep -q "^rustc $CHANNEL " || { echo "rustc is not $CHANNEL"; exit 1; }
+          "$R/bin/cargo" --version
+      - name: The dev and release builds (a new empty CARGO_HOME and a new target directory, neither cached)
+        if: env.ON_MAIN != 'true' && env.NO_LIST != 'true'
+        run: |
+          cd tree
+          export CARGO_HOME="$RUNNER_TEMP/closure-cargo-home" CARGO_TARGET_DIR="$RUNNER_TEMP/closure-target"
+          for d in "$CARGO_HOME" "$CARGO_TARGET_DIR"; do
+            [ ! -e "$d" ] || { echo "$d exists before the first build: refused"; exit 1; }
+          done
+          # the crate directories are the crate_dir of each row of the base's closure list (read from the base commit,
+          # never the tree under test), each once, in the list's order: the closure gate judged exactly these, and
+          # nothing else of the workspace is built
+          CRATES="$(python3 -I -B -c '
+          import json, sys
+          doc = json.load(open(sys.argv[1], encoding="utf-8"))
+          rows = doc.get("rows") if isinstance(doc, dict) else None
+          if not isinstance(rows, list) or not rows:
+              sys.exit("the base closure list has no row: refused")
+          dirs = []
+          for row in rows:
+              d = row.get("crate_dir") if isinstance(row, dict) else None
+              plain = isinstance(d, str) and not d.startswith("/") and "\n" not in d
+              if not plain or any(p in ("", ".", "..") for p in d.split("/")):
+                  sys.exit("crate_dir %r of the base closure list is not a plain repository path: refused" % (d,))
+              if d not in dirs:
+                  dirs.append(d)
+          print("\n".join(dirs))
+          ' "$RUNNER_TEMP/closures.base.json")" \
+            || { echo "the base closure list names no crate to build: refused"; exit 1; }
+          mapfile -t CRATE_DIRS <<< "$CRATES"
+          mkdir "$CARGO_HOME" "$CARGO_TARGET_DIR"
+          build_profile() {
+            local p="$1" crate_dir
+            shift
+            # Cargo serializes work in a shared target. Keep both profiles independent.
+            export CARGO_TARGET_DIR="$RUNNER_TEMP/closure-target/$p"
+            for crate_dir in "${CRATE_DIRS[@]}"; do
+              echo "$p build: $crate_dir"
+              cargo build --locked --offline --manifest-path "$crate_dir/Cargo.toml" "$@" || return 1
+            done
+          }
+          build_profile debug & dev_pid=$!
+          build_profile release --release & release_pid=$!
+          rc=0
+          wait "$dev_pid" || rc=1
+          wait "$release_pid" || rc=1
+          [ "$rc" = 0 ] || exit "$rc"
+          git diff --exit-code -- Cargo.lock
+          # the dependency files and the build's root, the one output closure-diff takes from this job (as data)
+          D="$RUNNER_TEMP/closure-dep-info"
+          mkdir -p "$D/debug" "$D/release"
+          for p in debug release; do
+            for f in "$CARGO_TARGET_DIR/$p/$p/deps/"*.d; do
+              if [ -f "$f" ]; then cp "$f" "$D/$p/"; fi
+            done
+          done
+          pwd -P > "$D/BUILD_ROOT"
+          echo "$BASE" > "$D/BASE"
+      - name: Hand on the dependency files only
+        if: env.ON_MAIN != 'true' && env.NO_LIST != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: closure-dep-info
+          path: ${{ runner.temp }}/closure-dep-info
+          retention-days: 1
+  closure-diff:
+    # the counting job: no program of the head runs here; the head's builds are closure-build's, read as files
+    needs: closure-build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            # any other push (a branch's first or a later one): judged by main's gate where the branch left main, so a
+            # branch that merged main in is judged by main's gate and manifest. BEFORE (the branch's own earlier tip)
+            # and the head's parent may carry the change's own gate, so neither is used. A head already on main was
+            # judged by main's own push run. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$MB" = "$AFTER" ]; then
+              echo "head already on main: judged by main's push run"
+              echo "ON_MAIN=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          # the gate copy is cut fresh from the base into this job's own temp folder for each job; its files are
+          # read-only by mode and its folders writable by the runner user alone, so a tool's copy of a case tree out
+          # of it is writable; the runner user owns the copy and could change the modes (CI-SELF-HOSTED-1: no
+          # superuser on the shared host)
+          G="$RUNNER_TEMP/spec-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          mkdir "$G" && git archive "$BASE" ci | tar -x --no-same-owner -C "$G" && find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "CLOSURE_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          # the runner guard, in model-word's form: the base's copy where the base carries it; else main's tip's copy
+          # (origin/main's blob, reviewed history), cut here beside the gate; else none in this job. Never the head's:
+          # no program of the head runs in this job before its verdicts. Where neither carries it (the change that
+          # brings the guard), the head's own copy runs in the cargo job, which takes no gate copy.
+          GG=""
+          if [ -f "$G/ci/tests/test_no_hosted_runners.py" ]; then
+            echo "GUARD=$G/ci/tests/test_no_hosted_runners.py" >> "$GITHUB_ENV"
+            echo "the runner guard: the base's copy (base $BASE)"
+          else
+            TIP="$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || true)"
+            [ -n "$TIP" ] || { echo "this clone holds no refs/remotes/origin/main: refused"; exit 1; }
+            if git cat-file -e "$TIP:ci/tests/test_no_hosted_runners.py" 2>/dev/null; then
+              GG="$RUNNER_TEMP/guard-gate"; [ ! -e "$GG" ] || { chmod -R u+w "$GG" && rm -rf "$GG"; }
+              mkdir "$GG" && git archive "$TIP" ci/tests/test_no_hosted_runners.py | tar -x --no-same-owner -C "$GG" \
+                && find "$GG" -type f -exec chmod a-w {} + && chmod -R go-w "$GG"
+              echo "GUARD=$GG/ci/tests/test_no_hosted_runners.py" >> "$GITHUB_ENV"
+              echo "the runner guard: main's tip's copy (main $TIP; the base $BASE carries none)"
+            else
+              echo "the runner guard: neither the base $BASE nor main's tip $TIP carries ci/tests/test_no_hosted_runners.py, so it does not run in this job; the cargo job runs the head's own copy (the change that brings the guard)"
+            fi
+          fi
+          IG=""
+          if [ -f "$G/ci/tests/test_lean_gate_isolation.py" ]; then
+            echo "ISO_GUARD=$G/ci/tests/test_lean_gate_isolation.py" >> "$GITHUB_ENV"
+            echo "the isolation guard: the base's copy (base $BASE)"
+          else
+            TIP="$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || true)"
+            [ -n "$TIP" ] || { echo "this clone holds no refs/remotes/origin/main: refused"; exit 1; }
+            if git cat-file -e "$TIP:ci/tests/test_lean_gate_isolation.py" 2>/dev/null; then
+              IG="$RUNNER_TEMP/iso-guard-gate"; [ ! -e "$IG" ] || { chmod -R u+w "$IG" && rm -rf "$IG"; }
+              mkdir "$IG" && git archive "$TIP" ci/tests/test_lean_gate_isolation.py | tar -x --no-same-owner -C "$IG" \
+                && find "$IG" -type f -exec chmod a-w {} + && chmod -R go-w "$IG"
+              echo "ISO_GUARD=$IG/ci/tests/test_lean_gate_isolation.py" >> "$GITHUB_ENV"
+              echo "the isolation guard: main's tip's copy (main $TIP; the base $BASE carries none)"
+            else
+              echo "the isolation guard: neither the base $BASE nor main's tip $TIP carries ci/tests/test_lean_gate_isolation.py, so it does not run in this job; the cargo job runs the head's own copy"
+            fi
+          fi
+          python3 -I -B -c "$GATE_HOLD" cut "$G" ${GG:+"$GG"} ${IG:+"$IG"}
+      - name: Every workflow job uses ubuntu-latest (the base's ci/tests/test_no_hosted_runners.py, else main's tip's; never the head's in this job; its self-test first)
+        if: env.ON_MAIN != 'true' && env.GUARD != ''
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          # the guard copy is the base's or main's tip's, cut in the gate step above and held with the gate, so a head
+          # cannot weaken the test that judges its own workflows, and no program of the head runs before this job's
+          # verdicts
+          python3 -I -B "$GUARD" --selftest
+          python3 -I -B "$GUARD" --root tree
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Lean-running jobs remain isolated from counting verdicts (the base's ci/tests/test_lean_gate_isolation.py, else main's tip's; never the head's in this job)
+        if: env.ON_MAIN != 'true' && env.ISO_GUARD != ''
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          python3 -I -B "$ISO_GUARD" --selftest
+          python3 -I -B "$ISO_GUARD" --root tree
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The K1 module closure (the base's premise_closure over the head tree; the builds are closure-build's)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/closure_diff.py" ] || { echo "the base commit carries no closure_diff gate yet: refused"; exit 1; }
+          [ -f "$GATE/ci/tools/premise_closure.py" ] || { echo "the base commit carries no premise_closure yet: refused"; exit 1; }
+          python3 -I -B "$GATE/ci/tools/premise_closure.py" --repo "$PWD/tree" --out "$RUNNER_TEMP/closure-report.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The dependency files closure-build wrote (that job's artifact, read here as data)
+        if: env.ON_MAIN != 'true' && needs.closure-build.result == 'success'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: closure-dep-info
+          path: ${{ runner.temp }}/closure-dep-info
+      - name: The closure comparison (the base's closure_diff over both profiles' dependency files, the base's lists)
+        if: env.ON_MAIN != 'true'
+        env:
+          BUILD_RESULT: ${{ needs.closure-build.result }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/closure_diff.py" ] || { echo "the base commit carries no closure_diff gate yet: refused"; exit 1; }
+          [ "$BUILD_RESULT" = success ] || { echo "closure-build ended $BUILD_RESULT: no dependency files to compare: refused"; exit 1; }
+          # closure-build's files, as data: built for this job's base, and their paths moved from that job's tree to this
+          # job's checkout of the same commit (closure_diff holds every path to lie under the tree it is given)
+          python3 -I -B - "$RUNNER_TEMP/closure-dep-info" "$RUNNER_TEMP/closure-target" "$(cd tree && pwd -P)" "$CLOSURE_BASE" <<'PY'
+          import os, re, sys
+          src, dst, tree, base = sys.argv[1:5]
+          def text(name):
+              p = os.path.join(src, name)
+              if os.path.islink(p) or not os.path.isfile(p):
+                  sys.exit("closure-dep-info holds no plain %s: refused" % name)
+              return open(p, encoding="utf-8").read().strip()
+          root, built_for = text("BUILD_ROOT"), text("BASE")
+          if built_for != base:
+              sys.exit("closure-build built for the base %s, not this job's %s: refused" % (built_for[:40], base))
+          if not re.fullmatch(r"/[A-Za-z0-9._/-]+/tree", root):
+              sys.exit("closure-build's root is not a plain path ending /tree: refused")
+          for p in ("debug", "release"):
+              os.makedirs(os.path.join(dst, p, "deps"))
+              folder = os.path.join(src, p)
+              for n in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+                  f = os.path.join(folder, n)
+                  if not n.endswith(".d") or os.path.islink(f) or not os.path.isfile(f):
+                      sys.exit("closure-dep-info/%s holds %r, no plain dependency file: refused" % (p, n))
+                  body = open(f, encoding="utf-8").read().replace(root + "/", tree + "/")
+                  open(os.path.join(dst, p, "deps", n), "w", encoding="utf-8").write(body)
+          print("closure-build's dependency files, built for the base %s at %s, laid over this job's checkout" % (base, root))
+          PY
+          OUT="$RUNNER_TEMP/closure-diff"
+          mkdir -p "$OUT"
+          set --
+          for p in debug release; do
+            n=0
+            for f in "$RUNNER_TEMP/closure-target/$p/deps/"*.d; do
+              [ -f "$f" ] || continue
+              set -- "$@" --dep-info "$f"
+              n=$((n + 1))
+            done
+            [ "$n" -gt 0 ] || { echo "no dependency file under the $p profile's deps: refused"; exit 1; }
+            echo "$p: $n dependency file(s)"
+          done
+          rc=0
+          python3 -I -B "$GATE/ci/tools/closure_diff.py" --repo tree --build-root "$(cd tree && pwd -P)" "$@" \
+            --out "$OUT/report.json" || rc=$?
+          [ "$rc" = 0 ] || { echo "closure_diff: exit $rc"; exit 1; }
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Gather the dependency files beside the report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        run: |
+          for p in debug release; do
+            mkdir -p "$RUNNER_TEMP/closure-diff/dep-info/$p"
+            for f in "$RUNNER_TEMP/closure-target/$p/deps/"*.d; do
+              if [ -f "$f" ]; then cp "$f" "$RUNNER_TEMP/closure-diff/dep-info/$p/"; fi
+            done
+          done
+      - name: Report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: closure-diff
+          path: ${{ runner.temp }}/closure-diff
+          if-no-files-found: ignore
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""
+  sealed-rules:
+    # SEALED-RULES-HOSTED-1: the sealed build's tree rules over the change, every refusal on one page. The gate copy
+    # is the BASE commit's oracle/ (a pull request's base; on main's own push the tip before, so main's push is judged
+    # by reviewed history and the sealed job's refusals are on a page a lane can read without the host; on any other
+    # push main's commit where the branch left main, and where the head is already on main, the head itself, which is
+    # then main's own history), cut as closure-diff cuts its gate (fresh per job, files read-only by mode,
+    # folders writable by the runner user alone, who owns it and could change the modes). It
+    # runs that copy's build_kernel --rules over the head's tree with no pin, prints the tool's lines as they are, and
+    # ends red where the tool exits 1 (a refusal) or 2 (a setup error). Where the base's tool has no --rules mode (this
+    # unit's own round, and any branch cut before it) the job says so in one line, naming the base, and ends green: it
+    # never runs the head's copy in its place. The pin's three tests (the toolchain's channel, the vendor's sum, the
+    # build_allow list) and the build itself are the sealed job's alone (comparator.yml, on the host): here the tool
+    # prints each as NOT-HELD.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: The gate, the base commit's oracle/ (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
+            # main's own push: by the tip before (reviewed history); a push with no tip before is refused by name
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+              echo "a push to main with no tip before: refused"; exit 1
+            fi
+            BASE="$BEFORE"
+          elif [ "$EVENT" = push ]; then
+            # any other push: main's commit where the branch left main. BEFORE (the branch's own earlier tip) and the
+            # head's parent may carry the change's own gate, so neither is used. A head already on main is main's own
+            # history, so its own tool is main's and is the gate. No common history: refused.
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            BASE="$MB"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          git cat-file -e "$BASE:oracle/build_kernel.py" 2>/dev/null \
+            || { echo "the base commit $BASE carries no oracle/build_kernel.py: refused"; exit 1; }
+          # the gate copy is cut fresh from the base into this job's own temp folder for each job; its files are
+          # read-only by mode and its folders writable by the runner user alone, so a tool's copy of a case tree out
+          # of it is writable; the runner user owns the copy and could change the modes (CI-SELF-HOSTED-1: no
+          # superuser on the shared host)
+          G="$RUNNER_TEMP/sealed-rules-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py ci/spec/TOOLS.json)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          mkdir "$G" \
+            && git archive "$BASE" oracle "${pack_tools[@]}" | tar -x --no-same-owner -C "$G" \
+            && find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
+          echo "gate code from $BASE"
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: The sealed build's tree rules over the head (the base's build_kernel --rules, no pin)
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          if ! grep -qF -- '"--rules"' "$GATE/oracle/build_kernel.py"; then
+            echo "base $BASE: its build_kernel has no --rules mode, nothing judged (the head's copy is never run)"
+            exit 0
+          fi
+          if [ -f "$GATE/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$GATE/tools/stage_oppacks.py" --repo tree --scope all --contribution "$BASE"
+          fi
+          cd "$GATE" && python3 -E -s -B -m oracle.build_kernel --rules --tree "$GITHUB_WORKSPACE/tree"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""

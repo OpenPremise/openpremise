@@ -1,0 +1,322 @@
+{
+ "schema": "assure-core.vocab.row-schema/v1",
+ "note": "The rule-table row: every column the source lists, in its order (the source lists 22 names; the unit spec says 19), plus question after coverage_required. Each column's constraint is machine form: pattern (anchored), enum, range or ref (another vocabulary file's ids); items for lists, fields for objects; nullable and required_when where they apply. Serialization: JSON, UTF-8, keys in this order (not sorted), lists in semantic order, no floats.",
+ "sources": {
+  "FACT-VOCAB-v1.md": "26ced55d6827cdefccbe6632bb44535ca35174b26cd449cf09a8b6ea123e5cc9",
+  "CANDIDATE-kernel.md": "2a060be6d2ebe4dab5bcac5a3eeeba38e19d1d90391ecbcbfa49e0141ef9a201",
+  "REBUILD-SPECS-P1P2-d4.md": "e0f5137997c78aa9ac69fd8f22ab543212c8b9a610643180b4736a7b972a88a7"
+ },
+ "columns": [
+  {
+   "name": "rule_id",
+   "type": "string",
+   "constraint": {
+    "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+   },
+   "unique_within": "profile",
+   "note": "the row's stable id",
+   "contract": "Stable data identity; schema validation before evaluation",
+   "source": "CANDIDATE-kernel.md:82"
+  },
+  {
+   "name": "profile",
+   "type": "string",
+   "constraint": {
+    "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+   },
+   "note": "a profile id",
+   "contract": "Stable data identity; schema validation before evaluation",
+   "source": "CANDIDATE-kernel.md:82"
+  },
+  {
+   "name": "schema_version",
+   "type": "int",
+   "constraint": {
+    "enum": [
+     1
+    ]
+   },
+   "note": "this schema",
+   "contract": "Stable data identity; schema validation before evaluation",
+   "source": "CANDIDATE-kernel.md:82"
+  },
+  {
+   "name": "phase",
+   "type": "stratum",
+   "constraint": {
+    "ref": "STRATA.id"
+   },
+   "note": "the stratum the row runs in",
+   "contract": "Explicit evaluation stratum and deterministic ordering; no dictionary-order accident",
+   "source": "CANDIDATE-kernel.md:83"
+  },
+  {
+   "name": "priority",
+   "type": "int",
+   "constraint": {
+    "range": {
+     "min": 0
+    }
+   },
+   "note": "lower runs first within a stratum",
+   "contract": "Explicit evaluation stratum and deterministic ordering; no dictionary-order accident",
+   "source": "CANDIDATE-kernel.md:83"
+  },
+  {
+   "name": "source_order",
+   "type": "int",
+   "constraint": {
+    "range": {
+     "min": 0
+    }
+   },
+   "note": "the row's position in its source, the final tie-break",
+   "contract": "Explicit evaluation stratum and deterministic ordering; no dictionary-order accident",
+   "source": "CANDIDATE-kernel.md:83"
+  },
+  {
+   "name": "input_kind",
+   "type": "list<fact_kind>",
+   "constraint": {
+    "items": {
+     "pattern": "^[a-z][a-z0-9]{0,7}\\.[a-z][a-z0-9_]{0,63}$",
+     "ref": "FACT-KINDS.id"
+    },
+    "min_items": 1
+   },
+   "note": "fact kinds named <family>.<old-record-or-field> (S-4)",
+   "contract": "Typed fact inputs, identity joins and literal/member selectors; no executable selector strings",
+   "source": "CANDIDATE-kernel.md:84"
+  },
+  {
+   "name": "bindings",
+   "type": "list<binding>",
+   "constraint": {
+    "items": {
+     "fields": {
+      "name": {
+       "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "fact_kind": {
+       "pattern": "^[a-z][a-z0-9]{0,7}\\.[a-z][a-z0-9_]{0,63}$",
+       "ref": "FACT-KINDS.id"
+      },
+      "key": {
+       "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      }
+     }
+    }
+   },
+   "unique_within": "row (name)",
+   "note": "identity joins on typed keys, never on spelling",
+   "contract": "Typed fact inputs, identity joins and literal/member selectors; no executable selector strings",
+   "source": "CANDIDATE-kernel.md:84"
+  },
+  {
+   "name": "selector",
+   "type": "list<predicate>",
+   "constraint": {
+    "items": {
+     "fields": {
+      "kind": {
+       "enum": [
+        "literal",
+        "member",
+        "type"
+       ]
+      },
+      "field": {
+       "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "value": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "note": "closed literal / member / type predicates; never an executable string",
+   "contract": "Typed fact inputs, identity joins and literal/member selectors; no executable selector strings",
+   "source": "CANDIDATE-kernel.md:84"
+  },
+  {
+   "name": "operation",
+   "type": "operator",
+   "constraint": {
+    "ref": "OPERATORS.id"
+   },
+   "note": "one operator, O01-O14",
+   "contract": "One closed operation with bounded typed arguments; framework names are operands",
+   "source": "CANDIDATE-kernel.md:85"
+  },
+  {
+   "name": "parameters",
+   "type": "object",
+   "constraint": {
+    "keys_ref": "OPERATORS.inputs.name of the row's operation",
+    "values": {
+     "type": "bounded"
+    }
+   },
+   "note": "exactly the operation's typed inputs, bounded values only",
+   "contract": "One closed operation with bounded typed arguments; framework names are operands",
+   "source": "CANDIDATE-kernel.md:85"
+  },
+  {
+   "name": "domain",
+   "type": "domain_ref",
+   "constraint": {
+    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+   },
+   "nullable": true,
+   "required_when": "coverage_required",
+   "note": "the finite universe the row reads",
+   "contract": "Finite universe and exhaustion rule; negative queries require completed coverage",
+   "source": "CANDIDATE-kernel.md:86"
+  },
+  {
+   "name": "cap",
+   "type": "int",
+   "constraint": {
+    "range": {
+     "min": 1
+    }
+   },
+   "nullable": true,
+   "required_when": "operation = O08",
+   "note": "a pinned bound, never input-dependent; required by every operator whose cap_required is true (O08, O14)",
+   "contract": "Finite universe and exhaustion rule; negative queries require completed coverage",
+   "source": "CANDIDATE-kernel.md:86"
+  },
+  {
+   "name": "coverage_required",
+   "type": "bool",
+   "constraint": {
+    "enum": [
+     true,
+     false
+    ]
+   },
+   "note": "true for a negative query; runs at the closure stratum or later",
+   "contract": "Finite universe and exhaustion rule; negative queries require completed coverage",
+   "source": "CANDIDATE-kernel.md:86"
+  },
+  {
+   "name": "question",
+   "type": "enum",
+   "constraint": {
+    "enum": [
+     "exact_count",
+     "exists_false",
+     "all_true",
+     "unique",
+     "empty",
+     "other"
+    ]
+   },
+   "note": "The kind of question an O06 or O07 row asks. exact_count, exists_false and all_true (O06) and unique and empty (O07) need their domain's closure, so such a row sets coverage_required and runs at the closure stratum or later; every other row is other. Added by the vocabulary's design read; the source does not list it.",
+   "contract": null,
+   "source": null
+  },
+  {
+   "name": "unknown",
+   "type": "uncertain_reason",
+   "constraint": {
+    "enum": [
+     "unread",
+     "ambiguous",
+     "unsupported",
+     "parse_failed",
+     "bound_exhausted",
+     "missing_input",
+     "incomplete_traversal"
+    ]
+   },
+   "note": "S-3's reasons",
+   "contract": "Existing disposition and exact payload mapping, including scoped versus global consequences",
+   "source": "CANDIDATE-kernel.md:87"
+  },
+  {
+   "name": "refusal",
+   "type": "refusal_ref",
+   "constraint": {
+    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+   },
+   "nullable": true,
+   "note": "the existing refusal class, its payload mapped verbatim",
+   "contract": "Existing disposition and exact payload mapping, including scoped versus global consequences",
+   "source": "CANDIDATE-kernel.md:87"
+  },
+  {
+   "name": "scope",
+   "type": "enum",
+   "constraint": {
+    "enum": [
+     "scoped",
+     "global"
+    ]
+   },
+   "note": "the consequence's reach",
+   "contract": "Existing disposition and exact payload mapping, including scoped versus global consequences",
+   "source": "CANDIDATE-kernel.md:87"
+  },
+  {
+   "name": "emit",
+   "type": "record_ref",
+   "constraint": {
+    "pattern": "^[a-z][a-z0-9]{0,7}\\.[a-z][a-z0-9_]{0,63}$",
+    "ref": "FACT-KINDS.id"
+   },
+   "note": "the existing output record kind the row writes",
+   "contract": "Existing output record mapping, original source parents and deterministic result ordering",
+   "source": "CANDIDATE-kernel.md:88"
+  },
+  {
+   "name": "evidence",
+   "type": "list<evidence_ref>",
+   "constraint": {
+    "items": {
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   },
+   "note": "the original source parents carried to the output",
+   "contract": "Existing output record mapping, original source parents and deterministic result ordering",
+   "source": "CANDIDATE-kernel.md:88"
+  },
+  {
+   "name": "order",
+   "type": "key_tuple",
+   "constraint": {
+    "items": {
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   },
+   "note": "the deterministic result order (O04's key)",
+   "contract": "Existing output record mapping, original source parents and deterministic result ordering",
+   "source": "CANDIDATE-kernel.md:88"
+  },
+  {
+   "name": "literal_refs",
+   "type": "list<literal_ref>",
+   "constraint": {
+    "items": {
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   },
+   "note": "verbatim existing wording, each counted as data",
+   "contract": "Verbatim existing wording and finite compatibility choices, each counted as data",
+   "source": "CANDIDATE-kernel.md:89"
+  },
+  {
+   "name": "policy_refs",
+   "type": "list<policy_ref>",
+   "constraint": {
+    "items": {
+     "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    }
+   },
+   "note": "finite compatibility choices, each counted as data",
+   "contract": "Verbatim existing wording and finite compatibility choices, each counted as data",
+   "source": "CANDIDATE-kernel.md:89"
+  }
+ ]
+}

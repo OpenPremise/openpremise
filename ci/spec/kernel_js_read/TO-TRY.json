@@ -1,0 +1,149 @@
+{
+ "note": "Inputs written for the reader's acceptance whose expectation turns on a figure or a form not yet pinned: each a TO TRY item, with its input and what is owed. No row runs them.",
+ "to_try": [
+  {
+   "id": "bound-path-too-long",
+   "input": "one entry whose path is one byte longer than the bounds table's pathBytes",
+   "expect_by_spec": "listed pathForm tooLong",
+   "owed": "the reader's bounds table (its pathBytes)"
+  },
+  {
+   "id": "bound-over-size",
+   "input": "one regular entry of fileBytes+1 bytes, path x.bin",
+   "expect_by_spec": "listed overSizeBound (bytes fileBytes+1, bound fileBytes)",
+   "owed": "the reader's bounds table (its fileBytes)"
+  },
+  {
+   "id": "bound-tree-depth",
+   "input": "a.js whose first record's depth is treeDepth+1, the second same_as 0",
+   "expect_by_spec": "listed tooDeepForTheForm (depth treeDepth+1, bound treeDepth, place first)",
+   "owed": "the reader's bounds table (its treeDepth)"
+  },
+  {
+   "id": "bound-reader-count",
+   "input": "fileCount+1 entries and no stop line",
+   "expect_by_spec": "stop tooManyFiles (count fileCount+1, bound fileCount); count before bytes",
+   "owed": "the reader's bounds table (its fileCount)"
+  },
+  {
+   "id": "bound-reader-bytes",
+   "input": "entries of totalBytes+1 bytes in all, within fileCount, no stop line",
+   "expect_by_spec": "stop tooManyBytes (total totalBytes+1, bound totalBytes)",
+   "owed": "the reader's bounds table (its totalBytes)"
+  },
+  {
+   "id": "bound-json-depth-edge",
+   "input": "package.json of jsonDepth+1 nested arrays, closed (deepest at jsonDepth) and of jsonDepth+2 (deepest at jsonDepth+1)",
+   "expect_by_spec": "data; then listed dataReadingFailed tooDeep",
+   "owed": "the reader's bounds table (its jsonDepth)"
+  },
+  {
+   "id": "entry-unreadable",
+   "input": "an entry TsIngest reads as Entry.unreadable",
+   "expect_by_spec": "listed entryUnusable unreadable",
+   "owed": "the document's form has no spelling of an unreadable entry (the mark is never a ground)"
+  },
+  {
+   "id": "form-d7-units",
+   "input": "a.js whose node holds a text member that is not well-formed UTF-16 (one lone high surrogate), written as units: the units list holds that one code unit, D800 in hexadecimal",
+   "expect_by_spec": "the document loads whole; a.js source",
+   "owed": "nothing: stated by r8-units-loads (the units are four hex digits as text; no number rule bars a data row)"
+  },
+  {
+   "id": "names-two-underscores",
+   "input": "a node's name __dirname written by the release's guarded name member (three leading underscores) and read back to two",
+   "expect_by_spec": "the load gives the name of two",
+   "owed": "pinned at the release"
+  },
+  {
+   "id": "pax-global-comment",
+   "input": "a stream whose one global pax header holds only the key comment, then one member a.txt",
+   "expect_by_spec": "a matter of the program's document (which members it writes), not of the reading",
+   "owed": "stays out of this group: a document row of the program's own unit"
+  },
+  {
+   "id": "parse-throw-then-next",
+   "input": "source row js_snapshot_2/read/parse-throw-then-next: a.js of an opening bracket repeated two hundred times a thousand (no record, mark parse_threw), then b.js holding const a = 1",
+   "expect_by_spec": "stated by two rows: sc-parse-throw-then-next-no-record (a.js no record, mark parse_threw: entryUnusable noParseRecord; b.js source) and sc-parse-throw-then-next-diagnostic (a.js a record with a diagnostic: diagnosticReported; b.js source)",
+   "owed": "which of the two documents the program writes for this input (no record and the mark parse_threw, or a record holding a diagnostic) is a TO TRY of the program's unit; the reading of each is stated"
+  },
+  {
+   "id": "parse-js-import-export-try",
+   "input": "source row js_snapshot_2/read/parse-js-import-export-try: package.json type module, src/m.js holding an import and an export",
+   "expect_by_spec": "owed: the source row's own reading is pinned at the release",
+   "owed": "the release (the records the program writes for each goal)"
+  },
+  {
+   "id": "parse-js-top-level-await-try",
+   "input": "source row js_snapshot_2/read/parse-js-top-level-await-try: package.json type module, src/t.js holding a top-level await",
+   "expect_by_spec": "owed: the source row's own reading is pinned at the release",
+   "owed": "the release (the records the program writes for each goal)"
+  },
+  {
+   "id": "parse-cjs-annex-b-try",
+   "input": "source row js_snapshot_2/read/parse-cjs-annex-b-try: src/h.cjs holding the two Annex B comment forms",
+   "expect_by_spec": "owed: the source row's own reading is pinned at the release",
+   "owed": "the release (whether the script goal's record holds a diagnostic)"
+  },
+  {
+   "id": "release-diagnostics",
+   "input": "the rows sc-parse-ts-syntax-error, sc-parse-ts-unclosed-brace and sc-parse-js-type-annotation, each holding one PLANTED diagnostic (codes 1109, 1005 and 8010)",
+   "expect_by_spec": "diagnosticReported at place first, with the release's own code and offset",
+   "owed": "the release's code and offset for each text (the source rows say owed: pinned at the release); the planted ones stand until then"
+  },
+  {
+   "id": "link-content-bytes",
+   "input": "a document entry of type other for a link: size its text's length, bytes null",
+   "expect_by_spec": "the head's content_bytes counts the bytes the entries carry (a link carries none), as TsIngest's totalBytes counts an entry's bytes",
+   "owed": "the form's word on whether content_bytes counts a link's size; the rows sb-member-link-prefix, sb-member-link-alone and sb-stop-other-counts rest on this choice"
+  },
+  {
+   "id": "depth-against-nodes",
+   "input": "sc-parse-deep-past-tree-depth: a record whose depth is 42 with a node table of the root alone",
+   "expect_by_spec": "listed tooDeepForTheForm (depth 42, bound 41, place first): the depth is the record's own field",
+   "owed": "the form's word on whether the load holds depth to the node table (H4 does not); if it does, the row's node table must be the tree of 42 levels"
+  },
+  {
+   "id": "now-stated",
+   "input": "S-A's items bound-path-too-long, bound-over-size, bound-tree-depth, bound-reader-count, bound-reader-bytes, bound-json-depth-edge and form-d7-units",
+   "expect_by_spec": "stated now, with --bounds, by sb-path-too-long-over, sb-size-over, sc-parse-deep-past-tree-depth, sb-stop-count-over, sb-stop-bytes-over, sb-pkg-depth-at with sb-pkg-depth-over, and r8-units-loads",
+   "owed": "nothing more for these inputs; the items above them are kept as written (additions only)"
+  },
+  {
+   "id": "acceptance-groups",
+   "input": "every row of the acceptance page's GROUP I and GROUP II",
+   "expect_by_spec": "as that page fixes it",
+   "owed": "the acceptance page is not among this seat's inputs; its rows are re-stated by a seat that holds it"
+  },
+  {
+   "id": "setup-zero-width-kind-unknown",
+   "input": "the reader's ZERO-WIDTH-KINDS file naming a kind the pinned copy's kinds table does not hold, over the load control's document",
+   "expect_by_spec": "a setup fault, exit 2, no reading (P0)",
+   "owed": "the reader's ZERO-WIDTH-KINDS file and its setup refusal's wording"
+  },
+  {
+   "id": "setup-error-flag-unknown",
+   "input": "the reader's ERROR-FLAG file naming a flag the pinned copy's node_flags table does not hold",
+   "expect_by_spec": "a setup fault, exit 2, no reading (P0)",
+   "owed": "the reader's ERROR-FLAG file and its setup refusal's wording"
+  },
+  {
+   "id": "setup-error-flag-masked",
+   "input": "a pinned copy whose dropped_members holds a flags_mask entry covering 262144 (ThisNodeHasError, the ERROR-FLAG)",
+   "expect_by_spec": "a setup fault, exit 2, before any document (M2, T15)",
+   "owed": "the reader's setup refusal's wording"
+  },
+  {
+   "id": "killed-reader",
+   "input": "the reader killed after it has begun its out file",
+   "expect_by_spec": "no out file at the --out path (it writes beside and renames: C2)",
+   "owed": "a row form that kills the tool mid-run; the runner has none"
+  },
+  {
+   "id": "now-stated-setup",
+   "input": "the items setup-zero-width-kind-unknown, setup-error-flag-unknown and setup-error-flag-masked",
+   "expect_by_spec": "stated now, by the reader's setup line (exit 2, no reading), by form6-p0-zero-width-kind-unknown, form6-p0-error-flag-unknown and form6-p0-error-flag-masked (and form6-p0-double-held-kind-unknown for a DOUBLE-HELD kind the kinds table does not hold)",
+   "owed": "nothing more for these inputs; killed-reader stays a TO TRY item: the runner has no row form that kills a tool mid-run, so a row cannot show the out file absent after a kill (the reader writes beside and renames)"
+  }
+ ]
+}

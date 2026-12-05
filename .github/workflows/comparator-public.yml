@@ -1,0 +1,122 @@
+# REBUILD-001 P0-3b: the public comparator. It compares the kernel at a branch head with
+# the old core's pinned projections of the public sets (oracle/public/<set>/: synthetic inputs written for the
+# purpose and the old core's K1 projections of them). The sealed sets never come here: they run only in comparator.yml
+# on the host runner, for main.
+# Public jobs: no secrets, contents: read, on the repository's own self-hosted runners (label openpremise,
+# CI-SELF-HOSTED-1), each job starting from an emptied workspace. Two jobs, so nothing the head runs shares a job with
+# the yardstick (on one self-hosted host the two may share the machine: CI-SELF-HOSTED-1's audit names it):
+# - build-kernel checks out the head and builds its kernel (the head's build scripts and macros run here, and only
+#   here); it hands on the one binary, if the head has it, and nothing else.
+# - compare takes the gate code AND the public sets from the BASE commit (the gates' shared base step) into a
+#   root-owned, read-only directory, runs the binary as an unprivileged user with no network (public_compare's
+#   sandbox), and afterwards re-extracts the base and requires the gate to be byte-identical. The interpreter is
+#   pinned to the sets' recorded CPython; any other version is refused.
+# CI-SELF-HOSTED-1: the compare job is not in this file. It needs the superuser (the gate, the public sets and the
+# binary root-owned; the kernel run as nobody through unshare and setpriv) and a machine the head's build never ran on,
+# which the repository's self-hosted runners do not give; its home is the seat-host job of the same name, run as root
+# on a throwaway host for each landing, over the assure-kernel artifact this file's build-kernel job hands on.
+# Until the kernel declares its K1 entry (K1-CLI.md), compare prints "kernel K1 entry absent at head: comparator not
+# run" and passes; once the base declares it, a head that drops it is refused.
+name: rebuild-comparator-public
+on:
+  pull_request:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+concurrency:
+  # CI-SELF-HOSTED-1: one group a push to main (its commit) and a schedule run, so no run on main is cancelled; one a
+  # ref for every other head, the newer push cancelling the older on the shared runners
+  group: rebuild-comparator-public-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+env:
+  GIT_NO_REPLACE_OBJECTS: "1"
+jobs:
+  build-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      built: ${{ steps.build.outputs.built }}
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          persist-credentials: false
+      - name: This job takes no gate copy
+        run: |
+          echo "this job takes no gate copy: it runs cargo build --locked --offline --release -p assure-kernel on the head's tree, with the Rust release the head's own pin file names"
+      - name: The pinned Rust release (rust-toolchain.toml), verified distribution on the hosted runner
+        run: |
+          cd tree
+          CHANNEL="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)"
+          test -n "$CHANNEL" || { echo "no channel in rust-toolchain.toml"; exit 1; }
+          # the channel names a folder of the host, so it is held to a release's form first
+          echo "$CHANNEL" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+' || { echo "channel $CHANNEL is not a numbered release: refused"; exit 1; }
+          R="/opt/rust-$CHANNEL"
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test "$CHANNEL" = 1.99.1
+          printf '%s  %s\n' 2f4b30fbe9e4ac53504f4f4da602ccb96d6ae689fb73918b20a1c67c1190df80 ci/rust/TOOLCHAIN.json | sha256sum -c -
+          (
+            staging="$(mktemp -d "$RUNNER_TEMP/rust-install.XXXXXX")"
+            trap 'rm -rf -- "$staging"' EXIT
+            cd "$staging"
+            package=rust-1.99.1-x86_64-unknown-linux-gnu
+            curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
+              "https://static.rust-lang.org/dist/$package.tar.gz" -o rust.tar.gz
+            printf '%s  rust.tar.gz\n' aded4e6c1d580415e7b594a3080d8e23e9cbe06f159f97e300aa6875211f71bf | sha256sum -c -
+            tar -xzf rust.tar.gz --exclude="$package/rust-docs*" --exclude="$package/llvm*" --exclude="$package/rust-analyzer*"
+            sudo -- bash "$package/install.sh" --prefix="$R" --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu --disable-ldconfig
+          )
+          [ -x "$R/bin/rustc" ] && [ -x "$R/bin/cargo" ] \
+            || { echo "this host holds no Rust $CHANNEL at $R: a host act installs it (RUST-INSTALL-SUITES form): refused"; exit 1; }
+          W="$(find "$R" \( ! -user root -o -perm /022 \) -print -quit)"
+          [ -z "$W" ] || { echo "$R is not root-owned without group or other write ($W): refused"; exit 1; }
+          echo "$R/bin" >> "$GITHUB_PATH"
+          "$R/bin/rustc" --version
+          "$R/bin/rustc" --version | grep -q "^rustc $CHANNEL " || { echo "rustc is not $CHANNEL"; exit 1; }
+          "$R/bin/cargo" --version
+      - name: The head's kernel (the pinned Rust release; empty CARGO_HOME, so no dependency can resolve)
+        id: build
+        run: |
+          cd tree
+          export CARGO_HOME="$RUNNER_TEMP/cargo-home" CARGO_TARGET_DIR="$RUNNER_TEMP/target"
+          mkdir -p "$CARGO_HOME" "$RUNNER_TEMP/kernel-out"
+          cargo build --locked --offline --release -p assure-kernel
+          if [ -f "$RUNNER_TEMP/target/release/assure-kernel" ]; then
+            cp "$RUNNER_TEMP/target/release/assure-kernel" "$RUNNER_TEMP/kernel-out/assure-kernel"
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no assure-kernel binary at head: this job built nothing it can hand on"; echo "built=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Hand on the binary only
+        if: steps.build.outputs.built == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: assure-kernel
+          path: ${{ runner.temp }}/kernel-out/assure-kernel
+          retention-days: 1
+      - name: This workflow runs no public compare (the seat-host job compare, compare.sh, runs it before landing)
+        env:
+          BUILT: ${{ steps.build.outputs.built }}
+        run: |
+          # said plainly, so a green run of this workflow is not read as a public compare: no job here runs
+          # oracle.public_compare, and nothing here fails where the head's kernel differs from the public sets
+          if [ "$BUILT" = true ]; then
+            echo "build-kernel built the head's assure-kernel and hands it on as the artifact assure-kernel"
+          else
+            echo "build-kernel built nothing: the head has no assure-kernel binary, and no artifact is handed on"
+          fi
+          echo "this workflow ran no public compare: the seat-host job compare (compare.sh) runs oracle.public_compare over this run's assure-kernel artifact (or over none, where none was built), as root on a throwaway host, before landing"
+  # compare: moved to the seat-host job of that name (the note above, CI-SELF-HOSTED-1); the build-kernel job above
+  # still builds the head's kernel here and hands on the binary it takes.

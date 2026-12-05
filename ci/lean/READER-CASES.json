@@ -1,0 +1,3926 @@
+{
+ "schema": "assure-core.reader-cases/draft-1",
+ "note": "Draft for the keeper. Each case: the program's arguments (paths relative to the case's own empty folder), the input files (a text, or a file of the tree by its path), the expected exit, and the expected output file's bytes as a text (null: no output file is written). Added in the mend: `stderr`, where present, is the expected standard error without its final line feed; `out_bytes` and `out_sha256` stand for `out` where the output is long; a file may also be given as `repeat` (a list of a text and a count, joined) or `items` (an items list of `count` items, each item's `obligation` the given text followed by its index in decimal from 0, each with `text`), or `kinds` (a sentences file of `count` obligations, each id the given `obligation` text followed by its index in decimal from 0, each with the one sentence `sentence`, its sha256, and no parameter: the bytes `{\"schema\": \"assure-core.profile.sentences/v2\", \"profile_id\": \"made-many\", \"obligations\": [` then each obligation `{\"obligation_id\": ID, \"sentences\": [{\"text\": T, \"sha256\": H}], \"parameters\": [], \"scope_kinds\": [], \"stacks\": []}` joined by `, `, then `], \"parameter_documents\": []}`). Added in the record's ruled form: an item of the items file is of an obligation and of no line, so no generated item names a line's sum.",
+ "cases": [
+  {
+   "name": "SU-1 sentence 1, claim 1",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"ops_lead\"],\"applications\":[\"web-svc\"]}"
+  },
+  {
+   "name": "SU-1 sentence 1, claim 2",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, dba.one, Dba_Two, and none of them is an application login, app_a, app_b, app-c."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"dba.one\",\"Dba_Two\"],\"applications\":[\"app_a\",\"app_b\",\"app-c\"]}"
+  },
+  {
+   "name": "SU-1 sentence 2, claim 1",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: ops_lead."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"ops_lead\"]}"
+  },
+  {
+   "name": "SU-1 sentence 2, claim 2",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: dba.one, Dba_Two, x9."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"dba.one\",\"Dba_Two\",\"x9\"]}"
+  },
+  {
+   "name": "SU-1 sentence 3, claim 1",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly ops_lead, and none of web-svc has it."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"ops_lead\"],\"applications\":[\"web-svc\"]}"
+  },
+  {
+   "name": "SU-1 sentence 3, claim 2",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly dba.one, Dba_Two, and none of app_a, app_b, app-c has it."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"dba.one\",\"Dba_Two\"],\"applications\":[\"app_a\",\"app_b\",\"app-c\"]}"
+  },
+  {
+   "name": "SU-1 sentence 4, claim 1",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly ops_lead; no application login (web-svc) has it."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"ops_lead\"],\"applications\":[\"web-svc\"]}"
+  },
+  {
+   "name": "SU-1 sentence 4, claim 2",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly dba.one, Dba_Two; no application login (app_a, app_b, app-c) has it."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"dba.one\",\"Dba_Two\"],\"applications\":[\"app_a\",\"app_b\",\"app-c\"]}"
+  },
+  {
+   "name": "the two lists exchanged",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, web-svc, and none of them is an application login, ops_lead."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"web-svc\"],\"applications\":[\"ops_lead\"]}"
+  },
+  {
+   "name": "one byte changed",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superusar attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "two names joined by a word",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly ops_lead and dba_two, and none of web-svc has it."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a name holding a space",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: ops lead."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a name holding an at sign",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: ops@lead."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a name of 65 characters",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a name of 64 characters",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}"
+  },
+  {
+   "name": "a word of the kind's own sentences",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly roles, and none of web-svc has it."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a word of the kind's own sentences, case-folded",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly ops_lead, and none of Exactly has it."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a value twice",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute are exactly ops_lead, ops_lead, and none of web-svc has it."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a kind with no place",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "GRANT-OPTION-POLICY",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "No role outside the declared administrators has a grant option on a sensitive object, including the option an owner has without any grant."
+    }
+   },
+   "exit": 0,
+   "out": "{}"
+  },
+  {
+   "name": "a kind with no place, one byte off",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "GRANT-OPTION-POLICY",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "No role outside the declared administrators has a grant option on a sensitive object, including the option an owner has without any grant"
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a list mark is not set aside",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "- The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: ops_lead."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "an obligation the file does not hold",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "NO-SUCH-KIND",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: ops_lead."
+    }
+   },
+   "exit": 2,
+   "out": null
+  },
+  {
+   "name": "a pattern name the reader does not know",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"label_128\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: ops_lead."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": "ReaderMain: kind-parse: obligation SU-1: unreadable: pattern-unknown"
+  },
+  {
+   "name": "a kind that is not Clear (two places split by a byte a value may hold): its own two documents' rows, a text two different claims fit: null, nothing on standard error",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {left}.{right} here.\",\n     \"sha256\": \"63dfe60f094781e356750a240e5c7782ada9ce3f4d20096cab013d6035fc9f8c\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"right\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-1\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  },\n  {\n   \"obligation\": \"MADE-1\",\n   \"parameter\": \"right\",\n   \"document\": \"right\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a.b.c here."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": ""
+  },
+  {
+   "name": "a record of three items, three obligations, in the order handed",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc.\"}, {\"obligation\": \"SU-2\", \"text\": \"The roles with the stored superuser attribute are exactly ops_lead and dba_two, and none of web-svc has it.\"}, {\"obligation\": \"GRANT-OPTION-POLICY\", \"text\": \"No role outside the declared administrators has a grant option on a sensitive object, including the option an owner has without any grant.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"9f916f96d028bb7e2a8ca9184f4d9ef3d51f38332ada609f49a334fbba9acee4\",\"items\":[{\"claim\":{\"administrators\":[\"ops_lead\"],\"applications\":[\"web-svc\"]},\"obligation\":\"SU-1\",\"text_sha256\":\"63da12dcd061e85f3b479fa0fee86a35629c881a07c853a16cb808c8a4877151\"},{\"claim\":null,\"obligation\":\"SU-2\",\"text_sha256\":\"d89c983e162146cc8a91f8285f4d6348ce205b252fa34cfcee03d2ef4d571670\"},{\"claim\":{},\"obligation\":\"GRANT-OPTION-POLICY\",\"text_sha256\":\"d0ad0a13ae76f4d8fecf924675997cf8ec1eecf06ee789c6835bd393e2ba98de\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"81227f5466f6cc7d8673c237b1f2e579d7e70a0c9eb6a69ca7f9615f783bd642\"]}\n"
+  },
+  {
+   "name": "an items list with an obligation twice: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc.\"}, {\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute are exactly ops_lead and dba_two, and none of web-svc has it.\"}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: an obligation twice"
+  },
+  {
+   "name": "an item of an obligation the file does not hold",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"NO-SUCH-KIND\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc.\"}]"
+    }
+   },
+   "exit": 2,
+   "out": null
+  },
+  {
+   "name": "no word: nothing written",
+   "args": [],
+   "files": {},
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: usage: the word is kind-parse, kind-record or kinds-check"
+  },
+  {
+   "name": "an unknown word: nothing written",
+   "args": [
+    "kind-print",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: usage: the word is kind-parse, kind-record or kinds-check"
+  },
+  {
+   "name": "a flag without its value: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O",
+    "--text"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: a flag without its value"
+  },
+  {
+   "name": "an unknown flag: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O",
+    "--items",
+    "T"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: an unknown flag"
+  },
+  {
+   "name": "no --sentences: nothing written",
+   "args": [
+    "kind-parse",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: no --sentences"
+  },
+  {
+   "name": "--out missing: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --out is required"
+  },
+  {
+   "name": "--obligation missing: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --obligation is required"
+  },
+  {
+   "name": "--out given twice: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O",
+    "--out",
+    "P"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --out given twice"
+  },
+  {
+   "name": "--declaration-rows given twice: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O",
+    "--declaration-rows",
+    "D"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --declaration-rows given twice"
+  },
+  {
+   "name": "--out names the text file: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "T"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --out names one of the call's input files"
+  },
+  {
+   "name": "--out names the sentences file by another path: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "./S"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --out names one of the call's input files"
+  },
+  {
+   "name": "kind-record: --out names the items file: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "I"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc.\"}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: --out names one of the call's input files"
+  },
+  {
+   "name": "kinds-check: --out names the rows file: nothing written",
+   "args": [
+    "kinds-check",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "D"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kinds-check: --out names one of the call's input files"
+  },
+  {
+   "name": "kinds-check: an unknown flag: nothing written",
+   "args": [
+    "kinds-check",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "O",
+    "--text",
+    "D"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kinds-check: an unknown flag"
+  },
+  {
+   "name": "kind-record: --items missing: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: --items is required"
+  },
+  {
+   "name": "a text file that cannot be read: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "NONE",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: text: unreadable"
+  },
+  {
+   "name": "a sentences file that cannot be read: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "NONE",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: sentences file: unreadable"
+  },
+  {
+   "name": "the output cannot be written: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "no-such-folder/O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: the output could not be written"
+  },
+  {
+   "name": "a sentences file that is not JSON: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: not one JSON document: not valid JSON"
+  },
+  {
+   "name": "a sentences file that is not an object: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "[]"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: not an object"
+  },
+  {
+   "name": "a schema outside the form: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v9\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key schema: not the form's schema"
+  },
+  {
+   "name": "obligations not a list: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\"schema\": \"assure-core.profile.sentences/v2\", \"obligations\": 5, \"parameter_documents\": []}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key obligations: not a list"
+  },
+  {
+   "name": "an obligation_id that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": 5,\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key obligation_id: not a text"
+  },
+  {
+   "name": "an obligation that is not an object: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\"schema\": \"assure-core.profile.sentences/v2\", \"obligations\": [5], \"parameter_documents\": []}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation: not an object"
+  },
+  {
+   "name": "a parameter that is not an object: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    5\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: parameter: not an object"
+  },
+  {
+   "name": "a many that is not true or false: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": \"yes\",\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: parameter ok: key many: not true or false"
+  },
+  {
+   "name": "a sentence that is not an object: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    5\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: sentence: not an object"
+  },
+  {
+   "name": "a brace that opens no place: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made } up {ok} here.\",\n     \"sha256\": \"0032b810ac482e92b6a8fef39663a0f699e83b0c1114be385fbdfee8d38f34de\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: sentence: a brace that opens or closes no place"
+  },
+  {
+   "name": "a place that names no parameter: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {nobody} here.\",\n     \"sha256\": \"163d6ae824ce828e425c9ec0d175713ffd9bd3ddbe867e4760335abe5954aa9f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: sentence: a place that names no parameter of the obligation"
+  },
+  {
+   "name": "a parameter's name twice in one obligation: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: a parameter's name twice"
+  },
+  {
+   "name": "an obligation with no sentence: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: no sentence"
+  },
+  {
+   "name": "an entry that is not an object: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\"schema\": \"assure-core.profile.sentences/v2\", \"obligations\": [{\"obligation_id\": \"MADE-OK\", \"sentences\": [{\"text\": \"Made up {ok} here.\", \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"}], \"parameters\": [{\"name\": \"ok\", \"type\": \"string\", \"many\": true, \"held_to\": [\"line\"]}], \"scope_kinds\": [], \"stacks\": []}], \"parameter_documents\": [5]}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: parameter_documents: an entry that is not an object"
+  },
+  {
+   "name": "an entry that names no parameter of its obligation: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"nobody\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: parameter_documents: an entry that names no parameter of its obligation (MADE-OK, nobody)"
+  },
+  {
+   "name": "two entries for one parameter of one obligation: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: parameter_documents: two entries for one parameter of one obligation"
+  },
+  {
+   "name": "a parameter no entry names: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": []\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: parameter ok: no entry of parameter_documents names it"
+  },
+  {
+   "name": "an obligation id twice in one file, another id asked: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-TWO",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-TWO\",\n   \"sentences\": [\n    {\n     \"text\": \"Made two {left} here.\",\n     \"sha256\": \"55167103594aeca3fd96c27f98e6905c015f1c075a07ccc30dfb3a36291c1768\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-TWO\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: an obligation id twice in the handed files"
+  },
+  {
+   "name": "an entry that names no obligation of its own file (the obligation in the other file): nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--sentences",
+    "S2",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "S2": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-two\",\n \"obligations\": [],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: parameter_documents: an entry that names no obligation of its file (MADE-OK)"
+  },
+  {
+   "name": "an obligation id across two files, another id asked: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--sentences",
+    "S2",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-TWO",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "S2": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-two\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-TWO\",\n   \"sentences\": [\n    {\n     \"text\": \"Made two {left} here.\",\n     \"sha256\": \"55167103594aeca3fd96c27f98e6905c015f1c075a07ccc30dfb3a36291c1768\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-TWO\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made two a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: an obligation id twice in the handed files"
+  },
+  {
+   "name": "kind-record: an obligation id across two files, items of another id: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--sentences",
+    "S2",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "S2": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-two\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-TWO\",\n   \"sentences\": [\n    {\n     \"text\": \"Made two {left} here.\",\n     \"sha256\": \"55167103594aeca3fd96c27f98e6905c015f1c075a07ccc30dfb3a36291c1768\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-TWO\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made two a here."
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-TWO\", \"text\": \"Made two a here.\"}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: obligation MADE-OK: an obligation id twice in the handed files"
+  },
+  {
+   "name": "kinds-check: a file-level refusal: nothing written",
+   "args": [
+    "kinds-check",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kinds-check: obligation MADE-OK: an obligation id twice in the handed files"
+  },
+  {
+   "name": "a rows file that is not JSON: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": ["
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: declaration rows: not one JSON document: not valid JSON"
+  },
+  {
+   "name": "a rows file that is not an object: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "[]"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: declaration rows: not an object"
+  },
+  {
+   "name": "rows not a list: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": 5}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: declaration rows: key rows: not a list"
+  },
+  {
+   "name": "a row that is not an object: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [5]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: declaration rows: a row that is not an object"
+  },
+  {
+   "name": "a matches row whose at names no document: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: declaration rows: a matches row whose at is not a list led by a document's name"
+  },
+  {
+   "name": "an items file that is not JSON: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "["
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: not one JSON document: not valid JSON"
+  },
+  {
+   "name": "an items file that is not a list: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "{}"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: not a list"
+  },
+  {
+   "name": "an item that is not an object: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[5]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: an item that is not an object"
+  },
+  {
+   "name": "an item with a third key: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc.\", \"more\": 1}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: an item whose keys are not exactly obligation and text"
+  },
+  {
+   "name": "an item whose text is not a text: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": 5}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: key text: not a text"
+  },
+  {
+   "name": "an item that holds line_sha256 (the earlier form): nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"line_sha256\": \"5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9\", \"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc.\"}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: an item whose keys are not exactly obligation and text"
+  },
+  {
+   "name": "kind-record: --requirements (no flag of the word): nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--requirements",
+    "R",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "tree": "kernel/declaration-rows/pg-declared.json"
+    },
+    "R": {
+     "text": "# made-up requirements file\n"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute are exactly ops_lead, and none of web-svc has it.\"}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: an unknown flag"
+  },
+  {
+   "name": "the items count at the bound (1024), each of its own obligation: written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "kinds": {
+      "count": 1025,
+      "obligation": "MADE-",
+      "sentence": "Made."
+     }
+    },
+    "D": {
+     "text": "{\"rows\": []}"
+    },
+    "I": {
+     "items": {
+      "count": 1024,
+      "obligation": "MADE-",
+      "text": "Made."
+     }
+    }
+   },
+   "exit": 0,
+   "out_sha256": "92aed5d1d15536a148f41f03accb788b2a5facfe5e2c94659f36e688d637233a",
+   "out_bytes": 120979
+  },
+  {
+   "name": "the items count one past the bound (1025), each of its own obligation: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "kinds": {
+      "count": 1025,
+      "obligation": "MADE-",
+      "sentence": "Made."
+     }
+    },
+    "D": {
+     "text": "{\"rows\": []}"
+    },
+    "I": {
+     "items": {
+      "count": 1025,
+      "obligation": "MADE-",
+      "text": "Made."
+     }
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: more items than the bound"
+  },
+  {
+   "name": "a text of 1024 bytes (the bound) is read",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: n000, n001, n002, n003, n004, n005, n006, n007, n008, n009, n010, n011, n012, n013, n014, n015, n016, n017, n018, n019, n020, n021, n022, n023, n024, n025, n026, n027, n028, n029, n030, n031, n032, n033, n034, n035, n036, n037, n038, n039, n040, n041, n042, n043, n044, n045, n046, n047, n048, n049, n050, n051, n052, n053, n054, n055, n056, n057, n058, n059, n060, n061, n062, n063, n064, n065, n066, n067, n068, n069, n070, n071, n072, n073, n074, n075, n076, n077, n078, n079, n080, n081, n082, n083, n084, n085, n086, n087, n088, n089, n090, n091, n092, n093, n094, n095, n096, n097, n098, n099, n100, n101, n102, n103, n104, n105, n106, n107, n108, n109, n110, n111, n112, n113, n114, n115, n116, n117, n118, n119, n120, n121, n122, n123, n124, n125, n126, n127, n128, n129, n130, n131, n132, n133, n134, n135, n136, n137, n138, n139, n140, n141, n142, n143, n144, n145, n146, n147, n148xx.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"9f916f96d028bb7e2a8ca9184f4d9ef3d51f38332ada609f49a334fbba9acee4\",\"items\":[{\"claim\":{\"administrators\":[\"n000\",\"n001\",\"n002\",\"n003\",\"n004\",\"n005\",\"n006\",\"n007\",\"n008\",\"n009\",\"n010\",\"n011\",\"n012\",\"n013\",\"n014\",\"n015\",\"n016\",\"n017\",\"n018\",\"n019\",\"n020\",\"n021\",\"n022\",\"n023\",\"n024\",\"n025\",\"n026\",\"n027\",\"n028\",\"n029\",\"n030\",\"n031\",\"n032\",\"n033\",\"n034\",\"n035\",\"n036\",\"n037\",\"n038\",\"n039\",\"n040\",\"n041\",\"n042\",\"n043\",\"n044\",\"n045\",\"n046\",\"n047\",\"n048\",\"n049\",\"n050\",\"n051\",\"n052\",\"n053\",\"n054\",\"n055\",\"n056\",\"n057\",\"n058\",\"n059\",\"n060\",\"n061\",\"n062\",\"n063\",\"n064\",\"n065\",\"n066\",\"n067\",\"n068\",\"n069\",\"n070\",\"n071\",\"n072\",\"n073\",\"n074\",\"n075\",\"n076\",\"n077\",\"n078\",\"n079\",\"n080\",\"n081\",\"n082\",\"n083\",\"n084\",\"n085\",\"n086\",\"n087\",\"n088\",\"n089\",\"n090\",\"n091\",\"n092\",\"n093\",\"n094\",\"n095\",\"n096\",\"n097\",\"n098\",\"n099\",\"n100\",\"n101\",\"n102\",\"n103\",\"n104\",\"n105\",\"n106\",\"n107\",\"n108\",\"n109\",\"n110\",\"n111\",\"n112\",\"n113\",\"n114\",\"n115\",\"n116\",\"n117\",\"n118\",\"n119\",\"n120\",\"n121\",\"n122\",\"n123\",\"n124\",\"n125\",\"n126\",\"n127\",\"n128\",\"n129\",\"n130\",\"n131\",\"n132\",\"n133\",\"n134\",\"n135\",\"n136\",\"n137\",\"n138\",\"n139\",\"n140\",\"n141\",\"n142\",\"n143\",\"n144\",\"n145\",\"n146\",\"n147\",\"n148xx\"]},\"obligation\":\"SU-1\",\"text_sha256\":\"f409a1d1bd30cc01c96c105bb64a0e5b53fffb9477a69edb6c8c59545c36a935\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"81227f5466f6cc7d8673c237b1f2e579d7e70a0c9eb6a69ca7f9615f783bd642\"]}\n"
+  },
+  {
+   "name": "a text of 1025 bytes (one past the bound): its item's claim null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: n000, n001, n002, n003, n004, n005, n006, n007, n008, n009, n010, n011, n012, n013, n014, n015, n016, n017, n018, n019, n020, n021, n022, n023, n024, n025, n026, n027, n028, n029, n030, n031, n032, n033, n034, n035, n036, n037, n038, n039, n040, n041, n042, n043, n044, n045, n046, n047, n048, n049, n050, n051, n052, n053, n054, n055, n056, n057, n058, n059, n060, n061, n062, n063, n064, n065, n066, n067, n068, n069, n070, n071, n072, n073, n074, n075, n076, n077, n078, n079, n080, n081, n082, n083, n084, n085, n086, n087, n088, n089, n090, n091, n092, n093, n094, n095, n096, n097, n098, n099, n100, n101, n102, n103, n104, n105, n106, n107, n108, n109, n110, n111, n112, n113, n114, n115, n116, n117, n118, n119, n120, n121, n122, n123, n124, n125, n126, n127, n128, n129, n130, n131, n132, n133, n134, n135, n136, n137, n138, n139, n140, n141, n142, n143, n144, n145, n146, n147, n148xxy.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"9f916f96d028bb7e2a8ca9184f4d9ef3d51f38332ada609f49a334fbba9acee4\",\"items\":[{\"claim\":null,\"obligation\":\"SU-1\",\"text_sha256\":\"1ad9945f37aa09168c2f3bd07759079b7247114251c644790051505d13ba0d98\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"81227f5466f6cc7d8673c237b1f2e579d7e70a0c9eb6a69ca7f9615f783bd642\"]}\n"
+  },
+  {
+   "name": "the record at its bound (4194304 bytes): written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "repeat": [
+      [
+       "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-big\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"",
+       1
+      ],
+      [
+       "B",
+       4193961
+      ],
+      [
+       "\",\n   \"sentences\": [\n    {\n     \"text\": \"Big.\",\n     \"sha256\": \"7606cccb0317909baf59abeb59ee5617c0820bb40266574a8f41c806557279e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": []\n}",
+       1
+      ]
+     ]
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "repeat": [
+      [
+       "[{\"obligation\": \"",
+       1
+      ],
+      [
+       "B",
+       4193961
+      ],
+      [
+       "\", \"text\": \"Big.\"}]",
+       1
+      ]
+     ]
+    }
+   },
+   "exit": 0,
+   "out_bytes": 4194304,
+   "out_sha256": "7f5d6d1d8d5afa3b51bb972654d1d726b8647b3a44897b6ea1ebc64ba3b6050f"
+  },
+  {
+   "name": "the record one byte past its bound: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "repeat": [
+      [
+       "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-big\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"",
+       1
+      ],
+      [
+       "B",
+       4193962
+      ],
+      [
+       "\",\n   \"sentences\": [\n    {\n     \"text\": \"Big.\",\n     \"sha256\": \"7606cccb0317909baf59abeb59ee5617c0820bb40266574a8f41c806557279e9\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": []\n}",
+       1
+      ]
+     ]
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "repeat": [
+      [
+       "[{\"obligation\": \"",
+       1
+      ],
+      [
+       "B",
+       4193962
+      ],
+      [
+       "\", \"text\": \"Big.\"}]",
+       1
+      ]
+     ]
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: the record over the bound"
+  },
+  {
+   "name": "a name led by a digit: null",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: 9ops."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a name led by a dot: null",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: .ops."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "a name led by a hyphen: null",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: -ops."
+    }
+   },
+   "exit": 0,
+   "out": "null"
+  },
+  {
+   "name": "an unreadable kind (not-loadable) beside a readable one: the readable item's claim, the other null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} and {left} here.\",\n     \"sha256\": \"2c87242cd82cfa2b4559efaa7bb463def21f953cb8495446644d67673e379390\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-OK\", \"text\": \"Made up a here.\"}, {\"obligation\": \"MADE-X\", \"text\": \"Made x a here.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"442acbc58b3a4151bc018976d50f836144d186fc27fbc801ca5a49fee5c15171\",\"items\":[{\"claim\":{\"ok\":[\"a\"]},\"obligation\":\"MADE-OK\",\"text_sha256\":\"90575e418483bf60ffbc8545d14534100aa1af058ba74e0b6ff723475c9ec7de\"},{\"claim\":null,\"obligation\":\"MADE-X\",\"text_sha256\":\"5cdee0c93083c1bf21dcb5a763156a6fc4a9072f2a851d84bd38f6bc7e5e64ba\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"88380e5ba52a6f92b5ea8f5ddd31ca078e258d3db16e15e28d8480da863e56b9\"]}\n"
+  },
+  {
+   "name": "an unreadable kind (parameter-not-held) beside a readable one: the readable item's claim, the other null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": false,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-OK\", \"text\": \"Made up a here.\"}, {\"obligation\": \"MADE-X\", \"text\": \"Made x a here.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"442acbc58b3a4151bc018976d50f836144d186fc27fbc801ca5a49fee5c15171\",\"items\":[{\"claim\":{\"ok\":[\"a\"]},\"obligation\":\"MADE-OK\",\"text_sha256\":\"90575e418483bf60ffbc8545d14534100aa1af058ba74e0b6ff723475c9ec7de\"},{\"claim\":null,\"obligation\":\"MADE-X\",\"text_sha256\":\"5cdee0c93083c1bf21dcb5a763156a6fc4a9072f2a851d84bd38f6bc7e5e64ba\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"8dd51200874140669d6912c97076bc19969c1966d2f43ed5242d211edf17e6da\"]}\n"
+  },
+  {
+   "name": "an unreadable kind (pattern-row-shape) beside a readable one: the readable item's claim, the other null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"one\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"one\"], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-OK\", \"text\": \"Made up a here.\"}, {\"obligation\": \"MADE-X\", \"text\": \"Made x a here.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"1b08a87918cbd5f678c9ddf7ffd540f14cd7f0fd87bd400be7317183bf6d33b8\",\"items\":[{\"claim\":{\"ok\":[\"a\"]},\"obligation\":\"MADE-OK\",\"text_sha256\":\"90575e418483bf60ffbc8545d14534100aa1af058ba74e0b6ff723475c9ec7de\"},{\"claim\":null,\"obligation\":\"MADE-X\",\"text_sha256\":\"5cdee0c93083c1bf21dcb5a763156a6fc4a9072f2a851d84bd38f6bc7e5e64ba\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"63f152c431e75e9150086ad39e1054a61b57be74bba7843001b8b1adabb8182a\"]}\n"
+  },
+  {
+   "name": "an unreadable kind (pattern-unknown) beside a readable one: the readable item's claim, the other null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"lab\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"lab\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"label_128\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-OK\", \"text\": \"Made up a here.\"}, {\"obligation\": \"MADE-X\", \"text\": \"Made x a here.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"ccbd2ecd382173e8ec932fbc1257d49969a756f2a645dd8cba16a8a2e5be1a0b\",\"items\":[{\"claim\":{\"ok\":[\"a\"]},\"obligation\":\"MADE-OK\",\"text_sha256\":\"90575e418483bf60ffbc8545d14534100aa1af058ba74e0b6ff723475c9ec7de\"},{\"claim\":null,\"obligation\":\"MADE-X\",\"text_sha256\":\"5cdee0c93083c1bf21dcb5a763156a6fc4a9072f2a851d84bd38f6bc7e5e64ba\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"e70f07a89ebf6d3b38bae8eea210272eb2a73d4bea65e07cac71d8d628f98ec4\"]}\n"
+  },
+  {
+   "name": "an unreadable kind (pattern-twice) beside a readable one: the readable item's claim, the other null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-OK\", \"text\": \"Made up a here.\"}, {\"obligation\": \"MADE-X\", \"text\": \"Made x a here.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"3e48d576da482417f3fd26a50184e419ad710c797c782d96b76f8dbd8799367c\",\"items\":[{\"claim\":{\"ok\":[\"a\"]},\"obligation\":\"MADE-OK\",\"text_sha256\":\"90575e418483bf60ffbc8545d14534100aa1af058ba74e0b6ff723475c9ec7de\"},{\"claim\":null,\"obligation\":\"MADE-X\",\"text_sha256\":\"5cdee0c93083c1bf21dcb5a763156a6fc4a9072f2a851d84bd38f6bc7e5e64ba\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"1ba8bdb25580be97d49a8fa93099dfa9d64f3ab090b8187eefa475e2a62f51c7\"]}\n"
+  },
+  {
+   "name": "an unreadable kind (pattern-literal) beside a readable one: the readable item's claim, the other null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": 5}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-OK\", \"text\": \"Made up a here.\"}, {\"obligation\": \"MADE-X\", \"text\": \"Made x a here.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"92507d097a4d1ad4e5fc18b890ea99209fd19d75fc5a9692e83c33bf5195b8d1\",\"items\":[{\"claim\":{\"ok\":[\"a\"]},\"obligation\":\"MADE-OK\",\"text_sha256\":\"90575e418483bf60ffbc8545d14534100aa1af058ba74e0b6ff723475c9ec7de\"},{\"claim\":null,\"obligation\":\"MADE-X\",\"text_sha256\":\"5cdee0c93083c1bf21dcb5a763156a6fc4a9072f2a851d84bd38f6bc7e5e64ba\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"1ba8bdb25580be97d49a8fa93099dfa9d64f3ab090b8187eefa475e2a62f51c7\"]}\n"
+  },
+  {
+   "name": "an unreadable kind (pattern-none) beside a readable one: the readable item's claim, the other null, exit 0",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"none\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"MADE-OK\", \"text\": \"Made up a here.\"}, {\"obligation\": \"MADE-X\", \"text\": \"Made x a here.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"442acbc58b3a4151bc018976d50f836144d186fc27fbc801ca5a49fee5c15171\",\"items\":[{\"claim\":{\"ok\":[\"a\"]},\"obligation\":\"MADE-OK\",\"text_sha256\":\"90575e418483bf60ffbc8545d14534100aa1af058ba74e0b6ff723475c9ec7de\"},{\"claim\":null,\"obligation\":\"MADE-X\",\"text_sha256\":\"5cdee0c93083c1bf21dcb5a763156a6fc4a9072f2a851d84bd38f6bc7e5e64ba\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"d892ef404b314d1b9398ef0abf39580d8f2b8a062f8ca28293f582ad0c00b06e\"]}\n"
+  },
+  {
+   "name": "kind-parse of an unreadable kind (pattern-row-shape: a one-step at): null, exit 0, one line naming the kind and the word",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-X",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"one\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"one\"], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made x 9a@b here."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": "ReaderMain: kind-parse: obligation MADE-X: unreadable: pattern-row-shape"
+  },
+  {
+   "name": "kind-parse of an unreadable kind (pattern-row-shape: the keyword in another case): null, exit 0, one line naming the kind and the word",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-X",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"one\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"one\", {\"every\": \"item\"}], \"keyword\": \"MATCHES\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made x 9a@b here."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": "ReaderMain: kind-parse: obligation MADE-X: unreadable: pattern-row-shape"
+  },
+  {
+   "name": "kind-parse of an unreadable kind (pattern-row-shape: an extra key in the every-item step): null, exit 0, one line naming the kind and the word",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-X",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"one\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"one\", {\"every\": \"item\", \"x\": 1}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made x 9a@b here."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": "ReaderMain: kind-parse: obligation MADE-X: unreadable: pattern-row-shape"
+  },
+  {
+   "name": "kind-parse of an unreadable kind (pattern-row-shape: a further step): null, exit 0, one line naming the kind and the word",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-X",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"one\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"one\", {\"every\": \"item\"}, \"y\"], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made x 9a@b here."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": "ReaderMain: kind-parse: obligation MADE-X: unreadable: pattern-row-shape"
+  },
+  {
+   "name": "kind-parse of a v1 file's kind with a parameter: null, exit 0 (parameter-not-held)",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-X",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v1\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\"\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made x {left} here."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": "ReaderMain: kind-parse: obligation MADE-X: unreadable: parameter-not-held"
+  },
+  {
+   "name": "kind-parse of a readable kind beside an unreadable one reads it",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"none\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 0,
+   "out": "{\"ok\":[\"a\"]}",
+   "stderr": ""
+  },
+  {
+   "name": "a kind that is not Clear reads a filled sentence",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {left}.{right} here.\",\n     \"sha256\": \"63dfe60f094781e356750a240e5c7782ada9ce3f4d20096cab013d6035fc9f8c\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"right\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-1\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  },\n  {\n   \"obligation\": \"MADE-1\",\n   \"parameter\": \"right\",\n   \"document\": \"right\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a.b here."
+    }
+   },
+   "exit": 0,
+   "out": "{\"left\":[\"a\"],\"right\":[\"b\"]}",
+   "stderr": ""
+  },
+  {
+   "name": "kinds-check over the tree's own sentences file and declaration rows: exit 0",
+   "args": [
+    "kinds-check",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "tree": "kernel/declaration-rows/pg-declared.json"
+    }
+   },
+   "exit": 0,
+   "out": "[{\"id\":\"GRANT-OPTION-POLICY\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"HBA-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"HBA-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"HBA-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"HBA-4\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"HBA-5\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"HBA-6\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"LR-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"LR-1-SCOPE\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"LR-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"LR-2-APPLY\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"LR-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"LR-4\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"PRIV-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"PRIV-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"PRIV-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"PRIV-4\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"PRIV-5\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"PRIV-6\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"REP-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"REP-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"REP-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"REP-3-CONFIG\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"RLS-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"RLS-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"RLS-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"RLS-4\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SD-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SD-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SD-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SD-4\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SU-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SU-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SU-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"SU-4\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"TLS-1\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"TLS-2\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"TLS-3\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"TLS-4\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"TLS-5\",\"readable\":true,\"reason\":null,\"clear\":true}]",
+   "stderr": ""
+  },
+  {
+   "name": "kinds-check over a made-up file with one unreadable kind: exit 1, the list written",
+   "args": [
+    "kinds-check",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  },\n  {\n   \"obligation_id\": \"MADE-X\",\n   \"sentences\": [\n    {\n     \"text\": \"Made x {left} here.\",\n     \"sha256\": \"6f227afcd43990009e1e3a5a71e846911f6970a09235170d9b62b1b217e5ec7f\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  },\n  {\n   \"obligation\": \"MADE-X\",\n   \"parameter\": \"left\",\n   \"document\": \"none\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    }
+   },
+   "exit": 1,
+   "out": "[{\"id\":\"MADE-OK\",\"readable\":true,\"reason\":null,\"clear\":true},{\"id\":\"MADE-X\",\"readable\":false,\"reason\":\"pattern-none\",\"clear\":null}]",
+   "stderr": ""
+  },
+  {
+   "name": "kinds-check over a made-up kind that is not Clear: exit 1",
+   "args": [
+    "kinds-check",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-1\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {left}.{right} here.\",\n     \"sha256\": \"63dfe60f094781e356750a240e5c7782ada9ce3f4d20096cab013d6035fc9f8c\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"left\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"right\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-1\",\n   \"parameter\": \"left\",\n   \"document\": \"left\"\n  },\n  {\n   \"obligation\": \"MADE-1\",\n   \"parameter\": \"right\",\n   \"document\": \"right\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"left\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"right\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    }
+   },
+   "exit": 1,
+   "out": "[{\"id\":\"MADE-1\",\"readable\":true,\"reason\":null,\"clear\":false}]",
+   "stderr": ""
+  },
+  {
+   "name": "the base fixture of the kernel's side (named for a later unit): the tree's sentences file and declaration rows, SU-1's first sentence filled with ops_admin, dba_lee and svc_orders",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "tree": "kernel/declaration-rows/pg-declared.json"
+    },
+    "I": {
+     "text": "[{\"obligation\": \"SU-1\", \"text\": \"The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_admin, dba_lee, and none of them is an application login, svc_orders.\"}]"
+    }
+   },
+   "exit": 0,
+   "out": "{\"declaration_rows_sha256\":\"2aaade054882e20f6a3a27f0be3ddd51562f7ca8308b36e7fdd4797c509ce469\",\"items\":[{\"claim\":{\"administrators\":[\"ops_admin\",\"dba_lee\"],\"applications\":[\"svc_orders\"]},\"obligation\":\"SU-1\",\"text_sha256\":\"6421139ffc82052ea2e7bff61b6ba8656867d17d771a6c5c5240413aeb947a07\"}],\"schema\":\"assure-core.reader-record/v1\",\"sentences_sha256\":[\"81227f5466f6cc7d8673c237b1f2e579d7e70a0c9eb6a69ca7f9615f783bd642\"]}\n"
+  },
+  {
+   "name": "a second kind that is not Clear (two sentences of one shape, the places exchanged): a text two different claims fit: null, nothing on standard error",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-2",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-2\",\n   \"sentences\": [\n    {\n     \"text\": \"Made {first} and {second} here.\",\n     \"sha256\": \"b52246b95e85844f8d93317c07f03c619d31d71e0da116497783ba5c69a88ce5\"\n    },\n    {\n     \"text\": \"Made {second} and {first} here.\",\n     \"sha256\": \"c8ffb56bcc5373d70753cee1816cec602fb5ee9df4fd81644375bdc907070668\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"first\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    },\n    {\n     \"name\": \"second\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-2\",\n   \"parameter\": \"first\",\n   \"document\": \"first\"\n  },\n  {\n   \"obligation\": \"MADE-2\",\n   \"parameter\": \"second\",\n   \"document\": \"second\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"first\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"second\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made a and b here."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": ""
+  },
+  {
+   "name": "kinds-check over a made-up kind with no parameter and two sentences sharing their last character: clear false (decided over the fallback), exit 1",
+   "args": [
+    "kinds-check",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-0\",\n   \"sentences\": [\n    {\n     \"text\": \"Made one!\",\n     \"sha256\": \"80d353eb2a8bceb92bf502cfd3b74d232f8756d775a630ed1abcfa50f859907e\"\n    },\n    {\n     \"text\": \"Made two!\",\n     \"sha256\": \"cad04c8d7faaf626ca231627f6674df58ede2807368704f1c0f639dbc9a1e5b8\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": []\n}"
+    },
+    "D": {
+     "text": "{\"rows\": []}"
+    }
+   },
+   "exit": 1,
+   "out": "[{\"id\":\"MADE-0\",\"readable\":true,\"reason\":null,\"clear\":false}]",
+   "stderr": ""
+  },
+  {
+   "name": "the same kind with no parameter: its sentence 'Made one!' reads the claim with no member",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-0",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-0\",\n   \"sentences\": [\n    {\n     \"text\": \"Made one!\",\n     \"sha256\": \"80d353eb2a8bceb92bf502cfd3b74d232f8756d775a630ed1abcfa50f859907e\"\n    },\n    {\n     \"text\": \"Made two!\",\n     \"sha256\": \"cad04c8d7faaf626ca231627f6674df58ede2807368704f1c0f639dbc9a1e5b8\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": []\n}"
+    },
+    "D": {
+     "text": "{\"rows\": []}"
+    },
+    "T": {
+     "text": "Made one!"
+    }
+   },
+   "exit": 0,
+   "out": "{}",
+   "stderr": ""
+  },
+  {
+   "name": "the same kind with no parameter: its sentence 'Made two!' reads the claim with no member",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-0",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-0\",\n   \"sentences\": [\n    {\n     \"text\": \"Made one!\",\n     \"sha256\": \"80d353eb2a8bceb92bf502cfd3b74d232f8756d775a630ed1abcfa50f859907e\"\n    },\n    {\n     \"text\": \"Made two!\",\n     \"sha256\": \"cad04c8d7faaf626ca231627f6674df58ede2807368704f1c0f639dbc9a1e5b8\"\n    }\n   ],\n   \"parameters\": [],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": []\n}"
+    },
+    "D": {
+     "text": "{\"rows\": []}"
+    },
+    "T": {
+     "text": "Made two!"
+    }
+   },
+   "exit": 0,
+   "out": "{}",
+   "stderr": ""
+  },
+  {
+   "name": "a part file that stood before the call (O.part for --out O): refused, nothing written, nothing removed",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    },
+    "O.part": {
+     "text": "stood before"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: the part file of --out already stands"
+  },
+  {
+   "name": "kind-record: a part file that stood before the call, and O itself: refused, both as they were",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[]"
+    },
+    "O": {
+     "text": "an older output"
+    },
+    "O.part": {
+     "text": "stood before"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: the part file of --out already stands"
+  },
+  {
+   "name": "kind-parse: a text of 1024 bytes (the bound, 149 names in SU-1's first sentence) is read",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: n000, n001, n002, n003, n004, n005, n006, n007, n008, n009, n010, n011, n012, n013, n014, n015, n016, n017, n018, n019, n020, n021, n022, n023, n024, n025, n026, n027, n028, n029, n030, n031, n032, n033, n034, n035, n036, n037, n038, n039, n040, n041, n042, n043, n044, n045, n046, n047, n048, n049, n050, n051, n052, n053, n054, n055, n056, n057, n058, n059, n060, n061, n062, n063, n064, n065, n066, n067, n068, n069, n070, n071, n072, n073, n074, n075, n076, n077, n078, n079, n080, n081, n082, n083, n084, n085, n086, n087, n088, n089, n090, n091, n092, n093, n094, n095, n096, n097, n098, n099, n100, n101, n102, n103, n104, n105, n106, n107, n108, n109, n110, n111, n112, n113, n114, n115, n116, n117, n118, n119, n120, n121, n122, n123, n124, n125, n126, n127, n128, n129, n130, n131, n132, n133, n134, n135, n136, n137, n138, n139, n140, n141, n142, n143, n144, n145, n146, n147, n148xx."
+    }
+   },
+   "exit": 0,
+   "out": "{\"administrators\":[\"n000\",\"n001\",\"n002\",\"n003\",\"n004\",\"n005\",\"n006\",\"n007\",\"n008\",\"n009\",\"n010\",\"n011\",\"n012\",\"n013\",\"n014\",\"n015\",\"n016\",\"n017\",\"n018\",\"n019\",\"n020\",\"n021\",\"n022\",\"n023\",\"n024\",\"n025\",\"n026\",\"n027\",\"n028\",\"n029\",\"n030\",\"n031\",\"n032\",\"n033\",\"n034\",\"n035\",\"n036\",\"n037\",\"n038\",\"n039\",\"n040\",\"n041\",\"n042\",\"n043\",\"n044\",\"n045\",\"n046\",\"n047\",\"n048\",\"n049\",\"n050\",\"n051\",\"n052\",\"n053\",\"n054\",\"n055\",\"n056\",\"n057\",\"n058\",\"n059\",\"n060\",\"n061\",\"n062\",\"n063\",\"n064\",\"n065\",\"n066\",\"n067\",\"n068\",\"n069\",\"n070\",\"n071\",\"n072\",\"n073\",\"n074\",\"n075\",\"n076\",\"n077\",\"n078\",\"n079\",\"n080\",\"n081\",\"n082\",\"n083\",\"n084\",\"n085\",\"n086\",\"n087\",\"n088\",\"n089\",\"n090\",\"n091\",\"n092\",\"n093\",\"n094\",\"n095\",\"n096\",\"n097\",\"n098\",\"n099\",\"n100\",\"n101\",\"n102\",\"n103\",\"n104\",\"n105\",\"n106\",\"n107\",\"n108\",\"n109\",\"n110\",\"n111\",\"n112\",\"n113\",\"n114\",\"n115\",\"n116\",\"n117\",\"n118\",\"n119\",\"n120\",\"n121\",\"n122\",\"n123\",\"n124\",\"n125\",\"n126\",\"n127\",\"n128\",\"n129\",\"n130\",\"n131\",\"n132\",\"n133\",\"n134\",\"n135\",\"n136\",\"n137\",\"n138\",\"n139\",\"n140\",\"n141\",\"n142\",\"n143\",\"n144\",\"n145\",\"n146\",\"n147\",\"n148xx\"]}",
+   "stderr": ""
+  },
+  {
+   "name": "kind-parse: a text of 1025 bytes (one past the bound): null, exit 0, one line",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared: n000, n001, n002, n003, n004, n005, n006, n007, n008, n009, n010, n011, n012, n013, n014, n015, n016, n017, n018, n019, n020, n021, n022, n023, n024, n025, n026, n027, n028, n029, n030, n031, n032, n033, n034, n035, n036, n037, n038, n039, n040, n041, n042, n043, n044, n045, n046, n047, n048, n049, n050, n051, n052, n053, n054, n055, n056, n057, n058, n059, n060, n061, n062, n063, n064, n065, n066, n067, n068, n069, n070, n071, n072, n073, n074, n075, n076, n077, n078, n079, n080, n081, n082, n083, n084, n085, n086, n087, n088, n089, n090, n091, n092, n093, n094, n095, n096, n097, n098, n099, n100, n101, n102, n103, n104, n105, n106, n107, n108, n109, n110, n111, n112, n113, n114, n115, n116, n117, n118, n119, n120, n121, n122, n123, n124, n125, n126, n127, n128, n129, n130, n131, n132, n133, n134, n135, n136, n137, n138, n139, n140, n141, n142, n143, n144, n145, n146, n147, n148xxy."
+    }
+   },
+   "exit": 0,
+   "out": "null",
+   "stderr": "ReaderMain: kind-parse: obligation SU-1: the text is over the bound of 1024 bytes"
+  },
+  {
+   "name": "a parameter's name that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": 5,\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: key name: not a text"
+  },
+  {
+   "name": "a parameter's type that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": null,\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: key type: not a text"
+  },
+  {
+   "name": "a sentence's text that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": [],\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: key text: not a text"
+  },
+  {
+   "name": "an entry's obligation that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": 1,\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key obligation: not a text"
+  },
+  {
+   "name": "an entry's parameter that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": true,\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key parameter: not a text"
+  },
+  {
+   "name": "an entry's document that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": {}\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key document: not a text"
+  },
+  {
+   "name": "a schema that is not a text: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": 2,\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key schema: not a text"
+  },
+  {
+   "name": "parameters not a list: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": \"ok\",\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: key parameters: not a list"
+  },
+  {
+   "name": "sentences not a list: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": null,\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": [\n  {\n   \"obligation\": \"MADE-OK\",\n   \"parameter\": \"ok\",\n   \"document\": \"ok\"\n  }\n ]\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation MADE-OK: key sentences: not a list"
+  },
+  {
+   "name": "parameter_documents not a list: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "MADE-OK",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "text": "{\n \"schema\": \"assure-core.profile.sentences/v2\",\n \"profile_id\": \"made-up\",\n \"obligations\": [\n  {\n   \"obligation_id\": \"MADE-OK\",\n   \"sentences\": [\n    {\n     \"text\": \"Made up {ok} here.\",\n     \"sha256\": \"5f27f8f143dfe975f8cf315e1fc0d153058d8348c41e9ee124cc8ef2794344d6\"\n    }\n   ],\n   \"parameters\": [\n    {\n     \"name\": \"ok\",\n     \"type\": \"string\",\n     \"many\": true,\n     \"held_to\": [\n      \"line\"\n     ]\n    }\n   ],\n   \"scope_kinds\": [],\n   \"stacks\": []\n  }\n ],\n \"parameter_documents\": {}\n}"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"ok\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "Made up a here."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: key parameter_documents: not a list"
+  },
+  {
+   "name": "an item whose obligation is not a text: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[{\"obligation\": 1, \"text\": \"x\"}]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: key obligation: not a text"
+  },
+  {
+   "name": "--declaration-rows missing: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --declaration-rows is required"
+  },
+  {
+   "name": "--text missing: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --text is required"
+  },
+  {
+   "name": "--obligation given twice: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O",
+    "--obligation",
+    "SU-1"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --obligation given twice"
+  },
+  {
+   "name": "--text given twice: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O",
+    "--text",
+    "T"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: --text given twice"
+  },
+  {
+   "name": "kind-record: --items given twice: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "I",
+    "--out",
+    "O",
+    "--items",
+    "I"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: --items given twice"
+  },
+  {
+   "name": "a declaration rows file that cannot be read: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "NONE",
+    "--obligation",
+    "SU-1",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: declaration rows: unreadable"
+  },
+  {
+   "name": "kind-record: an items file that cannot be read: nothing written",
+   "args": [
+    "kind-record",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--items",
+    "NONE",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "I": {
+     "text": "[]"
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-record: items: unreadable"
+  },
+  {
+   "name": "an obligation the files do not hold, its line written: nothing written",
+   "args": [
+    "kind-parse",
+    "--sentences",
+    "S",
+    "--declaration-rows",
+    "D",
+    "--obligation",
+    "SU-9",
+    "--text",
+    "T",
+    "--out",
+    "O"
+   ],
+   "files": {
+    "S": {
+     "tree": "kernel/sentences/pg-declared.json"
+    },
+    "D": {
+     "text": "{\"rows\": [{\"at\": [\"administrators\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}, {\"at\": [\"applications\", {\"every\": \"item\"}], \"keyword\": \"matches\", \"literal\": \"name_dot_hyphen_64\"}]}"
+    },
+    "T": {
+     "text": "The roles with the stored superuser attribute, as the server's roles view gives it, are exactly the administrators you declared, ops_lead, and none of them is an application login, web-svc."
+    }
+   },
+   "exit": 2,
+   "out": null,
+   "stderr": "ReaderMain: kind-parse: obligation SU-9: no obligation of the handed files"
+  }
+ ]
+}

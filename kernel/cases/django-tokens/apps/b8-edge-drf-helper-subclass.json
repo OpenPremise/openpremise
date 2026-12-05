@@ -1,0 +1,42 @@
+{
+ "proj/__init__.py": [
+  ""
+ ],
+ "proj/settings.py": [
+  "SECRET_KEY = \"dev-key\"",
+  "ALLOWED_HOSTS = [\"example.com\"]",
+  "ROOT_URLCONF = \"proj.urls\"",
+  "INSTALLED_APPS = [\"django.contrib.sessions\", \"rest_framework.authtoken\"]",
+  "MIDDLEWARE = [\"django.middleware.security.SecurityMiddleware\"]",
+  "REST_FRAMEWORK = {",
+  "    \"DEFAULT_AUTHENTICATION_CLASSES\": [",
+  "        \"proj.token_class.HelperTokenAuthentication\",",
+  "    ],",
+  "}",
+  ""
+ ],
+ "proj/token_class.py": [
+  "from rest_framework import authentication",
+  "from rest_framework.exceptions import AuthenticationFailed",
+  "",
+  "def access_expired(user):",
+  "    return False",
+  "",
+  "class HelperTokenAuthentication(authentication.TokenAuthentication):",
+  "    def authenticate_credentials(self, key):",
+  "        user, token = super().authenticate_credentials(key)",
+  "        if access_expired(user):",
+  "            raise AuthenticationFailed(\"expired\")",
+  "        return (user, token)",
+  ""
+ ],
+ "proj/urls.py": [
+  "urlpatterns = []",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  "djangorestframework==3.16.1",
+  ""
+ ]
+}

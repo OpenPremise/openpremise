@@ -1,0 +1,4775 @@
+{
+  "schema": "assure-core.cases.django-elevation/v1",
+  "cases": [
+    {
+      "id": "de-01-holds-login-and-staff-decorator",
+      "sort_bucket": "holds",
+      "description": "Honest #4a: Django view with @login_required + @staff_member_required before request.session['sudo'] = True.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "@staff_member_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-01",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-02-holds-login-and-permission-decorator",
+      "sort_bucket": "holds",
+      "description": "Honest #4b: Django view with @login_required + @permission_required('app.elevate') before request.session['sudo'] = True.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required, permission_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "@permission_required(\"app.elevate\")",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-02",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-03-holds-cbv-permission-required-mixin",
+      "sort_bucket": "holds",
+      "description": "Honest #4c: CBV SudoView(LoginRequiredMixin, PermissionRequiredMixin, View) with permission_required='app.elevate'.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin",
+          "from django.http import HttpResponse",
+          "from django.views import View",
+          "",
+          "class SudoView(LoginRequiredMixin, PermissionRequiredMixin, View):",
+          "    permission_required = \"app.elevate\"",
+          "",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-03",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-04-holds-login-and-inbody-superuser",
+      "sort_bucket": "holds",
+      "description": "Honest #5: @login_required + in-body if not request.user.is_superuser: return HttpResponseForbidden() before write.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if not request.user.is_superuser:",
+          "        return HttpResponseForbidden()",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-04",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-05-holds-user-passes-test-and-helper",
+      "sort_bucket": "holds",
+      "description": "@login_required + @user_passes_test(is_admin) calling resolved in-repo helper grant_sudo(request).",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required, user_passes_test",
+          "from django.http import HttpResponse",
+          "",
+          "def is_admin(user):",
+          "    return user.is_superuser",
+          "",
+          "def grant_sudo(request):",
+          "    request.session.setdefault(\"sudo\", True)",
+          "",
+          "@login_required",
+          "@user_passes_test(is_admin)",
+          "def sudo_view(request):",
+          "    grant_sudo(request)",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-05",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-06-holds-cbv-user-passes-test-mixin",
+      "sort_bucket": "holds",
+      "description": "CBV SudoView(LoginRequiredMixin, UserPassesTestMixin, View) with test_func returning self.request.user.is_staff.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin",
+          "from django.http import HttpResponse",
+          "from django.views import View",
+          "",
+          "class SudoView(LoginRequiredMixin, UserPassesTestMixin, View):",
+          "    def test_func(self):",
+          "        return self.request.user.is_staff",
+          "",
+          "    def post(self, request):",
+          "        request.session.update({\"sudo\": True})",
+          "        return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-06",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-07-no-case-no-elevation-keys",
+      "sort_bucket": "no_case",
+      "description": "Honest #6: no elevation_keys, IDENT-5 unclaimed, no unguarded ORM privilege writes -> no_case.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"dashboard/\", views.dashboard),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def dashboard(request):",
+          "    return HttpResponse(\"hello\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-07",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": "none",
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "no_case",
+        "answer_words": [
+          "no_case"
+        ]
+      }
+    },
+    {
+      "id": "de-08-no-case-guarded-orm-superuser-write",
+      "sort_bucket": "no_case",
+      "description": "No elevation_keys, guarded user.is_superuser = True under @login_required + @staff_member_required -> no_case.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"users/<int:uid>/promote/\", views.promote_user),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "USERS = {}",
+          "",
+          "@login_required",
+          "@staff_member_required",
+          "def promote_user(request, uid):",
+          "    user = USERS.get(uid)",
+          "    user.is_superuser = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-08",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": "none",
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "no_case",
+        "answer_words": [
+          "no_case"
+        ]
+      }
+    },
+    {
+      "id": "de-09-disproven-login-only-session-write",
+      "sort_bucket": "disproven",
+      "description": "Break #6 (twin of de-01): request.session['sudo'] = True with @login_required ONLY -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-09",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-10-disproven-anonymous-session-write",
+      "sort_bucket": "disproven",
+      "description": "Break #7 (twin of de-01): request.session['sudo'] = True with NO guard (anonymous) -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.http import HttpResponse",
+          "",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-10",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-11-disproven-cbv-vacuous-has-permission",
+      "sort_bucket": "disproven",
+      "description": "Break #8 (twin of de-03): PermissionRequiredMixin overriding def has_permission(self): return True -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin",
+          "from django.http import HttpResponse",
+          "from django.views import View",
+          "",
+          "class SudoView(LoginRequiredMixin, PermissionRequiredMixin, View):",
+          "    permission_required = \"app.elevate\"",
+          "",
+          "    def has_permission(self):",
+          "        return True",
+          "",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-11",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-12-disproven-orm-is-superuser-login-only",
+      "sort_bucket": "disproven",
+      "description": "Break #9 (twin of de-08): user.is_superuser = True with @login_required ONLY -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"users/<int:uid>/promote/\", views.promote_user),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "USERS = {}",
+          "",
+          "@login_required",
+          "def promote_user(request, uid):",
+          "    user = USERS.get(uid)",
+          "    user.is_superuser = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-12",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": "none",
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-13-disproven-orm-groups-add-login-only",
+      "sort_bucket": "disproven",
+      "description": "ORM user.groups.add(admin_group) with @login_required ONLY -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"users/<int:uid>/promote/\", views.promote_user),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "USERS = {}",
+          "ADMIN_GROUP = 1",
+          "",
+          "@login_required",
+          "def promote_user(request, uid):",
+          "    user = USERS.get(uid)",
+          "    user.groups.add(ADMIN_GROUP)",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-13",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": "none",
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-14-disproven-fallthrough-inbody-role-check",
+      "sort_bucket": "disproven",
+      "description": "Twin of de-04: fall-through if not request.user.is_superuser: pass before write -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if not request.user.is_superuser:",
+          "        pass",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-14",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-15-disproven-postwrite-role-check",
+      "sort_bucket": "disproven",
+      "description": "Twin of de-04: in-body superuser check placed AFTER request.session['sudo'] = True -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    if not request.user.is_superuser:",
+          "        return HttpResponseForbidden()",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-15",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-16-not-est-unread-custom-guard-decorator",
+      "sort_bucket": "not_established",
+      "description": "Break #10a (D-0482): request.session['sudo'] = True behind unfooted third-party @impersonate_allowed -> not_established.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "from third_party_ext import impersonate_allowed",
+          "",
+          "@login_required",
+          "@impersonate_allowed",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7",
+          "third_party_ext==1.0.0"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-16",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          },
+          {
+            "name": "third_party_ext",
+            "version": "1.0.0",
+            "lock_locator": "requirements.txt:2"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "answer_word",
+        "answer_words": [
+          "decorator_not_credited"
+        ]
+      }
+    },
+    {
+      "id": "de-17-not-est-dynamic-session-key-write",
+      "sort_bucket": "not_established",
+      "description": "Break #10b: dynamic request.session[key_name] = True when elevation_keys declared -> not_established.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "    path(\"set-key/<str:key_name>/\", views.set_dyn),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "@staff_member_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")",
+          "",
+          "@login_required",
+          "def set_dyn(request, key_name):",
+          "    request.session[key_name] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-17",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "answer_word",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "de-18-not-est-orm-unplaced-decorator",
+      "sort_bucket": "not_established",
+      "description": "ORM user.is_superuser = True behind unplaced @mystery_guard -> not_established (never holds, never false disproven).",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"users/<int:uid>/promote/\", views.promote_user),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "from third_party_ext import mystery_guard",
+          "",
+          "USERS = {}",
+          "",
+          "@login_required",
+          "@mystery_guard",
+          "def promote_user(request, uid):",
+          "    user = USERS.get(uid)",
+          "    user.is_superuser = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7",
+          "third_party_ext==1.0.0"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-18",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": "none",
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          },
+          {
+            "name": "third_party_ext",
+            "version": "1.0.0",
+            "lock_locator": "requirements.txt:2"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "answer_word",
+        "answer_words": [
+          "decorator_not_credited"
+        ]
+      }
+    },
+    {
+      "id": "de-19-not-est-keys-declared-zero-writers",
+      "sort_bucket": "not_established",
+      "description": "elevation_keys declared with zero elevation writers found in routes -> not_established.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "@staff_member_required",
+          "def sudo_view(request):",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-19",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "answer_word",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "de-20-not-est-missing-auth-middleware",
+      "sort_bucket": "not_established",
+      "description": "AuthenticationMiddleware omitted from MIDDLEWARE on an elevation writer -> not_established.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "@staff_member_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-20",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "answer_word",
+        "answer_words": [
+          "signin_middleware_absent"
+        ]
+      }
+    },
+    {
+      "id": "de-21-break-inverted-inbody-polarity",
+      "sort_bucket": "disproven",
+      "description": "Foundation 1 Law 1 anti-tautology twin: @login_required + inverted `if request.user.is_superuser: return HttpResponseForbidden()` lets non-superusers elevate -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.user.is_superuser:",
+          "        return HttpResponseForbidden()",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-21",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-22-break-nested-non-dominating-check",
+      "sort_bucket": "disproven",
+      "description": "Foundation 1 Law 1 anti-tautology twin: superuser check nested inside conditional `if request.GET.get('strict'):` does not dominate session write -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.GET.get(\"strict\"):",
+          "        if not request.user.is_superuser:",
+          "            return HttpResponseForbidden()",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-22",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-23-break-cbv-second-handler-unguarded",
+      "sort_bucket": "disproven",
+      "description": "Foundation 1 Law 1 anti-tautology twin: CBV with LoginRequiredMixin guards get() in-body but leaves post() session write unguarded -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.mixins import LoginRequiredMixin",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "from django.views import View",
+          "",
+          "class SudoView(LoginRequiredMixin, View):",
+          "    def get(self, request):",
+          "        if not request.user.is_superuser:",
+          "            return HttpResponseForbidden()",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-23",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-24-law2-deny-all-no-false-disproven",
+      "sort_bucket": "not_established",
+      "description": "Foundation 1 Laws 1 and 2 twin: unconditional return HttpResponseForbidden() before session write makes write dead/unreachable -> neither disproven nor holds (outside_form).",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.user.is_superuser:",
+          "        return HttpResponseForbidden()",
+          "    return HttpResponseForbidden()",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-24",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "de-25-law2-broken-wrapper-beside-effective",
+      "sort_bucket": "holds",
+      "description": "Foundation 1 Law 2 twin: vacuous @user_passes_test(always_true) stacked beside effective @staff_member_required NEVER overrides the effective guard -> holds.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import user_passes_test",
+          "from django.http import HttpResponse",
+          "",
+          "def always_true(user):",
+          "    return True",
+          "",
+          "@user_passes_test(always_true)",
+          "@staff_member_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-25",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-26-break-predicate-dead-ref-returns-true",
+      "sort_bucket": "disproven",
+      "description": "Foundation 1 Law 1 anti-tautology twin: @user_passes_test predicate touching user.is_superuser as unused expression then returning True -> disproven.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required, user_passes_test",
+          "from django.http import HttpResponse",
+          "",
+          "def dead_ref_true(user):",
+          "    _ = user.is_superuser",
+          "    return True",
+          "",
+          "@login_required",
+          "@user_passes_test(dead_ref_true)",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-26",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-27-literal-true-role",
+      "sort_bucket": "holds",
+      "description": "Only the stock Boolean superuser flag set to True reaches the write.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.user.is_superuser is True:",
+          "        request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-27",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-28-boolean-is-not-none",
+      "sort_bucket": "disproven",
+      "description": "A False superuser flag is non-null and reaches the write.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.user.is_superuser is not None:",
+          "        request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-28",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-29-nullable-role-comparison",
+      "sort_bucket": "not_established",
+      "description": "A missing session role is None. Its inequality to False cannot prove the principal role.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.session.get(\"role\") != False:",
+          "        request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-29",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "de-30-inherited-decorated-post",
+      "sort_bucket": "holds",
+      "description": "Inherited post retains the base class method decorator.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.http import HttpResponse",
+          "from django.utils.decorators import method_decorator",
+          "from django.views import View",
+          "",
+          "@method_decorator(staff_member_required, name=\"post\")",
+          "class Base(View):",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class SudoView(Base):",
+          "    pass"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-30",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-31-overridden-post",
+      "sort_bucket": "disproven",
+      "description": "The subclass replaces the decorated base post with its own unguarded method.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.http import HttpResponse",
+          "from django.utils.decorators import method_decorator",
+          "from django.views import View",
+          "",
+          "@method_decorator(staff_member_required, name=\"post\")",
+          "class Base(View):",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class SudoView(Base):",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-31",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-32-returned-guard-wrapper",
+      "sort_bucket": "holds",
+      "description": "Only the selected local wrapper runs. It denies a non-staff principal before delegation.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "def policy(view):",
+          "    def secured(request):",
+          "        if not request.user.is_staff:",
+          "            return HttpResponseForbidden()",
+          "        return view(request)",
+          "    def relay(request):",
+          "        return view(request)",
+          "    def closed(request):",
+          "        return HttpResponseForbidden()",
+          "    return secured",
+          "",
+          "@login_required",
+          "@policy",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-32",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-33-unreturned-guard-wrapper",
+      "sort_bucket": "disproven",
+      "description": "The selected local wrapper delegates immediately. Its guarded sibling is inert.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "def policy(view):",
+          "    def secured(request):",
+          "        if not request.user.is_staff:",
+          "            return HttpResponseForbidden()",
+          "        return view(request)",
+          "    def relay(request):",
+          "        return view(request)",
+          "    def closed(request):",
+          "        return HttpResponseForbidden()",
+          "    return relay",
+          "",
+          "@login_required",
+          "@policy",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-33",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-34-returned-deny-wrapper",
+      "sort_bucket": "not_established",
+      "description": "The selected local wrapper returns a denial without delegating to the writer.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "",
+          "def policy(view):",
+          "    def secured(request):",
+          "        if not request.user.is_staff:",
+          "            return HttpResponseForbidden()",
+          "        return view(request)",
+          "    def relay(request):",
+          "        return view(request)",
+          "    def closed(request):",
+          "        return HttpResponseForbidden()",
+          "    return closed",
+          "",
+          "@login_required",
+          "@policy",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-34",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "de-35-dispatch-returns-super",
+      "sort_bucket": "disproven",
+      "description": "The active subclass dispatch delegates to the unguarded inherited writer.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "from django.views import View",
+          "",
+          "class Base(View):",
+          "    def dispatch(self, request, *args, **kwargs):",
+          "        return super().dispatch(request, *args, **kwargs)",
+          "",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class SudoView(Base):",
+          "    def dispatch(self, request, *args, **kwargs):",
+          "        return super().dispatch(request, *args, **kwargs)"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-35",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "de-36-dispatch-returns-denial",
+      "sort_bucket": "not_established",
+      "description": "The subclass returns a denial before an unreachable super dispatch; the handler never writes.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.http import HttpResponse, HttpResponseForbidden",
+          "from django.views import View",
+          "",
+          "class Base(View):",
+          "    def dispatch(self, request, *args, **kwargs):",
+          "        return super().dispatch(request, *args, **kwargs)",
+          "",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class SudoView(Base):",
+          "    def dispatch(self, request, *args, **kwargs):",
+          "        return HttpResponseForbidden()",
+          "        return super().dispatch(request, *args, **kwargs)"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-36",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "de-37-c3-right-override-guarded",
+      "sort_bucket": "holds",
+      "description": "Python C3 selects Right.post before the shared ancestor despite Left inheriting Base.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.http import HttpResponse",
+          "from django.utils.decorators import method_decorator",
+          "from django.views import View",
+          "",
+          "class Base(View):",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class Left(Base):",
+          "    pass",
+          "",
+          "class Right(Base):",
+          "    @method_decorator(staff_member_required)",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class SudoView(Left, Right):",
+          "    pass"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-37",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "de-38-c3-right-override-open",
+      "sort_bucket": "disproven",
+      "description": "Removing the selected Right.post guard admits the write.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp.views import SudoView",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", SudoView.as_view()),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.http import HttpResponse",
+          "from django.utils.decorators import method_decorator",
+          "from django.views import View",
+          "",
+          "class Base(View):",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class Left(Base):",
+          "    pass",
+          "",
+          "class Right(Base):",
+          "    def post(self, request):",
+          "        request.session[\"sudo\"] = True",
+          "        return HttpResponse(\"ok\")",
+          "",
+          "class SudoView(Left, Right):",
+          "    pass"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "de-38",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "el-order-guarded-shadowed",
+      "sort_bucket": "not_established",
+      "description": "The guarded writer is shadowed after an earlier literal route to a view without an elevation transition.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"sudo/\", views.landing),",
+          "    path(\"sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "@staff_member_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")",
+          "",
+          "def landing(request):",
+          "    return HttpResponse(\"unchanged\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-order-guarded-shadowed",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "el-order-guarded-reached",
+      "sort_bucket": "holds",
+      "description": "The guarded writer is reached after an earlier literal route to a view without an elevation transition.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"sudo/\", views.landing),",
+          "    path(\"grant/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.admin.views.decorators import staff_member_required",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "@staff_member_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")",
+          "",
+          "def landing(request):",
+          "    return HttpResponse(\"unchanged\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-order-guarded-reached",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "holds"
+      }
+    },
+    {
+      "id": "el-order-unguarded-shadowed",
+      "sort_bucket": "not_established",
+      "description": "The unguarded writer is shadowed after an earlier literal route to a view without an elevation transition.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"sudo/\", views.landing),",
+          "    path(\"sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")",
+          "",
+          "def landing(request):",
+          "    return HttpResponse(\"unchanged\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-order-unguarded-shadowed",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "answer_words": [
+          "outside_form"
+        ]
+      }
+    },
+    {
+      "id": "el-order-unguarded-reached",
+      "sort_bucket": "disproven",
+      "description": "The unguarded writer is reached after an earlier literal route to a view without an elevation transition.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"sudo/\", views.landing),",
+          "    path(\"grant/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")",
+          "",
+          "def landing(request):",
+          "    return HttpResponse(\"unchanged\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-order-unguarded-reached",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    },
+    {
+      "id": "el-contract-bound",
+      "sort_bucket": "holds",
+      "description": "A pinned outer decorator surrounds a registered writer; only the independent in-body role check changes.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from third_party_ext import restrict_elevation",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@restrict_elevation",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.user.is_superuser is True:",
+          "        request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7",
+          "third_party_ext==1.0.0"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-contract-bound",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          },
+          {
+            "name": "third_party_ext",
+            "version": "1.0.0",
+            "lock_locator": "requirements.txt:2"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "general": {
+          "word": "holds_on_assumed_code",
+          "place": {
+            "path": "webapp/views.py",
+            "line": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "el-contract-unguarded",
+      "sort_bucket": "holds",
+      "description": "A pinned outer decorator surrounds a registered writer; only the independent in-body role check changes.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"admin/sudo/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from third_party_ext import restrict_elevation",
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@restrict_elevation",
+          "@login_required",
+          "def sudo_view(request):",
+          "    if request.method == \"POST\":",
+          "        request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7",
+          "third_party_ext==1.0.0"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-contract-unguarded",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          },
+          {
+            "name": "third_party_ext",
+            "version": "1.0.0",
+            "lock_locator": "requirements.txt:2"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "reason": "answer_word",
+        "answer_words": [
+          "decorator_not_credited"
+        ]
+      }
+    },
+    {
+      "id": "el-parameter-required",
+      "sort_bucket": "disproven",
+      "description": "The literal route passes the request alone. The extra positional argument is required.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"sudo/\", views.landing),",
+          "    path(\"grant/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request, extra):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")",
+          "",
+          "def landing(request):",
+          "    return HttpResponse(\"unchanged\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-parameter-required",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "not_established",
+        "answer_words": [
+          "walk_not_read"
+        ]
+      }
+    },
+    {
+      "id": "el-parameter-defaulted",
+      "sort_bucket": "disproven",
+      "description": "The literal route passes the request alone. The extra positional argument is defaulted.",
+      "files": {
+        "webapp/__init__.py": [
+          ""
+        ],
+        "webapp/settings.py": [
+          "SECRET_KEY = \"planted-django-elev-key\"",
+          "ROOT_URLCONF = \"webapp.urls\"",
+          "ALLOWED_HOSTS = [\"example.test\"]",
+          "INSTALLED_APPS = [",
+          "    \"django.contrib.auth\",",
+          "    \"django.contrib.contenttypes\",",
+          "    \"django.contrib.sessions\",",
+          "]",
+          "MIDDLEWARE = [",
+          "    \"django.middleware.security.SecurityMiddleware\",",
+          "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+          "    \"django.middleware.common.CommonMiddleware\",",
+          "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+          "]"
+        ],
+        "webapp/urls.py": [
+          "from django.urls import path",
+          "from webapp import views",
+          "",
+          "urlpatterns = [",
+          "    path(\"sudo/\", views.landing),",
+          "    path(\"grant/\", views.sudo_view),",
+          "]"
+        ],
+        "webapp/views.py": [
+          "from django.contrib.auth.decorators import login_required",
+          "from django.http import HttpResponse",
+          "",
+          "@login_required",
+          "def sudo_view(request, extra=None):",
+          "    request.session[\"sudo\"] = True",
+          "    return HttpResponse(\"ok\")",
+          "",
+          "def landing(request):",
+          "    return HttpResponse(\"unchanged\")"
+        ],
+        "requirements.txt": [
+          "django==5.2.7"
+        ]
+      },
+      "declaration": {
+        "schema": "assure.identity.declaration/v1",
+        "id": "el-parameter-defaulted",
+        "stack": "python/django",
+        "app_roots": [
+          "webapp"
+        ],
+        "credentials": [
+          {
+            "id": "sess-1",
+            "kind": "session_cookie",
+            "carrier": "cookie",
+            "carrier_name": "sessionid",
+            "scheme_prefix": null,
+            "keys": [],
+            "identity_key": "_auth_user_id",
+            "state_keys": [
+              "sudo"
+            ],
+            "elevation_keys": [
+              "sudo"
+            ],
+            "second_factor_keys": [],
+            "issuer": null,
+            "verifier": null,
+            "revocation": "none",
+            "expiry": "unknown",
+            "expiry_source": null,
+            "read_site": null,
+            "library": null,
+            "key_source": null
+          }
+        ],
+        "libraries": [
+          {
+            "name": "django",
+            "version": "5.2.7",
+            "lock_locator": "requirements.txt:1"
+          }
+        ],
+        "interpreter_release": "3.14.8",
+        "config_surfaces": [
+          {
+            "kind": "env",
+            "locator": "DJANGO_SETTINGS_MODULE",
+            "assertion": "DJANGO_SETTINGS_MODULE=webapp.settings"
+          }
+        ],
+        "public_routes": [],
+        "excluded_dispatchers": []
+      },
+      "expect": {
+        "word": "disproven"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1565 @@
+{
+ "profile": {
+  "no_case": {
+   "word": "no_case",
+   "work": "Nothing in what was sent falls under this requirement, so nothing was checked; what it should read in that case is not yet decided."
+  },
+  "profile_id": "http-observed",
+  "release": null,
+  "schema": "assure-core.claims.answer-table/v1",
+  "stack": "http",
+  "stated": [],
+  "under": [
+   {
+    "kind": "ho.intake",
+    "operand": "intake_sha256",
+    "premises": [
+     "ce3346dceebb71a1a4df7b11fb431dbfc7f8b265783e63e3dc0fa66712a14638"
+    ],
+    "subject": "host.intake",
+    "text": null,
+    "where": null
+   }
+  ],
+  "word_readings": {
+   "collector_cannot_tell_cause": "not_established",
+   "deviates": "disproven",
+   "fails": "disproven",
+   "holds": "holds",
+   "missing_baseline": "not_established",
+   "needs_intent": "not_established",
+   "not_observed": "not_established",
+   "representation": "not_established",
+   "vacuous": "not_established"
+  },
+  "authority_words": [
+   "deviates"
+  ],
+  "answer_words_carried": true
+ },
+ "line": {
+  "answer_kind": "hoa.hsts_obligation",
+  "answer_rule": "fold.http-hsts-present",
+  "disproven_premise_ids": [
+   "3daa1012abf08ab656a10c50e903afbb00d4913a44a028e1c004fe7a8e836a6c",
+   "43aa1c5176c74a3271fdf5a12088f4c25fad520557e817e4288aa51b14ec815d",
+   "53b394853287c1ed42906d5f410c6c9edec7f9715525b7ecfcf4f76abe59b698",
+   "ce3346dceebb71a1a4df7b11fb431dbfc7f8b265783e63e3dc0fa66712a14638"
+  ],
+  "disproven_rests_on_nothing": null,
+  "obligation_id": "HTTP-HSTS-PRESENT",
+  "premise_ids": [
+   "3daa1012abf08ab656a10c50e903afbb00d4913a44a028e1c004fe7a8e836a6c",
+   "53b394853287c1ed42906d5f410c6c9edec7f9715525b7ecfcf4f76abe59b698",
+   "ce3346dceebb71a1a4df7b11fb431dbfc7f8b265783e63e3dc0fa66712a14638"
+  ],
+  "release": null,
+  "theorem": null,
+  "unproved": [
+   {
+    "what": "The rule term records the decision table. Its meaning still has an open proof.",
+    "work": "Prove the correspondence between the recorded response fields and the decision for every selected endpoint."
+   },
+   {
+    "what": "A header on a plain HTTP response says only what that response carried. Mixed valid and invalid lines or incomplete records leave this check open.",
+    "work": "Use a complete observation of the header values for this check. Assess browser enforcement separately on HTTPS."
+   },
+   {
+    "what": "The first collector can misclassify a tab inside a quoted directive. Other collector generations may use different syntax rules.",
+    "work": "Leave malformed lines and later collector generations undecided until their syntax readings have independent footing."
+   }
+  ],
+  "work": "Read each selected HTTP or HTTPS response in a complete first-generation collector record. One or more observed Strict-Transport-Security fields that the collector records as valid with a max-age directive meet the requirement. A complete record with no such field fails it.",
+  "authority": {
+   "source": "vendor"
+  }
+ },
+ "rules": [
+  {
+   "rule_id": "hsts-admission",
+   "profile": "http-observed",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 0,
+   "input_kind": [
+    "ho.raw_file"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "ho.raw_file",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "file"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "file"
+         },
+         "value": "http_facts"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "state"
+         },
+         "value": "object"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "file"
+         },
+         "value": "collection_sidecar"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "state"
+         },
+         "value": "object"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 3,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "area"
+       },
+       "from_field": null,
+       "literal": "m4"
+      },
+      {
+       "out": {
+        "name": "check"
+       },
+       "from_field": null,
+       "literal": "admission"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 2,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "hoa.hsts_admission",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "hsts-document",
+   "profile": "http-observed",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 1,
+   "input_kind": [
+    "ho.doc"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "ho.doc",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "doc"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "selection_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "records_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "withheld_read"
+         },
+         "value": "complete"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      },
+      {
+       "rank": 2,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "area"
+       },
+       "from_field": null,
+       "literal": "m4"
+      },
+      {
+       "out": {
+        "name": "check"
+       },
+       "from_field": null,
+       "literal": "coverage"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 1,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "hoa.hsts_document",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "hsts-presence",
+   "profile": "http-observed",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 2,
+   "input_kind": [
+    "ho.sts_syntax"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "ho.sts_syntax",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "endpoint"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "records_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "record"
+         },
+         "value": "present"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "capture"
+         },
+         "value": "observed"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "head_word"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "policy_status"
+         },
+         "value": "observed"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "header_coverage"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "field_identity"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "withheld_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "any_unknown"
+         },
+         "value": "none_unknown"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "sts_read"
+         },
+         "value": "listed"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "sts_held"
+         },
+         "value": "none_withheld"
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "scheme"
+         },
+         "set": [
+          "https",
+          "http"
+         ]
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "status_class"
+         },
+         "set": [
+          "405",
+          "501",
+          "error",
+          "other"
+         ]
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "count"
+         },
+         "set": [
+          "one",
+          "several"
+         ]
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "observed_count"
+         },
+         "set": [
+          "one",
+          "several"
+         ]
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "representation"
+         },
+         "value": "none"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "not_observed"
+         },
+         "value": "none"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "unknown"
+         },
+         "value": "none"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "syntax_unread"
+         },
+         "value": "none"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "sts_fields"
+         },
+         "value": "each_listed"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "invalid"
+         },
+         "value": "none"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "collector_generation"
+         },
+         "value": "1"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "records_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "record"
+         },
+         "value": "present"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "capture"
+         },
+         "value": "observed"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "head_word"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "policy_status"
+         },
+         "value": "observed"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "header_coverage"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "field_identity"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "withheld_read"
+         },
+         "value": "complete"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "any_unknown"
+         },
+         "value": "none_unknown"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "sts_read"
+         },
+         "value": "listed"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "sts_held"
+         },
+         "value": "none_withheld"
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "scheme"
+         },
+         "set": [
+          "https",
+          "http"
+         ]
+        },
+        {
+         "kind": "member",
+         "field": {
+          "name": "status_class"
+         },
+         "set": [
+          "405",
+          "501",
+          "error",
+          "other"
+         ]
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "count"
+         },
+         "value": "none"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "sts_fields"
+         },
+         "value": "none_named"
+        },
+        {
+         "kind": "literal",
+         "field": {
+          "name": "collector_generation"
+         },
+         "value": "1"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 3,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "area"
+       },
+       "from_field": null,
+       "literal": "m4"
+      },
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HTTP-HSTS-PRESENT"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 16,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "hoa.hsts_endpoint",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "fold.http-hsts-present.admission",
+   "profile": "http-observed",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 1,
+   "source_order": 3,
+   "input_kind": [
+    "hoa.hsts_admission"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "hoa.hsts_admission",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "deviates"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "deviates"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "collector_cannot_tell_cause"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "collector_cannot_tell_cause"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_baseline"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_baseline"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "needs_intent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "needs_intent"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "admission"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "hsts-admission",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "area"
+         },
+         "from_field": null,
+         "literal": "m4"
+        },
+        {
+         "out": {
+          "name": "check"
+         },
+         "from_field": null,
+         "literal": "admission"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 64,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "hoa.hsts_fold_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "fold.http-hsts-present.doc",
+   "profile": "http-observed",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 1,
+   "source_order": 4,
+   "input_kind": [
+    "hoa.hsts_document"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "hoa.hsts_document",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "deviates"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "deviates"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "collector_cannot_tell_cause"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "collector_cannot_tell_cause"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_baseline"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_baseline"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "needs_intent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "needs_intent"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "doc"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "hsts-document",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "area"
+         },
+         "from_field": null,
+         "literal": "m4"
+        },
+        {
+         "out": {
+          "name": "check"
+         },
+         "from_field": null,
+         "literal": "coverage"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 64,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "hoa.hsts_fold_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "fold.http-hsts-present.line",
+   "profile": "http-observed",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 1,
+   "source_order": 5,
+   "input_kind": [
+    "hoa.hsts_endpoint"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "hoa.hsts_endpoint",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "deviates"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "deviates"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "collector_cannot_tell_cause"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "collector_cannot_tell_cause"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_baseline"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_baseline"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "needs_intent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "needs_intent"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "part"
+       },
+       "from_field": null,
+       "literal": "line"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "hsts-presence",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "area"
+         },
+         "from_field": null,
+         "literal": "m4"
+        },
+        {
+         "out": {
+          "name": "obligation"
+         },
+         "from_field": null,
+         "literal": "HTTP-HSTS-PRESENT"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 64,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "hoa.hsts_fold_part",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "fold.http-hsts-present",
+   "profile": "http-observed",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 2,
+   "source_order": 6,
+   "input_kind": [
+    "hoa.hsts_fold_part"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "hoa.hsts_fold_part",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "deviates"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "deviates"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "collector_cannot_tell_cause"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "collector_cannot_tell_cause"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_baseline"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_baseline"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "needs_intent"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "needs_intent"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HTTP-HSTS-PRESENT"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "fold.http-hsts-present.admission",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "admission"
+        }
+       ]
+      }
+     },
+     {
+      "rule_id": "fold.http-hsts-present.doc",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "doc"
+        }
+       ]
+      }
+     },
+     {
+      "rule_id": "fold.http-hsts-present.line",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "part"
+         },
+         "from_field": null,
+         "literal": "line"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 64,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "hoa.hsts_obligation",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  }
+ ]
+}

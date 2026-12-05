@@ -1,0 +1,116 @@
+PREMISE 9f5978cc98268758eda769b3be5e80a224d47157a70f993a514dce4ea655d9fb (P-HT-INTAKE-HOLDS-ADMITTED-BUNDLE-V3)
+READ OF ONE HAND (genesis grade), made from the five product files at Assure frozen commit
+b23565bb8ae94d4833463c96b881fce0fb74a889, laid and
+sum-matched (5/5 OK) before reading. Each clause is read sentence by sentence against the lines
+cited below; nothing was run. Supersedes 9e142fe4bf6580a7a264d9efd64160e5fa9be59e59086ceea14a5db325f0f003 (shared kernel_answer_observed.py) and ce3346dceebb71a1a4df7b11fb431dbfc7f8b265783e63e3dc0fa66712a14638 (cut at checker.py 429f34b0...).
+
+SOURCES (sorted by sha256):
+1. kernel_answer_http_observed.py sha256 412ba96f067d5ff720c33ee871db10cb80dab21a857786041dcfa381f114c391 (210 lines)
+2. checker.py                     sha256 5d9186b1c5cabf6f64db2a351dbc4035762aa8c316759cf4165057cfffee139d (1091 lines)
+3. scope_binding.py               sha256 64889563b2b974c736dab5f45f66c9cf1be464a9a16e81cb17e3508f2220be8c (141 lines)
+4. http_intake.py                 sha256 ddf79392cf41e14f4fa20e8377d7b7c855e1acdd0cf0103b65cf1fc3cca22b79 (292 lines)
+5. derive.py                      sha256 fa99c41d6167861a68e539764d507a67a81207e359f1af0ddb5eedb714b085d1 (76 lines)
+
+CLAUSE 1 holds: checker.py:14-16 defines the seven FLAGS values (False x6, simulation True);
+checker.py:190-191 tests isinstance(doc, dict) and doc.get(k) is v for each flag; called on the
+side file at line 443 (_sidecar) and on the facts file at line 459 (_binding).
+
+CLAUSE 2 holds: checker.py:444 requires side.get('schema') == 'assure.http.collection-sidecar.v1';
+line 460 requires facts.get('schema') == 'assure.http.facts.v1'; line 462 requires that if
+'collector_generation' is present in facts, type(facts['collector_generation']) is int and >= 1.
+
+CLAUSE 3 holds: checker.py:463 requires facts.get('mode') in ('offline_fixture', 'live') and
+facts['mode'] == side.get('mode').
+
+CLAUSE 4 holds: checker.py:432 requires expected_scope is not None; lines 231-238 (scope_value)
+require isinstance(scope, dict), endpoint_tokens a dict of 1..16 entries, each key fullmatching
+ENDPOINT_ID (line 31: endpoint-[0-9]{3}), each value a str fullmatching SAFE_ID (line 30:
+[a-z][a-z0-9-]{0,62}), and distinct values; called on expected_scope at line 438 and on
+side.get('selected_scope') at line 465.
+
+CLAUSE 5 holds: checker.py:466 requires tokens == expected; line 471 calls
+_scope_call('compare_scopes', selected, expected_scope), and scope_binding.py:105-107 re-tests
+current_tokens == expected_tokens.
+
+CLAUSE 6 holds: checker.py:237 calls _scope_call('validate_identity_binding', scope, tokens);
+scope_binding.py:90-102 returns None when identity_binding is absent, else requires exact keys
+{'schema', 'algorithm', 'key_id', 'endpoint_digests'}, schema == SCHEMA (line 17),
+algorithm == 'hmac-sha256', key_id matching SAFE_ID (line 14), and endpoint_digests mapping the
+exact token keys to strings matching DIGEST (line 16: [0-9a-f]{64}).
+
+CLAUSE 7 holds: checker.py:471 calls compare_scopes; scope_binding.py:110 requires
+(current is None) == (expected is None); lines 112-115 require matching key_id and
+hmac.compare_digest match for every endpoint id.
+
+CLAUSE 8 holds: checker.py:467-470 require digest_input is a dict matching endpoint_tokens,
+method == 'HEAD', http_version == 'HTTP/1.1', user_agent == UA (line 25: 'Symbolia-Assure-HTTP/1'),
+exact key set (including identity_binding iff present in selected_scope), and matching
+identity_binding value when present.
+
+CLAUSE 9 holds: checker.py:472 requires selected.get('sanitized_sha256') == sha(canonical(di))
+(canonical/sha at lines 126-130); line 473 requires expected_scope['sanitized_sha256'] ==
+selected['sanitized_sha256'] when present in expected_scope.
+
+CLAUSE 10 holds: checker.py:474 requires facts['selected_scope'] == selected when present;
+lines 475-480 require endpoints is a list of distinct endpoint_ids matching tokens, pass
+validate_endpoint (lines 316-391), and match tokens[ep['endpoint_id']] when scope_token is present.
+
+CLAUSE 11 holds: checker.py:481-483 require sanitized_sha256 is a dict with raw/HTTP-FACTS.json
+matching sha(facts_bytes) and define permitted paths; lines 494-496 call _artefact (lines 448-454),
+which forbids SIDECAR_FILE, tests HASH (line 32), reads under CAP / 65536 via read() (lines
+161-176, O_NOFOLLOW regular file bound), compares sha(data) == value, and decodes .txt as ASCII.
+
+CLAUSE 12 holds: checker.py:433 requires raw is a dir and not a symlink; lines 484-493 reject any
+symlink under raw/ and require (actual - {INTENT_FILE}) == (set(digests) | {SIDECAR_FILE}) and
+actual <= permitted.
+
+CLAUSE 13 holds: checker.py:654-677 (serving_context) read context/SCOPE-CONTEXT.json bounded at
+16384 bytes, require exact keys {'schema', 'expected_scope', 'accepted_scope'}, schema
+'assure.serve.scope-context/v1', accepted_scope is None, expected_scope keys in
+{'ids', 'endpoint_tokens'} or with 'identity_binding', scope_value(expected), ids == sorted(tokens),
+and 'identity_binding' in expected (else SCOPE-BINDING-UNVERIFIED).
+
+CLAUSE 14 holds: scope_binding.py:116-119 and 139-141 set status='verified',
+comparison='first_selected_scope', and scope_authority='caller_bound_keyed_endpoint_selection'
+when current is not None (no accepted_scope), else 'unverified', 'scope_binding_unverified', and
+'caller_bound_token_selection'.
+
+CLAUSE 15 holds: http_intake.py:67-78 (_Child.derive) calls self.checker._reverify() and runs
+run_derive(os.path.abspath(__file__), work_dir, timeout=timeout); lines 184-207 (_intake_child)
+load checker.py via load_checker('http-observed-baseline').readers(('checker.py',)); lines 209-257
+(_intake_bound) call only serving_context, bound_inputs, scope_comparison, and scope_value (never
+_derive_core, decide, or any rule) and write intake/HTTP-INTAKE-FACTS.json (schema
+assure.serve.http-intake-facts/v2, line 27) via _write_record (lines 259-277: O_NOFOLLOW directory
+walk, 0o700 dir, O_CREAT|O_EXCL|O_NOFOLLOW 0o600 file).
+
+CLAUSE 16 holds: http_intake.py:80-96 (record) runs _derive(_Child(checker), ...) and only on clean
+return calls _pins(checker) and emits INTAKE.json with word='accepts', intake_sha256, helper_sha256;
+lines 48-64 (_pins) extract CHECKER_PIN from derive.py (derive.py:12 == 5d9186b1c5cabf6f64db2a351dbc4035762aa8c316759cf4165057cfffee139d) and
+SCOPE_BINDING_PIN from checker.py (checker.py:21 == 64889563b2b974c736dab5f45f66c9cf1be464a9a16e81cb17e3508f2220be8c) via AST from checker.tree_bytes,
+raising CheckerDigestError if CHECKER_PIN differs from checker.entry['files']['checker.py'];
+handed (lines 168-174) forwards INTAKE.json only on ADMITTED.
+
+CLAUSE 17 holds: kernel_answer_http_observed.py:148-195 (run) enforces time/pin stops, calls
+http_intake.handed (line 160) and raises on non-ADMITTED (lines 161-162); reads coverage =
+http_intake.coverage(work_dir) and collected = http_intake.collected(work_dir) (lines 163-164;
+http_intake.py:99-162 read strictly from intake/HTTP-INTAKE-FACTS.json, with collected holding
+facts_sha256 and integer status_code in 100..599 for observed endpoints); lines 185-191 require
+endpoints_named(result.answer) <= set(selected_endpoint_ids) (lines 92-103) or raise claims_not_held,
+then set readings['coverage'] = coverage (line 192) and readings['inputs'] = collected (lines 194-195).
+
+CLAUSE 18 holds: kernel_answer_http_observed.py:67-89 (_held) tests floor, judged_claims count, reasons,
+obligation roster, words, authority, genesis/claims form, and pinned profile_id/stacks/closed_list/
+requirements/parameters digests; rows_of (lines 106-145, called at line 184) raises claims_not_held
+when _held is false (line 117) or any required authority is missing (line 126).
+
+NOT ESTABLISHED (retained limits):
+N1 Second-hand independent read of all five files at their pinned sums on another model.
+N2 Public inspectability: these five files belong to the product's private serving repository.
+N3 Runtime execution of planted bundles through the intake child and serving adapter.
+N4 Any bytes of the five files other than the five sha256 sums listed above.
+N5 Who writes context/SCOPE-CONTEXT.json and whether caller-keyed digests match real external routes.
+N6 Freshness / replay exclusion of older admitted bundles under the same scope.
+N7 Shared serving-runtime imports of kernel_answer_http_observed.py (claims_floor, kernel_answer,
+   kernel_pin, kernel_start, kernel_status, kernel_choice, kernel_sides, reader_bound, shared_parts,
+   kernel_refusal.refusal_of, outcomes.Refusal, profiles._CVE_ID and _declared_machines) are outside
+   the five-file pin.

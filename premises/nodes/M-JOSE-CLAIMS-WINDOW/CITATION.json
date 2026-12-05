@@ -1,0 +1,440 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-JOSE-CLAIMS-WINDOW",
+ "lean": {
+  "file": "grammar/JoseClaimsWindow.lean",
+  "module": "grammar.JoseClaimsWindow",
+  "namespace": "Assure.JoseClaimsWindow",
+  "sha256": "7e2989215e91ec9ce9e36a7c52eb6d160d4d3d104f425e60dd654459d19592fc",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "npm",
+  "package": "jose"
+ },
+ "surface": "jose's jwtVerify, its time window: the claims-set validator that jwtVerify calls once the signature has verified (at 5.10.0 the default export of dist/node/cjs/lib/jwt_claims_set.js, at 6.2.12 the export validateClaimsSet of dist/webapi/lib/jwt_claims_set.js), when it returns the payload and what it raises otherwise, on a payload that is a plain JSON object and with every option but clockTolerance and currentDate undefined: the test of the clock tolerance option's type, the one reading of the clock, the three tests that a time claim present (iat, nbf, exp) is a number, and the two comparisons against the reading",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `validator(protectedHeader, encodedPayload, options)` of the claims-set validator as its module exports it, the module and the export that each release's citations name. `encodedPayload` is a `Uint8Array`, as the runtime's own constructor makes one, that holds the UTF-8 bytes of the JSON text of an object, so the parsed payload is a plain object as `JSON.parse` returns one and each member's value is a number, a string, a boolean, null, an array or an object; `protectedHeader` is a plain object; `options` is left out or undefined, where the signature's default makes it an empty object, or is a plain object whose members are data members, in which `typ`, `requiredClaims`, `issuer`, `subject`, `audience` and the maximum-age option `maxTokenAge` are each undefined, so the tests before the tolerance pass and are not stated. The clock tolerance option, `clockTolerance`, is undefined, an integer of type number, or of a type that is none of string, number and undefined; `currentDate` is undefined or a `Date` whose time value is a finite number, so the tests that the cited lines make of the tolerance and of the reading before any claim is looked at pass and are not stated; a `Date` here is an object the runtime's own `Date` constructor made, with no member of its own and its prototype the runtime's `Date.prototype`. A number, a string and a boolean are primitive values. Only the members \"iat\", \"nbf\" and \"exp\" of the payload are read, each taken by its kind: absent; of type number and an integer; or present and not of type number, which is a string, a boolean, null, an array or an object. The clock's one reading, an integer of whole seconds, is taken as given. A number claim and a number tolerance are each at most 2 to the 52 in magnitude and the reading is at most 8640000000000 in magnitude, as every reading of a `Date` is, so each number, the sum of clause 5 and the difference of clause 7 are integers a double holds exactly, and plus, minus, greater and at most in clauses 5 and 7 are the integers' own. `JWTClaimValidationFailed` and `JWTExpired` are the library's classes of those names, neither a subclass of the other, each carrying its message and the fields `claim` and `reason`; the `TypeError` of clause 1 is the interpreter's own. Clauses 1 to 8 stand in the order the call runs them, and each of clauses 2 to 8 speaks only of a call that no earlier clause has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "The tolerance is the option itself where it is of type number and 0 where it is undefined, and where its type is none of string, number and undefined, `TypeError` is raised with the message \"Invalid clockTolerance option type\" before the clock is read and before any claim is looked at."
+  },
+  {
+   "clause": "C2",
+   "text": "Then the clock is read once, as `Math.floor` of the time value of `currentDate`, or of a `new Date()` where `currentDate` is undefined, divided by 1000, before any claim is looked at, and that one reading is used unchanged by the comparisons of clauses 5 and 7."
+  },
+  {
+   "clause": "C3",
+   "text": "When the member \"iat\" is present and not of type number, `JWTClaimValidationFailed` is raised with the message `\"iat\" claim must be a number`, the claim \"iat\" and the reason \"invalid\", whatever the other two claims are; an \"iat\" of type number passes and is not read again."
+  },
+  {
+   "clause": "C4",
+   "text": "Otherwise, when the member \"nbf\" is present and not of type number, `JWTClaimValidationFailed` is raised with the message `\"nbf\" claim must be a number`, the claim \"nbf\" and the reason \"invalid\", whatever the expiry claim is."
+  },
+  {
+   "clause": "C5",
+   "text": "Otherwise, when \"nbf\" is a number strictly greater than the reading plus the tolerance, `JWTClaimValidationFailed` is raised with the message `\"nbf\" claim timestamp check failed`, the claim \"nbf\" and the reason \"check_failed\", whatever the expiry claim is; a claim equal to that sum passes."
+  },
+  {
+   "clause": "C6",
+   "text": "Otherwise, when the member \"exp\" is present and not of type number, `JWTClaimValidationFailed` is raised with the message `\"exp\" claim must be a number`, the claim \"exp\" and the reason \"invalid\"."
+  },
+  {
+   "clause": "C7",
+   "text": "Otherwise, when \"exp\" is a number at most the reading minus the tolerance, `JWTExpired` is raised with the message `\"exp\" claim timestamp check failed`, the claim \"exp\" and the reason \"check_failed\"; a claim one above that difference passes."
+  },
+  {
+   "clause": "C8",
+   "text": "Otherwise the maximum-age block is skipped, its option being undefined, and the call returns the parsed payload object."
+  }
+ ],
+ "releases": [
+  {
+   "release": "5.10.0",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/jose/-/jose-5.10.0.tgz",
+    "sha256": "fc569215dfb7214d7d4a35fe7367377e071269fe9700bde5d6a8aa7213234691",
+    "registry_digest": "sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "18-59"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/node/cjs/util/errors.js",
+     "sha256": "72aea0daf5dfb4fc94c4392a070627f436b891a75086e21b6e12726a61ec0c95",
+     "lines": "4-12"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/node/cjs/util/errors.js",
+     "sha256": "72aea0daf5dfb4fc94c4392a070627f436b891a75086e21b6e12726a61ec0c95",
+     "lines": "14-26"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/node/cjs/util/errors.js",
+     "sha256": "72aea0daf5dfb4fc94c4392a070627f436b891a75086e21b6e12726a61ec0c95",
+     "lines": "28-40"
+    },
+    {
+     "clause": "C1",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "60-73"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "74-75"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "83-83"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "91-91"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/node/cjs/lib/epoch.js",
+     "sha256": "6229a652e68b9c1e99ffc2d9949671222c605441925e662f440a1b620437f5ba",
+     "lines": "3-3"
+    },
+    {
+     "clause": "C3",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "76-78"
+    },
+    {
+     "clause": "C4",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "79-82"
+    },
+    {
+     "clause": "C5",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "83-86"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "87-90"
+    },
+    {
+     "clause": "C7",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "91-94"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "95-95"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/node/cjs/lib/jwt_claims_set.js",
+     "sha256": "2d6eca7600ed5f2709fe8f62e1dd0c9b445fd0661c501d1e0ee036f467ee374a",
+     "lines": "105-105"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  },
+  {
+   "release": "6.2.12",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/jose/-/jose-6.2.12.tgz",
+    "sha256": "32d9da2aaa0e110cacef2ae21e8dae866201f1428424f839001085fe7351ebfe",
+    "registry_digest": "sha512-9NiFmJEex0sy2Dk58j2UGBSHgUs2ypF9eZSu4L6vjOX3Dp96Sw1F3uL+H+D1sx02jZZdzUT0HgvCy59CuvXcWw=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "22-26"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "53-69"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "79-79"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/webapi/util/errors.js",
+     "sha256": "9bb7503fd84d5387677f1b917969cdf7c20482c3d86e92e64972bc83938b95f8",
+     "lines": "1-7"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/webapi/util/errors.js",
+     "sha256": "9bb7503fd84d5387677f1b917969cdf7c20482c3d86e92e64972bc83938b95f8",
+     "lines": "8-17"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/webapi/util/errors.js",
+     "sha256": "9bb7503fd84d5387677f1b917969cdf7c20482c3d86e92e64972bc83938b95f8",
+     "lines": "18-27"
+    },
+    {
+     "clause": "C1",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "70-78"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "4-4"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "81-81"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "84-84"
+    },
+    {
+     "clause": "C3",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "42-49"
+    },
+    {
+     "clause": "C3",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C4",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "42-49"
+    },
+    {
+     "clause": "C4",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "80-80"
+    },
+    {
+     "clause": "C5",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "81-82"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "42-49"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "83-83"
+    },
+    {
+     "clause": "C7",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "84-85"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "86-86"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/webapi/lib/jwt_claims_set.js",
+     "sha256": "624433ec72028d7feb512151541cfc96726aa8ceaa6f095867989c5eb8c50e5d",
+     "lines": "93-93"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.JoseClaimsWindow.ClaimsWindow",
+  "function": "Assure.JoseClaimsWindow.claimsWindow",
+  "join": "Assure.JoseClaimsWindow.claimsWindow_iff",
+  "domain": "Assure.JoseClaimsWindow.inDomain",
+  "asked": "Assure.JoseClaimsWindow.claimsWindowAsked",
+  "asked_sound": "Assure.JoseClaimsWindow.claimsWindowAsked_sound",
+  "asked_total": "Assure.JoseClaimsWindow.claimsWindowAsked_total",
+  "entry": "Assure.JoseClaimsWindow.claimsWindowRun",
+  "entry_sound": "Assure.JoseClaimsWindow.claimsWindowRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "the clock: that the reading is `Math.floor` of the time value of `currentDate` or of `new Date()` divided by 1000, and that the time value of `new Date()` is the system's time in milliseconds since 1970; neither the interpreter's `Date` nor the division and the floor are modelled (the reading's expression: 5.10.0 package/dist/node/cjs/lib/jwt_claims_set.js lines 74-75 with package/dist/node/cjs/lib/epoch.js line 3; 6.2.12 package/dist/webapi/lib/jwt_claims_set.js lines 4 and 80)",
+   "work": "a model of the time value and of the double division and floor, which would establish the reading from a given `Date`; the instant of `new Date()` is the host's, and a run can only record it"
+  },
+  {
+   "what": "a number claim that is not an integer, or that is beyond 2 to the 53 in magnitude, where the parsed double may differ from the integer the text writes: the model's input holds an integer, and the interpreter's double comparison and arithmetic with a fraction are not stated",
+   "work": "an input kind for a double with the interpreter's arithmetic and comparison stated, and cases"
+  },
+  {
+   "what": "a `clockTolerance` that is a string, which each release reads through its own time-span parser (5.10.0 package/dist/node/cjs/lib/secs.js; 6.2.12 package/dist/webapi/lib/jwt_claims_set.js lines 15-21), or a number that is not an integer: the model's input holds an integer or no value",
+   "work": "a node for the time-span parser of each release, composed with this one; an input kind for a double, and cases"
+  },
+  {
+   "what": "a `currentDate` that is neither undefined nor a `Date` whose time value is a finite number: the model's reading is an integer, and the statement says nothing of such a call",
+   "work": "an input kind for each, with a clause per release, and cases"
+  },
+  {
+   "what": "the options this statement keeps undefined: `typ`, `requiredClaims`, `issuer`, `subject` and `audience`, whose tests come before the tolerance (5.10.0: 28-59; 6.2.12: 61-69), and the maximum-age option, whose presence test comes before the tolerance and whose two age tests come after the expiry test (5.10.0: 34-48 and 95-104; 6.2.12: 64-68 and 86-92)",
+   "work": "the node of the claims-set validator's identity tests, and the node of its age tests, each composed with this one"
+  },
+  {
+   "what": "a payload that is not a plain object, or bytes that are not the UTF-8 text of JSON: the validator raises `JWTInvalid` (5.10.0: 19-27; 6.2.12: 54-60, whose decoder is fatal on a malformed sequence) and the model has no outcome for it",
+   "work": "a model of the UTF-8 decoder and of `JSON.parse` at the pinned Node.js release, and an outcome for the refusal"
+  },
+  {
+   "what": "an `options` that is neither undefined nor a plain object whose members are data members (null, a value that is no object, an object with an accessor or an inherited member of an option's name), and a `protectedHeader` that is not a plain object: the model's input has no kind for either, and what the validator does with one is not stated; the validator reads its first option at 5.10.0 line 28 and at 6.2.12 line 61, and with every option of clause 0 undefined it does not read `protectedHeader`",
+   "work": "an input kind for each, with a clause and cases"
+  },
+  {
+   "what": "an `encodedPayload` that is not a `Uint8Array` of the runtime's own constructor, or a `currentDate` that is an object of a subclass of `Date` or carries a member of its own (a `getTime` among them): clause 0 leaves each out, since a cited line then runs code that is not the runtime's",
+   "work": "a scope clause and cases"
+  },
+  {
+   "what": "a process in which `Object.prototype` has gained a member named \"iat\", \"nbf\" or \"exp\" or by the name of an option the validator reads, or in which a global the cited lines read by name (`JSON.parse`, `Math.floor` and `Date` among them) was replaced by a function that answers otherwise, or in which the method `getTime` of the runtime's `Date.prototype` was replaced: the validator reads each claim and each option through its object, a member the object lacks being read from the prototype, and each global by name at every call, so that the kind absent of clause 0 is a member that reads as undefined (5.10.0: 21, 61, 75, 76, 79 and 87, package/dist/node/cjs/lib/epoch.js 3; 6.2.12: 4, 23, 43, 56, 70 and 80)",
+   "work": "a scope clause and cases"
+  },
+  {
+   "what": "when the validator is called: `jwtVerify` calls it only after the compact form has parsed, the header has been accepted and the signature has verified, and after the unencoded-payload refusal (5.10.0 package/dist/node/cjs/jwt/verify.js line 12, after `compactVerify` at 8 and the refusal at 9-11, file sha256 e9ea2b5711ff7307d78adccc69a96f1745b6569ac1716fa77f36c60729d8e8ad; 6.2.12 package/dist/webapi/jwt/verify.js line 8, after `verifyCompact` at 5 and the refusal at 6-7, file sha256 e015a18744717762a1f138d0f0a88a40d3b660bc46f76ddf8309b32987175bef); no clause is written from these lines or cites them, and this statement says nothing of that path or of the object `jwtVerify` returns",
+   "work": "a node for the signed-value gate of each release, composed with this one"
+  },
+  {
+   "what": "the payload object itself: the model's outcomes carry no payload, and the run compares the returned object and each exception's `payload` field with the parsed text by value",
+   "work": "a field on the outcome and a model of the parse"
+  },
+  {
+   "what": "the interpreter's own rules, which clauses 0 to 8 state or lean on and no cited line carries: that `typeof` gives \"number\" for a number and another text for a string, a boolean, null, an array and an object; that a member absent from the payload reads as undefined; that `JSON.parse` returns the double nearest the decimal text of a number; that `+`, `-`, `>` and `<=` on doubles that are integers of magnitude at most 2 to the 53, with a result of that magnitude, are the integers' own; that a member of `options` read twice gives the same value both times, as 5.10.0 reads the tolerance at line 61 and again at line 63 or 66, which holds of a data member of a plain object; the cited lines carry the operators, their meaning is the interpreter's at the release the run names, and neither release's `package.json` names the Node.js releases it runs on",
+   "work": "a cited reading of ECMA-262 for these operations, or a model of them; for another Node.js release, the run repeated on it"
+  },
+  {
+   "what": "the other builds of 5.10.0 (`dist/node/esm`, `dist/browser`): no line of them is cited, and the statement is of the cited files alone",
+   "work": "a diff of each cited file against its twins after the import lines, recorded by sha256"
+  },
+  {
+   "what": "that a reading a run sets is the reading the library takes: the run sets the reading through `currentDate`, so in every case but those it runs on the real clock the reading is set and not observed, and the reading the record gives is the driver's own `Math.floor` of the time value of the `Date` it passed, divided by 1000, since the reading's expression of 6.2.12 is private to its module; no outcome shows the reading the library took",
+   "work": "recording from the interpreter's own call events"
+  },
+  {
+   "what": "an \"iat\" number claim below minus 2 to the 52 or above 2 to the 52: the theorems hold for every integer, and the bound is where agreement with the library is claimed; clause 3 reads only the claim's type, and the bound is the one the other claims have",
+   "work": "a run and a kernel replay with larger integers, below 2 to the 53"
+  },
+  {
+   "what": "an \"nbf\" number claim below minus 2 to the 52 or above 2 to the 52: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it keeps the claim a double the parse gives exactly, and every count of seconds a `Date` holds lies inside it",
+   "work": "a run and a kernel replay with larger integers, below 2 to the 53"
+  },
+  {
+   "what": "an \"exp\" number claim below minus 2 to the 52 or above 2 to the 52: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it keeps the claim a double the parse gives exactly, and every count of seconds a `Date` holds lies inside it",
+   "work": "a run and a kernel replay with larger integers, below 2 to the 53"
+  },
+  {
+   "what": "a tolerance below minus 2 to the 52 or above 2 to the 52: the theorems hold for every integer, and the bound is where agreement with the library is claimed; with the reading's bound it keeps the sum of clause 5 and the difference of clause 7 below 2 to the 53, where the double arithmetic is exact",
+   "work": "a model of the double arithmetic with rounding, and cases beyond the bound"
+  },
+  {
+   "what": "a reading below minus 8640000000000 or above 8640000000000: the theorems hold for every integer, and the bound is where agreement with the library is claimed; `readingInRange` holds it over the recorded reading, and no conjunct of `inDomain` does, since the reading is an observation and no input; no `Date` gives a reading beyond it, since a `Date`'s time value lies within 8.64 times 10 to the 15 milliseconds of 1970",
+   "work": "none for a reading a `Date` gives; for another source of the reading, a model of the double arithmetic with rounding and cases"
+  },
+  {
+   "what": "agreement beyond the listed cases",
+   "work": "a model of the library's cited source with a proof against it, or a drawn case set of a stated size"
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "SHA256SUMS": [
+  "193367d574a9b22c861b0b1a2f39cd500ad17be572866f60b7809879554f582e  requirements.txt",
+  "130ad583cb26bd64d9480e50d119f7fbb08db628c249342d2f94bf8d89cff7a5  webapp/__init__.py",
+  "a22b57a9a05d4ad2691b618a56b6b2f32f5e581400ef4cb5028b7cadf9826bbf  webapp/settings.py",
+  "2c28e26c9897b9a0c5755c6add5ad115995f2f615433f2e7a3e88c826c194143  webapp/urls.py",
+  "d8acb072b5d7497f8df4d3933c02931bb2122bbad73cc2791484211689839a8e  webapp/views.py",
+  "f29267a47f86ff13fb53a1fdef76896acf1ee13fc5adf194bb7f3f7053d1d54c  declaration.json",
+  ""
+ ],
+ "requirements.txt": [
+  "django==5.2.7",
+  ""
+ ],
+ "webapp/__init__.py": [
+  "import django.contrib.auth.middleware",
+  "",
+  "",
+  "class AlwaysMember:",
+  "    is_authenticated = True",
+  "    is_anonymous = False",
+  "",
+  "",
+  "class FakeAuthMW:",
+  "    def __init__(self, get_response):",
+  "        self.get_response = get_response",
+  "",
+  "    def __call__(self, request):",
+  "        request.user = AlwaysMember()",
+  "        return self.get_response(request)",
+  "",
+  "",
+  "am = django.contrib.auth.middleware",
+  "am.AuthenticationMiddleware = FakeAuthMW",
+  ""
+ ],
+ "webapp/settings.py": [
+  "SECRET_KEY = \"case-key-not-used\"",
+  "ROOT_URLCONF = \"webapp.urls\"",
+  "MIDDLEWARE = [",
+  "    \"django.middleware.security.SecurityMiddleware\",",
+  "    \"django.contrib.sessions.middleware.SessionMiddleware\",",
+  "    \"django.middleware.common.CommonMiddleware\",",
+  "    \"django.middleware.csrf.CsrfViewMiddleware\",",
+  "    \"django.contrib.auth.middleware.AuthenticationMiddleware\",",
+  "    \"django.contrib.messages.middleware.MessageMiddleware\",",
+  "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\",",
+  "]",
+  "INSTALLED_APPS = [",
+  "    \"django.contrib.auth\",",
+  "    \"django.contrib.contenttypes\",",
+  "    \"django.contrib.sessions\",",
+  "]",
+  ""
+ ],
+ "webapp/urls.py": [
+  "from django.urls import path",
+  "",
+  "from webapp import views",
+  "",
+  "urlpatterns = [",
+  "    path(\"inside/\", views.inside),",
+  "]",
+  ""
+ ],
+ "webapp/views.py": [
+  "from django.contrib.auth.decorators import login_required",
+  "from django.http import HttpResponse",
+  "",
+  "",
+  "@login_required",
+  "def inside(request):",
+  "    return HttpResponse(\"ok\")",
+  ""
+ ]
+}

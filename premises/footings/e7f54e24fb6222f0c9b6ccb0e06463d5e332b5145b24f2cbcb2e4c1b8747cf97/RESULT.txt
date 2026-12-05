@@ -1,0 +1,147 @@
+FORM RUN RESULT
+release: 3.14.8
+== listing def-runs-no-body ==
+RETURNED ('function', 'work')
+== end of listing ==
+== expected def-runs-no-body ==
+stood | RETURNED ('function', 'work')
+== end of expected ==
+== listing call-writes-nothing-until-driven ==
+CALL after-call()
+CALL body(5)
+RETURNED ('returned', 5)
+== end of listing ==
+== expected call-writes-nothing-until-driven ==
+stood | CALL after-call()
+stood | CALL body(5)
+stood | RETURNED ('returned', 5)
+== end of expected ==
+== listing call-returns-coroutine-closed-undriven ==
+RETURNED 'coroutine'
+== end of listing ==
+== expected call-returns-coroutine-closed-undriven ==
+stood | RETURNED 'coroutine'
+== end of expected ==
+== listing two-calls-two-objects ==
+RETURNED False
+CALL body(2)
+RETURNED ('returned', 2)
+CALL body(1)
+RETURNED ('returned', 1)
+== end of listing ==
+== expected two-calls-two-objects ==
+stood | RETURNED False
+stood | CALL body(2)
+stood | RETURNED ('returned', 2)
+stood | CALL body(1)
+stood | RETURNED ('returned', 1)
+== end of expected ==
+== listing body-returns-literal ==
+CALL body()
+RETURNED ('returned', 'done')
+== end of listing ==
+== expected body-returns-literal ==
+stood | CALL body()
+stood | RETURNED ('returned', 'done')
+== end of expected ==
+== listing body-returns-argument-object ==
+RETURNED ('returned', True)
+== end of listing ==
+== expected body-returns-argument-object ==
+stood | RETURNED ('returned', True)
+== end of expected ==
+== listing send-raises-stopiteration ==
+CALL body(7)
+RAISED StopIteration
+== end of listing ==
+== expected send-raises-stopiteration ==
+stood | CALL body(7)
+stood | RAISED StopIteration
+== end of expected ==
+== listing body-raises-listed-class ==
+CALL body(1)
+RAISED Refused('no')
+== end of listing ==
+== expected body-raises-listed-class ==
+stood | CALL body(1)
+stood | RAISED Refused('no')
+== end of expected ==
+== listing body-raises-the-very-exception ==
+RETURNED True
+== end of listing ==
+== expected body-raises-the-very-exception ==
+stood | RETURNED True
+== end of expected ==
+== listing await-as-statement-order ==
+CALL made()
+CALL before()
+CALL inner(3)
+CALL between()
+CALL inner(4)
+CALL after()
+RETURNED ('returned', 'end')
+== end of listing ==
+== expected await-as-statement-order ==
+stood | CALL made()
+stood | CALL before()
+stood | CALL inner(3)
+stood | CALL between()
+stood | CALL inner(4)
+stood | CALL after()
+stood | RETURNED ('returned', 'end')
+== end of expected ==
+== listing await-in-assignment ==
+CALL inner(4)
+CALL got(5)
+RETURNED ('returned', None)
+== end of listing ==
+== expected await-in-assignment ==
+stood | CALL inner(4)
+stood | CALL got(5)
+stood | RETURNED ('returned', None)
+== end of expected ==
+== listing await-in-return-identity ==
+CALL give(1)
+RETURNED ('returned', True)
+== end of listing ==
+== expected await-in-return-identity ==
+stood | CALL give(1)
+stood | RETURNED ('returned', True)
+== end of expected ==
+== listing await-of-raising-body-statement ==
+CALL before()
+CALL inner(1)
+RAISED Refused('no')
+== end of listing ==
+== expected await-of-raising-body-statement ==
+stood | CALL before()
+stood | CALL inner(1)
+stood | RAISED Refused('no')
+== end of expected ==
+== listing await-of-raising-body-assignment ==
+CALL inner(2)
+RETURNED ('raised', 'Refused')
+== end of listing ==
+== expected await-of-raising-body-assignment ==
+stood | CALL inner(2)
+stood | RETURNED ('raised', 'Refused')
+== end of expected ==
+== listing await-of-raising-body-return ==
+CALL inner(3)
+RAISED Refused('no', 3)
+== end of listing ==
+== expected await-of-raising-body-return ==
+stood | CALL inner(3)
+stood | RAISED Refused('no', 3)
+== end of expected ==
+== listing await-no-return-gives-none ==
+CALL inner(0)
+CALL got(None)
+RETURNED ('returned', True)
+== end of listing ==
+== expected await-no-return-gives-none ==
+stood | CALL inner(0)
+stood | CALL got(None)
+stood | RETURNED ('returned', True)
+== end of expected ==
+cases 16 expected 40 as_expected 40 lines_more 0

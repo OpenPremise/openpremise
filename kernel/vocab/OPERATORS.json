@@ -1,0 +1,419 @@
+{
+ "schema": "assure-core.vocab.operators/v1",
+ "note": "The closed evaluator operator list O01-O14: O01-O13 from the sources, O14 DECIDE_EACH the decision for each group of a key (grammar/OpsEach.lean); no other operator is added here. Semantics and completeness are the source rows verbatim for O01-O13 and this file's own words for O14; inputs and output are their typed signature. An operator that takes or produces a type existing only from the closure stratum on (TYPES.json min_stratum) runs at the closure stratum or later (STRATA.json): O10, O11 and O13.",
+ "sources": {
+  "FACT-VOCAB-v1.md": "26ced55d6827cdefccbe6632bb44535ca35174b26cd449cf09a8b6ea123e5cc9",
+  "CANDIDATE-kernel.md": "2a060be6d2ebe4dab5bcac5a3eeeba38e19d1d90391ecbcbfa49e0141ef9a201",
+  "REBUILD-SPECS-P1P2-d4.md": "e0f5137997c78aa9ac69fd8f22ab543212c8b9a610643180b4736a7b972a88a7"
+ },
+ "enums": {
+  "AggregateKind": [
+   "count",
+   "exists",
+   "all"
+  ],
+  "ChoosePolicy": [
+   "first",
+   "unique"
+  ],
+  "Decision": [
+   "selection",
+   "withheld",
+   "refused",
+   "emit"
+  ]
+ },
+ "operators": [
+  {
+   "id": "O01",
+   "name": "SELECT_MATCH",
+   "lean": "selectMatch",
+   "inputs": [
+    {
+     "name": "relation",
+     "type": "Relation"
+    },
+    {
+     "name": "predicates",
+     "type": "List<Predicate>"
+    },
+    {
+     "name": "captures",
+     "type": "List<Field>"
+    }
+   ],
+   "output": "OrderedBindings",
+   "semantics": "Finite fact relation + closed literal/member/type predicates and capture fields → ordered matching bindings; capture/unify compares typed values and identities",
+   "completeness": "Unknown operands remain unresolved; they are not treated as a negative match establishing absence. Predicate catalogue and path-pattern dialects are pinned.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:98"
+  },
+  {
+   "id": "O02",
+   "name": "IDENTITY_JOIN",
+   "lean": "identityJoin",
+   "inputs": [
+    {
+     "name": "left",
+     "type": "Relation"
+    },
+    {
+     "name": "right",
+     "type": "Relation"
+    },
+    {
+     "name": "keys",
+     "type": "List<IdentityKey>"
+    }
+   ],
+   "output": "Relation",
+   "semantics": "Two finite relations + typed identity keys → joined rows with both evidence parents",
+   "completeness": "Same spelling or approximate locator is insufficient. May-resolve candidates remain tagged; uniqueness is not invented.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:99"
+  },
+  {
+   "id": "O03",
+   "name": "PROJECT",
+   "lean": "project",
+   "inputs": [
+    {
+     "name": "facts",
+     "type": "Relation"
+    },
+    {
+     "name": "mapping",
+     "type": "FieldMap"
+    }
+   ],
+   "output": "Relation",
+   "semantics": "Facts + closed field/literal mapping → typed output facts/records",
+   "completeness": "No recomputation of source semantics, generic expressions or authority promotion. Preserve omitted/null/empty distinctions.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:100"
+  },
+  {
+   "id": "O04",
+   "name": "STABLE_ORDER",
+   "lean": "stableOrder",
+   "inputs": [
+    {
+     "name": "relation",
+     "type": "Relation"
+    },
+    {
+     "name": "key",
+     "type": "KeyTuple"
+    },
+    {
+     "name": "tie",
+     "type": "TiePolicy"
+    }
+   ],
+   "output": "OrderedRelation",
+   "semantics": "Finite relation + declared key tuple and original-order tie policy → ordered relation",
+   "completeness": "Keep source, registration, precedence and witness orders distinct. A changed tie policy is a semantic change.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:101"
+  },
+  {
+   "id": "O05",
+   "name": "GROUP_SET",
+   "lean": "groupSet",
+   "inputs": [
+    {
+     "name": "relation",
+     "type": "Relation"
+    },
+    {
+     "name": "keys",
+     "type": "List<IdentityKey>"
+    },
+    {
+     "name": "duplicates",
+     "type": "DuplicatePolicy"
+    }
+   ],
+   "output": "Groups",
+   "semantics": "Relation + identity keys + explicit duplicate policy → finite groups or identity sets",
+   "completeness": "Retain source order/provenance where duplicates collapse; do not deduplicate by route spelling when context is material.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:102"
+  },
+  {
+   "id": "O06",
+   "name": "AGGREGATE",
+   "lean": "aggregate",
+   "inputs": [
+    {
+     "name": "group",
+     "type": "Group"
+    },
+    {
+     "name": "kind",
+     "type": "AggregateKind"
+    },
+    {
+     "name": "domain",
+     "type": "DomainRef"
+    }
+   ],
+   "output": "ScalarFact",
+   "semantics": "Finite group + one of count/exists/all + explicit domain → scalar fact and domain dependency",
+   "completeness": "A witnessed `exists=true` or counterexample establishing `all=false` can survive incomplete coverage. Exact counts, `exists=false` and `all=true` require the relevant domain closure. Partial counts are tagged lower bounds, not exact counts. No vacuity inference from unobserved input.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": "exact counts, exists=false and all=true need the domain's closure; a witnessed exists=true or an all=false counterexample does not",
+   "source": "FACT-VOCAB-v1.md:103"
+  },
+  {
+   "id": "O07",
+   "name": "CHOOSE",
+   "lean": "choose",
+   "inputs": [
+    {
+     "name": "group",
+     "type": "OrderedGroup"
+    },
+    {
+     "name": "policy",
+     "type": "ChoosePolicy"
+    }
+   ],
+   "output": "Selection",
+   "semantics": "Ordered group + first/unique policy → selected row or ambiguity/disposition",
+   "completeness": "`unique` needs a closed candidate domain or a producer certificate ruling out alternatives. `first` is permitted only where today's contract selects first and the preceding ordered prefix is resolved; an unread earlier HBA rule cannot be skipped. An irrelevant later suffix need not be closed. Empty selection requires the relevant closure.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": "unique and an empty selection need the candidate domain's closure; first needs a resolved ordered prefix",
+   "source": "FACT-VOCAB-v1.md:104"
+  },
+  {
+   "id": "O08",
+   "name": "BOUNDED_REACH",
+   "lean": "boundedReach",
+   "inputs": [
+    {
+     "name": "graph",
+     "type": "Graph"
+    },
+    {
+     "name": "seeds",
+     "type": "List<NodeRef>"
+    },
+    {
+     "name": "edge_kinds",
+     "type": "List<EdgeKind>"
+    },
+    {
+     "name": "purpose",
+     "type": "PurposeKey"
+    },
+    {
+     "name": "termination",
+     "type": "TerminationPolicy"
+    }
+   ],
+   "output": "Reach",
+   "semantics": "Supplied finite typed graph, seeds, allowed edge kinds, traversal purpose/context key and exact existing termination policy → visited facts, frontier and coverage",
+   "completeness": "Preserve attribution caps separately from cycle-safe diagnostic discovery with no depth cap. Express and Next use both purposes; applying the attribution cap to diagnostics changes refusals. Cycles, limits and traversal order are explicit. Truncation never means complete empty; traversal does not invent call or role edges.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": true,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:105"
+  },
+  {
+   "id": "O09",
+   "name": "ORDERED_COMPOSE",
+   "lean": "orderedCompose",
+   "inputs": [
+    {
+     "name": "edges",
+     "type": "List<CompositionEdge>"
+    },
+    {
+     "name": "policy",
+     "type": "CompositionPolicy"
+    }
+   ],
+   "output": "Relation",
+   "semantics": "Supplied composition edges/events + fixed prefix/method/dependency/context policy → effective composition facts",
+   "completeness": "Preserve entry context, event order, conflicting roots, unknown prefixes and original positions. New framework composition semantics are new producer capability, not an arbitrary callback argument.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:106"
+  },
+  {
+   "id": "O10",
+   "name": "DOMAIN_CLOSE",
+   "lean": "domainClose",
+   "inputs": [
+    {
+     "name": "inventory",
+     "type": "InventoryRef"
+    },
+    {
+     "name": "observations",
+     "type": "Relation"
+    },
+    {
+     "name": "probes",
+     "type": "Relation"
+    },
+    {
+     "name": "worklist",
+     "type": "Worklist"
+    }
+   ],
+   "output": "Certificate",
+   "semantics": "Producer-bound inventory/selector, observations, negative probes and a worklist completed without an unresolved or cap-truncated frontier → coverage certificate",
+   "completeness": "A profile cannot assert completion from an empty list. Certificate binds producer/options/snapshot/domain and caps; unvisited or unobserved required members prevent closure.",
+   "closure_stratum": true,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:107"
+  },
+  {
+   "id": "O11",
+   "name": "CLOSED_ANTI_JOIN",
+   "lean": "closedAntiJoin",
+   "inputs": [
+    {
+     "name": "candidates",
+     "type": "Relation"
+    },
+    {
+     "name": "domain",
+     "type": "Certificate"
+    },
+    {
+     "name": "predicate",
+     "type": "JoinPredicate"
+    }
+   ],
+   "output": "Relation",
+   "semantics": "Candidate relation, completed comparison domain and typed join predicate → established absence facts",
+   "completeness": "Without the matching closure certificate, output is unknown. New matching files, edges or observations invalidate the certificate and every dependent negative claim.",
+   "closure_stratum": true,
+   "coverage_required": true,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:108"
+  },
+  {
+   "id": "O12",
+   "name": "ORDERED_DECIDE",
+   "lean": "orderedDecide",
+   "inputs": [
+    {
+     "name": "facts",
+     "type": "Relation"
+    },
+    {
+     "name": "table",
+     "type": "PrecedenceTable"
+    }
+   ],
+   "output": "Decision",
+   "semantics": "Facts + finite precedence table with explicit unknown branches → scoped selection, withheld/refused disposition or emission instruction",
+   "completeness": "Preserve current rule order and exact reason selection. No global severity fold; no default-public rule created by missing evidence.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:109"
+  },
+  {
+   "id": "O13",
+   "name": "DEPENDENCY_PROJECT",
+   "lean": "dependencyProject",
+   "inputs": [
+    {
+     "name": "parents",
+     "type": "Relation"
+    },
+    {
+     "name": "reads",
+     "type": "Relation"
+    },
+    {
+     "name": "probes",
+     "type": "Relation"
+    },
+    {
+     "name": "certificates",
+     "type": "List<Certificate>"
+    },
+    {
+     "name": "frame",
+     "type": "FrameMap"
+    }
+   ],
+   "output": "Dependencies",
+   "semantics": "Fact parents, direct reads, probes and closure certificates + explicit coordinate-frame mapping → existing read-set/projection dependencies",
+   "completeness": "Retain both positive and negative dependencies and producer custody. A witness list cannot substitute for closure; unresolved frame translation remains unresolved.",
+   "closure_stratum": true,
+   "coverage_required": false,
+   "cap_required": false,
+   "closure_conditional": null,
+   "source": "FACT-VOCAB-v1.md:110"
+  },
+  {
+   "id": "O14",
+   "name": "DECIDE_EACH",
+   "lean": "decideEach",
+   "inputs": [
+    {
+     "name": "relation",
+     "type": "Relation"
+    },
+    {
+     "name": "keys",
+     "type": "List<IdentityKey>"
+    },
+    {
+     "name": "table",
+     "type": "PrecedenceTable"
+    },
+    {
+     "name": "stamp",
+     "type": "FieldMap"
+    },
+    {
+     "name": "expects",
+     "type": "List<Expected>"
+    }
+   ],
+   "output": "Relation",
+   "semantics": "Relation, identity keys, a precedence table, a literal stamp and the expected list → one answer fact for each group of the key, the first case that applies, or one fact at passing the cap",
+   "completeness": "A group whose key value is null, or that lacks an expected row's answer, or whose first row not ruled out is left open or met by no known member, is uncertain; a known answer rests on known members only; more groups than the cap give one uncertain fact and no answer.",
+   "closure_stratum": false,
+   "coverage_required": false,
+   "cap_required": true,
+   "closure_conditional": null,
+   "source": "grammar/OpsEach.lean",
+   "max_kind_depth": 4
+  }
+ ]
+}

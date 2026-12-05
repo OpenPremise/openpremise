@@ -1,0 +1,63 @@
+{
+ "SHA256SUMS": [
+  "bcfffa3da995af7e34d1d52821c192e975f8f03ff2b72986d6e9071495f5235e  app.py",
+  "f2cf827c8b0437be088408693d26f7dbef27e4ea7bb0a4641490501fb0d06304  declaration.json",
+  "591bce75100dc16a1bac426577495e6f3418b14660a1603a2ad842fb9c3352cb  helper.py",
+  "a351991491ab57c95516be152a8e812cd25d08120f1f461ebabb78411a18afdb  requirements.txt",
+  ""
+ ],
+ "app.py": [
+  "from flask import Flask",
+  "from flask_login import LoginManager, UserMixin, login_required, login_user",
+  "",
+  "app = Flask(__name__, static_folder=None)",
+  "app.secret_key = \"planted-36a2f22d59ac1f62\"",
+  "login_manager = LoginManager()",
+  "login_manager.init_app(app)",
+  "",
+  "",
+  "class Member(UserMixin):",
+  "    id = \"1\"",
+  "",
+  "",
+  "MEMBERS = {\"1\": Member()}",
+  "",
+  "",
+  "@login_manager.user_loader",
+  "def load_user(user_id):",
+  "    return MEMBERS.get(user_id)",
+  "",
+  "def sign_in():",
+  "    login_user(MEMBERS[\"1\"])",
+  "",
+  "",
+  "@app.route(\"/enter\", methods=[\"POST\"])",
+  "def enter():",
+  "    sign_in()",
+  "    return \"ok\"",
+  "",
+  "",
+  "import helper",
+  "",
+  "",
+  "@app.route(\"/inside\", methods=[\"GET\", \"OPTIONS\"])",
+  "@login_required",
+  "def inside():",
+  "    return \"in\"",
+  ""
+ ],
+ "helper.py": [
+  "def noop(view):",
+  "    return view",
+  "",
+  "",
+  "import app",
+  ""
+ ],
+ "requirements.txt": [
+  "flask==3.1.2",
+  "werkzeug==3.1.5",
+  "flask_login==0.6.3",
+  ""
+ ]
+}

@@ -1,0 +1,151 @@
+premise: P-LIB-ASGIREF-SYNC-ISCOROUTINEFUNCTION-IS-THE-INTERPRETERS-OWN-3-12-1-CPY-3-14-8
+kind: application
+releases: asgiref 3.12.1, in CPython 3.14.8.
+interpreter: 3.14.8
+written before the run. Each answer expected is in the words the result uses.
+how called: the module below is imported once in a new process; for each request, in order, the run makes a new scope (type http; asgi version 3.0 and spec_version 2.3; http_version 1.1; the method; scheme http; the path; raw_path, its bytes; query_string, empty; root_path, empty; headers, the pairs sent as bytes; client 127.0.0.1 and 50000; server 127.0.0.1 and 80) and runs app(scope, receive, send) under the standard library's event loop; receive gives one http.request message with an empty body; send keeps each message.
+the words: entered, the marks that the module's functions and its coroutine wrote, in order, or none; given, the pairs that the coroutine wrote, each as name, colon, value, in order, or none; responses, how many messages of type http.response.start were sent; status; content-type; body, the bytes sent decoded as UTF-8.
+each request is run under three values of the interpreter's hash seed, in three new processes: 0, 1 and 2.
+== the module, whole, as the run imports it ==
+import functools
+import inspect
+
+import asgiref.sync
+from asgiref.sync import iscoroutinefunction as imported_name
+
+ENTERED = []
+GIVEN = []
+AT_DECORATION = []
+BODY_RUNS = []
+VIEWS = []
+
+
+def asks(function):
+    AT_DECORATION.append(asgiref.sync.iscoroutinefunction(function))
+    return function
+
+
+@asks
+def decorated(request):
+    BODY_RUNS.append("decorated")
+    return None
+
+
+def decorator(view):
+    VIEWS.append(view)
+
+    def wrapper(request):
+        BODY_RUNS.append("wrapper")
+        return view(request)
+
+    wrapper.login_url = None
+    wrapper.redirect_field_name = "next"
+    return functools.wraps(view)(wrapper)
+
+
+@decorator
+def guarded(request):
+    BODY_RUNS.append("guarded")
+    return None
+
+
+def plain(request):
+    ENTERED.append("plain")
+    return None
+
+
+async def co(request):
+    ENTERED.append("co")
+    return None
+
+
+async def app(scope, receive, send):
+    path = scope["path"]
+    if path == "/same":
+        GIVEN.append(("same-object", asgiref.sync.iscoroutinefunction is inspect.iscoroutinefunction))
+    elif path == "/from-import":
+        GIVEN.append(("same-object", imported_name is inspect.iscoroutinefunction))
+    elif path == "/def":
+        GIVEN.append(("result", asgiref.sync.iscoroutinefunction(plain)))
+    elif path == "/async-def":
+        GIVEN.append(("result", asgiref.sync.iscoroutinefunction(co)))
+    elif path == "/at-decoration":
+        GIVEN.append(("result", AT_DECORATION[0]))
+        GIVEN.append(("asked", len(AT_DECORATION)))
+        GIVEN.append(("body-runs", len(BODY_RUNS)))
+    elif path == "/wrapped":
+        GIVEN.append(("result", asgiref.sync.iscoroutinefunction(guarded)))
+        GIVEN.append(("names-view", guarded.__wrapped__ is VIEWS[0]))
+        GIVEN.append(("made-inside", guarded.__closure__ is not None and guarded is not VIEWS[0]))
+        GIVEN.append(("body-runs", len(BODY_RUNS)))
+    else:
+        GIVEN.append(("path", "unknown"))
+    await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/plain")]})
+    await send({"type": "http.response.body", "body": b"done"})
+== end of the module ==
+== under hash seed 0 ==
+note: clause 1: the object the module binds under the name is the standard library's own
+send: {"method": "GET", "path": "/same", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 2: the name a from-import binds is that object too
+send: {"method": "GET", "path": "/from-import", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 3: called with a function a def statement made
+send: {"method": "GET", "path": "/def", "headers": []}
+expect: entered=none; given=result:False; responses=1; status=200; content-type=text/plain; body=done
+note: clause 4: called with a function an async def statement made
+send: {"method": "GET", "path": "/async-def", "headers": []}
+expect: entered=none; given=result:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 5: called inside a decorator with the function of a def that bears that decorator
+send: {"method": "GET", "path": "/at-decoration", "headers": []}
+expect: entered=none; given=result:False,asked:1,body-runs:0; responses=1; status=200; content-type=text/plain; body=done
+note: clause 6: called with the function a decorator made inside itself, set two attributes on and returned through functools.wraps
+send: {"method": "GET", "path": "/wrapped", "headers": []}
+expect: entered=none; given=result:False,names-view:True,made-inside:True,body-runs:0; responses=1; status=200; content-type=text/plain; body=done
+note: clause 7: the first call again, after the six above
+send: {"method": "GET", "path": "/same", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+== under hash seed 1 ==
+note: clause 1: the object the module binds under the name is the standard library's own
+send: {"method": "GET", "path": "/same", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 2: the name a from-import binds is that object too
+send: {"method": "GET", "path": "/from-import", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 3: called with a function a def statement made
+send: {"method": "GET", "path": "/def", "headers": []}
+expect: entered=none; given=result:False; responses=1; status=200; content-type=text/plain; body=done
+note: clause 4: called with a function an async def statement made
+send: {"method": "GET", "path": "/async-def", "headers": []}
+expect: entered=none; given=result:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 5: called inside a decorator with the function of a def that bears that decorator
+send: {"method": "GET", "path": "/at-decoration", "headers": []}
+expect: entered=none; given=result:False,asked:1,body-runs:0; responses=1; status=200; content-type=text/plain; body=done
+note: clause 6: called with the function a decorator made inside itself, set two attributes on and returned through functools.wraps
+send: {"method": "GET", "path": "/wrapped", "headers": []}
+expect: entered=none; given=result:False,names-view:True,made-inside:True,body-runs:0; responses=1; status=200; content-type=text/plain; body=done
+note: clause 7: the first call again, after the six above
+send: {"method": "GET", "path": "/same", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+== under hash seed 2 ==
+note: clause 1: the object the module binds under the name is the standard library's own
+send: {"method": "GET", "path": "/same", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 2: the name a from-import binds is that object too
+send: {"method": "GET", "path": "/from-import", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 3: called with a function a def statement made
+send: {"method": "GET", "path": "/def", "headers": []}
+expect: entered=none; given=result:False; responses=1; status=200; content-type=text/plain; body=done
+note: clause 4: called with a function an async def statement made
+send: {"method": "GET", "path": "/async-def", "headers": []}
+expect: entered=none; given=result:True; responses=1; status=200; content-type=text/plain; body=done
+note: clause 5: called inside a decorator with the function of a def that bears that decorator
+send: {"method": "GET", "path": "/at-decoration", "headers": []}
+expect: entered=none; given=result:False,asked:1,body-runs:0; responses=1; status=200; content-type=text/plain; body=done
+note: clause 6: called with the function a decorator made inside itself, set two attributes on and returned through functools.wraps
+send: {"method": "GET", "path": "/wrapped", "headers": []}
+expect: entered=none; given=result:False,names-view:True,made-inside:True,body-runs:0; responses=1; status=200; content-type=text/plain; body=done
+note: clause 7: the first call again, after the six above
+send: {"method": "GET", "path": "/same", "headers": []}
+expect: entered=none; given=same-object:True; responses=1; status=200; content-type=text/plain; body=done

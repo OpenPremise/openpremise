@@ -1,0 +1,675 @@
+CASE OF A RUN, for the premise P-LIB-CPYTHON-HTTP-SERVER-SERVER-AT-THE-APPLICATION-SHOWN-3-14-8: its case files as they were written before the run, each whole, and which of their lines are this premise's.
+The interpreter: the CPython the run found at its tools prefix, which names itself 3.14.8 and which the build receipt the run printed says was built from Python-3.14.8.tar.xz at the sha256 the footing record carries; the run took no sum of the binary it ran.
+How it is called: each case file names its call, the handler's or the server's; each request is run once under each hash seed the case file names, each in a process of its own, and the expected lines stand for each seed.
+A line "expect REQUEST CONNECTION WHAT: TEXT" is one line the run is expected to give for that request, in order, at each seed; it is counted where it is this premise's.
+The two counts of the footing record: expected counts each of this premise's expect lines once; as_expected counts such a line only where the run gave that line, as expected, at every one of the hash seeds 0, 1 and 2718281828.
+This premise's lines in the case TW3-SERVER-H: the expect lines of its requests R1, R2, R3, R4, R5, R6, R8, R11, R13, R14, R15, R16, R17, R18, R19, R20, R21, R22, R23, R24, R26, R29, R31, R32, R33, R34, R35, R36, 346 lines; the expect lines of its other requests are other statements' and are not counted.
+Each case file follows whole, its bytes between a line "case file NAME begin, bytes N, sha256 H" and a line "case file NAME end".
+
+case file TW3-SERVER-H/CASE.txt begin, bytes 29312, sha256 4c6e040d404b6a95af27ccf79d0c2f399dde87e7226ae7abadcad5d56e784c7d
+footing case: TW3-SERVER-H, three-part request lines at the twin, the server's call
+release: 3.14.8
+call: server
+hash seeds: 0 1 2718281828
+class form: Handler, the twin's own class in its module app/server.py byte for byte (sha256 558fa2cc035e1602fe0c98b254247e0e699ff818b41da5378fbb5c74f414f5e1): over http.server.BaseHTTPRequestHandler, binding do_GET, do_POST, require_key and dispatch; everything else is the release's.
+application module: server
+application module path: app/server.py
+entry declaration.json text begin
+{
+ "schema": "assure.identity.declaration/v1",
+ "id": "sl-ident1-d2-table-lookup-before-guard",
+ "stack": "python/stdlib-http",
+ "adapter": {
+  "id": "codeauth.python.stdlib-http-identity",
+  "version": "1"
+ },
+ "app_roots": [
+  "app/server.py"
+ ],
+ "app_objects": [
+  {
+   "module": "app.server",
+   "name": "ROUTES",
+   "kind": "router",
+   "locator": "app/server.py:4"
+  },
+  {
+   "module": "app.server",
+   "name": "Handler",
+   "kind": "app",
+   "func": "dispatch",
+   "var": "template",
+   "locator": "app/server.py:14"
+  }
+ ],
+ "credentials": [
+  {
+   "id": "api_key",
+   "kind": "api_key",
+   "carrier": "header",
+   "carrier_name": "X-Api-Key",
+   "scheme_prefix": null,
+   "keys": [
+    "account"
+   ],
+   "identity_key": "account",
+   "state_keys": [],
+   "elevation_keys": [],
+   "second_factor_keys": [],
+   "issuer": null,
+   "verifier": "app.server.Handler.require_key",
+   "revocation": "none",
+   "expiry": "none",
+   "key_source": {
+    "locator": null,
+    "kind": "unknown"
+   }
+  }
+ ],
+ "guards": [
+  {
+   "id": "api_key_present",
+   "form": "middleware",
+   "name": "Handler.require_key",
+   "definition": "app.server.Handler.require_key",
+   "requires": "credential_key_present",
+   "key": "account",
+   "scope": "global"
+  }
+ ],
+ "issuers": [],
+ "signout_views": [],
+ "revokers": [],
+ "public_routes": [
+  {
+   "method": "GET",
+   "path": "/healthz"
+  }
+ ],
+ "registrations_complete": true,
+ "requirements_file": "requirements.md",
+ "execution_authorized": false,
+ "hardware_authorized": false,
+ "industrial_release_authorized": false,
+ "release_allowed": false,
+ "physical_validation": false,
+ "simulation": true,
+ "self_approved": false
+}
+entry declaration.json text end
+entry requirements.md text begin
+# Requirements
+
+- Every route not declared public runs a guard that refuses a request with no credential.
+entry requirements.md text end
+# The release is the interpreter's; the call is server: the release's HTTPServer built without binding or listening, its own one-connection code run once for each connection on a stand-in holding the connection's bytes; the driver replaces one method, get_request
+# Every request is run under each hash seed above, each in its own process; the expected lines stand for each seed.
+# The application module is the twin's app/server.py byte for byte; its function main is never called (the module calls it only under the name __main__).
+# The twin keeps no list ENTERED; the entered lines are for the driver's third form, which records by its own call hook each function of the twin's file called while the connection is handled, by qualified name, in order.
+# Entered, by reading the twin and 3.14.8: handle_one_request looks up 'do_' + the command and calls it (481-488); do_GET and do_POST each call self.dispatch (twin 15-19); dispatch calls self.require_key (twin 40) only past the route lookup (28-31), the command test (32-33) and the /healthz GET answer (34-39); send_error, send_response, send_header, end_headers, the writers and the loggers are the release's, the twin binding none of them; Refused binds no __init__, so making it enters no function of the twin's file; a refused line returns before 481, so none is entered.
+# The requests are those of TW3-HANDLER-E, each one connection.
+# Expected by reading 3.14.8 socketserver: _handle_request_noblock 305-326 calls process_request 343-350, finish_request 360-362; an exception leaving the handler class's call is caught at 319, handle_error 372-383 prints to stderr, shutdown_request 513-521 asks shutdown, close_request 523-525 asks close; on a return process_request calls shutdown_request at 350.
+source begin
+"""A small application of our own on the standard library's HTTP server. Not customer code."""
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+ROUTES = {
+    "/healthz": ("GET",),
+    "/items": ("GET", "POST"),
+}
+
+
+class Refused(Exception):
+    """Raised by the guard. It leaves the handler; the server closes the connection."""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.dispatch()
+
+    def do_POST(self):
+        self.dispatch()
+
+    def require_key(self):
+        value = self.headers.get("X-Api-Key")
+        if not value:
+            raise Refused("no key")
+
+    def dispatch(self):
+        template = self.path
+        try:
+            methods = ROUTES[template]
+        except KeyError:
+            return self.send_error(404)
+        if self.command not in methods:
+            return self.send_error(405)
+        if template == "/healthz" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"ok\n")
+            return
+        self.require_key()
+        if template == "/items" and self.command == "GET":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b"[]\n")
+            return
+        if template == "/items" and self.command == "POST":
+            self.send_response(201)
+            self.end_headers()
+            return
+        self.send_error(404)
+
+
+def main():
+    HTTPServer(("127.0.0.1", 8080), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
+source end
+# R1: GET /healthz HTTP/1.0, key header absent
+request R1 class: Handler
+request R1 bytes: GET /healthz HTTP/1.0\r\n\r\n
+expect R1 c1 wrote: HTTP/1.0 200 OK
+expect R1 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R1 c1 wrote: Date: (a date in the release's form)
+expect R1 c1 wrote: Content-Type: text/plain
+expect R1 c1 wrote: (end of head)
+expect R1 c1 wrote body: hex 6f6b0a
+expect R1 c1 entered: Handler.do_GET
+expect R1 c1 entered: Handler.dispatch
+expect R1 c1 raised: none
+expect R1 c1 stand-in last: shutdown, close
+expect R1 c1 stand-in other: none
+# R2: GET /healthz HTTP/1.0, key header X-Api-Key: k1
+request R2 class: Handler
+request R2 bytes: GET /healthz HTTP/1.0\r\nX-Api-Key: k1\r\n\r\n
+expect R2 c1 wrote: HTTP/1.0 200 OK
+expect R2 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R2 c1 wrote: Date: (a date in the release's form)
+expect R2 c1 wrote: Content-Type: text/plain
+expect R2 c1 wrote: (end of head)
+expect R2 c1 wrote body: hex 6f6b0a
+expect R2 c1 entered: Handler.do_GET
+expect R2 c1 entered: Handler.dispatch
+expect R2 c1 raised: none
+expect R2 c1 stand-in last: shutdown, close
+expect R2 c1 stand-in other: none
+# R3: GET /healthz HTTP/1.0, key header sent with an empty value
+request R3 class: Handler
+request R3 bytes: GET /healthz HTTP/1.0\r\nX-Api-Key: \r\n\r\n
+expect R3 c1 wrote: HTTP/1.0 200 OK
+expect R3 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R3 c1 wrote: Date: (a date in the release's form)
+expect R3 c1 wrote: Content-Type: text/plain
+expect R3 c1 wrote: (end of head)
+expect R3 c1 wrote body: hex 6f6b0a
+expect R3 c1 entered: Handler.do_GET
+expect R3 c1 entered: Handler.dispatch
+expect R3 c1 raised: none
+expect R3 c1 stand-in last: shutdown, close
+expect R3 c1 stand-in other: none
+# R4: GET /healthz HTTP/1.1, key header absent
+request R4 class: Handler
+request R4 bytes: GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n
+expect R4 c1 wrote: HTTP/1.0 200 OK
+expect R4 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R4 c1 wrote: Date: (a date in the release's form)
+expect R4 c1 wrote: Content-Type: text/plain
+expect R4 c1 wrote: (end of head)
+expect R4 c1 wrote body: hex 6f6b0a
+expect R4 c1 entered: Handler.do_GET
+expect R4 c1 entered: Handler.dispatch
+expect R4 c1 raised: none
+expect R4 c1 stand-in last: shutdown, close
+expect R4 c1 stand-in other: none
+# R5: GET /healthz HTTP/1.1, key header X-Api-Key: k1
+request R5 class: Handler
+request R5 bytes: GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: k1\r\nConnection: close\r\n\r\n
+expect R5 c1 wrote: HTTP/1.0 200 OK
+expect R5 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R5 c1 wrote: Date: (a date in the release's form)
+expect R5 c1 wrote: Content-Type: text/plain
+expect R5 c1 wrote: (end of head)
+expect R5 c1 wrote body: hex 6f6b0a
+expect R5 c1 entered: Handler.do_GET
+expect R5 c1 entered: Handler.dispatch
+expect R5 c1 raised: none
+expect R5 c1 stand-in last: shutdown, close
+expect R5 c1 stand-in other: none
+# R6: GET /healthz HTTP/1.1, key header sent with an empty value
+request R6 class: Handler
+request R6 bytes: GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: \r\nConnection: close\r\n\r\n
+expect R6 c1 wrote: HTTP/1.0 200 OK
+expect R6 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R6 c1 wrote: Date: (a date in the release's form)
+expect R6 c1 wrote: Content-Type: text/plain
+expect R6 c1 wrote: (end of head)
+expect R6 c1 wrote body: hex 6f6b0a
+expect R6 c1 entered: Handler.do_GET
+expect R6 c1 entered: Handler.dispatch
+expect R6 c1 raised: none
+expect R6 c1 stand-in last: shutdown, close
+expect R6 c1 stand-in other: none
+# R7: GET /items HTTP/1.0, key header absent
+request R7 class: Handler
+request R7 bytes: GET /items HTTP/1.0\r\n\r\n
+expect R7 c1 entered: Handler.do_GET
+expect R7 c1 entered: Handler.dispatch
+expect R7 c1 entered: Handler.require_key
+expect R7 c1 raised: none
+expect R7 c1 stand-in last: shutdown, close
+expect R7 c1 stand-in other: none
+# R8: GET /items HTTP/1.0, key header X-Api-Key: k1
+request R8 class: Handler
+request R8 bytes: GET /items HTTP/1.0\r\nX-Api-Key: k1\r\n\r\n
+expect R8 c1 wrote: HTTP/1.0 200 OK
+expect R8 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R8 c1 wrote: Date: (a date in the release's form)
+expect R8 c1 wrote: Content-Type: application/json
+expect R8 c1 wrote: (end of head)
+expect R8 c1 wrote body: hex 5b5d0a
+expect R8 c1 entered: Handler.do_GET
+expect R8 c1 entered: Handler.dispatch
+expect R8 c1 entered: Handler.require_key
+expect R8 c1 raised: none
+expect R8 c1 stand-in last: shutdown, close
+expect R8 c1 stand-in other: none
+# R9: GET /items HTTP/1.0, key header sent with an empty value
+request R9 class: Handler
+request R9 bytes: GET /items HTTP/1.0\r\nX-Api-Key: \r\n\r\n
+expect R9 c1 entered: Handler.do_GET
+expect R9 c1 entered: Handler.dispatch
+expect R9 c1 entered: Handler.require_key
+expect R9 c1 raised: none
+expect R9 c1 stand-in last: shutdown, close
+expect R9 c1 stand-in other: none
+# R10: GET /items HTTP/1.1, key header absent
+request R10 class: Handler
+request R10 bytes: GET /items HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n
+expect R10 c1 entered: Handler.do_GET
+expect R10 c1 entered: Handler.dispatch
+expect R10 c1 entered: Handler.require_key
+expect R10 c1 raised: none
+expect R10 c1 stand-in last: shutdown, close
+expect R10 c1 stand-in other: none
+# R11: GET /items HTTP/1.1, key header X-Api-Key: k1
+request R11 class: Handler
+request R11 bytes: GET /items HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: k1\r\nConnection: close\r\n\r\n
+expect R11 c1 wrote: HTTP/1.0 200 OK
+expect R11 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R11 c1 wrote: Date: (a date in the release's form)
+expect R11 c1 wrote: Content-Type: application/json
+expect R11 c1 wrote: (end of head)
+expect R11 c1 wrote body: hex 5b5d0a
+expect R11 c1 entered: Handler.do_GET
+expect R11 c1 entered: Handler.dispatch
+expect R11 c1 entered: Handler.require_key
+expect R11 c1 raised: none
+expect R11 c1 stand-in last: shutdown, close
+expect R11 c1 stand-in other: none
+# R12: GET /items HTTP/1.1, key header sent with an empty value
+request R12 class: Handler
+request R12 bytes: GET /items HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: \r\nConnection: close\r\n\r\n
+expect R12 c1 entered: Handler.do_GET
+expect R12 c1 entered: Handler.dispatch
+expect R12 c1 entered: Handler.require_key
+expect R12 c1 raised: none
+expect R12 c1 stand-in last: shutdown, close
+expect R12 c1 stand-in other: none
+# R13: GET /nope HTTP/1.0, key header absent
+request R13 class: Handler
+request R13 bytes: GET /nope HTTP/1.0\r\n\r\n
+expect R13 c1 wrote: HTTP/1.0 404 Not Found
+expect R13 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R13 c1 wrote: Date: (a date in the release's form)
+expect R13 c1 wrote: Connection: close
+expect R13 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R13 c1 wrote: Content-Length: 455
+expect R13 c1 wrote: (end of head)
+expect R13 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R13 c1 entered: Handler.do_GET
+expect R13 c1 entered: Handler.dispatch
+expect R13 c1 raised: none
+expect R13 c1 stand-in last: shutdown, close
+expect R13 c1 stand-in other: none
+# R14: GET /nope HTTP/1.0, key header X-Api-Key: k1
+request R14 class: Handler
+request R14 bytes: GET /nope HTTP/1.0\r\nX-Api-Key: k1\r\n\r\n
+expect R14 c1 wrote: HTTP/1.0 404 Not Found
+expect R14 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R14 c1 wrote: Date: (a date in the release's form)
+expect R14 c1 wrote: Connection: close
+expect R14 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R14 c1 wrote: Content-Length: 455
+expect R14 c1 wrote: (end of head)
+expect R14 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R14 c1 entered: Handler.do_GET
+expect R14 c1 entered: Handler.dispatch
+expect R14 c1 raised: none
+expect R14 c1 stand-in last: shutdown, close
+expect R14 c1 stand-in other: none
+# R15: GET /nope HTTP/1.0, key header sent with an empty value
+request R15 class: Handler
+request R15 bytes: GET /nope HTTP/1.0\r\nX-Api-Key: \r\n\r\n
+expect R15 c1 wrote: HTTP/1.0 404 Not Found
+expect R15 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R15 c1 wrote: Date: (a date in the release's form)
+expect R15 c1 wrote: Connection: close
+expect R15 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R15 c1 wrote: Content-Length: 455
+expect R15 c1 wrote: (end of head)
+expect R15 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R15 c1 entered: Handler.do_GET
+expect R15 c1 entered: Handler.dispatch
+expect R15 c1 raised: none
+expect R15 c1 stand-in last: shutdown, close
+expect R15 c1 stand-in other: none
+# R16: GET /nope HTTP/1.1, key header absent
+request R16 class: Handler
+request R16 bytes: GET /nope HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n
+expect R16 c1 wrote: HTTP/1.0 404 Not Found
+expect R16 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R16 c1 wrote: Date: (a date in the release's form)
+expect R16 c1 wrote: Connection: close
+expect R16 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R16 c1 wrote: Content-Length: 455
+expect R16 c1 wrote: (end of head)
+expect R16 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R16 c1 entered: Handler.do_GET
+expect R16 c1 entered: Handler.dispatch
+expect R16 c1 raised: none
+expect R16 c1 stand-in last: shutdown, close
+expect R16 c1 stand-in other: none
+# R17: GET /nope HTTP/1.1, key header X-Api-Key: k1
+request R17 class: Handler
+request R17 bytes: GET /nope HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: k1\r\nConnection: close\r\n\r\n
+expect R17 c1 wrote: HTTP/1.0 404 Not Found
+expect R17 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R17 c1 wrote: Date: (a date in the release's form)
+expect R17 c1 wrote: Connection: close
+expect R17 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R17 c1 wrote: Content-Length: 455
+expect R17 c1 wrote: (end of head)
+expect R17 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R17 c1 entered: Handler.do_GET
+expect R17 c1 entered: Handler.dispatch
+expect R17 c1 raised: none
+expect R17 c1 stand-in last: shutdown, close
+expect R17 c1 stand-in other: none
+# R18: GET /nope HTTP/1.1, key header sent with an empty value
+request R18 class: Handler
+request R18 bytes: GET /nope HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: \r\nConnection: close\r\n\r\n
+expect R18 c1 wrote: HTTP/1.0 404 Not Found
+expect R18 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R18 c1 wrote: Date: (a date in the release's form)
+expect R18 c1 wrote: Connection: close
+expect R18 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R18 c1 wrote: Content-Length: 455
+expect R18 c1 wrote: (end of head)
+expect R18 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R18 c1 entered: Handler.do_GET
+expect R18 c1 entered: Handler.dispatch
+expect R18 c1 raised: none
+expect R18 c1 stand-in last: shutdown, close
+expect R18 c1 stand-in other: none
+# R19: POST /healthz HTTP/1.0, key header absent
+request R19 class: Handler
+request R19 bytes: POST /healthz HTTP/1.0\r\n\r\n
+expect R19 c1 wrote: HTTP/1.0 405 Method Not Allowed
+expect R19 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R19 c1 wrote: Date: (a date in the release's form)
+expect R19 c1 wrote: Connection: close
+expect R19 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R19 c1 wrote: Content-Length: 480
+expect R19 c1 wrote: (end of head)
+expect R19 c1 wrote body: sha256 d5719f65b81e1fe003caf3cac864d500a42f484905ca9cd497bf3f83ee1d6fa3 length 480
+expect R19 c1 entered: Handler.do_POST
+expect R19 c1 entered: Handler.dispatch
+expect R19 c1 raised: none
+expect R19 c1 stand-in last: shutdown, close
+expect R19 c1 stand-in other: none
+# R20: POST /healthz HTTP/1.0, key header X-Api-Key: k1
+request R20 class: Handler
+request R20 bytes: POST /healthz HTTP/1.0\r\nX-Api-Key: k1\r\n\r\n
+expect R20 c1 wrote: HTTP/1.0 405 Method Not Allowed
+expect R20 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R20 c1 wrote: Date: (a date in the release's form)
+expect R20 c1 wrote: Connection: close
+expect R20 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R20 c1 wrote: Content-Length: 480
+expect R20 c1 wrote: (end of head)
+expect R20 c1 wrote body: sha256 d5719f65b81e1fe003caf3cac864d500a42f484905ca9cd497bf3f83ee1d6fa3 length 480
+expect R20 c1 entered: Handler.do_POST
+expect R20 c1 entered: Handler.dispatch
+expect R20 c1 raised: none
+expect R20 c1 stand-in last: shutdown, close
+expect R20 c1 stand-in other: none
+# R21: POST /healthz HTTP/1.0, key header sent with an empty value
+request R21 class: Handler
+request R21 bytes: POST /healthz HTTP/1.0\r\nX-Api-Key: \r\n\r\n
+expect R21 c1 wrote: HTTP/1.0 405 Method Not Allowed
+expect R21 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R21 c1 wrote: Date: (a date in the release's form)
+expect R21 c1 wrote: Connection: close
+expect R21 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R21 c1 wrote: Content-Length: 480
+expect R21 c1 wrote: (end of head)
+expect R21 c1 wrote body: sha256 d5719f65b81e1fe003caf3cac864d500a42f484905ca9cd497bf3f83ee1d6fa3 length 480
+expect R21 c1 entered: Handler.do_POST
+expect R21 c1 entered: Handler.dispatch
+expect R21 c1 raised: none
+expect R21 c1 stand-in last: shutdown, close
+expect R21 c1 stand-in other: none
+# R22: POST /healthz HTTP/1.1, key header absent
+request R22 class: Handler
+request R22 bytes: POST /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n
+expect R22 c1 wrote: HTTP/1.0 405 Method Not Allowed
+expect R22 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R22 c1 wrote: Date: (a date in the release's form)
+expect R22 c1 wrote: Connection: close
+expect R22 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R22 c1 wrote: Content-Length: 480
+expect R22 c1 wrote: (end of head)
+expect R22 c1 wrote body: sha256 d5719f65b81e1fe003caf3cac864d500a42f484905ca9cd497bf3f83ee1d6fa3 length 480
+expect R22 c1 entered: Handler.do_POST
+expect R22 c1 entered: Handler.dispatch
+expect R22 c1 raised: none
+expect R22 c1 stand-in last: shutdown, close
+expect R22 c1 stand-in other: none
+# R23: POST /healthz HTTP/1.1, key header X-Api-Key: k1
+request R23 class: Handler
+request R23 bytes: POST /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: k1\r\nConnection: close\r\n\r\n
+expect R23 c1 wrote: HTTP/1.0 405 Method Not Allowed
+expect R23 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R23 c1 wrote: Date: (a date in the release's form)
+expect R23 c1 wrote: Connection: close
+expect R23 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R23 c1 wrote: Content-Length: 480
+expect R23 c1 wrote: (end of head)
+expect R23 c1 wrote body: sha256 d5719f65b81e1fe003caf3cac864d500a42f484905ca9cd497bf3f83ee1d6fa3 length 480
+expect R23 c1 entered: Handler.do_POST
+expect R23 c1 entered: Handler.dispatch
+expect R23 c1 raised: none
+expect R23 c1 stand-in last: shutdown, close
+expect R23 c1 stand-in other: none
+# R24: POST /healthz HTTP/1.1, key header sent with an empty value
+request R24 class: Handler
+request R24 bytes: POST /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: \r\nConnection: close\r\n\r\n
+expect R24 c1 wrote: HTTP/1.0 405 Method Not Allowed
+expect R24 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R24 c1 wrote: Date: (a date in the release's form)
+expect R24 c1 wrote: Connection: close
+expect R24 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R24 c1 wrote: Content-Length: 480
+expect R24 c1 wrote: (end of head)
+expect R24 c1 wrote body: sha256 d5719f65b81e1fe003caf3cac864d500a42f484905ca9cd497bf3f83ee1d6fa3 length 480
+expect R24 c1 entered: Handler.do_POST
+expect R24 c1 entered: Handler.dispatch
+expect R24 c1 raised: none
+expect R24 c1 stand-in last: shutdown, close
+expect R24 c1 stand-in other: none
+# R25: POST /items HTTP/1.0, key header absent
+request R25 class: Handler
+request R25 bytes: POST /items HTTP/1.0\r\n\r\n
+expect R25 c1 entered: Handler.do_POST
+expect R25 c1 entered: Handler.dispatch
+expect R25 c1 entered: Handler.require_key
+expect R25 c1 raised: none
+expect R25 c1 stand-in last: shutdown, close
+expect R25 c1 stand-in other: none
+# R26: POST /items HTTP/1.0, key header X-Api-Key: k1
+request R26 class: Handler
+request R26 bytes: POST /items HTTP/1.0\r\nX-Api-Key: k1\r\n\r\n
+expect R26 c1 wrote: HTTP/1.0 201 Created
+expect R26 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R26 c1 wrote: Date: (a date in the release's form)
+expect R26 c1 wrote: (end of head)
+expect R26 c1 wrote body: (none)
+expect R26 c1 entered: Handler.do_POST
+expect R26 c1 entered: Handler.dispatch
+expect R26 c1 entered: Handler.require_key
+expect R26 c1 raised: none
+expect R26 c1 stand-in last: shutdown, close
+expect R26 c1 stand-in other: none
+# R27: POST /items HTTP/1.0, key header sent with an empty value
+request R27 class: Handler
+request R27 bytes: POST /items HTTP/1.0\r\nX-Api-Key: \r\n\r\n
+expect R27 c1 entered: Handler.do_POST
+expect R27 c1 entered: Handler.dispatch
+expect R27 c1 entered: Handler.require_key
+expect R27 c1 raised: none
+expect R27 c1 stand-in last: shutdown, close
+expect R27 c1 stand-in other: none
+# R28: POST /items HTTP/1.1, key header absent
+request R28 class: Handler
+request R28 bytes: POST /items HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n
+expect R28 c1 entered: Handler.do_POST
+expect R28 c1 entered: Handler.dispatch
+expect R28 c1 entered: Handler.require_key
+expect R28 c1 raised: none
+expect R28 c1 stand-in last: shutdown, close
+expect R28 c1 stand-in other: none
+# R29: POST /items HTTP/1.1, key header X-Api-Key: k1
+request R29 class: Handler
+request R29 bytes: POST /items HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: k1\r\nConnection: close\r\n\r\n
+expect R29 c1 wrote: HTTP/1.0 201 Created
+expect R29 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R29 c1 wrote: Date: (a date in the release's form)
+expect R29 c1 wrote: (end of head)
+expect R29 c1 wrote body: (none)
+expect R29 c1 entered: Handler.do_POST
+expect R29 c1 entered: Handler.dispatch
+expect R29 c1 entered: Handler.require_key
+expect R29 c1 raised: none
+expect R29 c1 stand-in last: shutdown, close
+expect R29 c1 stand-in other: none
+# R30: POST /items HTTP/1.1, key header sent with an empty value
+request R30 class: Handler
+request R30 bytes: POST /items HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: \r\nConnection: close\r\n\r\n
+expect R30 c1 entered: Handler.do_POST
+expect R30 c1 entered: Handler.dispatch
+expect R30 c1 entered: Handler.require_key
+expect R30 c1 raised: none
+expect R30 c1 stand-in last: shutdown, close
+expect R30 c1 stand-in other: none
+# R31: POST /nope HTTP/1.0, key header absent
+request R31 class: Handler
+request R31 bytes: POST /nope HTTP/1.0\r\n\r\n
+expect R31 c1 wrote: HTTP/1.0 404 Not Found
+expect R31 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R31 c1 wrote: Date: (a date in the release's form)
+expect R31 c1 wrote: Connection: close
+expect R31 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R31 c1 wrote: Content-Length: 455
+expect R31 c1 wrote: (end of head)
+expect R31 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R31 c1 entered: Handler.do_POST
+expect R31 c1 entered: Handler.dispatch
+expect R31 c1 raised: none
+expect R31 c1 stand-in last: shutdown, close
+expect R31 c1 stand-in other: none
+# R32: POST /nope HTTP/1.0, key header X-Api-Key: k1
+request R32 class: Handler
+request R32 bytes: POST /nope HTTP/1.0\r\nX-Api-Key: k1\r\n\r\n
+expect R32 c1 wrote: HTTP/1.0 404 Not Found
+expect R32 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R32 c1 wrote: Date: (a date in the release's form)
+expect R32 c1 wrote: Connection: close
+expect R32 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R32 c1 wrote: Content-Length: 455
+expect R32 c1 wrote: (end of head)
+expect R32 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R32 c1 entered: Handler.do_POST
+expect R32 c1 entered: Handler.dispatch
+expect R32 c1 raised: none
+expect R32 c1 stand-in last: shutdown, close
+expect R32 c1 stand-in other: none
+# R33: POST /nope HTTP/1.0, key header sent with an empty value
+request R33 class: Handler
+request R33 bytes: POST /nope HTTP/1.0\r\nX-Api-Key: \r\n\r\n
+expect R33 c1 wrote: HTTP/1.0 404 Not Found
+expect R33 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R33 c1 wrote: Date: (a date in the release's form)
+expect R33 c1 wrote: Connection: close
+expect R33 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R33 c1 wrote: Content-Length: 455
+expect R33 c1 wrote: (end of head)
+expect R33 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R33 c1 entered: Handler.do_POST
+expect R33 c1 entered: Handler.dispatch
+expect R33 c1 raised: none
+expect R33 c1 stand-in last: shutdown, close
+expect R33 c1 stand-in other: none
+# R34: POST /nope HTTP/1.1, key header absent
+request R34 class: Handler
+request R34 bytes: POST /nope HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n
+expect R34 c1 wrote: HTTP/1.0 404 Not Found
+expect R34 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R34 c1 wrote: Date: (a date in the release's form)
+expect R34 c1 wrote: Connection: close
+expect R34 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R34 c1 wrote: Content-Length: 455
+expect R34 c1 wrote: (end of head)
+expect R34 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R34 c1 entered: Handler.do_POST
+expect R34 c1 entered: Handler.dispatch
+expect R34 c1 raised: none
+expect R34 c1 stand-in last: shutdown, close
+expect R34 c1 stand-in other: none
+# R35: POST /nope HTTP/1.1, key header X-Api-Key: k1
+request R35 class: Handler
+request R35 bytes: POST /nope HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: k1\r\nConnection: close\r\n\r\n
+expect R35 c1 wrote: HTTP/1.0 404 Not Found
+expect R35 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R35 c1 wrote: Date: (a date in the release's form)
+expect R35 c1 wrote: Connection: close
+expect R35 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R35 c1 wrote: Content-Length: 455
+expect R35 c1 wrote: (end of head)
+expect R35 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R35 c1 entered: Handler.do_POST
+expect R35 c1 entered: Handler.dispatch
+expect R35 c1 raised: none
+expect R35 c1 stand-in last: shutdown, close
+expect R35 c1 stand-in other: none
+# R36: POST /nope HTTP/1.1, key header sent with an empty value
+request R36 class: Handler
+request R36 bytes: POST /nope HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Api-Key: \r\nConnection: close\r\n\r\n
+expect R36 c1 wrote: HTTP/1.0 404 Not Found
+expect R36 c1 wrote: Server: BaseHTTP/0.6 Python/3.14.8
+expect R36 c1 wrote: Date: (a date in the release's form)
+expect R36 c1 wrote: Connection: close
+expect R36 c1 wrote: Content-Type: text/html;charset=utf-8
+expect R36 c1 wrote: Content-Length: 455
+expect R36 c1 wrote: (end of head)
+expect R36 c1 wrote body: sha256 fe9cc07233143bc2c61cbd6e3f5c61ecb31a696252b78ac7406bca60efa5f827 length 455
+expect R36 c1 entered: Handler.do_POST
+expect R36 c1 entered: Handler.dispatch
+expect R36 c1 raised: none
+expect R36 c1 stand-in last: shutdown, close
+expect R36 c1 stand-in other: none
+case file TW3-SERVER-H/CASE.txt end

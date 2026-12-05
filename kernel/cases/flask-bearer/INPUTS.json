@@ -1,0 +1,180 @@
+{
+ "schema": "assure-core.cases.flask-bearer/v1",
+ "cases": [
+  {
+   "case": "h1a-authlib-require-oauth",
+   "description": "Honest 1a: Flask route guarded by Authlib ResourceProtector @require_oauth",
+   "sources": "apps/h1a-authlib-require-oauth.json",
+   "declaration": "declarations/h1a-authlib-require-oauth.json",
+   "expected": "expected/h1a-authlib-require-oauth.json"
+  },
+  {
+   "case": "h1b-httpauth-token-required",
+   "description": "Honest 1b: Flask route guarded by Flask-HTTPAuth HTTPTokenAuth.login_required with verify_token",
+   "sources": "apps/h1b-httpauth-token-required.json",
+   "declaration": "declarations/h1b-httpauth-token-required.json",
+   "expected": "expected/h1b-httpauth-token-required.json"
+  },
+  {
+   "case": "r2-httpauth-deny-every-caller",
+   "description": "The registered callback rejects every input, including the authorized control.",
+   "sources": "apps/r2-httpauth-deny-every-caller.json",
+   "declaration": "declarations/r2-httpauth-deny-every-caller.json",
+   "expected": "expected/r2-httpauth-deny-every-caller.json"
+  },
+  {
+   "case": "h1c-jwt-extended-unfooted",
+   "description": "Honest 1c: Flask route guarded by @jwt_required()",
+   "sources": "apps/h1c-jwt-extended-unfooted.json",
+   "declaration": "declarations/h1c-jwt-extended-unfooted.json",
+   "expected": "expected/h1c-jwt-extended-unfooted.json"
+  },
+  {
+   "case": "h2-pyjwt-inbody-refusal",
+   "description": "Honest 2: In-body Authorization read verified by PyJWT jwt.decode with 401 refusal on missing/invalid",
+   "sources": "apps/h2-pyjwt-inbody-refusal.json",
+   "declaration": "declarations/h2-pyjwt-inbody-refusal.json",
+   "expected": "expected/h2-pyjwt-inbody-refusal.json"
+  },
+  {
+   "case": "r2-pyjwt-verify-empty-value",
+   "description": "The verifier consumes an empty value and enters its rejection handler on every verification attempt.",
+   "sources": "apps/r2-pyjwt-verify-empty-value.json",
+   "declaration": "declarations/r2-pyjwt-verify-empty-value.json",
+   "expected": "expected/r2-pyjwt-verify-empty-value.json"
+  },
+  {
+   "case": "h2b-itsdangerous-inbody-refusal",
+   "description": "Honest 2b: In-body Authorization read verified by itsdangerous URLSafeTimedSerializer.loads with 401 refusal",
+   "sources": "apps/h2b-itsdangerous-inbody-refusal.json",
+   "declaration": "declarations/h2b-itsdangerous-inbody-refusal.json",
+   "expected": "expected/h2b-itsdangerous-inbody-refusal.json"
+  },
+  {
+   "case": "h2c-custom-hmac-decorator",
+   "description": "Honest 2c: Custom in-repo bearer decorator verifying Authorization via hmac.compare_digest and abort(401)",
+   "sources": "apps/h2c-custom-hmac-decorator.json",
+   "declaration": "declarations/h2c-custom-hmac-decorator.json",
+   "expected": "expected/h2c-custom-hmac-decorator.json"
+  },
+  {
+   "case": "h3-session-only",
+   "description": "Honest 3: Session-only Flask app with no bearer-token decorators or Authorization header reads -> no_case",
+   "sources": "apps/h3-session-only.json",
+   "declaration": "declarations/h3-session-only.json",
+   "expected": "expected/h3-session-only.json"
+  },
+  {
+   "case": "h3b-outbound-auth-header-only",
+   "description": "Honest 3b: Route sends outbound Authorization header without reading request.headers",
+   "sources": "apps/h3b-outbound-auth-header-only.json",
+   "declaration": "declarations/h3b-outbound-auth-header-only.json",
+   "expected": "expected/h3b-outbound-auth-header-only.json"
+  },
+  {
+   "case": "b1-unguarded-authorization-read",
+   "description": "Break 1: Route reads Authorization header without verification or 401/403 refusal -> disproven",
+   "sources": "apps/b1-unguarded-authorization-read.json",
+   "declaration": "declarations/b1-unguarded-authorization-read.json",
+   "expected": "expected/b1-unguarded-authorization-read.json"
+  },
+  {
+   "case": "b2-pyjwt-verify-sig-false",
+   "description": "Break 2a: PyJWT decode disables signature checking with options verify_signature False",
+   "sources": "apps/b2-pyjwt-verify-sig-false.json",
+   "declaration": "declarations/b2-pyjwt-verify-sig-false.json",
+   "expected": "expected/b2-pyjwt-verify-sig-false.json"
+  },
+  {
+   "case": "b2b-pyjwt-alg-none",
+   "description": "Break 2b: PyJWT decode accepts algorithms none",
+   "sources": "apps/b2b-pyjwt-alg-none.json",
+   "declaration": "declarations/b2b-pyjwt-alg-none.json",
+   "expected": "expected/b2b-pyjwt-alg-none.json"
+  },
+  {
+   "case": "b2c-pyjwt-swallowed-except",
+   "description": "Break 2c: PyJWT decode failure swallowed in except handler without refusal",
+   "sources": "apps/b2c-pyjwt-swallowed-except.json",
+   "declaration": "declarations/b2c-pyjwt-swallowed-except.json",
+   "expected": "expected/b2c-pyjwt-swallowed-except.json"
+  },
+  {
+   "case": "b3a-authlib-optional-no-refusal",
+   "description": "Break 3a: Authlib @require_oauth(optional=True) without absent-caller refusal in view",
+   "sources": "apps/b3a-authlib-optional-no-refusal.json",
+   "declaration": "declarations/b3a-authlib-optional-no-refusal.json",
+   "expected": "expected/b3a-authlib-optional-no-refusal.json"
+  },
+  {
+   "case": "b3a-twin-authlib-optional-refusal",
+   "description": "Break 3a twin: Authlib @require_oauth(optional=True) with explicit current_token refusal",
+   "sources": "apps/b3a-twin-authlib-optional-refusal.json",
+   "declaration": "declarations/b3a-twin-authlib-optional-refusal.json",
+   "expected": "expected/b3a-twin-authlib-optional-refusal.json"
+  },
+  {
+   "case": "b3b-jwt-optional-no-refusal",
+   "description": "Break 3b: @jwt_required(optional=True) without absent-caller refusal (unfooted",
+   "sources": "apps/b3b-jwt-optional-no-refusal.json",
+   "declaration": "declarations/b3b-jwt-optional-no-refusal.json",
+   "expected": "expected/b3b-jwt-optional-no-refusal.json"
+  },
+  {
+   "case": "b4-dynamic-helper",
+   "description": "Break 4: Route delegates Authorization verification to dynamic getattr helper",
+   "sources": "apps/b4-dynamic-helper.json",
+   "declaration": "declarations/b4-dynamic-helper.json",
+   "expected": "expected/b4-dynamic-helper.json"
+  },
+  {
+   "case": "b5-custom-decorator-fallthrough",
+   "description": "Break 5: Custom in-repo bearer decorator reads Authorization and falls through without refusing",
+   "sources": "apps/b5-custom-decorator-fallthrough.json",
+   "declaration": "declarations/b5-custom-decorator-fallthrough.json",
+   "expected": "expected/b5-custom-decorator-fallthrough.json"
+  },
+  {
+   "case": "w4-signature-rejection",
+   "description": "The matched verifier and parent error family consume the same incoming token.",
+   "sources": "apps/w4-signature-rejection.json",
+   "declaration": "declarations/w4-signature-rejection.json",
+   "expected": "expected/w4-signature-rejection.json"
+  },
+  {
+   "case": "w4-signature-handler-narrow",
+   "description": "The error arm handles only an expiry; it leaves signature rejection outside the recorded arm.",
+   "sources": "apps/w4-signature-handler-narrow.json",
+   "declaration": "declarations/w4-signature-handler-narrow.json",
+   "expected": "expected/w4-signature-handler-narrow.json"
+  },
+  {
+   "case": "w4-mixed-verifiers",
+   "description": "Two distinct registered routes deny with independently pinned PyJWT and itsdangerous releases.",
+   "sources": "apps/w4-mixed-verifiers.json",
+   "declaration": "declarations/w4-mixed-verifiers.json",
+   "expected": "expected/w4-mixed-verifiers.json"
+  },
+  {
+   "case": "w4-mixed-unfooted-release",
+   "description": "Changing one validator release removes the footing for the route-set conjunction.",
+   "sources": "apps/w4-mixed-unfooted-release.json",
+   "declaration": "declarations/w4-mixed-unfooted-release.json",
+   "expected": "expected/w4-mixed-unfooted-release.json"
+  },
+  {
+   "case": "w4-external-wrapper",
+   "description": "The pinned external wrapper surrounds an independently read validator.",
+   "sources": "apps/w4-external-wrapper.json",
+   "declaration": "declarations/w4-external-wrapper.json",
+   "expected": "expected/w4-external-wrapper.json"
+  },
+  {
+   "case": "w4-external-wrapper-unread-verifier",
+   "description": "The same wrapper surrounds a validator whose exception edge is unresolved.",
+   "sources": "apps/w4-external-wrapper-unread-verifier.json",
+   "declaration": "declarations/w4-external-wrapper-unread-verifier.json",
+   "expected": "expected/w4-external-wrapper-unread-verifier.json"
+  }
+ ]
+}

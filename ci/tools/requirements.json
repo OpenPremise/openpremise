@@ -1,0 +1,112 @@
+{
+  "schema": "assure-core.req.manifest/v1",
+  "source_sha256": "85cad85e5e4138902e144564589467339a5dbe7fc6b4286958a7838baf26c936",
+  "claims": [],
+  "requirements": [
+    {
+      "id": "ci/tools/p-k1-no-outside-impl",
+      "text": "No file in the mod trees of kernel/src/main.rs and kernel/src/lib.rs outside kernel/src/k1 adds a method or a trait impl to a type of k1 or of a file that a premise kernel/k1 reaches pins, and the kernel package's code is its own .rs files and the files an include! under kernel/src/k1 names inside kernel/src/k1: at this pin, ci/tools/premise_closure.py walks those mod trees through every file outside kernel/src/k1, and every macro_rules! body and macro invocation under kernel/src/k1, and refuses each impl header whose self type is not a bare name the same file defines with struct, enum or union in the same brace scope (kernel/src/eval/types.rs's spelled macro, pinned by its bytes in TYPE_MACROS, is the one macro-defined case), any `$` in an impl header, include! outside kernel/src/k1, a path attribute and a mod it cannot resolve to one file; and its closure-cargo check refuses a non-empty dependency table of any spelling or under [target], a build, links, metabuild or workspace key in [package], a target path, [workspace], [patch] or [replace] in kernel/Cargo.toml, workspace inheritance, kernel/build.rs, [patch], [replace] or dependencies in the workspace root Cargo.toml, Cargo configuration in the tree, a rust-toolchain file or a rust-toolchain.toml other than the pinned channel with profile and components, the target directories Cargo discovers (kernel/src/bin, kernel/tests, kernel/examples, kernel/benches) and any auto* key in [package], so no dependency's proc macro, no build script and no other target emits code the walk never reads. The clause on code is read with P-K3-BUILD-READS's words: the reads the compiler may make beyond .rs files are that row's to list and to hold as data, not code (ci/closure/BUILD-READS.json); this tool does not read that list. This tool follows no include to the file it names: in its walk outside kernel/src/k1 it does not judge include_str! or include_bytes!; in its scan of kernel/src/k1 and of each pinned file that scan reaches, each include!, include_str! or include_bytes! that it judges is refused unless it is one string literal whose text, joined to the directory of the file that writes it, lies inside kernel/src/k1, or an include_str! in the CARGO_MANIFEST_DIR form whose literal, joined to the crate directory, is kernel/vocab/K1-REFUSALS.json (the INCLUDE_ALLOW target) while a premise that kernel/k1 reaches pins it; and one whose literal's written text holds a backslash is refused. Not established: that the compiler reads, to build the kernel package, no file but its .rs files and the files that list holds; this tool reads no dependency file. Work that would establish it: for the builds the closure-diff job makes, the work P-K3-BUILD-READS names for its own gaps; for a build that job does not make, that build added to the job. Not established: that the tool reads the code an include! under kernel/src/k1 takes, or that the path the tool resolves is the file the compiler reads: the tool admits a path inside kernel/src/k1, written as one literal in round brackets with nothing after it, whether or not the tree holds it, and scans only the .rs files there; it joins a literal that begins with `/` to the writing file's directory as it does any other; it resolves a literal written in a macro_rules! body against the file that writes it, whichever file invokes the macro; it joins the literal of the CARGO_MANIFEST_DIR form to the crate directory with a `/`, whether or not the literal begins with one; and it judges as an include only a macro invoked by one of those three names. Work that would establish it: closure-include rules refusing an include! whose target is not a .rs file, a literal that begins with `/`, an include macro in a macro_rules! body, a CARGO_MANIFEST_DIR form whose literal does not begin with `/`, and a use that renames one of the three. Not established: that these are all the ways the tool's path and the compiler's file can differ. Work that would establish it: the closed admitted set, with a run of the compiler on each admitted form. Not established: that the walk and the scan judge every token of the files they read. Both step over what stands inside the braces of a path group after each item's first path; by a run, an include and a crate path written there, inside a macro invocation's brackets under kernel/src/k1, are not judged, and an impl header written in such a group is judged in a file outside kernel/src/k1 and has not been tried in a file under it. Work that would establish it: the tool refusing a path group inside a macro invocation's brackets, and in a use tree any token after an item's first path that is not a rename, each with a row that is red first. Not established: that an impl header the tool passes stands on a type its own file defines. The tool takes a name as defined by the file from struct, enum or union standing directly before it as code in the header's brace scope, whatever attribute stands before the pair and whether or not the pair is an item; by a run, with such a pair in the file the tool passes an impl header on a name of kernel/src/k1 that the file brings in with a use. That such a file builds has been read and not run. Work that would establish it: the tool counting a definition only where it is an item in plain code with no attribute naming cfg or cfg_attr, and refusing an impl header on a name the same file brings in with a use, each with a row that is red first. It covers impls on k1's types and the pinned files' types only, with k1's inputs as the claim declares them; a value the crate root injects (main.rs passing an eval type into a generic or dyn k1 function, run through a trait k1 or std defines) is the caller's composition, not this premise's. Other workspace members are outside it: no dependency reaches them, and Rust's orphan rules forbid them an impl on a k1 type. Cargo configuration and toolchains outside the tree are the host's.",
+      "children": [
+        "ci/tools/closure-root-missing",
+        "ci/tools/closure-code-unpinned",
+        "ci/tools/closure-wide-pin",
+        "ci/tools/closure-crate-path",
+        "ci/tools/closure-mod",
+        "ci/tools/closure-include",
+        "ci/tools/closure-root-macro",
+        "ci/tools/closure-impl",
+        "ci/tools/closure-cargo",
+        "ci/tools/closure-setup",
+        "ci/closure/k1-boundary-row"
+      ],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-root-missing",
+      "text": "Refuse a closure root that names no claim in the head manifests.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-code-unpinned",
+      "text": "Refuse when no reachable git-tree premise pins the exact K1 code directory.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-wide-pin",
+      "text": "Refuse a reachable git-tree premise that pins a strict ancestor of the K1 code directory.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-crate-path",
+      "text": "Refuse unpinned or unclassifiable crate paths, extern-crate routes and unsupported macro routes described by the closure walker.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-mod",
+      "text": "Refuse unresolved or ambiguous modules and the path/dynamic attributes named by the closure walker.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-include",
+      "text": "In a scanned file (outside refused path groups and macro_rules! bodies), refuse every source-emitting include!, every include_str!/include_bytes! outside the admitted single-literal code-directory or pinned CARGO_MANIFEST_DIR forms (including any backslash, control character, leading/trailing slash, empty/dot segment, symlink, or missing file), any include macro inside a macro_rules! body, any use item or macro_rules! naming an include-form identifier, any bare include/include_str/include_bytes token outside an invocation, and any include! at a crate root or in the outside walk.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-root-macro",
+      "text": "Refuse crate-root macro definitions and macro_use attributes that could inject code into K1.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-impl",
+      "text": "Refuse outside impl headers unless the walker establishes the permitted same-scope local type; retain only the explicitly byte-pinned type-macro case.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-cargo",
+      "text": "Refuse the dependency/build/workspace/target-path/configuration routes enumerated by closure-cargo; no dependency, build script or other target may bring code into the package.",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/closure-setup",
+      "text": "On malformed or over-nested manifests/TOML, repeated or unknown CLOSURES keys, symlinks, non-UTF-8 or lexical faults, invalid --out targets, read faults, or a report write fault (which comes after every file was judged), exit 2 with a single-line setup error and no report written; do not report setup as an ordinary refusal (exit 1).",
+      "children": [],
+      "premises": [
+        "9a9ef371a81ac12488631f985034e43c06125d169d2ef274f388e13f5d81288e"
+      ]
+    },
+    {
+      "id": "ci/tools/declaration-rows-check",
+      "text": "A declaration rows file that ci/tools/declaration_rows_check.py passes (exit 0) is refused by none of the tool's rules. Each rule is named by the planted rows of ci/spec/declaration_rows/ROWS.json, each a rows file that the tool refuses for that rule alone; the group's first row is a worked rows file that it passes. Not established: that a rows file it passes is the right restatement of any schema. Work that would establish it: each stack's rows read against that stack's schema and its reader's contract by a reader who did not write them. Not established: that the declaration checker reads rows as its Lean definition says. Work that would establish it: the checker's Lean built, the checker's code tied to it, and the job that compares the two lists on drawn pairs with a planted fault. Not established: that some declaration meets every row of a file the tool passes. Work that would establish it: a decision procedure across the keywords at a place, with the lengths each named pattern admits, carried through has_key and keys_by_value_of. At every place, required or not, the tool refuses a least bound above its greatest (min_length above max_length, min_integer above max_integer, min_items above max_items).",
+      "children": []
+    }
+  ]
+}

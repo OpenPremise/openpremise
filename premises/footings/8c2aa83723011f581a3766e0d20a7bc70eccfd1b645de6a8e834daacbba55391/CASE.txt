@@ -1,0 +1,613 @@
+FORM RUN CASE
+release: 3.14.8
+run: each case is the text of a small module of our own; it is compiled by the built-in compile (mode exec, no flag inherited, optimization level 0), run as a module's body, and its function CASE is called; the objects it hands in write down each read, call, truth test, subscript and membership test in order, and how each tried call ended
+== program runcase.py ==
+#!/usr/bin/env python3
+"""runcase.py CASE.txt RESULT.txt: one RUN OF RECORD of small programs of a written form.
+
+CASE.txt names one interpreter release and holds one or more cases; each case is the text of a small module of
+our own and the lines the run is held to, written before the run. The program stops unless the running
+interpreter is exactly that release. For each case it compiles the text with the built-in compile (mode exec, no
+flag inherited, optimization level 0), runs the code as a module's body in a namespace of its own that holds the
+few names below, then calls the function CASE that the text defines. The objects those names make WRITE DOWN, in
+order, each read of one of their attributes, each call of them, each test of their truth, each subscript of them
+and each membership test of them; TRY writes down how a call ended. What is written down is the case's listing.
+It writes RESULT.txt: for each case its listing, then one line for each expected line saying whether it stood,
+then the counts. Exit 0 where every expected line stood and no listing holds a line more; 1 otherwise; 3 for a
+stop. It imports nothing but sys and builtins, opens no file but its two, and starts nothing.
+
+The names a case's text may use:
+  Obj(name, **attrs)        an object; reading attribute x writes  READ name.x  and gives attrs[x]; where attrs[x]
+                            was made by Raises, the read raises it instead; an attribute not given raises the
+                            interpreter's own AttributeError after the line is written
+  Truthy(name, answer, **attrs)  an Obj whose truth test writes  TRUTH name  and gives answer (or raises it)
+  Table(name, items)        an Obj whose subscript writes  ITEM name[key]  and gives items[key] (items a dict, or
+                            made by Raises: then the subscript raises it)
+  Holder(name, items)       an Obj whose membership test writes  CONTAINS name: key  and answers from items (a
+                            tuple, or made by Raises: then the test raises it)
+  Fn(name, result=None)     a callable; a call writes  CALL name(arguments)  and returns result (or raises it)
+  Raises(cls, word)         stands for: raise an instance cls(word) made at that moment and marked as ours
+  OURS(cls, *args)          an instance cls(*args) marked as ours
+  CALLED(name, args)        writes  CALL name(arguments)  (for a class or a function the text itself defines)
+  TRY(f, *args)             calls f(*args) and writes  RETURNED value  or  RAISED Class  (for an exception marked
+                            as ours, or whose class has the attribute ours:  RAISED Class(arguments))
+
+The case file's form, every line printable ASCII:
+    FORM RUN CASE
+    release: X.Y.Z
+    run: <words; not read by the program>
+    cites: <words; not read by the program>      (zero or more such lines)
+    == program runcase.py ==
+    <this program's own lines, whole: the run stops unless they are this file's, line for line>
+    == end of program ==
+    == case NAME ==
+    <the module's lines>
+    == end of case ==
+    == expected NAME ==
+    <the expected lines, in order>
+    == end of expected ==
+(the last six lines' blocks once for each case)."""
+import builtins, sys
+
+
+def stop(why):
+    print('STOP: ' + why)
+    sys.exit(3)
+
+
+class _Raise:
+    def __init__(self, cls, word):
+        self.cls, self.word = cls, word
+
+    def make(self):
+        e = self.cls(self.word)
+        e.ours = True
+        return e
+
+
+def make_kit(log):
+    def give(v):
+        if isinstance(v, _Raise):
+            raise v.make()
+        return v
+
+    def args_text(a):
+        return ', '.join(repr(x) for x in a)
+
+    class Obj:
+        def __init__(self, name, **attrs):
+            object.__setattr__(self, '_n', name)
+            object.__setattr__(self, '_a', attrs)
+
+        def __getattr__(self, x):
+            log.append('READ %s.%s' % (object.__getattribute__(self, '_n'), x))
+            a = object.__getattribute__(self, '_a')
+            if x not in a:
+                raise AttributeError(x)
+            return give(a[x])
+
+        def __repr__(self):
+            return '<%s>' % object.__getattribute__(self, '_n')
+
+    class Truthy(Obj):
+        def __init__(self, name, answer, **attrs):
+            Obj.__init__(self, name, **attrs)
+            object.__setattr__(self, '_t', answer)
+
+        def __bool__(self):
+            log.append('TRUTH %s' % object.__getattribute__(self, '_n'))
+            return give(object.__getattribute__(self, '_t'))
+
+    class Table(Obj):
+        def __init__(self, name, items):
+            Obj.__init__(self, name)
+            object.__setattr__(self, '_i', items)
+
+        def __getitem__(self, k):
+            log.append('ITEM %s[%r]' % (object.__getattribute__(self, '_n'), k))
+            return give(object.__getattribute__(self, '_i'))[k]
+
+    class Holder(Obj):
+        def __init__(self, name, items):
+            Obj.__init__(self, name)
+            object.__setattr__(self, '_i', items)
+
+        def __contains__(self, k):
+            log.append('CONTAINS %s: %r' % (object.__getattribute__(self, '_n'), k))
+            return k in give(object.__getattribute__(self, '_i'))
+
+    class Fn:
+        def __init__(self, name, result=None):
+            self._n, self._r = name, result
+
+        def __call__(self, *a):
+            log.append('CALL %s(%s)' % (self._n, args_text(a)))
+            return give(self._r)
+
+        def __repr__(self):
+            return '<fn %s>' % self._n
+
+    def OURS(cls, *args):
+        e = cls(*args)
+        e.ours = True
+        return e
+
+    def CALLED(name, args):
+        log.append('CALL %s(%s)' % (name, args_text(args)))
+
+    def TRY(f, *args):
+        try:
+            v = f(*args)
+        except BaseException as e:
+            if isinstance(e, (KeyboardInterrupt, SystemExit, MemoryError, RecursionError)):
+                raise
+            ours = getattr(e, 'ours', False)
+            log.append('RAISED %s%s' % (type(e).__name__, '(%s)' % args_text(e.args) if ours else ''))
+        else:
+            log.append('RETURNED %r' % (v,))
+
+    return {'Obj': Obj, 'Truthy': Truthy, 'Table': Table, 'Holder': Holder, 'Fn': Fn, 'Raises': _Raise, 'OURS': OURS, 'CALLED': CALLED, 'TRY': TRY}
+
+
+def listing(text, name):
+    log = []
+    try:
+        code = compile(text, name, 'exec', dont_inherit=True, optimize=0)
+    except SyntaxError as e:
+        stop('the case does not compile under this interpreter: %s: %s' % (name, e.msg))
+    ns = {'__name__': 'case', '__builtins__': builtins}
+    ns.update(make_kit(log))
+    try:
+        exec(code, ns)
+        ns['CASE']()
+    except (KeyboardInterrupt, SystemExit, MemoryError, RecursionError):
+        raise
+    except BaseException as e:
+        log.append('THE CASE ITSELF RAISED %s' % type(e).__name__)
+    bad = [l for l in log if any(ord(c) < 32 or ord(c) > 126 for c in l)]
+    if bad:
+        stop('a line written down holds a character outside printable ASCII: ' + name)
+    return log
+
+
+def main():
+    case_path, result_path = sys.argv[1], sys.argv[2]
+    raw = open(case_path, 'rb').read()
+    if any((b < 32 and b != 10) or b > 126 for b in raw):
+        stop('the case holds a byte outside printable ASCII and line feeds')
+    lines = raw.decode('ascii').split('\n')
+    if len(lines) < 3 or lines[0] != 'FORM RUN CASE' or not lines[1].startswith('release: ') or not lines[2].startswith('run: '):
+        stop('the case does not begin with its three head lines')
+    want = lines[1][len('release: '):]
+    have = '%d.%d.%d' % sys.version_info[:3]
+    print('interpreter: ' + sys.version.split('\n')[0])
+    print('optimization flag of the process: %d' % sys.flags.optimize)
+    if have != want:
+        stop('the interpreter is %s, not the %s the case asks' % (have, want))
+    if sys.gettrace() is not None or sys.getprofile() is not None:
+        stop('a trace or profile hook is set in this process')
+    sources, expected, order, i = {}, {}, [], 3
+    while i < len(lines) and lines[i].startswith('cites: '):
+        i += 1   # words for a reader; not read by the program
+    if i >= len(lines) or lines[i] != '== program runcase.py ==' or '== end of program ==' not in lines[i + 1:]:
+        stop('the case file does not hold this program whole')
+    j = lines.index('== end of program ==', i + 1)
+    own = open(__file__, 'rb').read().decode('ascii').split('\n')
+    if own and own[-1] == '':
+        own = own[:-1]
+    if lines[i + 1:j] != own:
+        stop('the program the case file holds is not this program, line for line')
+    i = j + 1
+    while i < len(lines):
+        l = lines[i]
+        if l == '' and i == len(lines) - 1:
+            break
+        for kind, store, end in (('case', sources, '== end of case =='), ('expected', expected, '== end of expected ==')):
+            if l.startswith('== %s ' % kind) and l.endswith(' =='):
+                name = l[len('== %s ' % kind):-3]
+                if name in store or end not in lines[i + 1:]:
+                    stop('a %s block named twice, or one with no end: %s' % (kind, name))
+                j = lines.index(end, i + 1)
+                store[name] = lines[i + 1:j]
+                if kind == 'case':
+                    order.append(name)
+                i = j + 1
+                break
+        else:
+            stop('line %d of the case is of no block' % (i + 1))
+    if not order or sorted(sources) != sorted(expected):
+        stop('the file holds no case, or a case with no expected block, or the reverse')
+    res, n_exp, n_ok, extra = ['FORM RUN RESULT', 'release: ' + have], 0, 0, 0
+    for name in order:
+        got = listing('\n'.join(sources[name]) + '\n', name)
+        exp = expected[name]
+        res.append('== listing %s ==' % name)
+        res += got
+        res.append('== end of listing ==')
+        res.append('== expected %s ==' % name)
+        for k, e in enumerate(exp):
+            n_exp += 1
+            if k < len(got) and got[k] == e:
+                n_ok += 1
+                res.append('stood | ' + e)
+            else:
+                res.append('DID NOT STAND | expected: %s | written down: %s' % (e, got[k] if k < len(got) else 'no line'))
+        for x in got[len(exp):]:
+            extra += 1
+            res.append('A LINE MORE THAN EXPECTED | written down: ' + x)
+        res.append('== end of expected ==')
+    res.append('cases %d expected %d as_expected %d lines_more %d' % (len(order), n_exp, n_ok, extra))
+    open(result_path, 'w', encoding='ascii').write('\n'.join(res) + '\n')
+    print(res[-1])
+    sys.exit(0 if n_exp == n_ok and extra == 0 else 1)
+
+
+if __name__ == '__main__':
+    main()
+== end of program ==
+== case none-and-the-empty-text ==
+def valid(key):
+    return key and len(key) >= 8
+
+
+def branch(value):
+    if valid(value):
+        return "kept"
+    else:
+        return "dropped"
+
+
+def empty(key, stored):
+    return not key and not stored
+
+
+def needs_load(key, flag):
+    if key is None or flag:
+        return "made new"
+    return "loaded"
+
+
+def delete(name, cookies, flag):
+    if name in cookies and flag:
+        return "delete"
+    return "keep"
+
+
+def save(a, b, c):
+    if (a or b) and not c:
+        return "save"
+    return "no save"
+
+
+def same(f, x):
+    return f(x) is x
+
+
+def CASE():
+    TRY(same, valid, None)
+    TRY(same, valid, "")
+    TRY(branch, None)
+    TRY(branch, "")
+== end of case ==
+== expected none-and-the-empty-text ==
+RETURNED True
+RETURNED True
+RETURNED 'dropped'
+RETURNED 'dropped'
+== end of expected ==
+== case a-text-of-one-to-seven-characters ==
+def valid(key):
+    return key and len(key) >= 8
+
+
+def branch(value):
+    if valid(value):
+        return "kept"
+    else:
+        return "dropped"
+
+
+def empty(key, stored):
+    return not key and not stored
+
+
+def needs_load(key, flag):
+    if key is None or flag:
+        return "made new"
+    return "loaded"
+
+
+def delete(name, cookies, flag):
+    if name in cookies and flag:
+        return "delete"
+    return "keep"
+
+
+def save(a, b, c):
+    if (a or b) and not c:
+        return "save"
+    return "no save"
+
+
+def same(f, x):
+    return f(x) is x
+
+
+def CASE():
+    TRY(valid, "a")
+    TRY(valid, "abcdefg")
+    TRY(branch, "a")
+    TRY(branch, "abcdefg")
+== end of case ==
+== expected a-text-of-one-to-seven-characters ==
+RETURNED False
+RETURNED False
+RETURNED 'dropped'
+RETURNED 'dropped'
+== end of expected ==
+== case a-text-of-eight-or-more-characters ==
+def valid(key):
+    return key and len(key) >= 8
+
+
+def branch(value):
+    if valid(value):
+        return "kept"
+    else:
+        return "dropped"
+
+
+def empty(key, stored):
+    return not key and not stored
+
+
+def needs_load(key, flag):
+    if key is None or flag:
+        return "made new"
+    return "loaded"
+
+
+def delete(name, cookies, flag):
+    if name in cookies and flag:
+        return "delete"
+    return "keep"
+
+
+def save(a, b, c):
+    if (a or b) and not c:
+        return "save"
+    return "no save"
+
+
+def same(f, x):
+    return f(x) is x
+
+
+def CASE():
+    TRY(valid, "abcdefgh")
+    TRY(valid, "x" * 20000)
+    TRY(valid, "\u00e9" * 8)
+    TRY(valid, "\u00e9" * 7)
+    TRY(branch, "abcdefgh")
+    TRY(valid, " " * 8)
+    TRY(branch, " " * 8)
+    TRY(branch, "\u00e9" * 8)
+== end of case ==
+== expected a-text-of-eight-or-more-characters ==
+RETURNED True
+RETURNED True
+RETURNED True
+RETURNED False
+RETURNED 'kept'
+RETURNED True
+RETURNED 'kept'
+RETURNED 'kept'
+== end of expected ==
+== case not-of-a-text-and-not-of-a-dict ==
+def valid(key):
+    return key and len(key) >= 8
+
+
+def branch(value):
+    if valid(value):
+        return "kept"
+    else:
+        return "dropped"
+
+
+def empty(key, stored):
+    return not key and not stored
+
+
+def needs_load(key, flag):
+    if key is None or flag:
+        return "made new"
+    return "loaded"
+
+
+def delete(name, cookies, flag):
+    if name in cookies and flag:
+        return "delete"
+    return "keep"
+
+
+def save(a, b, c):
+    if (a or b) and not c:
+        return "save"
+    return "no save"
+
+
+def same(f, x):
+    return f(x) is x
+
+
+def CASE():
+    TRY(empty, None, {})
+    TRY(empty, "", {})
+    TRY(empty, "k", {})
+    TRY(empty, None, {"a": 1})
+    TRY(empty, "k", {"a": 1})
+    TRY(empty, "abcdefgh", {})
+== end of case ==
+== expected not-of-a-text-and-not-of-a-dict ==
+RETURNED True
+RETURNED True
+RETURNED False
+RETURNED False
+RETURNED False
+RETURNED False
+== end of expected ==
+== case is-none-or-a-flag ==
+def valid(key):
+    return key and len(key) >= 8
+
+
+def branch(value):
+    if valid(value):
+        return "kept"
+    else:
+        return "dropped"
+
+
+def empty(key, stored):
+    return not key and not stored
+
+
+def needs_load(key, flag):
+    if key is None or flag:
+        return "made new"
+    return "loaded"
+
+
+def delete(name, cookies, flag):
+    if name in cookies and flag:
+        return "delete"
+    return "keep"
+
+
+def save(a, b, c):
+    if (a or b) and not c:
+        return "save"
+    return "no save"
+
+
+def same(f, x):
+    return f(x) is x
+
+
+def CASE():
+    TRY(needs_load, None, False)
+    TRY(needs_load, None, True)
+    TRY(needs_load, "k", True)
+    TRY(needs_load, "k", False)
+    TRY(needs_load, "", False)
+== end of case ==
+== expected is-none-or-a-flag ==
+RETURNED 'made new'
+RETURNED 'made new'
+RETURNED 'made new'
+RETURNED 'loaded'
+RETURNED 'loaded'
+== end of expected ==
+== case a-text-in-a-dict-and-a-flag ==
+def valid(key):
+    return key and len(key) >= 8
+
+
+def branch(value):
+    if valid(value):
+        return "kept"
+    else:
+        return "dropped"
+
+
+def empty(key, stored):
+    return not key and not stored
+
+
+def needs_load(key, flag):
+    if key is None or flag:
+        return "made new"
+    return "loaded"
+
+
+def delete(name, cookies, flag):
+    if name in cookies and flag:
+        return "delete"
+    return "keep"
+
+
+def save(a, b, c):
+    if (a or b) and not c:
+        return "save"
+    return "no save"
+
+
+def same(f, x):
+    return f(x) is x
+
+
+def CASE():
+    TRY(delete, "sessionid", {"sessionid": "v"}, True)
+    TRY(delete, "sessionid", {"sessionid": "v"}, False)
+    TRY(delete, "sessionid", {}, True)
+    TRY(delete, "sessionid", {"other": "v"}, True)
+== end of case ==
+== expected a-text-in-a-dict-and-a-flag ==
+RETURNED 'delete'
+RETURNED 'keep'
+RETURNED 'keep'
+RETURNED 'keep'
+== end of expected ==
+== case one-flag-or-another-and-not-a-third ==
+def valid(key):
+    return key and len(key) >= 8
+
+
+def branch(value):
+    if valid(value):
+        return "kept"
+    else:
+        return "dropped"
+
+
+def empty(key, stored):
+    return not key and not stored
+
+
+def needs_load(key, flag):
+    if key is None or flag:
+        return "made new"
+    return "loaded"
+
+
+def delete(name, cookies, flag):
+    if name in cookies and flag:
+        return "delete"
+    return "keep"
+
+
+def save(a, b, c):
+    if (a or b) and not c:
+        return "save"
+    return "no save"
+
+
+def same(f, x):
+    return f(x) is x
+
+
+def CASE():
+    TRY(save, False, False, False)
+    TRY(save, True, False, False)
+    TRY(save, False, True, False)
+    TRY(save, True, True, True)
+    TRY(save, False, False, True)
+== end of case ==
+== expected one-flag-or-another-and-not-a-third ==
+RETURNED 'no save'
+RETURNED 'save'
+RETURNED 'save'
+RETURNED 'no save'
+RETURNED 'no save'
+== end of expected ==

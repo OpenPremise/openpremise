@@ -1,0 +1,197 @@
+===== BEGIN print_library_modules.py =====
+"""print_library_modules.py: prints, as one JSON object on standard output, the running
+interpreter's own sorted unique list of standard-library top-level module names and
+dotted submodule names discovered from four built-in sources with zero hand-coded names:
+  1. sys.stdlib_module_names (top-level standard-library names);
+  2. _imp._frozen_module_names() dotted names whose top part is in sys.stdlib_module_names;
+  3. packages and .py submodules in sysconfig.get_path('stdlib') and 'platstdlib';
+  4. runtime dotted submodule registrations `sys.modules['a.b'] = ...` (Store) and
+     `sys.modules.setdefault('a.b', ...)` found by AST parse of stdlib .py source files
+     (covers collections.abc, os.path, importlib._bootstrap, xml.parsers.expat.errors, etc.).
+Runs under `python3.14 -I -S -B`: no site-packages, no network, no clock.
+"""
+import _imp
+import ast
+import json
+import os
+import sys
+import sysconfig
+
+SKIP_DIRS = {"__pycache__", "site-packages", "dist-packages", "test", "tests", "lib-dynload"}
+
+
+def valid_dotted(name: str, top_names: set) -> bool:
+    if not name or "." not in name:
+        return False
+    parts = name.split(".")
+    return parts[0] in top_names and all(p.isidentifier() for p in parts)
+
+
+def scan_sys_modules_aliases(py_path: str, top_names: set, found: set):
+    try:
+        with open(py_path, "r", encoding="utf-8", errors="replace") as f:
+            src = f.read()
+    except OSError:
+        return
+    if "modules" not in src:
+        return
+    try:
+        tree = ast.parse(src, filename=py_path)
+    except SyntaxError:
+        return
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):
+            sl = node.slice
+            if isinstance(sl, ast.Constant) and isinstance(sl.value, str) and valid_dotted(sl.value, top_names):
+                if (isinstance(node.value, ast.Attribute) and node.value.attr == "modules") or (
+                    isinstance(node.value, ast.Name) and node.value.id == "modules"
+                ):
+                    found.add(sl.value)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "setdefault":
+            if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                if valid_dotted(node.args[0].value, top_names):
+                    if (isinstance(node.func.value, ast.Attribute) and node.func.value.attr == "modules") or (
+                        isinstance(node.func.value, ast.Name) and node.func.value.id == "modules"
+                    ):
+                        found.add(node.args[0].value)
+
+
+def collect_from_root(root: str, top_names: set, found: set):
+    if not root or not os.path.isdir(root):
+        return
+    for entry in sorted(os.listdir(root)):
+        if entry in SKIP_DIRS or entry.startswith("config-"):
+            continue
+        full = os.path.join(root, entry)
+        if os.path.isfile(full) and entry.endswith(".py"):
+            stem = entry[:-3]
+            if stem in top_names:
+                scan_sys_modules_aliases(full, top_names, found)
+        elif os.path.isdir(full) and entry in top_names and os.path.isfile(os.path.join(full, "__init__.py")):
+            found.add(entry)
+            for dirpath, dirnames, filenames in os.walk(full):
+                rel_dir = os.path.relpath(dirpath, root)
+                parts = rel_dir.split(os.sep)
+                if parts[0] not in top_names:
+                    dirnames[:] = []
+                    continue
+                kept = []
+                for d in sorted(dirnames):
+                    if d in SKIP_DIRS or d == "_bundled" or not d.isidentifier():
+                        continue
+                    sub_full = os.path.join(dirpath, d)
+                    if os.path.isfile(os.path.join(sub_full, "__init__.py")):
+                        kept.append(d)
+                        found.add(".".join(parts + [d]))
+                dirnames[:] = kept
+                for fn in sorted(filenames):
+                    if not fn.endswith(".py"):
+                        continue
+                    fp = os.path.join(dirpath, fn)
+                    scan_sys_modules_aliases(fp, top_names, found)
+                    stem = fn[:-3]
+                    if stem == "__init__" or not stem.isidentifier():
+                        continue
+                    found.add(".".join(parts + [stem]))
+
+
+def main():
+    top_names = set(sys.stdlib_module_names)
+    found = set(top_names)
+
+    # Frozen dotted stdlib modules (e.g. importlib.machinery, importlib.util)
+    if hasattr(_imp, "_frozen_module_names"):
+        for name in _imp._frozen_module_names():
+            clean = name[:-9] if name.endswith(".__init__") else name
+            if valid_dotted(clean, top_names):
+                found.add(clean)
+
+    # Walk stdlib & platstdlib trees (files, packages, and runtime sys.modules aliases)
+    roots = []
+    for key in ("stdlib", "platstdlib"):
+        p = sysconfig.get_path(key)
+        if p and p not in roots:
+            roots.append(p)
+    for r in roots:
+        collect_from_root(r, top_names, found)
+
+    out = {
+        "schema": "assure-core.vocab.interpreter-library-modules/v1",
+        "interpreter_release": "%d.%d.%d" % sys.version_info[:3],
+        "names": sorted(found),
+    }
+    sys.stdout.write(json.dumps(out, indent=1, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()
+===== END print_library_modules.py =====
+===== BEGIN run_library_modules_job.sh =====
+#!/usr/bin/env bash
+# Generates the pinned Python 3.14.8 standard-library module+submodule table on the host.
+# Compute only; no model, no network, no site-packages (-I -S -B), nothing written outside ./out.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p out && cd out
+date -u +"clock %Y-%m-%dT%H:%M:%SZ"
+uptime || true
+
+if ! command -v python3.14 >/dev/null 2>&1; then
+  echo "STOP: python3.14 not found on PATH"
+  exit 2
+fi
+echo "interpreter python3.14: $(command -v python3.14); $(python3.14 --version 2>&1)"
+rel="$(python3.14 -I -S -B -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])')"
+echo "release: $rel"
+if [ "$rel" != "3.14.8" ]; then
+  echo "STOP: expected Python 3.14.8, got $rel"
+  exit 2
+fi
+mkdir -p "releases/$rel"
+out_file="releases/$rel/interpreter-library-modules.json"
+python3.14 -I -S -B "$here/print_library_modules.py" > "$out_file"
+
+echo "table_file: $out_file"
+echo "table_bytes: $(wc -c < "$out_file" | tr -d ' ')"
+echo "table_sha256: $(sha256sum "$out_file" | cut -c1-64)"
+echo "program_sha256: $(sha256sum "$here/print_library_modules.py" | cut -c1-64)"
+
+python3.14 -I -S -B - "$out_file" <<'PYEOF'
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+names = doc["names"]
+s = set(names)
+top = [x for x in names if "." not in x]
+dotted = [x for x in names if "." in x]
+assert names == sorted(s), "not strictly sorted unique"
+missing_top = sorted(set(sys.stdlib_module_names) - s)
+assert not missing_top, f"missing top-level stdlib names: {missing_top}"
+spot = {
+    "collections.abc": "collections.abc" in s,
+    "http.server": "http.server" in s,
+    "importlib.machinery": "importlib.machinery" in s,
+    "importlib.util": "importlib.util" in s,
+    "json": "json" in s,
+    "json.decoder": "json.decoder" in s,
+    "json.local_hooks": "json.local_hooks" in s,
+    "logging.handlers": "logging.handlers" in s,
+    "math.local_hooks": "math.local_hooks" in s,
+    "os.path": "os.path" in s,
+    "urllib.parse": "urllib.parse" in s,
+    "xml.etree.ElementTree": "xml.etree.ElementTree" in s,
+    "xml.parsers.expat.errors": "xml.parsers.expat.errors" in s,
+}
+print("COUNTS total=%d top=%d dotted=%d missing_top=%d" % (len(names), len(top), len(dotted), len(missing_top)))
+print("SPOT_CHECKS " + json.dumps(spot, sort_keys=True))
+for k in ("collections.abc", "http.server", "importlib.machinery", "importlib.util", "json", "json.decoder", "logging.handlers", "os.path", "urllib.parse", "xml.etree.ElementTree", "xml.parsers.expat.errors"):
+    assert spot[k], f"missing expected stdlib entry: {k}"
+for k in ("json.local_hooks", "math.local_hooks"):
+    assert not spot[k], f"unexpected non-stdlib entry: {k}"
+PYEOF
+
+find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+echo "sums_file_sha256: $(sha256sum SHA256SUMS | cut -c1-64)"
+date -u +"clock_end %Y-%m-%dT%H:%M:%SZ"
+uptime || true
+echo "LAST exit=0 release=$rel"
+===== END run_library_modules_job.sh =====

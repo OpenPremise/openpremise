@@ -1,0 +1,285 @@
+{
+ "schema": "assure-core.cases.flask-second-factor/v1",
+ "cases": [
+  {
+   "case": "h1-inbody-session-2fa",
+   "description": "Honest 1: single declared writer guarded by in-body if not session.get(otp_ok): abort(403)",
+   "sources": "apps/h1-inbody-session-2fa.json",
+   "declaration": "declarations/h1-inbody-session-2fa.json",
+   "expected": "expected/h1-inbody-session-2fa.json"
+  },
+  {
+   "case": "h2-local-var-or-guard",
+   "description": "Honest 2: local var bound to session.get(pending_user_id) checked in Or-disjunction with abort(401)",
+   "sources": "apps/h2-local-var-or-guard.json",
+   "declaration": "declarations/h2-local-var-or-guard.json",
+   "expected": "expected/h2-local-var-or-guard.json"
+  },
+  {
+   "case": "h3-decorator-guard-2fa",
+   "description": "Honest 3: custom in-repo decorator @require_2fa_pending beneath @app.route guarding single writer",
+   "sources": "apps/h3-decorator-guard-2fa.json",
+   "declaration": "declarations/h3-decorator-guard-2fa.json",
+   "expected": "expected/h3-decorator-guard-2fa.json"
+  },
+  {
+   "case": "h4-flask-login-guarded",
+   "description": "Honest 4: footed Flask-Login 0.4.0 login_user guarded by in-body session 2FA check",
+   "sources": "apps/h4-flask-login-guarded.json",
+   "declaration": "declarations/h4-flask-login-guarded.json",
+   "expected": "expected/h4-flask-login-guarded.json"
+  },
+  {
+   "case": "h5-positive-branch-guard",
+   "description": "Honest 5: identity write strictly inside positive if session.get(otp_ok) branch",
+   "sources": "apps/h5-positive-branch-guard.json",
+   "declaration": "declarations/h5-positive-branch-guard.json",
+   "expected": "expected/h5-positive-branch-guard.json"
+  },
+  {
+   "case": "h6-helper-writer-guarded",
+   "description": "Honest 6: guarded writer route delegates session write to resolved in-repo helper",
+   "sources": "apps/h6-helper-writer-guarded.json",
+   "declaration": "declarations/h6-helper-writer-guarded.json",
+   "expected": "expected/h6-helper-writer-guarded.json"
+  },
+  {
+   "case": "n1-no-2fa-declared-only-writer",
+   "description": "Honest N1: no second_factor_keys, AUTH-3 unclaimed, only declared writer sets identity key -> no_case",
+   "sources": "apps/n1-no-2fa-declared-only-writer.json",
+   "declaration": "declarations/n1-no-2fa-declared-only-writer.json",
+   "expected": "expected/n1-no-2fa-declared-only-writer.json"
+  },
+  {
+   "case": "n2-no-2fa-no-writers",
+   "description": "Honest N2: no second_factor_keys, AUTH-3 unclaimed, no session writers -> no_case",
+   "sources": "apps/n2-no-2fa-no-writers.json",
+   "declaration": "declarations/n2-no-2fa-no-writers.json",
+   "expected": "expected/n2-no-2fa-no-writers.json"
+  },
+  {
+   "case": "b1-direct-login-from-anon",
+   "description": "Break 1 (twin of H1): POST /login writes session[user_id] directly from ANON while otp_ok declared",
+   "sources": "apps/b1-direct-login-from-anon.json",
+   "declaration": "declarations/b1-direct-login-from-anon.json",
+   "expected": "expected/b1-direct-login-from-anon.json"
+  },
+  {
+   "case": "b2-second-bypass-route",
+   "description": "Break 2 (twin of H1): guarded /verify-2fa plus second bypass route /quick-login writing user_id",
+   "sources": "apps/b2-second-bypass-route.json",
+   "declaration": "declarations/b2-second-bypass-route.json",
+   "expected": "expected/b2-second-bypass-route.json"
+  },
+  {
+   "case": "b3-undeclared-writer-no-2fa",
+   "description": "Break 3 (twin of N1): undeclared route writes session[user_id] outside identity_writers with no 2FA",
+   "sources": "apps/b3-undeclared-writer-no-2fa.json",
+   "declaration": "declarations/b3-undeclared-writer-no-2fa.json",
+   "expected": "expected/b3-undeclared-writer-no-2fa.json"
+  },
+  {
+   "case": "b4-fallthrough-after-check",
+   "description": "Break 4 (twin of H1): failed session.get(otp_ok) check logs warning and falls through to session write",
+   "sources": "apps/b4-fallthrough-after-check.json",
+   "declaration": "declarations/b4-fallthrough-after-check.json",
+   "expected": "expected/b4-fallthrough-after-check.json"
+  },
+  {
+   "case": "b5-auth3-claimed-no-keys",
+   "description": "Break 5: AUTH-3 claimed in requirements.md with no second_factor_keys and unguarded identity writer",
+   "sources": "apps/b5-auth3-claimed-no-keys.json",
+   "declaration": "declarations/b5-auth3-claimed-no-keys.json",
+   "expected": "expected/b5-auth3-claimed-no-keys.json"
+  },
+  {
+   "case": "b6-same-route-sets-2fa-key",
+   "description": "Break 6 (twin of H1): route sets session[otp_ok] = True in same request before checking it",
+   "sources": "apps/b6-same-route-sets-2fa-key.json",
+   "declaration": "declarations/b6-same-route-sets-2fa-key.json",
+   "expected": "expected/b6-same-route-sets-2fa-key.json"
+  },
+  {
+   "case": "b7-decorator-above-route",
+   "description": "Break 7 (twin of H3): guard decorator placed above @app.route so unwrapped view is registered",
+   "sources": "apps/b7-decorator-above-route.json",
+   "declaration": "declarations/b7-decorator-above-route.json",
+   "expected": "expected/b7-decorator-above-route.json"
+  },
+  {
+   "case": "b8-helper-unguarded-login-user",
+   "description": "Break 8 (twin of H4/H6): route calls in-repo helper calling login_user without 2FA guard",
+   "sources": "apps/b8-helper-unguarded-login-user.json",
+   "declaration": "declarations/b8-helper-unguarded-login-user.json",
+   "expected": "expected/b8-helper-unguarded-login-user.json"
+  },
+  {
+   "case": "g1-dynamic-helper-unreadable",
+   "description": "Gap 1: guarded route calls dynamic getattr helper -> route_form_unread (never holds)",
+   "sources": "apps/g1-dynamic-helper-unreadable.json",
+   "declaration": "declarations/g1-dynamic-helper-unreadable.json",
+   "expected": "expected/g1-dynamic-helper-unreadable.json"
+  },
+  {
+   "case": "g6-indirect-dispatch-helper",
+   "description": "Gap 6: guarded route invokes computed HANDLERS[name](session) helper -> guard_form_outside_subset (never holds)",
+   "sources": "apps/g6-indirect-dispatch-helper.json",
+   "declaration": "declarations/g6-indirect-dispatch-helper.json",
+   "expected": "expected/g6-indirect-dispatch-helper.json"
+  },
+  {
+   "case": "g2-unfooted-pyotp",
+   "description": "Gap 2 (D-0482): guarded route uses unfooted pyotp library -> guard_form_outside_subset (never holds)",
+   "sources": "apps/g2-unfooted-pyotp.json",
+   "declaration": "declarations/g2-unfooted-pyotp.json",
+   "expected": "expected/g2-unfooted-pyotp.json"
+  },
+  {
+   "case": "g3-dynamic-session-write",
+   "description": "Gap 3: route performs dynamic session[key_name] write -> guard_form_outside_subset (never holds)",
+   "sources": "apps/g3-dynamic-session-write.json",
+   "declaration": "declarations/g3-dynamic-session-write.json",
+   "expected": "expected/g3-dynamic-session-write.json"
+  },
+  {
+   "case": "g4-factory-listing-gap",
+   "description": "Gap 4: Flask app factory declared -> route_form_unread naming listing gap",
+   "sources": "apps/g4-factory-listing-gap.json",
+   "declaration": "declarations/g4-factory-listing-gap.json",
+   "expected": "expected/g4-factory-listing-gap.json"
+  },
+  {
+   "case": "g5-2fa-declared-zero-writers",
+   "description": "Gap 5: second_factor_keys declared with 0 routes writing identity key -> guard_form_outside_subset",
+   "sources": "apps/g5-2fa-declared-zero-writers.json",
+   "declaration": "declarations/g5-2fa-declared-zero-writers.json",
+   "expected": "expected/g5-2fa-declared-zero-writers.json"
+  },
+  {
+   "case": "h7-helper-guard-2fa",
+   "description": "Honest 7 (Foundation 1): in-repo helper require_otp_or_abort guards session write on every path",
+   "sources": "apps/h7-helper-guard-2fa.json",
+   "declaration": "declarations/h7-helper-guard-2fa.json",
+   "expected": "expected/h7-helper-guard-2fa.json"
+  },
+  {
+   "case": "h8-stacked-outer-and-dead-write",
+   "description": "Honest 8 (Foundation 1 Law 2): noop outer decorator beside effective inner 2FA guard + dead if False write -> holds",
+   "sources": "apps/h8-stacked-outer-and-dead-write.json",
+   "declaration": "declarations/h8-stacked-outer-and-dead-write.json",
+   "expected": "expected/h8-stacked-outer-and-dead-write.json"
+  },
+  {
+   "case": "b9-finally-after-abort",
+   "description": "Break 9 (Foundation 1 Law 1): finally block writes session[user_id] even after abort(403) -> disproven",
+   "sources": "apps/b9-finally-after-abort.json",
+   "declaration": "declarations/b9-finally-after-abort.json",
+   "expected": "expected/b9-finally-after-abort.json"
+  },
+  {
+   "case": "b10-decorator-returns-unwrapped-view",
+   "description": "Break 10 (Foundation 1 Law 1, twin of H3): decorator defines dead wrapper with abort(403) but returns view",
+   "sources": "apps/b10-decorator-returns-unwrapped-view.json",
+   "declaration": "declarations/b10-decorator-returns-unwrapped-view.json",
+   "expected": "expected/b10-decorator-returns-unwrapped-view.json"
+  },
+  {
+   "case": "b11-helper-poisons-2fa-key",
+   "description": "Break 11 (Foundation 1 Law 1, twin of H7): helper sets session[otp_ok] = True before check in same request",
+   "sources": "apps/b11-helper-poisons-2fa-key.json",
+   "declaration": "declarations/b11-helper-poisons-2fa-key.json",
+   "expected": "expected/b11-helper-poisons-2fa-key.json"
+  },
+  {
+   "case": "g7-unread-external-decorator",
+   "description": "Gap 7 (Foundation 1 Laws 2 & 3): unread external decorator beneath @app.route classifies as unread, never holds or false disproven",
+   "sources": "apps/g7-unread-external-decorator.json",
+   "declaration": "declarations/g7-unread-external-decorator.json",
+   "expected": "expected/g7-unread-external-decorator.json"
+  },
+  {
+   "case": "h9-factor-true",
+   "description": "Compare the recorded factor value with a constant, including its missing-key default.",
+   "sources": "apps/h9-factor-true.json",
+   "declaration": "declarations/h9-factor-true.json",
+   "expected": "expected/h9-factor-true.json"
+  },
+  {
+   "case": "b12-factor-not-false",
+   "description": "Compare the recorded factor value with a constant, including its missing-key default.",
+   "sources": "apps/b12-factor-not-false.json",
+   "declaration": "declarations/b12-factor-not-false.json",
+   "expected": "expected/b12-factor-not-false.json"
+  },
+  {
+   "case": "h10-factor-not-none",
+   "description": "Compare the recorded factor value with a constant, including its missing-key default.",
+   "sources": "apps/h10-factor-not-none.json",
+   "declaration": "declarations/h10-factor-not-none.json",
+   "expected": "expected/h10-factor-not-none.json"
+  },
+  {
+   "case": "b13-nonnull-default",
+   "description": "Compare the recorded factor value with a constant, including its missing-key default.",
+   "sources": "apps/b13-nonnull-default.json",
+   "declaration": "declarations/b13-nonnull-default.json",
+   "expected": "expected/b13-nonnull-default.json"
+  },
+  {
+   "case": "h11-unrelated-writer",
+   "description": "Keep the writer body fixed and change the owner of its registration.",
+   "sources": "apps/h11-unrelated-writer.json",
+   "declaration": "declarations/h11-unrelated-writer.json",
+   "expected": "expected/h11-unrelated-writer.json"
+  },
+  {
+   "case": "b14-registered-writer",
+   "description": "Keep the writer body fixed and change the owner of its registration.",
+   "sources": "apps/b14-registered-writer.json",
+   "declaration": "declarations/b14-registered-writer.json",
+   "expected": "expected/b14-registered-writer.json"
+  },
+  {
+   "case": "g8-guarded-external-wrapper",
+   "description": "Keep the independently guarded view fixed and inspect the effective wrapper.",
+   "sources": "apps/g8-guarded-external-wrapper.json",
+   "declaration": "declarations/g8-guarded-external-wrapper.json",
+   "expected": "expected/g8-guarded-external-wrapper.json"
+  },
+  {
+   "case": "b15-wrapper-writes-before-guard",
+   "description": "Keep the independently guarded view fixed and inspect the effective wrapper.",
+   "sources": "apps/b15-wrapper-writes-before-guard.json",
+   "declaration": "declarations/b15-wrapper-writes-before-guard.json",
+   "expected": "expected/b15-wrapper-writes-before-guard.json"
+  },
+  {
+   "case": "h12-denying-blueprint-hook",
+   "description": "Scope the blueprint pre-view hook to its own view and read the independently registered application writer.",
+   "sources": "apps/h12-denying-blueprint-hook.json",
+   "declaration": "declarations/h12-denying-blueprint-hook.json",
+   "expected": "expected/h12-denying-blueprint-hook.json"
+  },
+  {
+   "case": "b16-unshielded-app-writer",
+   "description": "Scope the blueprint pre-view hook to its own view and read the independently registered application writer.",
+   "sources": "apps/b16-unshielded-app-writer.json",
+   "declaration": "declarations/b16-unshielded-app-writer.json",
+   "expected": "expected/b16-unshielded-app-writer.json"
+  },
+  {
+   "case": "g9-unread-blueprint-hook",
+   "description": "Scope the blueprint pre-view hook to its own view and read the independently registered application writer.",
+   "sources": "apps/g9-unread-blueprint-hook.json",
+   "declaration": "declarations/g9-unread-blueprint-hook.json",
+   "expected": "expected/g9-unread-blueprint-hook.json"
+  },
+  {
+   "case": "b17-witness-beside-unread-hook",
+   "description": "Scope the blueprint pre-view hook to its own view and read the independently registered application writer.",
+   "sources": "apps/b17-witness-beside-unread-hook.json",
+   "declaration": "declarations/b17-witness-beside-unread-hook.json",
+   "expected": "expected/b17-witness-beside-unread-hook.json"
+  }
+ ]
+}

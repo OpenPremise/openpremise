@@ -1,0 +1,887 @@
+# REBUILD-001 P0-2: the new tree's Lean jobs (lean-run compiles head .lean files with no gate verdict authority;
+# lean cuts a fresh base gate copy under GATE_HOLD, executes zero head code, re-holds static/axiom/claim rules over
+# lean-run's report as data, and runs citation_check, tree_check, premise_footings and premise_closure).
+# A public job: no secrets; it runs on the repository's own self-hosted runners (label openpremise,
+# CI-SELF-HOSTED-1), each job starting from an emptied workspace. It runs on pull requests and on pushes to every branch
+# (a unit's own branch head needs its lean_check). The gate code is the BASE commit's ci/ (the pull request's base, the
+# pushed range's start on main, or for any other branch push, where the branch left main), extracted from that commit's own objects into gate/; nothing the change
+# under test carries is executed. The required-workflow ruleset pins this file to main's copy.
+# Lean 4.35.0 is downloaded in the job and refused unless its sha256 equals the gate's ci/lean/TOOLCHAIN.json.
+# The proof tree is the BASE commit's too: lean_check checks every *.lean under the lean_lib roots of the base commit's
+# lakefile.toml and refuses a .lean elsewhere or a head whose lean_lib declaration differs;
+# when the base commit has requirements/claims.json the head must carry it (ci/tools/lean_check.py). The certificate cache is actions/cache: restored on
+# every run, saved only by a push to main, and an entry counts only when lean_check's entry_trusted holds (a main push
+# wrote it with the pinned script, its commit is on main, and the bytes are identical at that commit).
+name: rebuild-lean
+on:
+  pull_request:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  # CI-SELF-HOSTED-1: one group a push to main (its commit) and a schedule run, so no run on main is cancelled; one a
+  # ref for every other head, the newer push cancelling the older on the shared runners
+  group: rebuild-lean-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+env:
+  GIT_NO_REPLACE_OBJECTS: "1"
+  # GATE-UNCHANGED-1 (CI-SELF-HOSTED-1): the program a gated job runs as python3 -I -B -c "$GATE_HOLD", to hold its
+  # gate copies to the bytes cut from the base: cut at the gate step, before any program of the head runs in the job;
+  # hold before each verdict; fence after each step that runs a program; and again at the job's end (its opening
+  # lines say how, and what it does not hold). It stands in this file, not in the tree, so the tree under test cannot
+  # change it; a program that sets it again through $GITHUB_ENV is refused by the fence of its own step.
+  GATE_HOLD: |
+    # GATE-UNCHANGED-1: each gate copy of this job held to the bytes cut from the base. python3 -I -B -c "$GATE_HOLD" and:
+    #   cut DIR...      at the gate step, before any program of the head runs in the job: each DIR's manifest (every
+    #                   entry, its kind, and a file's sha256 or a link's target) and its sha256 go into GATE_HELD
+    #   hold            before a verdict: no process of the runner user outside this step's own chain (each one is ended
+    #                   and refused), and every held copy's bytes as cut; prints a mark of the runner's files
+    #                   ($GITHUB_ENV, $GITHUB_PATH, $GITHUB_OUTPUT)
+    #   fence MARK      after the step's programs: the same, and the runner's files unchanged since MARK (no program of
+    #                   this step set an environment, a path or an output for the steps after it)
+    #   recut DIR REPO BASE PATH...   DIR cut afresh by git archive of BASE, then held as cut at the gate step
+    # Any fault: one line, exit 1. The display of a differing entry comes from the manifest file kept beside; the verdict
+    # is the sha256 in GATE_HELD, which no program of the head can write without the fence seeing $GITHUB_ENV change.
+    # Not held: what one run of a base tool reads after that run has started code of the head, where that code changes a
+    # file of a copy and has it changed back before the run returns; and nothing outside the copies (the checkout, HOME,
+    # the host's tool cache and toolchains).
+    import hashlib, os, stat, subprocess, sys
+    def say(*a):
+        print("gate-hold:", *a, file=sys.stderr)
+    def manifest(root):
+        def fail(e):
+            raise e
+        out = []
+        for d, ds, fs in os.walk(root, onerror=fail):
+            ds.sort()
+            for n in ds + fs:
+                p = os.path.join(d, n)
+                rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                if stat.S_ISREG(m):
+                    with open(p, "rb") as f:
+                        out.append("file %s %s" % (rel, hashlib.sha256(f.read()).hexdigest()))
+                elif stat.S_ISLNK(m):
+                    out.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                elif stat.S_ISDIR(m):
+                    out.append("dir %s" % rel)
+                else:
+                    out.append("other %s" % rel)
+        return sorted(out)
+    def digest(lines):
+        return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    def kept(h):
+        return os.path.join(os.environ["RUNNER_TEMP"], "gate-hold", h + ".txt")
+    def held():
+        pairs = [tuple(x.rsplit("=", 1)) for x in os.environ.get("GATE_HELD", "").split()]
+        if any(len(p) != 2 for p in pairs):
+            raise SystemExit("gate-hold: GATE_HELD is not DIR=SHA256 items: refused")
+        return pairs
+    def check(only=None):
+        pairs = [p for p in held() if only is None or p[0] == only]
+        if not pairs:
+            say("no gate copy is held%s (GATE_HELD names none): refused" % ("" if only is None else " at " + only))
+            return 1
+        bad = 0
+        for d, h in pairs:
+            try:
+                now = manifest(d)
+            except OSError as e:
+                say("%s cannot be read whole (%s): refused" % (d, e))
+                bad += 1
+                continue
+            if digest(now) == h:
+                say("held: %s, %d entries, the bytes cut from the base" % (d, len(now)))
+                continue
+            bad += 1
+            say("%s DIFFERS from the bytes cut from the base: refused" % d)
+            try:
+                was = open(kept(h)).read().splitlines()
+            except OSError:
+                was = []
+            for line in sorted(set(was) ^ set(now))[:20]:
+                say("  %s %s" % ("cut:" if line in was else "now:", line))
+        say("gates unchanged %d of %d" % (len(pairs) - bad, len(pairs)))
+        return bad
+    def strays():
+        p = subprocess.Popen(["ps", "-A", "-o", "pid=,ppid=,uid=,comm="], stdout=subprocess.PIPE, text=True)
+        out = p.communicate()[0]
+        if p.returncode:
+            raise SystemExit("gate-hold: ps ended %d: refused" % p.returncode)
+        procs = {}
+        for line in out.splitlines():
+            f = line.split(None, 3)
+            if len(f) >= 3 and all(x.isdigit() for x in f[:3]):
+                procs[int(f[0])] = (int(f[1]), int(f[2]), f[3] if len(f) > 3 else "?")
+        chain, q = set(), os.getpid()
+        while q in procs and q not in chain:
+            chain.add(q)
+            q = procs[q][0]
+        if os.getpid() not in chain:
+            raise SystemExit("gate-hold: ps does not list this process: refused")
+        me = os.getuid()
+        return [(i, c) for i, (pp, u, c) in sorted(procs.items()) if u == me and i not in chain and i != p.pid]
+    def sweep():
+        found = strays()
+        for i, c in found:
+            say("a process of the runner user outside this step's own chain, which a program of an earlier step or of this one left running: pid %d (%s): ended, and refused" % (i, ascii(c)))
+            try:
+                os.kill(i, 9)
+            except OSError:
+                pass
+        return len(found)
+    def mark():
+        parts = []
+        for k in ("GITHUB_ENV", "GITHUB_PATH", "GITHUB_OUTPUT"):
+            try:
+                with open(os.environ[k], "rb") as f:
+                    b = f.read()
+            except (KeyError, OSError):
+                b = b"(none)"
+            parts.append("%s:%s" % (k, hashlib.sha256(b).hexdigest()))
+        return ",".join(parts)
+    def recut(d, repo, base, paths):
+        if os.path.lexists(d):
+            subprocess.run(["chmod", "-R", "u+w", d], check=True)
+            subprocess.run(["rm", "-rf", d], check=True)
+        os.mkdir(d)
+        a = subprocess.Popen(["git", "-C", repo, "archive", base, *paths], stdout=subprocess.PIPE)
+        t = subprocess.run(["tar", "-x", "--no-same-owner", "-C", d], stdin=a.stdout)
+        a.stdout.close()
+        if a.wait() or t.returncode or subprocess.run(["find", d, "-type", "f", "-exec", "chmod", "a-w", "{}", "+"]).returncode \
+                or subprocess.run(["chmod", "-R", "go-w", d]).returncode:
+            say("%s could not be cut afresh from %s: refused" % (d, base))
+            return 1
+        say("cut afresh: %s from %s" % (d, base))
+        return check(only=d)
+    def main(argv):
+        cmd, args = argv[0], argv[1:]
+        if cmd == "cut":
+            pairs = held()
+            os.makedirs(os.path.dirname(kept("x")), exist_ok=True)
+            for d in args:
+                d = os.path.abspath(d)
+                if any(c.isspace() or c == "=" for c in d) or not os.path.isdir(d) or os.path.islink(d):
+                    say("%s is no plain folder path: refused" % ascii(d))
+                    return 1
+                lines = manifest(d)
+                h = digest(lines)
+                with open(kept(h), "w") as f:
+                    f.write("\n".join(lines) + "\n")
+                pairs.append((d, h))
+                say("cut: %s, %d entries, sha256 %s" % (d, len(lines), h))
+            with open(os.environ["GITHUB_ENV"], "a") as f:
+                f.write("GATE_HELD=%s\n" % " ".join("%s=%s" % p for p in pairs))
+            return 0
+        if cmd == "hold" and not args:
+            bad = sweep() + check()
+            if not bad:
+                print(mark())
+            return 1 if bad else 0
+        if cmd == "fence" and len(args) == 1:
+            bad = sweep()
+            if args[0] and mark() != args[0]:
+                say("a program of this step wrote the runner's files ($GITHUB_ENV, $GITHUB_PATH or $GITHUB_OUTPUT) after the step's mark: refused")
+                bad += 1
+            return 1 if bad + check() else 0
+        if cmd == "recut" and len(args) >= 4:
+            return 1 if recut(os.path.abspath(args[0]), args[1], args[2], args[3:]) else 0
+        say("usage: cut DIR... | hold | fence MARK | recut DIR REPO BASE PATH...")
+        return 2
+    sys.exit(main(sys.argv[1:]))
+jobs:
+  lean-run:
+    outputs:
+      probe_nonce: ${{ steps.probe_challenge.outputs.nonce }}
+    # Untrusted Lean execution job (intra-step gate isolation): compiles and inspects head .lean files in its own job
+    # with no gate verdict authority. Every Lean invocation runs inside bubblewrap read-only bind mounts and PID
+    # namespaces (--ro-bind / / --unshare-pid) with the checkout, tools, cache and workspace read-only; if bwrap is
+    # absent or the EROFS/remount/PID probe fails, this job fails closed before compiling or publishing any artifact.
+    # Its artifact lean-run-output is judged as data by the downstream lean job, where zero head code executes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Base tools cut for untrusted Lean compilation (no gate verdict here)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"
+          elif [ "$EVENT" = push ]; then
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$REF" = refs/heads/main ]; then
+              echo "unexpected main push with no previous tip: refused"; exit 1
+            fi
+            if [ "$MB" = "$AFTER" ]; then
+              # This commit is already on main. Its first parent is reviewed.
+              MB="$(git rev-parse --verify "$AFTER^1")" || exit 1
+            fi
+            BASE="$MB"
+          elif [ "$EVENT" = schedule ]; then
+            BASE="$AFTER"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          BASE="$(git rev-parse --verify "$BASE^{commit}")"
+          if [ "$EVENT" = schedule ]; then
+            TREE_BASE="$(git rev-parse --verify "$AFTER^1")" || { echo "the head has no first parent: refused"; exit 1; }
+          else TREE_BASE="$BASE"; fi
+          echo "LEAN_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "TREE_BASE=$TREE_BASE" >> "$GITHUB_ENV"
+          T="$RUNNER_TEMP/lean-tool"; [ ! -e "$T" ] || { chmod -R u+w "$T" && rm -rf "$T"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          mkdir "$T" && git archive "$BASE" ci "${pack_tools[@]}" | tar -x --no-same-owner -C "$T"
+          if git cat-file -e "$BASE:lakefile.toml" 2>/dev/null; then
+            git show "$BASE:lakefile.toml" > "$T/lakefile.base.toml"
+            echo "LAKEFILE_BASE=$T/lakefile.base.toml" >> "$GITHUB_ENV"
+          fi
+          find "$T" -type f -exec chmod a-w {} + && chmod -R go-w "$T"
+          echo "TOOL_DIR=$T" >> "$GITHUB_ENV"
+          if git cat-file -e "$BASE:requirements/claims.json" 2>/dev/null; then echo "CLAIMS_REQUIRED=1" >> "$GITHUB_ENV"; fi
+          echo "untrusted Lean runner tools from $BASE (verdict runs in lean)"
+      - name: Lean 4.35.0, held to the base toolchain digest
+        if: env.ON_MAIN != 'true'
+        run: |
+          T="$TOOL_DIR/ci/lean/TOOLCHAIN.json"
+          URL=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["url"])' "$T")
+          SHA=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$T")
+          BIN=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["lean"])' "$T")
+          mkdir -p "$RUNNER_TEMP/lean" && cd "$RUNNER_TEMP/lean"
+          fetch_twice() {
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch ended with exit code $rc: the part file is removed and the fetch is tried once more in 10 seconds"
+            rm -f "$1"
+            sleep 10
+            curl -sSfL -o "$1" "$2" && return 0
+            rc=$?
+            echo "the fetch failed twice (exit code $rc): this job gives no answer about the change"
+            return "$rc"
+          }
+          if [ ! -f "$TOOL_DIR/ci/tools/cache_verify.py" ] || ! python3 -I -B "$TOOL_DIR/ci/tools/cache_verify.py" \
+               lean "$T" /opt/openpremise-cache/v1 "$PWD/lean.tar.zst"; then
+            fetch_twice lean.tar.zst "$URL" || exit $?
+          fi
+          echo "$SHA  lean.tar.zst" | sha256sum -c - || { echo "the Lean archive is not the pinned one"; exit 1; }
+          tar --zstd -xf lean.tar.zst && rm lean.tar.zst
+          echo "LEAN=$RUNNER_TEMP/lean/$BIN" >> "$GITHUB_ENV"
+      - name: The certificate cache (restored; entries are re-judged by entry_trusted)
+        if: env.ON_MAIN != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .lean-cache
+          key: rebuild-lean-modules-v1-${{ github.sha }}
+          restore-keys: rebuild-lean-modules-v1-
+      - name: Verify the certificate index from the last successful main push
+        if: env.ON_MAIN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The first cut still runs the previous checker from the base.
+          INDEX_SHA=""
+          if [ -f "$TOOL_DIR/ci/tools/lean_cache_anchor.py" ]; then
+            INDEX_SHA="$(python3 -I -B "$TOOL_DIR/ci/tools/lean_cache_anchor.py" "$RUNNER_TEMP/main-module-index.json")"
+          fi
+          echo "LEAN_MODULE_INDEX_SHA=$INDEX_SHA" >> "$GITHUB_ENV"
+      - name: Issue the isolation probe challenge for this job attempt
+        id: probe_challenge
+        if: env.ON_MAIN != 'true'
+        run: |
+          python3 -I -B - <<'PY'
+          import os
+          run_id = os.environ["GITHUB_RUN_ID"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          job = os.environ["GITHUB_JOB"]
+          nonce = f"{run_id}:{attempt}:{job}:{os.urandom(32).hex()}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print(f"nonce={nonce}", file=out)
+          PY
+      - name: Lean 4.35.0 certificates (isolated compilation; verdict re-judged in lean job)
+        if: env.ON_MAIN != 'true'
+        env:
+          PROBE_NONCE: ${{ steps.probe_challenge.outputs.nonce }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ -f "$TOOL_DIR/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$TOOL_DIR/tools/stage_oppacks.py" --repo "$GITHUB_WORKSPACE/tree" --scope lean --contribution "$LEAN_BASE"
+          fi
+          cd tree
+          MODE=read; [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && MODE=write
+          set --
+          [ -n "${LAKEFILE_BASE:-}" ] && set -- "$@" --lakefile-base "$LAKEFILE_BASE"
+          if [ -n "${CLAIMS_REQUIRED:-}" ]; then set -- "$@" --claims-required --claims "$PWD/requirements/claims.json"
+          elif [ -f requirements/claims.json ]; then set -- "$@" --claims "$PWD/requirements/claims.json"; fi
+          if [ -f "$TOOL_DIR/ci/tools/lean_cache_anchor.py" ]; then
+            set -- "$@" --cache-index "$RUNNER_TEMP/main-module-index.json" --cache-index-sha256 "${LEAN_MODULE_INDEX_SHA:--}"
+            if [ "$MODE" = write ]; then
+              mkdir -p "$GITHUB_WORKSPACE/lean-run-output"
+              set -- "$@" --write-cache-index "$GITHUB_WORKSPACE/lean-run-output/module-index.json"
+            fi
+          fi
+          MAIN_ID="$(git rev-parse --quiet --verify "refs/remotes/origin/main^{commit}" || true)"
+          [ -n "$MAIN_ID" ] && set -- "$@" --main-ref "$MAIN_ID"
+          if [ -n "$MAIN_ID" ]; then echo "main ref passed to lean_check: $MAIN_ID"; else echo "main ref passed to lean_check: none (refs/remotes/origin/main names no commit)"; fi
+          DRV="$RUNNER_TEMP/lean-run-driver"
+          rm -rf "$DRV" && mkdir -p "$DRV/ci/tools" "$DRV/ci/lean"
+          cp "$TOOL_DIR/ci/tools/lean_check.py" "$DRV/ci/tools/lean_check.py"
+          cp "$TOOL_DIR/ci/lean/TOOLCHAIN.json" "$DRV/ci/lean/TOOLCHAIN.json"
+          cat <<'PY' > "$DRV/__main__.py"
+          import hashlib, json, os, pathlib, shutil, stat, subprocess, sys, tempfile, time
+          tool_dir = pathlib.Path(sys.argv[1]).resolve()
+          lean_bin, tree_dir, cache_dir = sys.argv[2], sys.argv[3], sys.argv[4]
+          mode, event, ref, sha, run_id = sys.argv[5], sys.argv[6], sys.argv[7], sys.argv[8], sys.argv[9]
+          out_dir = pathlib.Path(sys.argv[10]).resolve()
+          lean_base, tree_base = sys.argv[11], sys.argv[12]
+          extra = sys.argv[13:]
+
+          def dir_digest(root: pathlib.Path) -> str:
+              lines = []
+              for d, ds, fs in os.walk(root):
+                  ds.sort()
+                  for n in ds + fs:
+                      p = os.path.join(d, n)
+                      rel, m = ascii(os.path.relpath(p, root)), os.lstat(p).st_mode
+                      if stat.S_ISREG(m):
+                          lines.append("file %s %s" % (rel, hashlib.sha256(open(p, "rb").read()).hexdigest()))
+                      elif stat.S_ISLNK(m):
+                          lines.append("link %s %s" % (rel, ascii(os.readlink(p))))
+                      elif stat.S_ISDIR(m):
+                          lines.append("dir %s" % rel)
+                      else:
+                          lines.append("other %s" % rel)
+              return hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()
+
+          bwrap_bin = shutil.which("bwrap")
+          lean_root = pathlib.Path(lean_bin).resolve().parent.parent
+
+          def require_bwrap() -> dict:
+              if not bwrap_bin:
+                  raise SystemExit("lean-run: bwrap absent on PATH: fail-closed refused before compilation")
+              with tempfile.TemporaryDirectory(prefix="lean-bwrap-probe-") as td:
+                  ro = pathlib.Path(td) / "ro"
+                  rw = pathlib.Path(td) / "rw"
+                  ro.mkdir(); rw.mkdir()
+                  f = ro / "t.txt"; f.write_bytes(b"ok\n"); os.chmod(f, 0o444)
+                  nonce = os.environ["PROBE_NONCE"]
+                  if not nonce:
+                      raise SystemExit("missing isolation probe challenge: refused")
+                  p = subprocess.run(
+                      [bwrap_bin, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                       "--tmpfs", "/tmp", "--ro-bind", str(ro), str(ro), "--bind", str(rw), str(rw),
+                       "--unshare-pid", "--die-with-parent", "--",
+                       sys.executable, "-I", "-B", "-c",
+                       "import errno,json,os,pathlib,subprocess,sys\n"
+                       "f=pathlib.Path(sys.argv[1]); w=pathlib.Path(sys.argv[2]); nonce=sys.argv[3]\n"
+                       "c_err=w_err=None\n"
+                       "try: os.chmod(f, 0o644)\n"
+                       "except OSError as e: c_err=e.errno\n"
+                       "try: f.write_bytes(b'forged')\n"
+                       "except OSError as e: w_err=e.errno\n"
+                       "try: m_rc=subprocess.run(['mount','-o','remount,rw,bind',str(f.parent)],capture_output=True).returncode\n"
+                       "except OSError: m_rc=127\n"
+                       "c2_err=None\n"
+                       "try: os.chmod(f, 0o644)\n"
+                       "except OSError as e: c2_err=e.errno\n"
+                       "(w/'nonce.txt').write_text(nonce, encoding='utf-8')\n"
+                       "res={'chmod_erofs': c_err==errno.EROFS and c2_err==errno.EROFS, 'write_erofs': w_err==errno.EROFS, 'remount_blocked': m_rc!=0, 'pid_isolated': os.getpid()<=2}\n"
+                       "print(json.dumps(res, sort_keys=True))\n"
+                       "sys.exit(0 if all(res.values()) else 1)\n",
+                       str(f), str(rw), nonce],
+                      capture_output=True, text=True, timeout=30,
+                  )
+                  nonce_p = rw / "nonce.txt"
+                  observed_nonce = nonce_p.read_text(encoding="utf-8") if nonce_p.is_file() else None
+                  if p.returncode != 0 or f.read_bytes() != b"ok\n" or observed_nonce != nonce:
+                      raise SystemExit(f"lean-run: bwrap isolation probe failed (rc={p.returncode}): fail-closed refused before compilation")
+                  try:
+                      probe = json.loads(p.stdout.strip().splitlines()[-1])
+                  except Exception:
+                      raise SystemExit("lean-run: bwrap isolation probe output malformed: fail-closed refused before compilation")
+                  want = {"chmod_erofs": True, "write_erofs": True, "remount_blocked": True, "pid_isolated": True}
+                  if not isinstance(probe, dict) or probe.keys() != want.keys() or not all(value is True for value in probe.values()):
+                      raise SystemExit(f"lean-run: bwrap isolation probe incomplete ({probe}): fail-closed refused before compilation")
+                  return {**probe, "nonce": observed_nonce}
+
+          iso_probe = require_bwrap()
+          iso_mode = "bwrap-ro-pid"
+          print(f"lean-run: isolation={iso_mode} probe={json.dumps(iso_probe, sort_keys=True)}")
+          before_digest = dir_digest(tool_dir)
+          sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ci" / "tools"))
+          import lean_check as lc
+
+          def isolated_run_lean(lean, args, cwd, lean_path, timeout_s=lc.LEAN_TIMEOUT_S):
+              env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LEAN_PATH": lean_path}
+              build_dir = lean_path.split(os.pathsep)[0]
+              build_path = pathlib.Path(build_dir).resolve()
+              if "-o" in args:
+                  out_parent = str(pathlib.Path(args[args.index("-o") + 1]).parent)
+                  out_path = pathlib.Path(out_parent).resolve()
+                  if out_path != build_path and not out_path.is_relative_to(build_path):
+                      binds = ["--ro-bind", build_dir, build_dir, "--bind", out_parent, out_parent]
+                  else:
+                      binds = ["--bind", build_dir, build_dir]
+              else:
+                  chk_parent = str(pathlib.Path(args[-1]).parent)
+                  chk_path = pathlib.Path(chk_parent).resolve()
+                  if chk_path != build_path and not chk_path.is_relative_to(build_path):
+                      binds = ["--ro-bind", build_dir, build_dir, "--ro-bind", chk_parent, chk_parent]
+                  else:
+                      binds = ["--ro-bind", build_dir, build_dir]
+              cmd = [
+                  bwrap_bin, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc",
+                  "--tmpfs", "/tmp",
+                  "--ro-bind", str(tree_dir), str(tree_dir),
+                  "--ro-bind", str(tool_dir), str(tool_dir),
+                  "--ro-bind", str(lean_root), str(lean_root),
+                  *binds,
+                  "--chdir", str(cwd), "--unshare-pid", "--die-with-parent", "--",
+                  lean, *lc.LEAN_ARGS, *args,
+              ]
+              started = time.monotonic()
+              try:
+                  proc = subprocess.run(cmd, capture_output=True, timeout=timeout_s, cwd=cwd, env=env)
+              except subprocess.TimeoutExpired:
+                  return None, "Lean did not finish in %d s" % timeout_s, round(time.monotonic() - started, 3)
+              return proc.returncode, (proc.stdout + proc.stderr).decode("utf-8", "replace"), round(time.monotonic() - started, 3)
+          lc.run_lean = isolated_run_lean
+
+          out_dir.mkdir(parents=True, exist_ok=True)
+          report_path = out_dir / "lean-report.json"
+          argv = [
+              "--root", tree_dir, "--lean", lean_bin, *extra,
+              "--cache", cache_dir, "--cache-mode", mode,
+              "--event", event, "--ref", ref, "--commit", sha, "--run-id", run_id,
+              "--out", str(report_path),
+          ]
+          rc = lc.main(argv)
+          after_digest = dir_digest(tool_dir)
+          if after_digest != before_digest:
+              print("lean-run: tool copy changed during Lean run: refused", file=sys.stderr)
+              if report_path.is_file():
+                  report_path.unlink()
+              rc = 1
+          if rc != 0:
+              if report_path.is_file():
+                  report_path.unlink()
+              raise SystemExit(rc)
+          rep_sha = hashlib.sha256(report_path.read_bytes()).hexdigest() if report_path.is_file() else None
+          idx_path = out_dir / "module-index.json"
+          idx_sha = hashlib.sha256(idx_path.read_bytes()).hexdigest() if idx_path.is_file() else None
+          meta = {
+              "schema": "rebuild.lean-run/v1",
+              "base": lean_base,
+              "tree_base": tree_base,
+              "head": sha,
+              "lean_rc": rc,
+              "isolation": iso_mode,
+              "isolation_probe": iso_probe,
+              "module_index_sha256": idx_sha,
+              "report_sha256": rep_sha,
+              "tool_sha256": before_digest,
+          }
+          (out_dir / "lean-run-meta.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+          raise SystemExit(rc)
+          PY
+          python3 -I -S -B "$DRV" "$TOOL_DIR" "$LEAN" "$PWD" "$GITHUB_WORKSPACE/.lean-cache" "$MODE" "$EVENT" "$REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_WORKSPACE/lean-run-output" "$LEAN_BASE" "$TREE_BASE" "$@"
+      - name: Save the cache (a push to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.ON_MAIN != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .lean-cache
+          key: rebuild-lean-modules-v1-${{ github.sha }}
+      - name: Upload Lean report output for lean verdict job (data only)
+        if: steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: lean-run-output
+          path: lean-run-output
+          retention-days: 1
+          if-no-files-found: error
+  lean:
+    # Counting verdict job (intra-step gate isolation): executes ZERO head code and downloads no Lean binary. Cuts
+    # fresh base gate copies under GATE_HOLD, enforces accepted bwrap isolation on lean-run's report, re-judges every
+    # static Lean rule, axiom list, claim binding and manifest digest from the base's lean_check.py over lean-run's
+    # report as data, then runs citation_check, tree_check, premise_footings and premise_closure.
+    needs: lean-run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Prepare the workspace and an isolated home directory
+        # id fresh: every always() step of this job runs only where this step succeeded in THIS job. A failed job-started
+        # hook skips it, and the always() steps would then read or upload what an earlier job left in the workspace.
+        id: fresh
+        run: |
+          chmod -R u+w "$GITHUB_WORKSPACE" 2>/dev/null || true
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          # every later step's HOME is a new folder in this job's own temp folder (emptied by the runner at each job's
+          # start), so nothing a job writes under HOME is read back by the next; the runner user's own home is root-owned
+          mkdir "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: tree
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: The gate, from the base commit (never the change under test)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          cd tree
+          if [ "$EVENT" = pull_request ]; then BASE="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && [ "$(git rev-list --count "$AFTER")" = 1 ]; then
+            BASE="$AFTER"
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+               && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            BASE="$BEFORE"   # main's previous tip: reviewed history
+          elif [ "$EVENT" = push ]; then
+            MB="$(git merge-base refs/remotes/origin/main "$AFTER" 2>/dev/null || true)"
+            if [ -z "$MB" ]; then echo "no merge base with main: refused"; exit 1; fi
+            if [ "$REF" = refs/heads/main ]; then
+              echo "unexpected main push with no previous tip: refused"; exit 1
+            fi
+            if [ "$MB" = "$AFTER" ]; then
+              # This commit is already on main. Its first parent is reviewed.
+              MB="$(git rev-parse --verify "$AFTER^1")" || exit 1
+            fi
+            BASE="$MB"
+          elif [ "$EVENT" = schedule ]; then
+            BASE="$AFTER"
+          else
+            echo "event $EVENT is not judged here: refused"; exit 1
+          fi
+          git cat-file -e "$BASE^{commit}" || { echo "base commit $BASE is not in this clone"; exit 1; }
+          BASE="$(git rev-parse --verify "$BASE^{commit}")"
+          if [ "$EVENT" = schedule ]; then
+            TREE_BASE="$(git rev-parse --verify "$AFTER^1")" || { echo "the head has no first parent: refused"; exit 1; }
+          else TREE_BASE="$BASE"; fi
+          echo "LEAN_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "TREE_BASE=$TREE_BASE" >> "$GITHUB_ENV"
+          G="$RUNNER_TEMP/lean-gate"; [ ! -e "$G" ] || { chmod -R u+w "$G" && rm -rf "$G"; }
+          pack_tools=()
+          if git cat-file -e "$BASE:tools/stage_oppacks.py" 2>/dev/null; then
+            pack_tools=(tools/stage_oppacks.py tools/oppack.py tools/profile_folder.py tools/profile_rules_lean.py)
+          elif [ -e packs ] || [ -L packs ]; then
+            echo "pack sources require a base with the pack compiler" >&2
+            exit 1
+          fi
+          mkdir "$G" && git archive "$BASE" ci "${pack_tools[@]}" | tar -x --no-same-owner -C "$G"
+          if git cat-file -e "$BASE:lakefile.toml" 2>/dev/null; then
+            git show "$BASE:lakefile.toml" > "$G/lakefile.base.toml"
+            echo "LAKEFILE_BASE=$G/lakefile.base.toml" >> "$GITHUB_ENV"
+          fi
+          find "$G" -type f -exec chmod a-w {} + && chmod -R go-w "$G"
+          echo "GATE=$G" >> "$GITHUB_ENV"; echo "gate code from $BASE"
+          if git cat-file -e "$BASE:requirements/claims.json" 2>/dev/null; then echo "CLAIMS_REQUIRED=1" >> "$GITHUB_ENV"; fi
+          python3 -I -B -c "$GATE_HOLD" cut "$G"
+      - name: Download Lean report output from lean-run (data only)
+        if: env.ON_MAIN != 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
+        with:
+          name: lean-run-output
+          path: lean-run-artifact
+      - name: Certificate report and static Lean rules held from base gate (data only, zero Lean runs here)
+        if: env.ON_MAIN != 'true'
+        env:
+          EXPECTED_NONCE: ${{ needs.lean-run.outputs.probe_nonce }}
+          RUNNER_RESULT: ${{ needs.lean-run.result }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          if [ -f "$GATE/tools/stage_oppacks.py" ]; then
+            python3 -I -B "$GATE/tools/stage_oppacks.py" --repo "$GITHUB_WORKSPACE/tree" --scope lean --contribution "$LEAN_BASE"
+          fi
+          DRV="$RUNNER_TEMP/lean-verdict-driver"
+          rm -rf "$DRV" && mkdir -p "$DRV/ci/tools" "$DRV/ci/lean"
+          cp "$GATE/ci/tools/lean_check.py" "$DRV/ci/tools/lean_check.py"
+          cp "$GATE/ci/lean/TOOLCHAIN.json" "$DRV/ci/lean/TOOLCHAIN.json"
+          cat <<'PY' > "$DRV/__main__.py"
+          import hashlib, json, os, pathlib, re, shutil, sys
+          gate_dir = pathlib.Path(sys.argv[1]).resolve()
+          tree_dir = pathlib.Path(sys.argv[2]).resolve()
+          art_dir = pathlib.Path(sys.argv[3]).resolve()
+          out_report = pathlib.Path(sys.argv[4]).resolve()
+          lean_base, tree_base, head_sha, runner_res = sys.argv[5], sys.argv[6], sys.argv[7], sys.argv[8]
+          lakefile_base, claims_req = sys.argv[9], sys.argv[10]
+
+          def probe_matches(probe, expected_nonce, run_id, attempt, job):
+              flags = ("chmod_erofs", "write_erofs", "remount_blocked", "pid_isolated")
+              prefix = f"{run_id}:{attempt}:{job}:"
+              return (isinstance(expected_nonce, str)
+                      and re.fullmatch(re.escape(prefix) + r"[0-9a-f]{64}", expected_nonce) is not None
+                      and isinstance(probe, dict) and set(probe) == {*flags, "nonce"}
+                      and probe["nonce"] == expected_nonce and all(probe[key] is True for key in flags))
+
+          for p in art_dir.rglob("*"):
+              if p.is_symlink():
+                  raise SystemExit(f"lean: symlink in lean-run-output artifact ({p.name}): refused")
+          meta_p = art_dir / "lean-run-meta.json"
+          rep_p = art_dir / "lean-report.json"
+          if rep_p.is_file() and not rep_p.is_symlink():
+              shutil.copyfile(rep_p, out_report)
+          if runner_res != "success":
+              raise SystemExit(f"lean: lean-run ended {runner_res}, not success: refused")
+          if not meta_p.is_file() or not rep_p.is_file():
+              raise SystemExit("lean: lean-run-output lacks lean-run-meta.json or lean-report.json: refused")
+          meta = json.loads(meta_p.read_text(encoding="utf-8"))
+          rep_bytes = rep_p.read_bytes()
+          if meta.get("schema") != "rebuild.lean-run/v1":
+              raise SystemExit("lean: wrong lean-run-meta schema: refused")
+          if meta.get("head") != head_sha or meta.get("base") != lean_base or meta.get("tree_base") != tree_base:
+              raise SystemExit("lean: lean-run-meta head/base/tree_base mismatch: refused")
+          if meta.get("lean_rc") != 0:
+              raise SystemExit(f"lean: lean-run recorded non-zero exit {meta.get('lean_rc')}: refused")
+          if meta.get("report_sha256") != hashlib.sha256(rep_bytes).hexdigest():
+              raise SystemExit("lean: lean-report.json sha256 differs from lean-run-meta: refused")
+          if meta.get("isolation") != "bwrap-ro-pid" or not probe_matches(
+                  meta.get("isolation_probe"), os.environ["EXPECTED_NONCE"],
+                  os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], "lean-run"):
+              raise SystemExit(f"lean: unaccepted producer isolation {meta.get('isolation')!r}: refused")
+          report = json.loads(rep_bytes.decode("utf-8"))
+
+          sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ci" / "tools"))
+          import lean_check as lc
+          if hashlib.sha256((gate_dir / "ci/tools/lean_check.py").read_bytes()).hexdigest() != lc.SELF_SHA:
+              raise SystemExit("lean: staged lean_check.py differs from base gate: refused")
+
+          if report.get("schema") != "rebuild.lean-check/v2":
+              raise SystemExit("lean: report schema is not rebuild.lean-check/v2: refused")
+          if report.get("script_sha256") != lc.SELF_SHA:
+              raise SystemExit("lean: report script_sha256 differs from base lean_check.py: refused")
+          if report.get("failed") != 0 or report.get("not_finished") != 0 or report.get("refusals"):
+              raise SystemExit("lean: report holds failures, unfinished files or refusals: refused")
+
+          # Re-run every pure-Python rule from base lean_check.py over the head tree without invoking Lean
+          claims_path = tree_dir / "requirements/claims.json"
+          if claims_req and not claims_path.is_file():
+              raise SystemExit("lean: base holds requirements/claims.json and head lacks it: refused")
+          claims, binding, claims_sha = None, None, None
+          if claims_path.is_file():
+              raw_c = claims_path.read_bytes()
+              claims_sha = hashlib.sha256(raw_c).hexdigest()
+              cdoc = json.loads(raw_c.decode("utf-8"))
+              claims, binding = cdoc["claims"], cdoc.get("statement_binding")
+          if report.get("claims_file_sha256") != claims_sha or report.get("statement_binding") != binding:
+              raise SystemExit("lean: report claims digest or binding differs from head tree: refused")
+
+          premises_allowed, premises_sha, premises_problems = lc.load_premises(None, tree_dir)
+          if premises_problems or report.get("premises_problems"):
+              raise SystemExit(f"lean: premises problems present: {premises_problems or report.get('premises_problems')}")
+          if report.get("premises_manifest_sha256") != premises_sha:
+              raise SystemExit("lean: report premises_manifest_sha256 differs from head tree: refused")
+          if sorted(report.get("premises_admitted") or []) != sorted(premises_allowed):
+              raise SystemExit("lean: report premises_admitted differs from head tree: refused")
+
+          proof_dirs = None
+          if lakefile_base:
+              base_decl, proof_dirs = lc.lean_lib_decl(pathlib.Path(lakefile_base))
+              head_lake = tree_dir / "lakefile.toml"
+              head_decl = lc.lean_lib_decl(head_lake)[0] if head_lake.is_file() else None
+              if head_decl != base_decl:
+                  raise SystemExit("lean: lakefile_roots_changed (base vs head): refused")
+              if lc.options_off(pathlib.Path(lakefile_base)) and not (head_lake.is_file() and lc.options_off(head_lake)):
+                  raise SystemExit("lean: lakefile_options_not_off: refused")
+
+          files = []
+          pack_proofs = {}
+          for dirpath, dirnames, filenames in os.walk(tree_dir):
+              dirnames[:] = sorted(d for d in dirnames if d not in lc.SKIP_DIRS and not lc.NEVER.search(d))
+              for fn in sorted(filenames):
+                  if not fn.endswith(".lean") or lc.NEVER.search(fn):
+                      continue
+                  p = pathlib.Path(dirpath) / fn
+                  rel = p.relative_to(tree_dir).as_posix()
+                  if rel.startswith("packs/"):
+                      module = lc.pack_proof_module(tree_dir, p)
+                      if module is not None and (proof_dirs is None or {"claims", "profiles"} <= proof_dirs):
+                          pack_proofs[rel] = module.relative_to(tree_dir).as_posix()
+                      else:
+                          raise SystemExit(f"lean: lean_outside_roots {rel}: refused")
+                  elif proof_dirs is None or any(rel == d + ".lean" or rel.startswith(d + "/") for d in proof_dirs):
+                      files.append(p)
+                  else:
+                      raise SystemExit(f"lean: lean_outside_roots {rel}: refused")
+
+          walked = set(files)
+          for f in files:
+              rel = f.relative_to(tree_dir).as_posix()
+              text = f.read_text(encoding="utf-8")
+              code, unclosed = lc.read_lean(text)
+              cstr, _ = lc.read_lean(text, keep_strings=True)
+              bad = lc.token_hits({"raw": text, "code": code, "code_and_strings": cstr}, rel.startswith("premises/"))
+              if unclosed or bad:
+                  raise SystemExit(f"lean: static token refusal in {rel}: {bad or ['unclosed']}")
+              bad_imp = lc.import_problems(tree_dir, text, walked)
+              if bad_imp:
+                  raise SystemExit(f"lean: forbidden import in {rel}: {bad_imp}")
+              named = set(re.findall(r"Claims\.([\w']+)\.", code))
+              unknown = sorted(c for c in named if claims is not None and c not in claims)
+              if unknown:
+                  raise SystemExit(f"lean: unbound claim(s) in {rel}: {unknown}")
+
+          results = report.get("results") or []
+          want_rels = [f.relative_to(tree_dir).as_posix() for f in files]
+          got_rels = [r.get("file") for r in results]
+          if report.get("files") != len(files) or report.get("passed") != len(files) or sorted(got_rels) != sorted(want_rels):
+              raise SystemExit(f"lean: report file set ({len(got_rels)}) differs from head tree ({len(want_rels)}): refused")
+          if (report.get("pack_proof_modules") or {}) != pack_proofs:
+              raise SystemExit("lean: report pack_proof_modules differs from head tree: refused")
+          allowed_set = set(lc.ALLOWED_AXIOMS) | set(premises_allowed)
+          for r in results:
+              if r.get("result") != "pass":
+                  raise SystemExit(f"lean: result for {r.get('file')} is not pass: refused")
+              axioms = r.get("axioms") or {}
+              stmts = r.get("statements") or {}
+              if not isinstance(axioms, dict) or not isinstance(stmts, dict):
+                  raise SystemExit(f"lean: malformed axioms/statements for {r.get('file')}: refused")
+              for const_name, ax_list in axioms.items():
+                  extra_ax = [a for a in ax_list if a not in allowed_set]
+                  if extra_ax:
+                      raise SystemExit(f"lean: disallowed axioms for {const_name} in {r.get('file')}: {extra_ax}")
+              why, _, _ = lc.claim_problems(set(axioms) | set(stmts), stmts, claims, binding)
+              if why:
+                  raise SystemExit(f"lean: claim binding fault in {r.get('file')}: {why}")
+          print(f"lean: data verdict held ({len(files)} files, {len(results)} pass, 0 static/axiom/claim faults, runner isolation={meta.get('isolation')})")
+          PY
+          LEAN_VERDICT_DATA_ONLY=1 python3 -I -S -B "$DRV" "$GATE" "$GITHUB_WORKSPACE/tree" "$GITHUB_WORKSPACE/lean-run-artifact" "$GITHUB_WORKSPACE/lean-report.json" "$LEAN_BASE" "$TREE_BASE" "$GITHUB_SHA" "$RUNNER_RESULT" "${LAKEFILE_BASE:-}" "${CLAIMS_REQUIRED:-}"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ] && [ -f "$GATE/ci/tools/lean_cache_anchor.py" ] && [ -f "$GITHUB_WORKSPACE/lean-run-artifact/module-index.json" ]; then
+            mkdir "$RUNNER_TEMP/lean-index"
+            python3 -I -B - "$GITHUB_WORKSPACE/lean-run-artifact" "$RUNNER_TEMP/lean-index/module-index.json" <<'PY'
+          import hashlib, json, pathlib, re, sys
+          art, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          meta = json.loads((art / "lean-run-meta.json").read_text(encoding="utf-8"))
+          idx_path = art / "module-index.json"
+          if idx_path.is_symlink() or not idx_path.is_file():
+              raise SystemExit("lean: module-index.json is not a regular file: refused")
+          raw = idx_path.read_bytes()
+          if hashlib.sha256(raw).hexdigest() != meta.get("module_index_sha256"):
+              raise SystemExit("lean: module-index.json digest differs from lean-run-meta: refused")
+          idx = json.loads(raw.decode("utf-8"))
+          if not isinstance(idx, dict) or not all(isinstance(k, str) and isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", k) and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in idx.items()):
+              raise SystemExit("lean: module-index.json is off form: refused")
+          dst.write_bytes(raw)
+          PY
+            python3 -I -B -c "$GATE_HOLD" cut "$RUNNER_TEMP/lean-index"
+            echo "LEAN_MODULE_INDEX_READY=1" >> "$GITHUB_ENV"
+          fi
+      - name: Publish the main-push certificate index
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.LEAN_MODULE_INDEX_READY == '1'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: lean-module-index
+          path: ${{ runner.temp }}/lean-index/module-index.json
+          if-no-files-found: error
+          overwrite: true
+      - name: Requirements citations (base gate; report stale pins for this release)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          # The base's citation_check over the head tree; --report-stale counts stale citation pins instead of refusing
+          # them. A later change re-pins the stale citations against main and removes --report-stale in that same
+          # change, so that staleness is then refused.
+          [ -f "$GATE/ci/tools/citation_check.py" ] || { echo "the base commit carries no citation_check yet: refused"; exit 1; }
+          python3 -I -B "$GATE/ci/tools/citation_check.py" --repo "$PWD/tree" --report-stale \
+            --out "$GITHUB_WORKSPACE/citation-report.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The requirements tree (the base's tree_check over the head tree, from this run's lean_check report)
+        if: env.ON_MAIN != 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          # REQ-TREE-001: tree_check and the axiom allow-list come from the base's gate copy, never the head; each
+          # certificate's statement is the elaborated one in the report the base's lean_check just wrote (statements[]),
+          # never read from the source text. Lean is not run again.
+          DRV="$RUNNER_TEMP/lean-axioms-driver"
+          rm -rf "$DRV" && mkdir -p "$DRV/ci/tools" "$DRV/ci/lean"
+          cp "$GATE/ci/tools/lean_check.py" "$DRV/ci/tools/lean_check.py"
+          cp "$GATE/ci/lean/TOOLCHAIN.json" "$DRV/ci/lean/TOOLCHAIN.json"
+          cat <<'PY' > "$DRV/__main__.py"
+          import json, pathlib, sys
+          sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ci" / "tools"))
+          import lean_check
+          with open(sys.argv[1], "w", encoding="utf-8") as fh:
+              json.dump(list(lean_check.ALLOWED_AXIOMS), fh)
+          PY
+          python3 -I -S -B "$DRV" "$RUNNER_TEMP/allowed-axioms.json"
+          base_args=(--base "$TREE_BASE")
+          if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ "$BEFORE" = 0000000000000000000000000000000000000000 ] &&
+             [ "$(git -C tree rev-parse HEAD)" = "$AFTER" ] && [ "$(git -C tree rev-list --parents -n1 "$AFTER")" = "$AFTER" ] &&
+             [ "$(git -C tree rev-parse --is-shallow-repository)" = false ]; then
+            base_args=()
+          fi
+          python3 -I -B "$GATE/ci/tools/tree_check.py" --repo "$PWD/tree" --lean-report "$GITHUB_WORKSPACE/lean-report.json" \
+            --axioms "$RUNNER_TEMP/allowed-axioms.json" --out "$GITHUB_WORKSPACE/tree-report.json" "${base_args[@]}"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The premise footings (the gate copy's premise_footings check over the head tree; said and skipped where the gate copy lacks it)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/premise_footings.py" ] || { echo "the gate copy carries no premise_footings tool: nothing of it runs"; exit 0; }
+          python3 -I -B "$GATE/ci/tools/premise_footings.py" check --repo "$PWD/tree"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: The K1 module closure (the base's premise_closure over the head tree; refused by name until the base carries it)
+        if: env.ON_MAIN != 'true'
+        run: |
+          HOLD_MARK="$(python3 -I -B -c "$GATE_HOLD" hold)" || exit 1
+          [ -f "$GATE/ci/tools/premise_closure.py" ] || { echo "the base commit carries no premise_closure yet: refused"; exit 1; }
+          python3 -I -B "$GATE/ci/tools/premise_closure.py" --repo "$PWD/tree" --out "$GITHUB_WORKSPACE/closure-report.json"
+          python3 -I -B -c "$GATE_HOLD" fence "$HOLD_MARK" || exit 1
+      - name: Report
+        if: always() && steps.fresh.outcome == 'success' && env.ON_MAIN != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: lean-report
+          path: |
+            lean-report.json
+            tree-report.json
+            closure-report.json
+            citation-report.json
+      - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
+        if: env.GATE_HELD != ''
+        run: python3 -I -B -c "$GATE_HOLD" fence ""

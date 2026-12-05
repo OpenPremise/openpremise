@@ -1,0 +1,549 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-JSONWEBTOKEN-VERIFY-ALG",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "9.0.3",
+   "row": {
+    "alias": "P-LIB-JSONWEBTOKEN-VERIFY-ALG-9-0-3",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "d9af2628a7a4dda25acf1e19c7ecc2468e1e9e8d4619fe2cae829e89d96f6b82"
+    },
+    "id": "b854233f729dc2cf843cb01200a5708bb51a761e5e30f7869ab5327e26f61c8f",
+    "proof": null,
+    "scope": "library/npm/jsonwebtoken",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call `verify(jwtString, secretOrPublicKey, options)` of the function the package exports as `verify`, made with no callback, which is a call whose fourth argument counts as false and whose `options` is not a function, and with a `secretOrPublicKey` that is not a function, in a process in which the module was loaded with `PS_SUPPORTED` true, and of that call only once it reaches the decision: the option tests, the JWT's shape tests and its decode have passed, the internal `getSecret` calls the function `verify` handed it with no error and the caller's value, and the decision is that function's body up to the test of `options.allowInvalidAsymmetricKeyTypes`. With no callback `done` is the function that throws the error it is handed, so each refusal of clauses 2 to 4, 6 and 8 to 10 is thrown, which is what raised means in them. `options` is the copy `verify` makes with `Object.assign` of the caller's `options`, or of an empty object where the caller's counts as false. The copy is a new object whose prototype is `Object.prototype`, which holds no property named `algorithms`, and whose members are own data properties, so each read of `algorithms` gives the value the copy holds, or undefined where it holds none. That value, as the copy first holds it, either counts as false or is an array of strings: an array that is no proxy, whose prototype is the platform's `Array.prototype`, with no own property named `indexOf`, whose every index below its `length` is an own data property holding a primitive string. Each read of the header's `alg` gives one primitive string, the same at every read of the decision; and strings are compared as sequences of UTF-16 code units. The key is taken by its kind: null or undefined; a value for which the test `instanceof KeyObject` of line 120 is true, of which only `type` and `asymmetricKeyType` are read, each read of `type` giving one of 'secret', 'public' and 'private' and each read of `asymmetricKeyType` giving one value, the same at every read of the decision and none raising; or any other value, of which its truth value is read before the key-making calls and which is passed to them, taken by its kind: a primitive string, with its code units; a `Buffer` of the platform's, with its bytes, which nothing changes during the call; or another value, with its truth value alone. The test of line 120 runs no code of the caller, which leaves out a key with a proxy on its prototype chain. What `createPublicKey` and `createSecretKey` answer for each value they are passed is taken as given: a `KeyObject`, with its `type` and `asymmetricKeyType`, or a throw. What `Buffer.from` answers for each string it is passed is taken as given too: the bytes of the `Buffer` it returns, or a throw. These are the three parameter places: the `createPublicKey` and the `createSecretKey` that line 9 bound when the module was loaded, and the property `from` of the global `Buffer` as line 125 reads it. At each the statement speaks of whatever callable stands there, through its answers alone, on these conditions: the cited lines call each at most once in a call; a key-making callable throws or returns a value of the `KeyObject` kind above; the callable at `Buffer.from` throws or returns a `Buffer` of the platform's; and none changes an object this clause fixes. `JsonWebTokenError` is the library's class of that name; the `TypeError` of clause 11 is the language's own. From the loading of the module to the end of the decision, `KeyObject`, with what the test of line 120 reads from it, is the platform's class as line 9 bound it, `JsonWebTokenError` and the four lists are what lines 1 and 11 to 19 made, the global `Buffer` is the platform's, and `Object.assign`, `Array.prototype.includes`, `Array.prototype.indexOf`, `String.prototype.trim`, `String.prototype.startsWith` and `RegExp.prototype.test` with `RegExp.prototype.exec` are the platform's, each replaced by nobody. From the copy of line 32 to the end of the decision the caller's array and the key are as this clause says; code that runs in that time and changes one of them, inside a callable at a parameter place included, is left out, whatever it changes. Clauses 2 to 10 and clause 12 stand in the order the call runs its tests, and each speaks only of a call that no earlier clause has ended; clause 11 is the read that raises inside the test of clause 9 and inside the test of clause 10, in each before the comparison, so in the source it stands before each of them, and it is told apart from both by its condition, a key that is null or undefined where theirs is a `KeyObject`; clause 1 says what the three tests of clauses 2 to 4 read, and clause 7 says which list clause 8 reads. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The JWT counts as signed exactly when its third dot-separated part, with the language's `trim` applied, is not the empty string; that value, `hasSignature`, is what clauses 2 to 4 read. C2. When the JWT is unsigned and `secretOrPublicKey` counts as true, `JsonWebTokenError` is raised with the message 'jwt signature is required'. C3. Otherwise, when the JWT is signed and `secretOrPublicKey` counts as false, `JsonWebTokenError` is raised with the message 'secret or public key must be provided'. C4. Otherwise, when the JWT is unsigned and `options.algorithms` counts as false, `JsonWebTokenError` is raised with the message 'please specify \"none\" in \"algorithms\" to verify unsigned tokens'. C5. Otherwise, a key that is null or undefined, or is an instance of `KeyObject`, is used as it stands and neither key-making call is made. C6. Otherwise `createPublicKey` is called once and asked with the caller's value (a string by its code units, a `Buffer` by its bytes, another value by its truth value alone) and, when it returns, its `KeyObject` is the key; when it throws, for a string `Buffer.from` is called once and asked with the string by its code units, and then, when it returns, `createSecretKey` is called once and asked with a `Buffer` of the bytes it returned, and for any other value `createSecretKey` is called once and asked with the value itself, and when `createSecretKey` returns its `KeyObject` is the key; when `createSecretKey` throws, or `Buffer.from` throws and `createSecretKey` is not called, `JsonWebTokenError` is raised with the message 'secretOrPublicKey is not valid key material'. C7. When `options.algorithms` counts as false, the list is `HS_ALGS` (HS256, HS384, HS512) when the key's `type` is 'secret', else `RSA_KEY_ALGS` when its `asymmetricKeyType` is 'rsa' or 'rsa-pss', else `EC_KEY_ALGS` (ES256, ES384, ES512) when it is 'ec', and else `PUB_KEY_ALGS`, where with `PS_SUPPORTED` true both `RSA_KEY_ALGS` and `PUB_KEY_ALGS` are RS256, RS384, RS512, PS256, PS384, PS512, so that 'none' is in no list chosen here; otherwise the list is `options.algorithms` itself. C8. When no member of the list is the string equal to the header's `alg`, `JsonWebTokenError` is raised with the message 'invalid algorithm'. C9. Otherwise, when the header's `alg` begins with 'HS' and the key is a `KeyObject` whose `type` is not 'secret', `JsonWebTokenError` is raised with the message `secretOrPublicKey must be a symmetric key when using ${header.alg}`. C10. Otherwise, when the header's `alg` begins with 'RS', 'PS' or 'ES' and the key is a `KeyObject` whose `type` is not 'public', `JsonWebTokenError` is raised with the message `secretOrPublicKey must be an asymmetric key when using ${header.alg}`. C11. When the header's `alg` begins with 'HS', 'RS', 'PS' or 'ES' and the key is null or undefined, the read of its `type` raises `TypeError`, inside the test of clause 9 for 'HS' and inside the test of clause 10 for the other three, and that exception leaves `verify`, no handler standing around the decision or the internal `getSecret`. C12. Otherwise the decision ends with no refusal and the call goes on to the test of `options.allowInvalidAsymmetricKeyTypes` with the key as it stands: the caller's value where clause 5 kept it, and the `KeyObject` clause 6 made otherwise.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "1-9"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "21-25"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "27-29"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "32-32"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "34-43"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "67-67"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "85-85"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "96-98"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "101-101"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "aae460b3f08f3f8b1cb229ee226fb084540fec04b6ddc8fc01463068ebf4b7de",
+     "lines": "3-3"
+    },
+    {
+     "clause": "C0",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C0",
+     "file": "package/lib/psSupported.js",
+     "sha256": "422fd617085929da78d1c4b2d4618af81bec231bffc635301056b4bd09a11b21",
+     "lines": "1-3"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "120-125"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "132-132"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "144-144"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-150"
+    },
+    {
+     "clause": "C1",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "67-67"
+    },
+    {
+     "clause": "C1",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "106-106"
+    },
+    {
+     "clause": "C2",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "108-110"
+    },
+    {
+     "clause": "C2",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C3",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "112-114"
+    },
+    {
+     "clause": "C3",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C4",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "116-118"
+    },
+    {
+     "clause": "C4",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C5",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "120-120"
+    },
+    {
+     "clause": "C6",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "9-9"
+    },
+    {
+     "clause": "C6",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "120-130"
+    },
+    {
+     "clause": "C6",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C7",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "11-19"
+    },
+    {
+     "clause": "C7",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "132-142"
+    },
+    {
+     "clause": "C7",
+     "file": "package/lib/psSupported.js",
+     "sha256": "422fd617085929da78d1c4b2d4618af81bec231bffc635301056b4bd09a11b21",
+     "lines": "1-3"
+    },
+    {
+     "clause": "C8",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "144-146"
+    },
+    {
+     "clause": "C8",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C9",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-149"
+    },
+    {
+     "clause": "C9",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C10",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "150-151"
+    },
+    {
+     "clause": "C10",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "96-98"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "101-101"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-148"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "150-150"
+    },
+    {
+     "clause": "C12",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-154"
+    }
+   ]
+  },
+  {
+   "release": "9.0.2",
+   "row": {
+    "alias": "P-LIB-JSONWEBTOKEN-VERIFY-ALG-9-0-2",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "9af68fd915ca9555035e5f0f3b6061e2e887d3bf56f39433ae0aa107bc8dde85"
+    },
+    "id": "1b279acf0ab84a52dd5b7b05d483569301f0010ebf6ebfd6fb0e9eb3b788286c",
+    "proof": null,
+    "scope": "library/npm/jsonwebtoken",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call `verify(jwtString, secretOrPublicKey, options)` of the function the package exports as `verify`, made with no callback, which is a call whose fourth argument counts as false and whose `options` is not a function, and with a `secretOrPublicKey` that is not a function, in a process in which the module was loaded with `PS_SUPPORTED` true, and of that call only once it reaches the decision: the option tests, the JWT's shape tests and its decode have passed, the internal `getSecret` calls the function `verify` handed it with no error and the caller's value, and the decision is that function's body up to the test of `options.allowInvalidAsymmetricKeyTypes`. With no callback `done` is the function that throws the error it is handed, so each refusal of clauses 2 to 4, 6 and 8 to 10 is thrown, which is what raised means in them. `options` is the copy `verify` makes with `Object.assign` of the caller's `options`, or of an empty object where the caller's counts as false. The copy is a new object whose prototype is `Object.prototype`, which holds no property named `algorithms`, and whose members are own data properties, so each read of `algorithms` gives the value the copy holds, or undefined where it holds none. That value, as the copy first holds it, either counts as false or is an array of strings: an array that is no proxy, whose prototype is the platform's `Array.prototype`, with no own property named `indexOf`, whose every index below its `length` is an own data property holding a primitive string. Each read of the header's `alg` gives one primitive string, the same at every read of the decision; and strings are compared as sequences of UTF-16 code units. The key is taken by its kind: null or undefined; a value for which the test `instanceof KeyObject` of line 120 is true, of which only `type` and `asymmetricKeyType` are read, each read of `type` giving one of 'secret', 'public' and 'private' and each read of `asymmetricKeyType` giving one value, the same at every read of the decision and none raising; or any other value, of which its truth value is read before the key-making calls and which is passed to them, taken by its kind: a primitive string, with its code units; a `Buffer` of the platform's, with its bytes, which nothing changes during the call; or another value, with its truth value alone. The test of line 120 runs no code of the caller, which leaves out a key with a proxy on its prototype chain. What `createPublicKey` and `createSecretKey` answer for each value they are passed is taken as given: a `KeyObject`, with its `type` and `asymmetricKeyType`, or a throw. What `Buffer.from` answers for each string it is passed is taken as given too: the bytes of the `Buffer` it returns, or a throw. These are the three parameter places: the `createPublicKey` and the `createSecretKey` that line 9 bound when the module was loaded, and the property `from` of the global `Buffer` as line 125 reads it. At each the statement speaks of whatever callable stands there, through its answers alone, on these conditions: the cited lines call each at most once in a call; a key-making callable throws or returns a value of the `KeyObject` kind above; the callable at `Buffer.from` throws or returns a `Buffer` of the platform's; and none changes an object this clause fixes. `JsonWebTokenError` is the library's class of that name; the `TypeError` of clause 11 is the language's own. From the loading of the module to the end of the decision, `KeyObject`, with what the test of line 120 reads from it, is the platform's class as line 9 bound it, `JsonWebTokenError` and the four lists are what lines 1 and 11 to 19 made, the global `Buffer` is the platform's, and `Object.assign`, `Array.prototype.includes`, `Array.prototype.indexOf`, `String.prototype.trim`, `String.prototype.startsWith` and `RegExp.prototype.test` with `RegExp.prototype.exec` are the platform's, each replaced by nobody. From the copy of line 32 to the end of the decision the caller's array and the key are as this clause says; code that runs in that time and changes one of them, inside a callable at a parameter place included, is left out, whatever it changes. Clauses 2 to 10 and clause 12 stand in the order the call runs its tests, and each speaks only of a call that no earlier clause has ended; clause 11 is the read that raises inside the test of clause 9 and inside the test of clause 10, in each before the comparison, so in the source it stands before each of them, and it is told apart from both by its condition, a key that is null or undefined where theirs is a `KeyObject`; clause 1 says what the three tests of clauses 2 to 4 read, and clause 7 says which list clause 8 reads. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The JWT counts as signed exactly when its third dot-separated part, with the language's `trim` applied, is not the empty string; that value, `hasSignature`, is what clauses 2 to 4 read. C2. When the JWT is unsigned and `secretOrPublicKey` counts as true, `JsonWebTokenError` is raised with the message 'jwt signature is required'. C3. Otherwise, when the JWT is signed and `secretOrPublicKey` counts as false, `JsonWebTokenError` is raised with the message 'secret or public key must be provided'. C4. Otherwise, when the JWT is unsigned and `options.algorithms` counts as false, `JsonWebTokenError` is raised with the message 'please specify \"none\" in \"algorithms\" to verify unsigned tokens'. C5. Otherwise, a key that is null or undefined, or is an instance of `KeyObject`, is used as it stands and neither key-making call is made. C6. Otherwise `createPublicKey` is called once and asked with the caller's value (a string by its code units, a `Buffer` by its bytes, another value by its truth value alone) and, when it returns, its `KeyObject` is the key; when it throws, for a string `Buffer.from` is called once and asked with the string by its code units, and then, when it returns, `createSecretKey` is called once and asked with a `Buffer` of the bytes it returned, and for any other value `createSecretKey` is called once and asked with the value itself, and when `createSecretKey` returns its `KeyObject` is the key; when `createSecretKey` throws, or `Buffer.from` throws and `createSecretKey` is not called, `JsonWebTokenError` is raised with the message 'secretOrPublicKey is not valid key material'. C7. When `options.algorithms` counts as false, the list is `HS_ALGS` (HS256, HS384, HS512) when the key's `type` is 'secret', else `RSA_KEY_ALGS` when its `asymmetricKeyType` is 'rsa' or 'rsa-pss', else `EC_KEY_ALGS` (ES256, ES384, ES512) when it is 'ec', and else `PUB_KEY_ALGS`, where with `PS_SUPPORTED` true both `RSA_KEY_ALGS` and `PUB_KEY_ALGS` are RS256, RS384, RS512, PS256, PS384, PS512, so that 'none' is in no list chosen here; otherwise the list is `options.algorithms` itself. C8. When no member of the list is the string equal to the header's `alg`, `JsonWebTokenError` is raised with the message 'invalid algorithm'. C9. Otherwise, when the header's `alg` begins with 'HS' and the key is a `KeyObject` whose `type` is not 'secret', `JsonWebTokenError` is raised with the message `secretOrPublicKey must be a symmetric key when using ${header.alg}`. C10. Otherwise, when the header's `alg` begins with 'RS', 'PS' or 'ES' and the key is a `KeyObject` whose `type` is not 'public', `JsonWebTokenError` is raised with the message `secretOrPublicKey must be an asymmetric key when using ${header.alg}`. C11. When the header's `alg` begins with 'HS', 'RS', 'PS' or 'ES' and the key is null or undefined, the read of its `type` raises `TypeError`, inside the test of clause 9 for 'HS' and inside the test of clause 10 for the other three, and that exception leaves `verify`, no handler standing around the decision or the internal `getSecret`. C12. Otherwise the decision ends with no refusal and the call goes on to the test of `options.allowInvalidAsymmetricKeyTypes` with the key as it stands: the caller's value where clause 5 kept it, and the `KeyObject` clause 6 made otherwise.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "1-9"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "21-25"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "27-29"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "32-32"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "34-43"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "67-67"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "85-85"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "96-98"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "101-101"
+    },
+    {
+     "clause": "C0",
+     "file": "package/index.js",
+     "sha256": "aae460b3f08f3f8b1cb229ee226fb084540fec04b6ddc8fc01463068ebf4b7de",
+     "lines": "3-3"
+    },
+    {
+     "clause": "C0",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C0",
+     "file": "package/lib/psSupported.js",
+     "sha256": "422fd617085929da78d1c4b2d4618af81bec231bffc635301056b4bd09a11b21",
+     "lines": "1-3"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "120-125"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "132-132"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "144-144"
+    },
+    {
+     "clause": "C0",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-150"
+    },
+    {
+     "clause": "C1",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "67-67"
+    },
+    {
+     "clause": "C1",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "106-106"
+    },
+    {
+     "clause": "C2",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "108-110"
+    },
+    {
+     "clause": "C2",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C3",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "112-114"
+    },
+    {
+     "clause": "C3",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C4",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "116-118"
+    },
+    {
+     "clause": "C4",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C5",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "120-120"
+    },
+    {
+     "clause": "C6",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "9-9"
+    },
+    {
+     "clause": "C6",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "120-130"
+    },
+    {
+     "clause": "C6",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C7",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "11-19"
+    },
+    {
+     "clause": "C7",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "132-142"
+    },
+    {
+     "clause": "C7",
+     "file": "package/lib/psSupported.js",
+     "sha256": "422fd617085929da78d1c4b2d4618af81bec231bffc635301056b4bd09a11b21",
+     "lines": "1-3"
+    },
+    {
+     "clause": "C8",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "144-146"
+    },
+    {
+     "clause": "C8",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C9",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-149"
+    },
+    {
+     "clause": "C9",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C10",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "150-151"
+    },
+    {
+     "clause": "C10",
+     "file": "package/lib/JsonWebTokenError.js",
+     "sha256": "35fdb68dea632779c5fa58f225fd02d65a6d8e15a004928a18b48724da423428",
+     "lines": "1-14"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "96-98"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "101-101"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-148"
+    },
+    {
+     "clause": "C11",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "150-150"
+    },
+    {
+     "clause": "C12",
+     "file": "package/verify.js",
+     "sha256": "fa01db296dfa5585bff7b097187ef65fcb017d636ab9900799eb53e0acee0b85",
+     "lines": "148-154"
+    }
+   ]
+  }
+ ]
+}

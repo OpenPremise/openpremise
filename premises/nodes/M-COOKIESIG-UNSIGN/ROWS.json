@@ -1,0 +1,104 @@
+{
+  "schema": "assure-core.library-rows-proposal/v1",
+  "model": "M-COOKIESIG-UNSIGN",
+  "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+  "rows": [
+    {
+      "release": "1.2.2",
+      "row": {
+        "alias": "P-LIB-COOKIESIG-UNSIGN-1-2-2",
+        "artefact": {
+          "kind": "external",
+          "path": null,
+          "sha": "4d2bbaaf1c299e60ef0d7df952b52af95b20d56cbcbd4468d4210650083553d3"
+        },
+        "id": "eb0cc1a48919b5c74cfbec17485005c5720637191988b0e9961d48472fad1804",
+        "proof": null,
+        "scope": "library/npm/cookie-signature",
+        "source": "proposed library row; the statement is written from the cited lines of this release, read through the language's definition, which is not among the inputs; the notes' item on the engine names what is a reading of that definition and not of the package's text",
+        "statement": "C0. The statement speaks of a call `unsign(input, key)` of the function that the package's one module assigns to its exports under that name, in a program where each thing the code reads at the call, itself or through the `String.prototype` methods it calls, is as the package's module or Node.js defined it, replaced neither before the module was loaded nor since. These are `exports.sign`; `crypto.createHmac` and `crypto.timingSafeEqual`, with the `update` of the object `createHmac` returns and the `digest` of what `update` returns; the globals `Buffer` and `TypeError`, with `Buffer.from` and the `length` its results inherit; the `String.prototype` methods `lastIndexOf`, `slice` and `replace`; and what `replace` reads of the regular expression of the strip (`RegExp.prototype[Symbol.replace]`, `exec` and the flag properties). What the HMAC chain, `Buffer.from` and `crypto.timingSafeEqual` read inside Node.js is not in this list: it is part of what each is taken to answer. A recording function that stands in the place of one of the things listed, calls it with the receiver and the arguments it was given and hands back what it returned or threw, is no replacement in this sense. The first argument is of any kind. The key argument is absent (null or undefined, which an argument not passed is) or present (any other value; an object for which the language lets `null ==` hold although it is neither null nor undefined is outside the statement), and the package's own code tests nothing else about it. The call of `exports.sign` is read as the body of `sign`: its own two argument tests cannot fail there, since the cut text is a text and the key argument has passed the same test. What the HMAC chain `crypto.createHmac('sha256', key).update(text).digest('base64')` answers for a present key and a text (a digest text, or a throw), the bytes `Buffer.from` returns for a text, and what `crypto.timingSafeEqual` answers for two byte sequences of equal count (true or false) are taken as given. `Buffer.from` gives one text one answer at both of its calls. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. When `typeof input` is not `'string'`, `unsign` throws a `TypeError` with the message \"Signed cookie string must be provided.\" and the key argument is not read. C2. Otherwise, when the key argument is null or undefined, `unsign` throws a `TypeError` with the message \"Secret key must be provided.\", and none of the HMAC chain, `Buffer.from` and `crypto.timingSafeEqual` has been called. C3. Otherwise the cut text is `input.slice(0, input.lastIndexOf('.'))`: the code units of the input before its last full stop, or, when the input holds no full stop, the input without its last code unit, which for the empty input is the empty text. C4. `crypto.createHmac` is then called once with the text `sha256` and the key argument as received, then, where it returned, `update` once on the object it returned with the cut text and no second argument, then, where that returned, `digest` once on what `update` returned with the text `base64`, and a throw from any of the three leaves `unsign` as that throw. C5. When the chain returns a digest text, the expected text is the cut text, then one full stop, then the digest text without its whole trailing run of `=`, no other code unit of it being removed or changed. C6. `Buffer.from` is called on the expected text and then on the input, and when the two results hold different counts of bytes `unsign` returns the boolean false and `crypto.timingSafeEqual` is not called. C7. Otherwise `crypto.timingSafeEqual` is called with the expected text's bytes first and the input's bytes second, and when it answers false `unsign` returns the boolean false. C8. Otherwise `unsign` returns the cut text, which may be the empty text.",
+        "status": "premised"
+      },
+      "citations": [
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "5-5"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "16-24"
+        },
+        {
+          "clause": "C0",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "36-47"
+        },
+        {
+          "clause": "C1",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "37-37"
+        },
+        {
+          "clause": "C2",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "38-38"
+        },
+        {
+          "clause": "C3",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "39-39"
+        },
+        {
+          "clause": "C4",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "40-40"
+        },
+        {
+          "clause": "C4",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "19-22"
+        },
+        {
+          "clause": "C5",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "40-40"
+        },
+        {
+          "clause": "C5",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "19-23"
+        },
+        {
+          "clause": "C6",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "41-46"
+        },
+        {
+          "clause": "C7",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "43-46"
+        },
+        {
+          "clause": "C8",
+          "file": "package/index.js",
+          "sha256": "6e749929d9d289d7ee635eeff67cbdf6f11c2859bc867f576b164a1fe54e6cb4",
+          "lines": "43-46"
+        }
+      ]
+    }
+  ]
+}

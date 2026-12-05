@@ -1,0 +1,669 @@
+FORM RUN CASE
+release: 3.14.8
+run: each case is the text of a small module of our own; it is compiled by the built-in compile (mode exec, no flag inherited, optimization level 0), run as a module's body, and its function CASE is called; the objects it hands in write down each read, call, truth test, subscript and membership test in order, and how each tried call ended
+== program runcase.py ==
+#!/usr/bin/env python3
+"""runcase.py CASE.txt RESULT.txt: one RUN OF RECORD of small programs of a written form.
+
+CASE.txt names one interpreter release and holds one or more cases; each case is the text of a small module of
+our own and the lines the run is held to, written before the run. The program stops unless the running
+interpreter is exactly that release. For each case it compiles the text with the built-in compile (mode exec, no
+flag inherited, optimization level 0), runs the code as a module's body in a namespace of its own that holds the
+few names below, then calls the function CASE that the text defines. The objects those names make WRITE DOWN, in
+order, each read of one of their attributes, each call of them, each test of their truth, each subscript of them
+and each membership test of them; TRY writes down how a call ended. What is written down is the case's listing.
+It writes RESULT.txt: for each case its listing, then one line for each expected line saying whether it stood,
+then the counts. Exit 0 where every expected line stood and no listing holds a line more; 1 otherwise; 3 for a
+stop. It imports nothing but sys and builtins, opens no file but its two, and starts nothing.
+
+The names a case's text may use:
+  Obj(name, **attrs)        an object; reading attribute x writes  READ name.x  and gives attrs[x]; where attrs[x]
+                            was made by Raises, the read raises it instead; an attribute not given raises the
+                            interpreter's own AttributeError after the line is written
+  Truthy(name, answer, **attrs)  an Obj whose truth test writes  TRUTH name  and gives answer (or raises it)
+  Table(name, items)        an Obj whose subscript writes  ITEM name[key]  and gives items[key] (items a dict, or
+                            made by Raises: then the subscript raises it)
+  Holder(name, items)       an Obj whose membership test writes  CONTAINS name: key  and answers from items (a
+                            tuple, or made by Raises: then the test raises it)
+  Fn(name, result=None)     a callable; a call writes  CALL name(arguments)  and returns result (or raises it)
+  Raises(cls, word)         stands for: raise an instance cls(word) made at that moment and marked as ours
+  OURS(cls, *args)          an instance cls(*args) marked as ours
+  CALLED(name, args)        writes  CALL name(arguments)  (for a class or a function the text itself defines)
+  TRY(f, *args)             calls f(*args) and writes  RETURNED value  or  RAISED Class  (for an exception marked
+                            as ours, or whose class has the attribute ours:  RAISED Class(arguments))
+
+The case file's form, every line printable ASCII:
+    FORM RUN CASE
+    release: X.Y.Z
+    run: <words; not read by the program>
+    cites: <words; not read by the program>      (zero or more such lines)
+    == program runcase.py ==
+    <this program's own lines, whole: the run stops unless they are this file's, line for line>
+    == end of program ==
+    == case NAME ==
+    <the module's lines>
+    == end of case ==
+    == expected NAME ==
+    <the expected lines, in order>
+    == end of expected ==
+(the last six lines' blocks once for each case)."""
+import builtins, sys
+
+
+def stop(why):
+    print('STOP: ' + why)
+    sys.exit(3)
+
+
+class _Raise:
+    def __init__(self, cls, word):
+        self.cls, self.word = cls, word
+
+    def make(self):
+        e = self.cls(self.word)
+        e.ours = True
+        return e
+
+
+def make_kit(log):
+    def give(v):
+        if isinstance(v, _Raise):
+            raise v.make()
+        return v
+
+    def args_text(a):
+        return ', '.join(repr(x) for x in a)
+
+    class Obj:
+        def __init__(self, name, **attrs):
+            object.__setattr__(self, '_n', name)
+            object.__setattr__(self, '_a', attrs)
+
+        def __getattr__(self, x):
+            log.append('READ %s.%s' % (object.__getattribute__(self, '_n'), x))
+            a = object.__getattribute__(self, '_a')
+            if x not in a:
+                raise AttributeError(x)
+            return give(a[x])
+
+        def __repr__(self):
+            return '<%s>' % object.__getattribute__(self, '_n')
+
+    class Truthy(Obj):
+        def __init__(self, name, answer, **attrs):
+            Obj.__init__(self, name, **attrs)
+            object.__setattr__(self, '_t', answer)
+
+        def __bool__(self):
+            log.append('TRUTH %s' % object.__getattribute__(self, '_n'))
+            return give(object.__getattribute__(self, '_t'))
+
+    class Table(Obj):
+        def __init__(self, name, items):
+            Obj.__init__(self, name)
+            object.__setattr__(self, '_i', items)
+
+        def __getitem__(self, k):
+            log.append('ITEM %s[%r]' % (object.__getattribute__(self, '_n'), k))
+            return give(object.__getattribute__(self, '_i'))[k]
+
+    class Holder(Obj):
+        def __init__(self, name, items):
+            Obj.__init__(self, name)
+            object.__setattr__(self, '_i', items)
+
+        def __contains__(self, k):
+            log.append('CONTAINS %s: %r' % (object.__getattribute__(self, '_n'), k))
+            return k in give(object.__getattribute__(self, '_i'))
+
+    class Fn:
+        def __init__(self, name, result=None):
+            self._n, self._r = name, result
+
+        def __call__(self, *a):
+            log.append('CALL %s(%s)' % (self._n, args_text(a)))
+            return give(self._r)
+
+        def __repr__(self):
+            return '<fn %s>' % self._n
+
+    def OURS(cls, *args):
+        e = cls(*args)
+        e.ours = True
+        return e
+
+    def CALLED(name, args):
+        log.append('CALL %s(%s)' % (name, args_text(args)))
+
+    def TRY(f, *args):
+        try:
+            v = f(*args)
+        except BaseException as e:
+            if isinstance(e, (KeyboardInterrupt, SystemExit, MemoryError, RecursionError)):
+                raise
+            ours = getattr(e, 'ours', False)
+            log.append('RAISED %s%s' % (type(e).__name__, '(%s)' % args_text(e.args) if ours else ''))
+        else:
+            log.append('RETURNED %r' % (v,))
+
+    return {'Obj': Obj, 'Truthy': Truthy, 'Table': Table, 'Holder': Holder, 'Fn': Fn, 'Raises': _Raise, 'OURS': OURS, 'CALLED': CALLED, 'TRY': TRY}
+
+
+def listing(text, name):
+    log = []
+    try:
+        code = compile(text, name, 'exec', dont_inherit=True, optimize=0)
+    except SyntaxError as e:
+        stop('the case does not compile under this interpreter: %s: %s' % (name, e.msg))
+    ns = {'__name__': 'case', '__builtins__': builtins}
+    ns.update(make_kit(log))
+    try:
+        exec(code, ns)
+        ns['CASE']()
+    except (KeyboardInterrupt, SystemExit, MemoryError, RecursionError):
+        raise
+    except BaseException as e:
+        log.append('THE CASE ITSELF RAISED %s' % type(e).__name__)
+    bad = [l for l in log if any(ord(c) < 32 or ord(c) > 126 for c in l)]
+    if bad:
+        stop('a line written down holds a character outside printable ASCII: ' + name)
+    return log
+
+
+def main():
+    case_path, result_path = sys.argv[1], sys.argv[2]
+    raw = open(case_path, 'rb').read()
+    if any((b < 32 and b != 10) or b > 126 for b in raw):
+        stop('the case holds a byte outside printable ASCII and line feeds')
+    lines = raw.decode('ascii').split('\n')
+    if len(lines) < 3 or lines[0] != 'FORM RUN CASE' or not lines[1].startswith('release: ') or not lines[2].startswith('run: '):
+        stop('the case does not begin with its three head lines')
+    want = lines[1][len('release: '):]
+    have = '%d.%d.%d' % sys.version_info[:3]
+    print('interpreter: ' + sys.version.split('\n')[0])
+    print('optimization flag of the process: %d' % sys.flags.optimize)
+    if have != want:
+        stop('the interpreter is %s, not the %s the case asks' % (have, want))
+    if sys.gettrace() is not None or sys.getprofile() is not None:
+        stop('a trace or profile hook is set in this process')
+    sources, expected, order, i = {}, {}, [], 3
+    while i < len(lines) and lines[i].startswith('cites: '):
+        i += 1   # words for a reader; not read by the program
+    if i >= len(lines) or lines[i] != '== program runcase.py ==' or '== end of program ==' not in lines[i + 1:]:
+        stop('the case file does not hold this program whole')
+    j = lines.index('== end of program ==', i + 1)
+    own = open(__file__, 'rb').read().decode('ascii').split('\n')
+    if own and own[-1] == '':
+        own = own[:-1]
+    if lines[i + 1:j] != own:
+        stop('the program the case file holds is not this program, line for line')
+    i = j + 1
+    while i < len(lines):
+        l = lines[i]
+        if l == '' and i == len(lines) - 1:
+            break
+        for kind, store, end in (('case', sources, '== end of case =='), ('expected', expected, '== end of expected ==')):
+            if l.startswith('== %s ' % kind) and l.endswith(' =='):
+                name = l[len('== %s ' % kind):-3]
+                if name in store or end not in lines[i + 1:]:
+                    stop('a %s block named twice, or one with no end: %s' % (kind, name))
+                j = lines.index(end, i + 1)
+                store[name] = lines[i + 1:j]
+                if kind == 'case':
+                    order.append(name)
+                i = j + 1
+                break
+        else:
+            stop('line %d of the case is of no block' % (i + 1))
+    if not order or sorted(sources) != sorted(expected):
+        stop('the file holds no case, or a case with no expected block, or the reverse')
+    res, n_exp, n_ok, extra = ['FORM RUN RESULT', 'release: ' + have], 0, 0, 0
+    for name in order:
+        got = listing('\n'.join(sources[name]) + '\n', name)
+        exp = expected[name]
+        res.append('== listing %s ==' % name)
+        res += got
+        res.append('== end of listing ==')
+        res.append('== expected %s ==' % name)
+        for k, e in enumerate(exp):
+            n_exp += 1
+            if k < len(got) and got[k] == e:
+                n_ok += 1
+                res.append('stood | ' + e)
+            else:
+                res.append('DID NOT STAND | expected: %s | written down: %s' % (e, got[k] if k < len(got) else 'no line'))
+        for x in got[len(exp):]:
+            extra += 1
+            res.append('A LINE MORE THAN EXPECTED | written down: ' + x)
+        res.append('== end of expected ==')
+    res.append('cases %d expected %d as_expected %d lines_more %d' % (len(order), n_exp, n_ok, extra))
+    open(result_path, 'w', encoding='ascii').write('\n'.join(res) + '\n')
+    print(res[-1])
+    sys.exit(0 if n_exp == n_ok and extra == 0 else 1)
+
+
+if __name__ == '__main__':
+    main()
+== end of program ==
+== case loads-empty-object ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def seen(t):
+    r = loads_of(t)
+    return (type(r).__name__, sorted({type(k).__name__ for k in r}), r)
+
+
+def CASE():
+    TRY(seen, '{}')
+    TRY(seen, '{ }')
+== end of case ==
+== expected loads-empty-object ==
+RETURNED ('dict', [], {})
+RETURNED ('dict', [], {})
+== end of expected ==
+== case loads-nested-objects-and-arrays ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def seen(t):
+    r = loads_of(t)
+    return (type(r).__name__, sorted({type(k).__name__ for k in r}), r)
+
+
+def kinds(x, out):
+    out.add(type(x).__name__)
+    if type(x) is dict:
+        for k in x:
+            out.add('key:' + type(k).__name__)
+            kinds(x[k], out)
+    elif type(x) is list:
+        for v in x:
+            kinds(v, out)
+    return out
+
+
+def all_kinds(t):
+    return sorted(kinds(loads_of(t), set()))
+
+
+def CASE():
+    TRY(seen, '{"a": {"b": [1, {"c": []}]}, "d": [[2, "s"]]}')
+    TRY(all_kinds, '{"a": {"b": [1, {"c": []}]}, "d": [[2, "s"]]}')
+== end of case ==
+== expected loads-nested-objects-and-arrays ==
+RETURNED ('dict', ['str'], {'a': {'b': [1, {'c': []}]}, 'd': [[2, 's']]})
+RETURNED ['dict', 'int', 'key:str', 'list', 'str']
+== end of expected ==
+== case loads-each-kind-of-value ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def seen(t):
+    r = loads_of(t)
+    return (type(r).__name__, sorted({type(k).__name__ for k in r}), r)
+
+
+def kinds_of_values(t):
+    r = loads_of(t)
+    return [type(v).__name__ for v in r.values()]
+
+
+def bare_words(t):
+    r = loads_of(t)
+    return (r['t'] is True, r['g'] is False, r['n'] is None)
+
+
+def CASE():
+    TRY(seen, '{"o": {}, "a": [], "s": "x", "i": 12, "f": 2.5, "e": 1e2, "p": 1.5e1, "z": 0.0, "t": true, "g": false, "n": null}')
+    TRY(kinds_of_values, '{"o": {}, "a": [], "s": "x", "i": 12, "f": 2.5, "e": 1e2, "p": 1.5e1, "z": 0.0, "t": true, "g": false, "n": null}')
+    TRY(bare_words, '{"t": true, "g": false, "n": null}')
+== end of case ==
+== expected loads-each-kind-of-value ==
+RETURNED ('dict', ['str'], {'o': {}, 'a': [], 's': 'x', 'i': 12, 'f': 2.5, 'e': 100.0, 'p': 15.0, 'z': 0.0, 't': True, 'g': False, 'n': None})
+RETURNED ['dict', 'list', 'str', 'int', 'float', 'float', 'float', 'float', 'bool', 'bool', 'NoneType']
+RETURNED (True, True, True)
+== end of expected ==
+== case loads-name-written-twice ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def seen(t):
+    r = loads_of(t)
+    return (type(r).__name__, sorted({type(k).__name__ for k in r}), r)
+
+
+def CASE():
+    TRY(seen, '{"k": 1, "k": 2}')
+    TRY(seen, '{"k": 1, "j": 3, "k": "last"}')
+    TRY(seen, '{"m": {"k": [], "k": null}}')
+== end of case ==
+== expected loads-name-written-twice ==
+RETURNED ('dict', ['str'], {'k': 2})
+RETURNED ('dict', ['str'], {'k': 'last', 'j': 3})
+RETURNED ('dict', ['str'], {'m': {'k': None}})
+== end of expected ==
+== case loads-top-level-array-string-number ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def kind_and_value(t):
+    r = loads_of(t)
+    return (type(r).__name__, r)
+
+
+def CASE():
+    TRY(kind_and_value, '[1, "a"]')
+    TRY(kind_and_value, '[]')
+    TRY(kind_and_value, '"abc"')
+    TRY(kind_and_value, '12')
+    TRY(kind_and_value, '0')
+    TRY(kind_and_value, '2.5')
+    TRY(kind_and_value, '0.0')
+    TRY(kind_and_value, 'true')
+    TRY(kind_and_value, 'false')
+    TRY(kind_and_value, 'null')
+== end of case ==
+== expected loads-top-level-array-string-number ==
+RETURNED ('list', [1, 'a'])
+RETURNED ('list', [])
+RETURNED ('str', 'abc')
+RETURNED ('int', 12)
+RETURNED ('int', 0)
+RETURNED ('float', 2.5)
+RETURNED ('float', 0.0)
+RETURNED ('bool', True)
+RETURNED ('bool', False)
+RETURNED ('NoneType', None)
+== end of expected ==
+== case loads-not-json-empty-text ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def caught(t):
+    try:
+        loads_of(t)
+    except ValueError as e:
+        return ('under ValueError', type(e).__name__)
+    return 'returned'
+
+
+def CASE():
+    TRY(loads_of, '')
+    TRY(caught, '')
+== end of case ==
+== expected loads-not-json-empty-text ==
+RAISED JSONDecodeError
+RETURNED ('under ValueError', 'JSONDecodeError')
+== end of expected ==
+== case loads-not-json-cut-off-object ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def caught(t):
+    try:
+        loads_of(t)
+    except ValueError as e:
+        return ('under ValueError', type(e).__name__)
+    return 'returned'
+
+
+def CASE():
+    TRY(loads_of, '{"a": 1')
+    TRY(caught, '{"a": 1')
+    TRY(caught, '{')
+    TRY(caught, '{"a"')
+    TRY(caught, '{"a": "b')
+    TRY(caught, '{"a": [1, 2')
+    TRY(caught, '{"a": {"b": 1}')
+== end of case ==
+== expected loads-not-json-cut-off-object ==
+RAISED JSONDecodeError
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+== end of expected ==
+== case loads-not-json-single-quote ==
+import json
+
+
+def loads_of(t):
+    return json.loads(t)
+
+
+def caught(t):
+    try:
+        loads_of(t)
+    except ValueError as e:
+        return ('under ValueError', type(e).__name__)
+    return 'returned'
+
+
+def CASE():
+    TRY(loads_of, "{'a': 1}")
+    TRY(caught, "{'a': 1}")
+    TRY(caught, "{ 'a': 1}")
+== end of case ==
+== expected loads-not-json-single-quote ==
+RAISED JSONDecodeError
+RETURNED ('under ValueError', 'JSONDecodeError')
+RETURNED ('under ValueError', 'JSONDecodeError')
+== end of expected ==
+== case dumps-empty-dict ==
+import json
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def canon(obj):
+    kwargs = {"ensure_ascii": True, "sort_keys": True, "separators": (",", ":")}
+    return json.dumps(obj, **kwargs)
+
+
+def kind_len_value(f, obj):
+    r = f(obj)
+    return (type(r).__name__, len(r), r)
+
+
+def CASE():
+    TRY(kind_len_value, compact, {})
+    TRY(kind_len_value, canon, {})
+    TRY(compact, dict())
+== end of case ==
+== expected dumps-empty-dict ==
+RETURNED ('str', 2, '{}')
+RETURNED ('str', 2, '{}')
+RETURNED '{}'
+== end of expected ==
+== case dumps-str-keys-out-of-order ==
+import json
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def canon(obj):
+    kwargs = {"ensure_ascii": True, "sort_keys": True, "separators": (",", ":")}
+    return json.dumps(obj, **kwargs)
+
+
+def CASE():
+    TRY(compact, {"b": 1, "a": "p, q: r", "c": [1, 2, None], "B": True})
+    TRY(canon, {"b": 1, "a": "p, q: r", "c": [1, 2, None], "B": True})
+    TRY(canon, {"a2": 0, "b": False, "a10": 0})
+== end of case ==
+== expected dumps-str-keys-out-of-order ==
+RETURNED '{"b":1,"a":"p, q: r","c":[1,2,null],"B":true}'
+RETURNED '{"B":true,"a":"p, q: r","b":1,"c":[1,2,null]}'
+RETURNED '{"a10":0,"a2":0,"b":false}'
+== end of expected ==
+== case dumps-nested-dict ==
+import json
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def canon(obj):
+    kwargs = {"ensure_ascii": True, "sort_keys": True, "separators": (",", ":")}
+    return json.dumps(obj, **kwargs)
+
+
+def CASE():
+    TRY(compact, {"z": {"y": 1, "x": {"b": 2, "a": 3}}, "m": [{"q": 1, "p": 2}], "e": {}})
+    TRY(canon, {"z": {"y": 1, "x": {"b": 2, "a": 3}}, "m": [{"q": 1, "p": 2}], "e": {}})
+== end of case ==
+== expected dumps-nested-dict ==
+RETURNED '{"z":{"y":1,"x":{"b":2,"a":3}},"m":[{"q":1,"p":2}],"e":{}}'
+RETURNED '{"e":{},"m":[{"p":2,"q":1}],"z":{"x":{"a":3,"b":2},"y":1}}'
+== end of expected ==
+== case dumps-character-outside-ascii-in-a-value ==
+import json
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def canon(obj):
+    kwargs = {"ensure_ascii": True, "sort_keys": True, "separators": (",", ":")}
+    return json.dumps(obj, **kwargs)
+
+
+def ascii_and_len(f, obj):
+    r = f(obj)
+    return (r.isascii(), len(r))
+
+
+def CASE():
+    TRY(canon, {"k": "\u00e9", "j": "a\u4e2db"})
+    TRY(ascii_and_len, canon, {"k": "\u00e9", "j": "a\u4e2db"})
+    TRY(compact, {"k": "\u00e9", "j": "a\u4e2db"})
+    TRY(ascii_and_len, compact, {"k": "\u00e9", "j": "a\u4e2db"})
+== end of case ==
+== expected dumps-character-outside-ascii-in-a-value ==
+RETURNED '{"j":"a\\u4e2db","k":"\\u00e9"}'
+RETURNED (True, 29)
+RETURNED '{"k":"\\u00e9","j":"a\\u4e2db"}'
+RETURNED (True, 29)
+== end of expected ==
+== case dumps-tuple-key-and-bytes-key ==
+import json
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def canon(obj):
+    kwargs = {"ensure_ascii": True, "sort_keys": True, "separators": (",", ":")}
+    return json.dumps(obj, **kwargs)
+
+
+def CASE():
+    TRY(compact, {("a", 1): "x"})
+    TRY(canon, {("a", 1): "x"})
+    TRY(compact, {"a": 1, ("b",): 2})
+    TRY(compact, {b"k": 1})
+    TRY(canon, {b"k": 1})
+    TRY(compact, {"a": 1, b"k": 2})
+== end of case ==
+== expected dumps-tuple-key-and-bytes-key ==
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+RAISED TypeError
+== end of expected ==
+== case dumps-str-and-int-keys-together ==
+import json
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def canon(obj):
+    kwargs = {"ensure_ascii": True, "sort_keys": True, "separators": (",", ":")}
+    return json.dumps(obj, **kwargs)
+
+
+def CASE():
+    TRY(canon, {"a": 1, 2: "b"})
+    TRY(canon, {2: "b", "a": 1})
+    TRY(compact, {"a": 1, 2: "b"})
+== end of case ==
+== expected dumps-str-and-int-keys-together ==
+RAISED TypeError
+RAISED TypeError
+RETURNED '{"a":1,"2":"b"}'
+== end of expected ==
+== case dumps-int-keys-alone-sorted ==
+import json
+
+
+def canon(obj):
+    kwargs = {"ensure_ascii": True, "sort_keys": True, "separators": (",", ":")}
+    return json.dumps(obj, **kwargs)
+
+
+def CASE():
+    TRY(canon, {10: "a", 2: "b", 1: "c"})
+== end of case ==
+== expected dumps-int-keys-alone-sorted ==
+RETURNED '{"1":"c","2":"b","10":"a"}'
+== end of expected ==
+== case dumps-keys-int-bool-none-float ==
+import json
+
+
+def compact(obj):
+    return json.dumps(obj, separators=(",", ":"))
+
+
+def CASE():
+    TRY(compact, {7: "a", True: "b", False: "c", None: "d", -3: "e"})
+    TRY(compact, {0: "z"})
+    TRY(compact, {2.5: "x"})
+== end of case ==
+== expected dumps-keys-int-bool-none-float ==
+RETURNED '{"7":"a","true":"b","false":"c","null":"d","-3":"e"}'
+RETURNED '{"0":"z"}'
+RETURNED '{"2.5":"x"}'
+== end of expected ==

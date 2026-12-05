@@ -1,0 +1,302 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-SUPABASE-AUTH-GETSESSION",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "2.118.0",
+   "row": {
+    "alias": "P-LIB-SUPABASE-AUTH-GETSESSION-2-118-0",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "97fe38b72ceb12d1bb2b2f504887dfbd88acf0ba6c5259e0ad9b6c2160fb550c"
+    },
+    "id": "78820c7995863187b043d614cd1cc26757a10d52fd6e5c8e7f6e0228e8ec5a01",
+    "proof": null,
+    "scope": "library/npm/@supabase/auth-js",
+    "source": "proposed library row; the statement is written from the cited lines of this release, and leans on the ECMAScript language's own rules for `typeof`, the `in` operator, truthiness, double arithmetic, `JSON.parse` and the awaiting of a promise, which are not among the cited lines",
+    "statement": "C0. The statement speaks of a call `client.getSession()` on a client the package's own `GoTrueClient` constructor returned, as required from the package's main entry, with `persistSession` true and a `storage` adapter of the caller's whose `isServer` member is absent or falsy, and with no `lock`, no `userStorage` and `debug` left false, so that `getSession` takes its path with no lock, `_debug` calls nothing, and `_hydrateSessionUser` returns the very object it is given. The call is made after the client's `initializePromise` has fulfilled, and `throwOnError` is true or false. A storage read is what the package's `getItemAsync` fulfils with when `__loadSession` calls it with the client's `storage` and `storageKey`, at its first call and, in clause 8, at its second; what the adapter's own `getItem` gives and what `JSON.parse` makes of it inside `getItemAsync` are not stated. A value one storage read returns is taken by its kind: null; a number, a string or a boolean; or an object or an array, of which only whether each of the three keys `access_token`, `refresh_token` and `expires_at` is in it, the member under `expires_at` and the member under `refresh_token` are read, the last only to be handed to the refresh call `_callRefreshToken` and never tested. The member under `expires_at` is taken as falsy (null, false or the empty string) or as a number with an integer value, zero, which is falsy, included; the member under `refresh_token` is taken as null or as a string, by its text. A storage read, the clock's reading and the refresh call's answer are taken as given; the refresh call fulfils with an object or rejects, and the removal by `_removeSession` fulfils. Here an object is a plain object, as an object literal or `JSON.parse` makes one, whose members are data members and whose prototype is the runtime's `Object.prototype` with no member added to it; an array is as an array literal makes one; a number, a string and a boolean are primitive values; and the client is an object the package's own `GoTrueClient` constructor made, of no subclass of it, on which `getSession` and each method the cited lines call resolve to the methods the release's own lines define, on the prototype it inherits from, those methods being as those lines made them, and each field they read holds what the constructor's own lines put there. Clause 1 comes first; clauses 2, 3 and 5 to 11 stand in the order of the exits of `__loadSession` as its lines stand, and each of them speaks only of a call that no earlier one of them has ended; where one test has two branches that exit at lines apart, as the test of the refresh answer's error member has, the test decides first and its false branch exits last, so clauses 8 to 10 speak of its true branch and clause 11 of its false branch, whose exit is the last of the six; clause 4 says what the shape test of clauses 3 and 8 holds of a value. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The call hands back exactly what `__loadSession` fulfils with, or rejects with what it rejects with, since on the path with no lock `_useSession` passes that result to a callback that returns its argument. C2. The first action is the first storage read, under the client's `storageKey`, and when it gives null the call fulfils with `{ data: { session: null }, error: null }` and removes nothing, whatever the clock and the refresh call would answer. C3. Otherwise, when the value read fails the shape test of clause 4, the stored entry is removed by `_removeSession` and the call then fulfils with `{ data: { session: null }, error: null }`. C4. A value passes the shape test exactly when its type is object, it is not null, and each of the keys `access_token`, `refresh_token` and `expires_at` is in it by the `in` operator, whatever the members under them hold. C5. Otherwise, when the stored `expires_at` member is falsy, the call fulfils with the first read's own object as `data.session` and `error` null, with no clock reading and no refresh call. C6. Otherwise the clock is read once, and when `expires_at * 1000` less that reading is not below `EXPIRY_MARGIN_MS`, which is 90000, the call fulfils with the first read's own object as `data.session` and `error` null and makes no refresh call; a difference equal to 90000 is outside the margin. C7. Otherwise the refresh call `_callRefreshToken` is made once, with the first read's `refresh_token` member, and when it rejects the call rejects with what it rejected with. C8. Otherwise, when the error member of the refresh call's answer is truthy, the stored entry, which the refresh call can remove or save anew through the storage adapter between the two reads, is read a second time, and when that value is truthy, passes the shape test of clause 4, has a truthy `expires_at` member and, the clock read a second time, that member times 1000 is above the second reading, the call fulfils with the second read's own object as `data.session` and `error` null; a product equal to the reading does not pass. C9. Otherwise, when that error member is truthy and `throwOnError` is false, the call fulfils with `{ data: { session: null }, error }` whose error is the refresh call's answer's own error member. C10. Otherwise, when that error member is truthy and `throwOnError` is true, the call rejects with the refresh call's answer's own error member, which `_returnResult` throws. C11. Otherwise the error member of the refresh call's answer is falsy, and the call fulfils with `{ data: { session }, error: null }` whose session is the answer's own `data` member, and `_returnResult` throws nothing since the error is null.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2415-2428"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2513-2580"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "323-328"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "25-25"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "27-27"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "98-98"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "157-157"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "165-165"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "169-169"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "195-195"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "205-211"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "249-269"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "180-180"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/lib/helpers.js",
+     "sha256": "e9b82e7663b66ba154d7eddf388047461e0019359d1df50274aa43adbd560678",
+     "lines": "136-153"
+    },
+    {
+     "clause": "C1",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2415-2428"
+    },
+    {
+     "clause": "C1",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2494-2507"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2521-2523"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2532-2533"
+    },
+    {
+     "clause": "C3",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2523-2533"
+    },
+    {
+     "clause": "C4",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4059-4066"
+    },
+    {
+     "clause": "C5",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2540-2546"
+    },
+    {
+     "clause": "C5",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2540-2546"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/main/lib/constants.js",
+     "sha256": "9218c8a8da3825083fcb3b105a8c52c1c5a542a865f5abf2ab5185b7b4beabf9",
+     "lines": "6-13"
+    },
+    {
+     "clause": "C7",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2547-2547"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2548-2548"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2563-2571"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4273-4276"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4316-4316"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4418-4418"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4432-4432"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/lib/helpers.js",
+     "sha256": "e9b82e7663b66ba154d7eddf388047461e0019359d1df50274aa43adbd560678",
+     "lines": "132-134"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/lib/helpers.js",
+     "sha256": "e9b82e7663b66ba154d7eddf388047461e0019359d1df50274aa43adbd560678",
+     "lines": "154-156"
+    },
+    {
+     "clause": "C9",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2548-2548"
+    },
+    {
+     "clause": "C9",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2573-2573"
+    },
+    {
+     "clause": "C9",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    },
+    {
+     "clause": "C10",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2548-2548"
+    },
+    {
+     "clause": "C10",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2573-2573"
+    },
+    {
+     "clause": "C10",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    },
+    {
+     "clause": "C11",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2547-2548"
+    },
+    {
+     "clause": "C11",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2575-2575"
+    },
+    {
+     "clause": "C11",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    }
+   ]
+  }
+ ]
+}

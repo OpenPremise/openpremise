@@ -1,0 +1,473 @@
+{
+ "schema": "assure-core.model-citation/v3",
+ "model": "M-SUPABASE-AUTH-GETSESSION",
+ "lean": {
+  "file": "grammar/SupabaseAuthGetSession.lean",
+  "module": "grammar.SupabaseAuthGetSession",
+  "namespace": "Assure.SupabaseAuthGetSession",
+  "sha256": "2cfee6e61b7cd49e2144b5c3332b78c6a072e60ef853187483bc67a310421b13",
+  "imports_not_on_main": []
+ },
+ "library": {
+  "ecosystem": "npm",
+  "package": "@supabase/auth-js"
+ },
+ "surface": "What `GoTrueClient.prototype.getSession()` (`dist/main/GoTrueClient.js`, the CommonJS build) hands back on the path with no custom lock, where it returns what the private method `__loadSession` returns: the first read of the stored entry, the shape test on what was read, the removal of an entry that fails it, the test of the stored expiry instant against the clock with a margin of 90 seconds, the one refresh call made inside that margin, and, after a refresh whose answer carries an error, the second read of the stored entry and its own test against the clock: whether the session handed back is the stored object itself, the answer of a refresh, or none.",
+ "statement": [
+  {
+   "clause": "C0",
+   "text": "The statement speaks of a call `client.getSession()` on a client the package's own `GoTrueClient` constructor returned, as required from the package's main entry, with `persistSession` true and a `storage` adapter of the caller's whose `isServer` member is absent or falsy, and with no `lock`, no `userStorage` and `debug` left false, so that `getSession` takes its path with no lock, `_debug` calls nothing, and `_hydrateSessionUser` returns the very object it is given. The call is made after the client's `initializePromise` has fulfilled, and `throwOnError` is true or false. A storage read is what the package's `getItemAsync` fulfils with when `__loadSession` calls it with the client's `storage` and `storageKey`, at its first call and, in clause 8, at its second; what the adapter's own `getItem` gives and what `JSON.parse` makes of it inside `getItemAsync` are not stated. A value one storage read returns is taken by its kind: null; a number, a string or a boolean; or an object or an array, of which only whether each of the three keys `access_token`, `refresh_token` and `expires_at` is in it, the member under `expires_at` and the member under `refresh_token` are read, the last only to be handed to the refresh call `_callRefreshToken` and never tested. The member under `expires_at` is taken as falsy (null, false or the empty string) or as a number with an integer value, zero, which is falsy, included; the member under `refresh_token` is taken as null or as a string, by its text. A storage read, the clock's reading and the refresh call's answer are taken as given; the refresh call fulfils with an object or rejects, and the removal by `_removeSession` fulfils. Here an object is a plain object, as an object literal or `JSON.parse` makes one, whose members are data members and whose prototype is the runtime's `Object.prototype` with no member added to it; an array is as an array literal makes one; a number, a string and a boolean are primitive values; and the client is an object the package's own `GoTrueClient` constructor made, of no subclass of it, on which `getSession` and each method the cited lines call resolve to the methods the release's own lines define, on the prototype it inherits from, those methods being as those lines made them, and each field they read holds what the constructor's own lines put there. Clause 1 comes first; clauses 2, 3 and 5 to 11 stand in the order of the exits of `__loadSession` as its lines stand, and each of them speaks only of a call that no earlier one of them has ended; where one test has two branches that exit at lines apart, as the test of the refresh answer's error member has, the test decides first and its false branch exits last, so clauses 8 to 10 speak of its true branch and clause 11 of its false branch, whose exit is the last of the six; clause 4 says what the shape test of clauses 3 and 8 holds of a value. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call."
+  },
+  {
+   "clause": "C1",
+   "text": "The call hands back exactly what `__loadSession` fulfils with, or rejects with what it rejects with, since on the path with no lock `_useSession` passes that result to a callback that returns its argument."
+  },
+  {
+   "clause": "C2",
+   "text": "The first action is the first storage read, under the client's `storageKey`, and when it gives null the call fulfils with `{ data: { session: null }, error: null }` and removes nothing, whatever the clock and the refresh call would answer."
+  },
+  {
+   "clause": "C3",
+   "text": "Otherwise, when the value read fails the shape test of clause 4, the stored entry is removed by `_removeSession` and the call then fulfils with `{ data: { session: null }, error: null }`."
+  },
+  {
+   "clause": "C4",
+   "text": "A value passes the shape test exactly when its type is object, it is not null, and each of the keys `access_token`, `refresh_token` and `expires_at` is in it by the `in` operator, whatever the members under them hold."
+  },
+  {
+   "clause": "C5",
+   "text": "Otherwise, when the stored `expires_at` member is falsy, the call fulfils with the first read's own object as `data.session` and `error` null, with no clock reading and no refresh call."
+  },
+  {
+   "clause": "C6",
+   "text": "Otherwise the clock is read once, and when `expires_at * 1000` less that reading is not below `EXPIRY_MARGIN_MS`, which is 90000, the call fulfils with the first read's own object as `data.session` and `error` null and makes no refresh call; a difference equal to 90000 is outside the margin."
+  },
+  {
+   "clause": "C7",
+   "text": "Otherwise the refresh call `_callRefreshToken` is made once, with the first read's `refresh_token` member, and when it rejects the call rejects with what it rejected with."
+  },
+  {
+   "clause": "C8",
+   "text": "Otherwise, when the error member of the refresh call's answer is truthy, the stored entry, which the refresh call can remove or save anew through the storage adapter between the two reads, is read a second time, and when that value is truthy, passes the shape test of clause 4, has a truthy `expires_at` member and, the clock read a second time, that member times 1000 is above the second reading, the call fulfils with the second read's own object as `data.session` and `error` null; a product equal to the reading does not pass."
+  },
+  {
+   "clause": "C9",
+   "text": "Otherwise, when that error member is truthy and `throwOnError` is false, the call fulfils with `{ data: { session: null }, error }` whose error is the refresh call's answer's own error member."
+  },
+  {
+   "clause": "C10",
+   "text": "Otherwise, when that error member is truthy and `throwOnError` is true, the call rejects with the refresh call's answer's own error member, which `_returnResult` throws."
+  },
+  {
+   "clause": "C11",
+   "text": "Otherwise the error member of the refresh call's answer is falsy, and the call fulfils with `{ data: { session }, error: null }` whose session is the answer's own `data` member, and `_returnResult` throws nothing since the error is null."
+  }
+ ],
+ "releases": [
+  {
+   "release": "2.118.0",
+   "artefact": {
+    "kind": "registry tarball",
+    "url": "https://registry.npmjs.org/@supabase/auth-js/-/auth-js-2.118.0.tgz",
+    "sha256": "97fe38b72ceb12d1bb2b2f504887dfbd88acf0ba6c5259e0ad9b6c2160fb550c",
+    "registry_digest": "sha512-xWfPXyhS2KDSfAneMtI6p/tBnbdiz/5vaRKXEqUfzfC9WCniKr2Ds5o5G7RIGig0bom4z6wUY9zaV07WDVTfnQ=="
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2415-2428"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2513-2580"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "323-328"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "25-25"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "27-27"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "98-98"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "157-157"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "165-165"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "169-169"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "195-195"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "205-211"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "249-269"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "180-180"
+    },
+    {
+     "clause": "C0",
+     "file": "package/dist/main/lib/helpers.js",
+     "sha256": "e9b82e7663b66ba154d7eddf388047461e0019359d1df50274aa43adbd560678",
+     "lines": "136-153"
+    },
+    {
+     "clause": "C1",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2415-2428"
+    },
+    {
+     "clause": "C1",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2494-2507"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2521-2523"
+    },
+    {
+     "clause": "C2",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2532-2533"
+    },
+    {
+     "clause": "C3",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2523-2533"
+    },
+    {
+     "clause": "C4",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4059-4066"
+    },
+    {
+     "clause": "C5",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2540-2546"
+    },
+    {
+     "clause": "C5",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2540-2546"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C6",
+     "file": "package/dist/main/lib/constants.js",
+     "sha256": "9218c8a8da3825083fcb3b105a8c52c1c5a542a865f5abf2ab5185b7b4beabf9",
+     "lines": "6-13"
+    },
+    {
+     "clause": "C7",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2547-2547"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2548-2548"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2563-2571"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2587-2601"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4273-4276"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4316-4316"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4418-4418"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "4432-4432"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/lib/helpers.js",
+     "sha256": "e9b82e7663b66ba154d7eddf388047461e0019359d1df50274aa43adbd560678",
+     "lines": "132-134"
+    },
+    {
+     "clause": "C8",
+     "file": "package/dist/main/lib/helpers.js",
+     "sha256": "e9b82e7663b66ba154d7eddf388047461e0019359d1df50274aa43adbd560678",
+     "lines": "154-156"
+    },
+    {
+     "clause": "C9",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2548-2548"
+    },
+    {
+     "clause": "C9",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2573-2573"
+    },
+    {
+     "clause": "C9",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    },
+    {
+     "clause": "C10",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2548-2548"
+    },
+    {
+     "clause": "C10",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2573-2573"
+    },
+    {
+     "clause": "C10",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    },
+    {
+     "clause": "C11",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2547-2548"
+    },
+    {
+     "clause": "C11",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "2575-2575"
+    },
+    {
+     "clause": "C11",
+     "file": "package/dist/main/GoTrueClient.js",
+     "sha256": "3e831952d18c01fe2d9cc802b76af6ba86355adc60f33edff3325779ed9e3ef5",
+     "lines": "313-318"
+    }
+   ],
+   "conformance": {
+    "cases_sha256": "",
+    "cases": 0,
+    "agree": 0,
+    "void": 0,
+    "agree_on_recorded_raise": 0,
+    "row_removed": 0,
+    "rows_not_asked": 0,
+    "lean_sha256": "",
+    "harness": "",
+    "driver_sha256": "",
+    "commands_sha256": "",
+    "toolchain": "",
+    "lean": "",
+    "environment": [],
+    "receipt": {
+     "path": "",
+     "sha256": ""
+    }
+   }
+  }
+ ],
+ "validated_releases": [],
+ "theorems": {
+  "prop": "Assure.SupabaseAuthGetSession.LoadsSession",
+  "function": "Assure.SupabaseAuthGetSession.loadSession",
+  "join": "Assure.SupabaseAuthGetSession.loadSession_iff",
+  "domain": "Assure.SupabaseAuthGetSession.inDomain",
+  "asked": "Assure.SupabaseAuthGetSession.loadSessionAsked",
+  "asked_sound": "Assure.SupabaseAuthGetSession.loadSessionAsked_sound",
+  "asked_total": "Assure.SupabaseAuthGetSession.loadSessionAsked_total",
+  "entry": "Assure.SupabaseAuthGetSession.loadSessionRun",
+  "entry_sound": "Assure.SupabaseAuthGetSession.loadSessionRun_sound"
+ },
+ "not_established": [
+  {
+   "what": "The storage read, a parameter: what `getItemAsync` (`package/dist/main/lib/helpers.js` lines 136-152) gives for the adapter's text, the adapter's `getItem` (line 137) and `JSON.parse` (line 142) being outside the model. `__loadSession` reads `getItemAsync` by name at each of its two calls, on the module object `helpers_1` that line 8 of `package/dist/main/GoTrueClient.js` binds and on which line 153 of `package/dist/main/lib/helpers.js` puts it; the writes that can stand between the two reads are made through `setItemAsync` (`package/dist/main/lib/helpers.js` lines 132-134) and `removeItemAsync` (lines 154-156). At the first read its answer is recorded and not set. At the second read, in the cases whose `fetch` stub wrote the entry, it is a value the case set to stand for another writer, set and not observed. In the cases that reach the second read (`package/dist/main/GoTrueClient.js` line 2563) on a set clock with a refresh answer carrying an error that `_callRefreshToken` does not retry, that read's answer follows from a reading the run set, since while the refresh call runs its reads of the clock are answered with the case's first set reading, and whether `_callRefreshToken` then keeps the entry or removes it (lines 4310-4317) turns on its read of the clock at line 4311. In the cases whose `fetch` stub writes the entry and answers with a session, the entry is left as the stub wrote it (lines 4247-4262) whatever the reading.",
+   "work": "A model of the ECMAScript `JSON.parse` over the text the adapter returns, and a pin of the storage adapter at its own release; for the second read, a model of `_callRefreshToken`'s own reads of the clock and of its keeping or removing of the entry."
+  },
+  {
+   "what": "The store is the run's stand-in: a failing read, a slow one and another writer's timing are not observed of a real store.",
+   "work": "A run against a real store, or a model of the store's side."
+  },
+  {
+   "what": "The clock, a parameter: that `Date.now` (read at `package/dist/main/GoTrueClient.js` lines 2541 and 2567) returns the host's time in whole milliseconds. The reading is set by the run in every case but those on the real clock, and so it is set and not observed.",
+   "work": "Recording from the runtime's own call events; the instant is the host's, and a run can only record it."
+  },
+  {
+   "what": "The refresh call, a parameter: what `_callRefreshToken` (`package/dist/main/GoTrueClient.js` line 4191 on, calling `_refreshAccessToken` at line 4021 on) does, what a successful one writes to storage, and what the auth server answers. Its answer is recorded at its kind only, under its one argument as the key, and the outcome names the answer's own members by identity. In a run that answer follows from what the run's stand-in for the server was told to say, so it is set by the run and not observed, in every case that reaches the refresh, but for those whose argument is falsy, which `_callRefreshToken` rejects before any request (lines 4193-4195); the cases reach only the refresh results those set answers produce.",
+   "work": "A model of `_callRefreshToken` and `_refreshAccessToken` at this release and a pin of the server's refresh endpoint as a premise; for the set answer, a recorded exchange with a real server, or a model of the server's side."
+  },
+  {
+   "what": "`_callRefreshToken` itself (the request it sends and how it reads the response) is not modelled here; it is this node's parameter.",
+   "work": "A node of its own for that method, whose parameter is the server reached through the caller's `fetch`, its rows keyed by the request the library made."
+  },
+  {
+   "what": "The input type of the refresh call's argument: a `refresh_token` member of another kind, a number, a boolean, an object or an array, or a string holding a lone surrogate, which the model's `String` cannot hold. Line 2547 of `package/dist/main/GoTrueClient.js` hands any of them to `_callRefreshToken`, whose answer turns on its argument (a falsy one is refused at lines 4193-4195, and line 4212 compares it with a cached failure's); the model's key kind, `Arg`, holds none of them, and the reader program refuses such a case.",
+   "work": "A key kind for each, with the identity by which line 4212 compares two objects stated, and cases."
+  },
+  {
+   "what": "The exits read through a recorder: the public return alone does not tell `empty` from `removed`, which leave by one exit with one value (`package/dist/main/GoTrueClient.js` lines 2532-2533), nor either of them from a call that leaves at line 2575 with a refresh answer whose `data` member is null. The outcome map reads them from the count kept by the recorder on `_removeSession`, a function clause 3 states, and from the call record of the refresh's recorder, so agreement on these exits is agreement with that reading of the library's inside at this release.",
+   "work": "An observation of the removal through the adapter's own `removeItem`, with a model of `_removeSession` (lines 4421-4439) that ties the two, and the run repeated at each later release."
+  },
+  {
+   "what": "The input type of the expiry member: an `expires_at` member of another kind, a number with a part below one, a non-empty string, true, an object or an array, which the multiplication at `package/dist/main/GoTrueClient.js` lines 2541 and 2567 converts by the language's own rules; the model's answer kind `Exp` holds none of them.",
+   "work": "An answer kind for each, with ECMAScript's conversion to a number stated, and cases."
+  },
+  {
+   "what": "The input type of the flag: a `throwOnError` setting that is not a boolean. Line 195 of `package/dist/main/GoTrueClient.js` copies the setting and line 314 reads its truthiness; the model's input is a `Bool`.",
+   "work": "An input kind for any value, with truthiness stated."
+  },
+  {
+   "what": "A client with a custom `lock` (`package/dist/main/GoTrueClient.js` lines 205-211), whose call runs through `_acquireLock` at lines 2417-2424; a `userStorage` (lines 262-264) or a storage whose `isServer` is truthy, under which `_hydrateSessionUser` replaces the object's `user` member (lines 2588-2599); `debug` set, under which `_debug` calls the client's `logger` (lines 323-328).",
+   "work": "A model of each path, and cases."
+  },
+  {
+   "what": "A call made before `initializePromise` has fulfilled, or one whose `initializePromise` rejected: `initialize` (`package/dist/main/GoTrueClient.js` line 347 on) and `_recoverAndRefresh` (line 4084 on) may read, refresh or remove the stored entry first.",
+   "work": "A model of those methods at this release."
+  },
+  {
+   "what": "A rejection of `_removeSession` (`package/dist/main/GoTrueClient.js` lines 4421-4439), of the adapter's `getItem` (outside the `try` of `getItemAsync`), or a refresh that fulfils with null or undefined, which the destructuring at line 2547 refuses: each would end the call with a rejection the model has no outcome for. A refresh that fulfils with a number, a string or a boolean is outside clause 0 too, and line 2547 reads both members of such an answer as undefined.",
+   "work": "An outcome for each, a model of `_removeSession` and of `_notifyAllSubscribers`, and cases."
+  },
+  {
+   "what": "A process in which the module's `getItemAsync`, the global `Date.now`, `EXPIRY_MARGIN_MS`, `Object.prototype` or a method of the instance was replaced or changed other than as the run's own recorders do, or in which another call on the same client ran between the two reads: each is read by name at every call.",
+   "work": "A scope clause and cases."
+  },
+  {
+   "what": "The ESM build `package/dist/module/GoTrueClient.js`, whose bytes differ from the CJS build's.",
+   "work": "A normalised comparison of the cited functions, and the run repeated on it."
+  },
+  {
+   "what": "Any release of the package but 2.118.0: the statement is written from the lines of 2.118.0 alone.",
+   "work": "That release's own registry tarball pinned, its lines cited, and its own statement, in its own node."
+  },
+  {
+   "what": "The language's own rules, which clauses 0 to 11 state or lean on and no cited line carries: `typeof`, the `in` operator on an object or an array whose prototype is unchanged, truthiness, `!==` against null, the multiplication, subtraction and comparison of doubles, exact for the integers `recordedInRange` admits, the awaiting of a promise and the destructuring of an object.",
+   "work": "A cited reading of the runtime's ECMAScript edition for these, or a model of them; for another runtime release, the run repeated on it."
+  },
+  {
+   "what": "A stored value or a refresh answer that is an object with an accessor member, a proxy, an object whose prototype is not the runtime's `Object.prototype` as it stands, or a wrapper object in the place of a primitive: the model's kinds cannot hold it, and a cited test or read would run code that is not the release's; a type restriction.",
+   "work": "An input kind for it and cases."
+  },
+  {
+   "what": "A client of a subclass of `GoTrueClient`, or one on which `getSession` or a method the cited lines call does not resolve to the release's own method as the release's lines made it (a member assigned on the client, on its prototype or on a prototype that one inherits from, deleted from one of them, or changed in place, before or after construction), or one of whose fields was assigned after construction: clause 0 leaves it out.",
+   "work": "A scope clause and a statement for each."
+  },
+  {
+   "what": "A recorded integer `expires_at` member below minus 2 to the 40 or above 2 to the 40: the theorems hold for every integer, and the bound is where agreement with the library is claimed; it takes in every count of seconds up to some thirty thousand years from 1970 and keeps the product with 1000 that lines 2541 and 2567 of `package/dist/main/GoTrueClient.js` form, and its difference with a reading inside the bound, exact in double arithmetic.",
+   "work": "A model of double arithmetic on these lines, and a run and a kernel replay with larger members."
+  },
+  {
+   "what": "A recorded clock reading below minus 2 to the 50 or above 2 to the 50: the theorems hold for every integer reading, and the bound is where agreement with the library is claimed; it takes in every count of milliseconds the real clock gives for many thousand years from 1970 and keeps the difference at line 2541 and the comparison at line 2567 of `package/dist/main/GoTrueClient.js` exact; a case whose tables fail `recordedInRange` is recorded as outside the environment in which agreement with the library is claimed and not as agreement.",
+   "work": "A model of double arithmetic on these lines, and a run and a kernel replay with larger readings."
+  },
+  {
+   "what": "Agreement beyond the listed cases.",
+   "work": "A model of the library's cited source with a proof against it, or a drawn case set of a stated size."
+  }
+ ]
+}

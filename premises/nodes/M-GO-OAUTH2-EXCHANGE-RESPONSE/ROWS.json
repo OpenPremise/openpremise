@@ -1,0 +1,290 @@
+{
+ "schema": "assure-core.library-rows-proposal/v1",
+ "model": "M-GO-OAUTH2-EXCHANGE-RESPONSE",
+ "note": "A proposal only: every row is premised, none carries a refinement edge, no ledger entry is edited.",
+ "rows": [
+  {
+   "release": "v0.37.0",
+   "row": {
+    "alias": "P-LIB-GO-OAUTH2-EXCHANGE-RESPONSE-V0-37-0",
+    "artefact": {
+     "kind": "external",
+     "path": null,
+     "sha": "82b0472ff31d57867bfb95e28c2906acd54764949a215b6a01bda40f4ae4c3bd"
+    },
+    "id": "2ff9b6bc85489ce936c82b2d467fc470e472b3f9a872b7473bd30ceda3ab8c5c",
+    "proof": null,
+    "scope": "library/go/golang.org/x/oauth2",
+    "source": "proposed library row; the statement is written from the cited lines of this release",
+    "statement": "C0. The statement speaks of a call `conf.Exchange(ctx, code)` with no option, where `conf` is a `*Config` whose `Endpoint.AuthStyle` is `AuthStyleInParams`, whose `Endpoint.TokenURL` is one fixed `https` URL, and whose `ClientID`, `ClientSecret` and `RedirectURL` are fixed text, and `ctx` carries under the key `HTTPClient` an `*http.Client` with no field set but its `Transport`, which answers the one request with one `*http.Response` and no error. Three things of that response are the case's input, each as the function reads it: its status code, the response's `StatusCode` field; its `Content-Type` header, what the call `r.Header.Get(\"Content-Type\")` returns, absent where that call returns the empty text and otherwise one of six exact texts; and its body, the bytes the read `io.ReadAll(io.LimitReader(r.Body, 1<<20))` returns with no error, of one of three kinds (a JSON object whose members are named among `access_token`, `token_type`, `refresh_token`, `error`, `error_description` and `error_uri` and whose values are JSON strings; a query string of `name=value` pairs named among the same six; or the three bytes `%zz`); the bytes of the header and of the body are the ones the given definitions `ContentType.header` and `Body.bytes` compute. A status the client may follow as a redirect, one of 301, 302, 303, 307 and 308, is outside the statement: for it the response the function tests may not be the one the `Transport` gave. With that style `RetrieveToken` sends one request and returns `doTokenRoundTrip`'s result, and `retrieveToken` returns an internal `RetrieveError` as the exported `RetrieveError` with the same fields and any other error unchanged. On the domain the model takes `mime.ParseMediaType`'s result as `mediaType`, the query parse as `parseQuery` and the JSON parse as `parseJson`, each the model's own statement of that standard-library step. Clause 1 says which parser is used; clause 2 says which status is a failure; clauses 3 to 9 stand in the order the function runs its tests, and each speaks only of a call that no earlier one of them has ended. Each sentence of this clause that says something is so of the call, of the process the call is made in, or of an answer the call is given, and that the cited lines do not themselves show, is a condition: the statement speaks only of calls of which each is so, and says nothing of any other call. C1. The response is parsed as a query string when the media type that `mime.ParseMediaType` reads from its `Content-Type` header is `application/x-www-form-urlencoded` or `text/plain`, and as JSON into `tokenJSON` for every other media type, the empty one of an absent header included. C2. The response is a failure exactly when its status code is below 200 or above 299. C3. When the query parse returns an error and the response is a failure, the call returns a `*RetrieveError` whose `ErrorCode`, `ErrorDescription` and `ErrorURI` are empty. C4. When the query parse returns an error and the response is no failure, the call returns an error whose text begins `oauth2: cannot parse response: ` and that is no `*RetrieveError`. C5. When the JSON parse returns an error and the response is a failure, the call returns a `*RetrieveError` whose `ErrorCode`, `ErrorDescription` and `ErrorURI` are empty. C6. When the JSON parse returns an error and the response is no failure, the call returns an error whose text begins `oauth2: cannot parse json: ` and that is no `*RetrieveError`. C7. When the parse succeeds and the response is a failure or its `error` member is not empty, the call returns a `*RetrieveError` whose `ErrorCode`, `ErrorDescription` and `ErrorURI` are the parsed `error`, `error_description` and `error_uri` members, with status 200 as much as with any other. C8. Otherwise, when the parsed `access_token` member is empty, the call returns an error whose text is exactly `oauth2: server response missing access_token` and that is no `*RetrieveError`. C9. Otherwise the call returns a `*Token` and no error, whose `AccessToken`, `TokenType` and `RefreshToken` are the parsed `access_token`, `token_type` and `refresh_token` members, whose `Expiry` is the zero time and whose `ExpiresIn` is zero, since no body in the domain carries `expires_in` and the request's form holds no `refresh_token` to fill an empty one with; no other member is checked.",
+    "status": "premised"
+   },
+   "citations": [
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/oauth2.go",
+     "sha256": "e6ccbbe51f721b73c65fe60597b024e01c2908353fb4d03919fd8899d3d3f968",
+     "lines": "95-99"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/oauth2.go",
+     "sha256": "e6ccbbe51f721b73c65fe60597b024e01c2908353fb4d03919fd8899d3d3f968",
+     "lines": "222-234"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/oauth2.go",
+     "sha256": "e6ccbbe51f721b73c65fe60597b024e01c2908353fb4d03919fd8899d3d3f968",
+     "lines": "339-341"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/transport.go",
+     "sha256": "20900bde7fa0057d3f688547754e664bd41497d76355c8eb79c30896cc842d47",
+     "lines": "12-28"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "157-169"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "174-183"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "185-199"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "64-84"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "112-113"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "215-256"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "259-265"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "269-269"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "277-277"
+    },
+    {
+     "clause": "C0",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "335-342"
+    },
+    {
+     "clause": "C1",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "277-281"
+    },
+    {
+     "clause": "C1",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "302-304"
+    },
+    {
+     "clause": "C2",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "269-269"
+    },
+    {
+     "clause": "C3",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "270-274"
+    },
+    {
+     "clause": "C3",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "281-285"
+    },
+    {
+     "clause": "C3",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "176-179"
+    },
+    {
+     "clause": "C3",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "185-199"
+    },
+    {
+     "clause": "C4",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "281-287"
+    },
+    {
+     "clause": "C4",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "176-180"
+    },
+    {
+     "clause": "C5",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "270-274"
+    },
+    {
+     "clause": "C5",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "303-307"
+    },
+    {
+     "clause": "C5",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "176-179"
+    },
+    {
+     "clause": "C5",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "185-199"
+    },
+    {
+     "clause": "C6",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "303-309"
+    },
+    {
+     "clause": "C6",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "176-180"
+    },
+    {
+     "clause": "C7",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "288-290"
+    },
+    {
+     "clause": "C7",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "310-312"
+    },
+    {
+     "clause": "C7",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "323-328"
+    },
+    {
+     "clause": "C7",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "176-179"
+    },
+    {
+     "clause": "C7",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "185-199"
+    },
+    {
+     "clause": "C8",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "329-331"
+    },
+    {
+     "clause": "C8",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "176-180"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "79-84"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "250-255"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "291-301"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "313-320"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/internal/token.go",
+     "sha256": "98972e4d8b7a8807d2dc6ad760ad4bac346391b2d0bb155d6a7c62bfe6844a22",
+     "lines": "332-332"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "157-169"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/token.go",
+     "sha256": "9715ac669ec1d80ae4549dd83379a95c7ea278542a9c96ad55e957e2e822c8db",
+     "lines": "182-182"
+    },
+    {
+     "clause": "C9",
+     "file": "golang.org/x/oauth2@v0.37.0/oauth2.go",
+     "sha256": "e6ccbbe51f721b73c65fe60597b024e01c2908353fb4d03919fd8899d3d3f968",
+     "lines": "223-233"
+    }
+   ]
+  }
+ ]
+}

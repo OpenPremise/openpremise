@@ -1,0 +1,38 @@
+[
+ {
+  "id": "meta/rowpath-reset-through-link",
+  "plant": "selftest_meta.py#a",
+  "tool": "py_ast_snapshot",
+  "fixture": {
+   "kind": "git-tree",
+   "overlay": {
+    "b/inp/m.py": "def f(:\n",
+    "b/c/keep.txt": "keep\n"
+   },
+   "symlinks": {
+    "hop": "b/c"
+   }
+  },
+  "args": [
+   "--input",
+   "{{tree}}/hop/../inp"
+  ],
+  "expect": {
+   "exit": 0,
+   "files": [
+    [
+     "m.py",
+     false,
+     {
+      "kind": "SyntaxError",
+      "lineno": 1,
+      "msg": "invalid syntax"
+     }
+    ]
+   ],
+   "refused": []
+  },
+  "formal": "none yet",
+  "fixture_sha256": "df8a03d1e76416f62e6aaff940fae24316e5c9e3041f858a1e1db3231df404cd"
+ }
+]

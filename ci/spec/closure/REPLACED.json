@@ -1,0 +1,34 @@
+[
+ {
+  "by": "closure/include-rs-refused",
+  "row": {
+   "args": [],
+   "expect": {
+    "exit": 0,
+    "refused": []
+   },
+   "fixture": {
+    "base": "k1-ok",
+    "kind": "git-tree",
+    "overlay": {
+     "kernel/src/base64.rs": "pub fn decode() {}\n",
+     "kernel/src/json.rs": "pub struct Value;\npub fn parse() {}\n",
+     "kernel/src/k1/inc.rs": "pub fn g() {}\n",
+     "kernel/src/k1/mod.rs": "pub mod refusals;\npub mod spans;\n\nuse crate::json::Value;\nuse crate::{base64, sha256};\n\npub struct Fail;\npub fn run() -> Value { Value }\n",
+     "kernel/src/k1/refusals.rs": "//! the refusal table, read at build time\nuse crate::json;\n\nconst TABLE: &str = include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/vocab/K1-REFUSALS.json\"));\n\npub fn load() { let _ = TABLE; json::parse(); }\n",
+     "kernel/src/k1/spans.rs": "use super::Fail;\nuse crate::sha256;\n\npub fn spans() { sha256::hex(); }\n",
+     "kernel/src/k1/x.rs": "include!(\"inc.rs\");\n\npub fn f() { g(); }\n",
+     "kernel/src/main.rs": "//! the assure-kernel crate root, for the closure fixture\nmod base64;\nmod json;\nmod k1;\nmod sha256;\n\nfn main() {}\n",
+     "kernel/src/sha256.rs": "pub fn hex() {}\n",
+     "kernel/vocab/K1-REFUSALS.json": "[]\n"
+    }
+   },
+   "fixture_sha256": "71a3c815f79447bc8398f1869c053113dc7f146bd34601028c661776fb6e7067",
+   "formal": "none yet",
+   "id": "closure/include-rs-ok",
+   "plant": "premise_closure.py#include-rs-ok",
+   "tool": "premise_closure"
+  },
+  "why": "No include! of code is admitted: the tool scanned the file an include! names as a file of its own place, where the compiler resolves that file's paths from the module that writes the include!. The new row holds the same tree and states the refusal at the writing file."
+ }
+]

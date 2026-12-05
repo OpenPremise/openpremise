@@ -1,0 +1,993 @@
+{
+ "schema": "assure-core.spec.cargo-closure-meta/v1",
+ "note": "Cases that prove cargo_closure can fail: each gives exactly its stated exit. Run with --meta from the gate root; must exit 0.",
+ "cases": [
+  {
+   "id": "clean",
+   "dir": "ci/spec/cargo_closure/meta/clean",
+   "expect_exit": 0,
+   "note": "the tree's own shape: one member, no dependency, the lock lists it alone",
+   "files_sha256": "1ac92683fb309dab06c86b0220edc41da4828ec37504355cae82ac2c58e91974"
+  },
+  {
+   "id": "member-path-dep",
+   "dir": "ci/spec/cargo_closure/meta/member-path-dep",
+   "expect_exit": 0,
+   "note": "a dependency on a second workspace member by path, both in the lock: allowed",
+   "files_sha256": "4ba517285909921c466ee72a2660e31d5abc584ad61555eaca85f2db973fa4db"
+  },
+  {
+   "id": "registry-dep",
+   "dir": "ci/spec/cargo_closure/meta/registry-dep",
+   "expect_exit": 1,
+   "note": "a registry dependency (a version string)",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "0f97eaa89e94c49bbde66b27464648a64eb0128c3590e7bd6a2f1d47e49da03d"
+  },
+  {
+   "id": "registry-table-dep",
+   "dir": "ci/spec/cargo_closure/meta/registry-table-dep",
+   "expect_exit": 1,
+   "note": "a registry dependency as a table with a version and no path",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "35f80c2d87f247bab81a7f61cba3a39a51936cdf6833ed983b3bb76457c93890"
+  },
+  {
+   "id": "git-dep",
+   "dir": "ci/spec/cargo_closure/meta/git-dep",
+   "expect_exit": 1,
+   "note": "a git dependency",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ],
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "d632b018688650a25e3d71609e6bd5d0e5bc385dec2f6b6eba7af453e5de59e0"
+  },
+  {
+   "id": "path-outside",
+   "dir": "ci/spec/cargo_closure/meta/path-outside",
+   "expect_exit": 1,
+   "note": "a path dependency that leaves the tree",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "19e09876f41a5c7cd92bd446a3c42b5af664a5c9722fabd9be7cef192866689c"
+  },
+  {
+   "id": "path-not-member",
+   "dir": "ci/spec/cargo_closure/meta/path-not-member",
+   "expect_exit": 1,
+   "note": "a path inside the tree that is not a workspace member",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "fa228f1a5273e81d87b7ff994968df8641d94d0a6842880327449509c7dc7093"
+  },
+  {
+   "id": "patch-entry",
+   "dir": "ci/spec/cargo_closure/meta/patch-entry",
+   "expect_exit": 1,
+   "note": "a [patch.crates-io] entry pointing outside the tree",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "patch.crates-io"
+    ]
+   ],
+   "files_sha256": "c299d2d111bba0c9c72e7025364bf4febf2771a7ee4c60795bbdae4ea3c84a5d"
+  },
+  {
+   "id": "replace-entry",
+   "dir": "ci/spec/cargo_closure/meta/replace-entry",
+   "expect_exit": 1,
+   "note": "a [replace] entry",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "replace"
+    ],
+    [
+     "Cargo.toml",
+     "replace"
+    ]
+   ],
+   "files_sha256": "68a07493083e408a6dc6e11bf6a583d51e20b98c041ae1505b7108c55b207158"
+  },
+  {
+   "id": "target-dep",
+   "dir": "ci/spec/cargo_closure/meta/target-dep",
+   "expect_exit": 1,
+   "note": "a target-specific dependency",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "target.cfg(unix).dependencies"
+    ]
+   ],
+   "files_sha256": "263c3328bdf2dd2ce40c81c60a049f48eddef7ce050dbdeb22f0005fee408709"
+  },
+  {
+   "id": "dev-dep",
+   "dir": "ci/spec/cargo_closure/meta/dev-dep",
+   "expect_exit": 1,
+   "note": "a dev-dependency",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dev-dependencies"
+    ]
+   ],
+   "files_sha256": "36efad6f1c108905c9b65ebadbe14da02cecdf62cd1cd6b5f476b6994fae313c"
+  },
+  {
+   "id": "build-dep-underscore",
+   "dir": "ci/spec/cargo_closure/meta/build-dep-underscore",
+   "expect_exit": 1,
+   "note": "a build dependency in the build_dependencies spelling",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "build_dependencies"
+    ]
+   ],
+   "files_sha256": "49550fba6b3a4456a0cc780ad96e250b28ab923aadc0e5aa693da3037cdff728"
+  },
+  {
+   "id": "workspace-dep",
+   "dir": "ci/spec/cargo_closure/meta/workspace-dep",
+   "expect_exit": 1,
+   "note": "a workspace dependency inherited by the member",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.dependencies"
+    ]
+   ],
+   "files_sha256": "ac8dc3fdac87bf3b3dc45f0950825f1f97bf093db3de954d0df0714830eed4c2"
+  },
+  {
+   "id": "inherit-missing",
+   "dir": "ci/spec/cargo_closure/meta/inherit-missing",
+   "expect_exit": 1,
+   "note": "workspace = true for a name workspace.dependencies does not hold",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "cfde1742be3a6b4c91930f4dfe10749934af9880ea9c236ecdec8e9fef560265"
+  },
+  {
+   "id": "lock-second-package",
+   "dir": "ci/spec/cargo_closure/meta/lock-second-package",
+   "expect_exit": 1,
+   "note": "a second package in Cargo.lock",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package serde"
+    ]
+   ],
+   "files_sha256": "fbdccb72db15374e00be1edb895c0488a77dd49c7a75b421918e4f6be989445f"
+  },
+  {
+   "id": "lock-source",
+   "dir": "ci/spec/cargo_closure/meta/lock-source",
+   "expect_exit": 1,
+   "note": "the member's lock entry has a source",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ]
+   ],
+   "files_sha256": "ca45cd96b58c228936b03a60e5f0855897fda40ebab720ff27af1f8c3246f787"
+  },
+  {
+   "id": "lock-checksum",
+   "dir": "ci/spec/cargo_closure/meta/lock-checksum",
+   "expect_exit": 1,
+   "note": "the member's lock entry has a checksum",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ]
+   ],
+   "files_sha256": "fed33735ad821670585c47e6795f7feeedbdd95c7b80b6447cb284a9978200d4"
+  },
+  {
+   "id": "lock-dependency",
+   "dir": "ci/spec/cargo_closure/meta/lock-dependency",
+   "expect_exit": 1,
+   "note": "the member's lock entry depends on a non-member",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ]
+   ],
+   "files_sha256": "8485645f9221343dd60d6613793163c9eb8ddae0579b9ad23351d770ef59b1b2"
+  },
+  {
+   "id": "lock-member-missing",
+   "dir": "ci/spec/cargo_closure/meta/lock-member-missing",
+   "expect_exit": 1,
+   "note": "a lock that does not list the member",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ]
+   ],
+   "files_sha256": "5a13bd59a76531c4cb7b5629fb2682fa3d35ae6f8ae2101c3760b8b008a03e9f"
+  },
+  {
+   "id": "lock-version",
+   "dir": "ci/spec/cargo_closure/meta/lock-version",
+   "expect_exit": 1,
+   "note": "a lock entry whose version is not the member's",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ]
+   ],
+   "files_sha256": "15f29213ede27e310dc5e6608c66f1f9d64a333f8fe39c107638497f12bfee46"
+  },
+  {
+   "id": "member-outside",
+   "dir": "ci/spec/cargo_closure/meta/member-outside",
+   "expect_exit": 1,
+   "note": "a workspace member outside the tree",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.members"
+    ]
+   ],
+   "files_sha256": "717d0e50732b359e7ac2fb1c9a0488cfbbcd253500399baea3fa7222b02a70f1"
+  },
+  {
+   "id": "cargo-config",
+   "dir": "ci/spec/cargo_closure/meta/cargo-config",
+   "expect_exit": 1,
+   "note": "a .cargo/config.toml inside the workspace (a source replacement)",
+   "expect_offending": [
+    [
+     ".cargo/config.toml",
+     "config"
+    ]
+   ],
+   "files_sha256": "9caa2c9b8c38c14bfece9b718f1bbd5cff84a583ca1f1a225fa9f3a9f56871e4"
+  },
+  {
+   "id": "exclude-same-member",
+   "dir": "ci/spec/cargo_closure/meta/exclude-same-member",
+   "expect_exit": 1,
+   "note": "kernel in workspace.members and in workspace.exclude, kernel/Cargo.toml has a registry dependency, the lock lists no package: cargo keeps kernel as a member, so the exclude key is refused and kernel is read",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ],
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ],
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "9982c070f54a1e8c3d033acd0f7d95dc9c70a1690bb3f9a83a006b0d35ed1882"
+  },
+  {
+   "id": "exclude-dot-member",
+   "dir": "ci/spec/cargo_closure/meta/exclude-dot-member",
+   "expect_exit": 1,
+   "note": "the same with the member spelled ./kernel and the exclude spelled kernel",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ],
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ],
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "f49a686237ee83658bcabdae665878ceaede641fa896d598380988e9e9491ae8"
+  },
+  {
+   "id": "exclude-glob-explicit",
+   "dir": "ci/spec/cargo_closure/meta/exclude-glob-explicit",
+   "expect_exit": 1,
+   "note": "members crates/* and crates/b, exclude crates/b, crates/b has a registry dependency and the lock lists only crates/a's package",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package b"
+    ],
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ],
+    [
+     "crates/b/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "1fa1f44e9b4655ef3e04490921be488cc3e1ba7e1c1b08c2d17cf7fcc8cb6eb7"
+  },
+  {
+   "id": "exclude-empty",
+   "dir": "ci/spec/cargo_closure/meta/exclude-empty",
+   "expect_exit": 1,
+   "note": "the clean tree with an empty workspace.exclude list: the key itself is refused",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ]
+   ],
+   "files_sha256": "4f3c3e47c8d5748a0ff4b7024929eacc4b838ab215ffbf48449153054d6c5bc6"
+  },
+  {
+   "id": "exclude-not-member",
+   "dir": "ci/spec/cargo_closure/meta/exclude-not-member",
+   "expect_exit": 1,
+   "note": "the clean tree with workspace.exclude naming a directory that is not a member",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ]
+   ],
+   "files_sha256": "5993f76788150147dcd4fed21d259948b092389bd16bf8eac24c13f59a547ae5"
+  },
+  {
+   "id": "exclude-not-list",
+   "dir": "ci/spec/cargo_closure/meta/exclude-not-list",
+   "expect_exit": 1,
+   "note": "the clean tree with workspace.exclude a string, not a list: exit 1 like any other exclude value",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ]
+   ],
+   "files_sha256": "018407195051d86d1818eafeae45878dc4b01d1fbfadc448c07af00a00e9ed4c"
+  },
+  {
+   "id": "config-between",
+   "dir": "ci/spec/cargo_closure/meta/config-between",
+   "expect_exit": 1,
+   "note": "member crates/kernel, a .cargo/config.toml at crates/ (between the top and the member)",
+   "expect_offending": [
+    [
+     "crates/.cargo/config.toml",
+     "config"
+    ]
+   ],
+   "files_sha256": "b9466a462ee75596f06744d298eab6e129a3392e5e079e8a2eb657544d942f98"
+  },
+  {
+   "id": "config-below",
+   "dir": "ci/spec/cargo_closure/meta/config-below",
+   "expect_exit": 1,
+   "note": "member kernel, a .cargo/config at kernel/src/ (below the member)",
+   "expect_offending": [
+    [
+     "kernel/src/.cargo/config",
+     "config"
+    ]
+   ],
+   "files_sha256": "121755648b73505661d257f1c0bab919ad48b5a8d0db18621a31737ba1ae7f05"
+  },
+  {
+   "id": "config-elsewhere",
+   "dir": "ci/spec/cargo_closure/meta/config-elsewhere",
+   "expect_exit": 1,
+   "note": "member kernel, a .cargo/config at tools/ (neither a member nor above one)",
+   "expect_offending": [
+    [
+     "tools/.cargo/config",
+     "config"
+    ]
+   ],
+   "files_sha256": "6e309b6ab1e35890f71175be069ef691b11602f8f00ae7288ee45fbbe31d3659"
+  },
+  {
+   "id": "malformed-toml",
+   "dir": "ci/spec/cargo_closure/meta/malformed-toml",
+   "expect_exit": 2,
+   "note": "Cargo.toml is not TOML",
+   "expect_error": "Cargo.toml: unreadable",
+   "files_sha256": "10aab0c54ba76e6fd57eebb3fe85074357ed9648fe0c76c500fd90d07d54db00"
+  },
+  {
+   "id": "no-lock",
+   "dir": "ci/spec/cargo_closure/meta/no-lock",
+   "expect_exit": 2,
+   "note": "Cargo.lock is absent",
+   "expect_error": "Cargo.lock: missing",
+   "files_sha256": "20b6c6d965a32a2d0ab5a572b3ea34bffdd7f38461a9f1383c00a7bbfe3a7906"
+  },
+  {
+   "id": "no-workspace",
+   "dir": "ci/spec/cargo_closure/meta/no-workspace",
+   "expect_exit": 2,
+   "note": "Cargo.toml has no [workspace] table",
+   "expect_error": "no [workspace] table",
+   "files_sha256": "50e8cc32ea52ff37f8167e4083cf14644d62c8eaedf7376fe65b53e84540b875"
+  },
+  {
+   "id": "config-capital-dir",
+   "dir": "ci/spec/cargo_closure/meta/config-capital-dir",
+   "expect_exit": 1,
+   "note": "member kernel, a .Cargo/config.toml at kernel/ (the directory spelled with a capital C, below the member)",
+   "expect_offending": [
+    [
+     "kernel/.Cargo/config.toml",
+     "config"
+    ]
+   ],
+   "files_sha256": "8ca113dfcf80c4b3af5bdc7270a57beda7501fb2811fece90f82442c377918d8"
+  },
+  {
+   "id": "config-capital-file",
+   "dir": "ci/spec/cargo_closure/meta/config-capital-file",
+   "expect_exit": 1,
+   "note": "a .cargo/Config.toml at the top (the file spelled with a capital C)",
+   "expect_offending": [
+    [
+     ".cargo/Config.toml",
+     "config"
+    ]
+   ],
+   "files_sha256": "08e0be44481175c099ab56f0ea3c96fd85d02a7822f86b6ac11fdf10690c37a4"
+  },
+  {
+   "id": "config-all-capitals",
+   "dir": "ci/spec/cargo_closure/meta/config-all-capitals",
+   "expect_exit": 1,
+   "note": "member kernel, a .CARGO/CONFIG at tools/ (both names in capitals, neither a member nor above one)",
+   "expect_offending": [
+    [
+     "tools/.CARGO/CONFIG",
+     "config"
+    ]
+   ],
+   "files_sha256": "e75bd878b3aff97a60a78a37485dab57f021ee14d454d53f3dcdc9e345b3b5f8"
+  },
+  {
+   "id": "member-outside-first",
+   "dir": "ci/spec/cargo_closure/meta/member-outside-first",
+   "expect_exit": 1,
+   "note": "two member lines, the first leaving the tree, the second the clean member kernel: the entry names the first",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.members"
+    ]
+   ],
+   "files_sha256": "426cfb200e08a6124a09c386c080fb9a64d8820c0a137bb66d2e0c761666a121"
+  },
+  {
+   "id": "link-dot-cargo",
+   "dir": "ci/spec/cargo_closure/meta/link-dot-cargo",
+   "expect_exit": 1,
+   "note": "a symlink named .cargo (to a directory holding a config): refused by name, never followed",
+   "expect_offending": [
+    [
+     ".cargo",
+     "config"
+    ]
+   ],
+   "links": [
+    [
+     ".cargo",
+     "cfg"
+    ]
+   ],
+   "files_sha256": "732df6cefc6b4b3499ec592d7d28650cd5646069817a216d3276d00bd6bce42b"
+  },
+  {
+   "id": "link-member-dir",
+   "dir": "ci/spec/cargo_closure/meta/link-member-dir",
+   "expect_exit": 2,
+   "note": "the member directory a member line names is a symlink (to a real package directory)",
+   "expect_error": "member kernel: kernel is a symlink",
+   "links": [
+    [
+     "kernel",
+     "kd"
+    ]
+   ],
+   "files_sha256": "63d892e94d02276f96a39b6c1ed588efc5eb47cedf00d7bf3bdede072bce9e83"
+  },
+  {
+   "id": "link-manifest",
+   "dir": "ci/spec/cargo_closure/meta/link-manifest",
+   "expect_exit": 2,
+   "note": "a member's Cargo.toml is a symlink to a clean manifest beside it (kernel/Cargo.toml.real)",
+   "expect_error": "kernel/Cargo.toml: a symlink",
+   "links": [
+    [
+     "kernel/Cargo.toml",
+     "Cargo.toml.real"
+    ]
+   ],
+   "files_sha256": "e74fbaac9ddb5f2d6bea0d4090f07b4bfa27cb41766db239c5690da2f33b2ec7"
+  },
+  {
+   "id": "link-lock",
+   "dir": "ci/spec/cargo_closure/meta/link-lock",
+   "expect_exit": 2,
+   "note": "Cargo.lock is a symlink to a clean lock elsewhere in the tree",
+   "expect_error": "Cargo.lock: a symlink",
+   "links": [
+    [
+     "Cargo.lock",
+     "m/Cargo.lock"
+    ]
+   ],
+   "files_sha256": "f977c59ad2cf96fdd27e9e0ac377e75e6e14ba6eb1879b6b480a4f9d21a06437"
+  },
+  {
+   "id": "p1-two-links",
+   "dir": "ci/spec/cargo_closure/meta/p1-two-links",
+   "expect_exit": 2,
+   "note": "P1: members l1/../a and l2/../a, l1 a symlink to r1/s and l2 to r2/s; by the file system they are r1/a (package a) and r2/a (package b), by cargo's text both are a, whose b comes from outside the tree",
+   "expect_error": "member l1/../a: l1 is a symlink",
+   "beside": "outside",
+   "links": [
+    [
+     "l1",
+     "r1/s"
+    ],
+    [
+     "l2",
+     "r2/s"
+    ]
+   ],
+   "files_sha256": "a2fe265e2f50eed7358472dcbad95befecdd0e0f5741de911be6cac5966a19c6"
+  },
+  {
+   "id": "one-link",
+   "dir": "ci/spec/cargo_closure/meta/one-link",
+   "expect_exit": 2,
+   "note": "members l/../a, l a symlink to r/s: the file system reads r/a, cargo reads a (a compile_error! sits in r/a only); the lock lists a, so the exit is the symlink's",
+   "expect_error": "member l/../a: l is a symlink",
+   "links": [
+    [
+     "l",
+     "r/s"
+    ]
+   ],
+   "files_sha256": "062eb36fd08349e4d70c282e8d5a0cd383c34b2e5c3d4867535af83ea001c4f0"
+  },
+  {
+   "id": "dotdot-real-dir",
+   "dir": "ci/spec/cargo_closure/meta/dotdot-real-dir",
+   "expect_exit": 0,
+   "note": "a member line x/../a with x a real directory: read as a, a clean member",
+   "files_sha256": "866fe332cca6a833184526027ae0597218660fb84b5c71e43af4577329c6e962"
+  },
+  {
+   "id": "dotdot-missing-dir",
+   "dir": "ci/spec/cargo_closure/meta/dotdot-missing-dir",
+   "expect_exit": 0,
+   "note": "a member line nope/../a where nope does not exist: folded by text to a, a clean member",
+   "files_sha256": "4f5fe135404b72ea6b068ea3766b4041bae8cb85524cb316ae236068938a7e3c"
+  },
+  {
+   "id": "dep-two-links",
+   "dir": "ci/spec/cargo_closure/meta/dep-two-links",
+   "expect_exit": 2,
+   "note": "the two-link shape in dependency paths: r1/a names b and c each two parent steps up, then through a link (l2 for b, l1 for c), then one parent step up; l2 is a symlink to r2/s and l1 to r1/s; by the file system they are the members r2/b and r1/c, by cargo's text TREE/b (whose z comes from outside) and TREE/c, neither a member",
+   "expect_error": "dependencies.b.path: l2 is a symlink",
+   "beside": "outside",
+   "links": [
+    [
+     "l1",
+     "r1/s"
+    ],
+    [
+     "l2",
+     "r2/s"
+    ]
+   ],
+   "files_sha256": "a5ef287f34277d1c4db36388b7603891e7a89dd004a15e214b1958a1b53c9f7c"
+  },
+  {
+   "id": "pattern-prefix-link",
+   "dir": "ci/spec/cargo_closure/meta/pattern-prefix-link",
+   "expect_exit": 2,
+   "note": "a member pattern l/s/../* with l a symlink to r: the link sits in the prefix the expansion reads",
+   "expect_error": "'l/s/../*': l is a symlink",
+   "links": [
+    [
+     "l",
+     "r"
+    ]
+   ],
+   "files_sha256": "d8457b0e3b55527ecf3b381240c41d8069131b77d747cdbbeba8c65c6bf03eaa"
+  },
+  {
+   "id": "cfg-trailing-dot-dir",
+   "dir": "ci/spec/cargo_closure/meta/cfg-trailing-dot-dir",
+   "expect_exit": 1,
+   "note": "a config in a directory named .cargo. (a trailing dot, dropped by Windows path handling); the name is declared, since a checkout on such a host cannot hold it",
+   "expect_offending": [
+    [
+     ".cargo./config.toml",
+     "config"
+    ]
+   ],
+   "names": [
+    [
+     "cargo-dot/config.toml.txt",
+     ".cargo./config.toml"
+    ]
+   ],
+   "files_sha256": "0c9c94d68176ab6bab24280fa1fa2d81a08e44f8fff946ce712b71017b8cdaaa"
+  },
+  {
+   "id": "cfg-trailing-space-file",
+   "dir": "ci/spec/cargo_closure/meta/cfg-trailing-space-file",
+   "expect_exit": 1,
+   "note": "a config named config.toml with a trailing space, in .cargo",
+   "expect_offending": [
+    [
+     ".cargo/config.toml ",
+     "config"
+    ]
+   ],
+   "files_sha256": "a67f967faf296b092627314e0d86e81804559d73c2d16906df3263b37f280d8e"
+  },
+  {
+   "id": "cfg-zwnj",
+   "dir": "ci/spec/cargo_closure/meta/cfg-zwnj",
+   "expect_exit": 1,
+   "note": "a zero-width non-joiner inside config (one file system ignores it)",
+   "expect_offending": [
+    [
+     ".cargo/con‌fig.toml",
+     "config"
+    ]
+   ],
+   "files_sha256": "0b74efbd00ba63cab66b351315b28acb704cc95a4e4ee5ba569ff0918f672e11"
+  },
+  {
+   "id": "cfg-dotless-i",
+   "dir": "ci/spec/cargo_closure/meta/cfg-dotless-i",
+   "expect_exit": 1,
+   "note": "the dotless i (U+0131) in config: it upper-cases to I",
+   "expect_offending": [
+    [
+     ".cargo/confıg.toml",
+     "config"
+    ]
+   ],
+   "files_sha256": "65fc902148db8833258083a6a647264fd722a4f5c2fd1eb715a9bde29b224e1f"
+  },
+  {
+   "id": "cfg-fullwidth-dir",
+   "dir": "ci/spec/cargo_closure/meta/cfg-fullwidth-dir",
+   "expect_exit": 1,
+   "note": "full-width letters (and a full-width full stop) in the directory name .cargo",
+   "expect_offending": [
+    [
+     "．ｃａｒｇｏ/config.toml",
+     "config"
+    ]
+   ],
+   "files_sha256": "e5fc8d0bb199dfa261195bb383a59c2f2e0e9636e01ede21baf9fad94efa7a9d"
+  },
+  {
+   "id": "cfg-plain-cargo-dir",
+   "dir": "ci/spec/cargo_closure/meta/cfg-plain-cargo-dir",
+   "expect_exit": 1,
+   "note": "a plain directory named cargo holding config: the stated over-refusal (cargo never reads it; the fail-closed side)",
+   "expect_offending": [
+    [
+     "cargo/config",
+     "config"
+    ]
+   ],
+   "files_sha256": "e6f1805bbd495160ac9d853626a6ee8913f69cfbb3c992491ba9b7ee73a79dd2"
+  },
+  {
+   "id": "cfg-plain-cargo-settings",
+   "dir": "ci/spec/cargo_closure/meta/cfg-plain-cargo-settings",
+   "expect_exit": 0,
+   "note": "the control: a plain directory named cargo holding only settings.toml",
+   "files_sha256": "712e87b8345b870c2a1c4fac990d4b50f63a62b3b924c9bc4771fe762015bd94"
+  },
+  {
+   "id": "pattern-double-star",
+   "dir": "ci/spec/cargo_closure/meta/pattern-double-star",
+   "expect_exit": 2,
+   "note": "a member pattern crates/** : a `*` that is not a whole segment by itself",
+   "expect_error": "'crates/**' has a `*` that is not a whole segment",
+   "files_sha256": "04636fef62f69c27efd5aa3c13e4386fce4332acba4089ab46d529704bd1a1b6"
+  },
+  {
+   "id": "pattern-star-inside",
+   "dir": "ci/spec/cargo_closure/meta/pattern-star-inside",
+   "expect_exit": 2,
+   "note": "a member pattern crates/a*b : a `*` inside a segment",
+   "expect_error": "'crates/a*b' has a `*` that is not a whole segment",
+   "files_sha256": "7dd72e434b583795dc8860fe48fc5d0affc931f59f5debad392b305e80cc254b"
+  },
+  {
+   "id": "dev-dep-underscore",
+   "dir": "ci/spec/cargo_closure/meta/dev-dep-underscore",
+   "expect_exit": 1,
+   "note": "a registry dependency under the dev_dependencies spelling",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dev_dependencies"
+    ]
+   ],
+   "files_sha256": "7dcb9be2667d536733f8df9cbd838273e7c0739b789465f750b6c970a6dfb969"
+  },
+  {
+   "id": "member-entry-extra-key",
+   "dir": "ci/spec/cargo_closure/meta/member-entry-extra-key",
+   "expect_exit": 1,
+   "note": "a dependency on a member by path with a key outside the allowed set (branch)",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "cf1b415baf58f61dea97d70305580194b3aec89dbe9e7849f65d63ab9a781ed0"
+  },
+  {
+   "id": "inherit-extra-key",
+   "dir": "ci/spec/cargo_closure/meta/inherit-extra-key",
+   "expect_exit": 1,
+   "note": "workspace = true beside a path key; workspace.dependencies holds the name, by path to a member",
+   "expect_offending": [
+    [
+     "kernel/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "files_sha256": "25b9a2920b2c47494b715b3964bc22c61d080704362b94d62faade95b2f4e76d"
+  },
+  {
+   "id": "lock-extra-key",
+   "dir": "ci/spec/cargo_closure/meta/lock-extra-key",
+   "expect_exit": 1,
+   "note": "a lock top-level key outside version and package ([metadata])",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "metadata"
+    ]
+   ],
+   "files_sha256": "e28ef6bb14bdb57a44428ccb3640f574fecdcb91a14fbed28cac7d81eccf3fc0"
+  },
+  {
+   "id": "lock-package-twice",
+   "dir": "ci/spec/cargo_closure/meta/lock-package-twice",
+   "expect_exit": 1,
+   "note": "the lock lists the member twice",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package assure-kernel"
+    ]
+   ],
+   "files_sha256": "1e1192739d2881512941124fe48b1af388986207136cae1eda8efcda00394838"
+  },
+  {
+   "id": "member-no-manifest",
+   "dir": "ci/spec/cargo_closure/meta/member-no-manifest",
+   "expect_exit": 2,
+   "note": "a member directory with no Cargo.toml",
+   "expect_error": "kernel/Cargo.toml: missing",
+   "files_sha256": "0af706346793c20d1a7196d50e53771ac771626e25b051ad7b300749a789cbb1"
+  },
+  {
+   "id": "member-name-twice",
+   "dir": "ci/spec/cargo_closure/meta/member-name-twice",
+   "expect_exit": 2,
+   "note": "two member directories whose packages share one name",
+   "expect_error": "member name 'x' read twice",
+   "files_sha256": "4181ad31c6e5e2bb1f3e2f86d30a00271c32358b7efbeaf83c238a0652ffdf6a"
+  },
+  {
+   "id": "pattern-question",
+   "dir": "ci/spec/cargo_closure/meta/pattern-question",
+   "expect_exit": 2,
+   "note": "a member pattern with ?",
+   "expect_error": "uses a glob form this gate does not read",
+   "files_sha256": "7e80543659c2761543cc3c51db68aa094819f54885e33bd9b20154831348221c"
+  },
+  {
+   "id": "pattern-bracket",
+   "dir": "ci/spec/cargo_closure/meta/pattern-bracket",
+   "expect_exit": 2,
+   "note": "a member pattern with [ ]",
+   "expect_error": "uses a glob form this gate does not read",
+   "files_sha256": "f6f997d902a231f867515ed5676e724afe6edd06c0bb60579363134b3b677d58"
+  },
+  {
+   "id": "pattern-brace",
+   "dir": "ci/spec/cargo_closure/meta/pattern-brace",
+   "expect_exit": 2,
+   "note": "a member pattern with { }",
+   "expect_error": "uses a glob form this gate does not read",
+   "files_sha256": "0a989f85311e145e568a86b1eea6c86d6b0685e6a7e822e0ae03da802b383b86"
+  },
+  {
+   "id": "exclude-same-member-single",
+   "dir": "ci/spec/cargo_closure/meta/exclude-same-member-single",
+   "expect_exit": 1,
+   "note": "the single-fault twin of exclude-same-member: kernel in members and in exclude, kernel clean and in the lock; only the exclude key offends",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ]
+   ],
+   "files_sha256": "5c6ed7f32ef5160dd18bea8ef6b601f2e90c4584759122598ad3efd22f80ee60"
+  },
+  {
+   "id": "exclude-dot-member-single",
+   "dir": "ci/spec/cargo_closure/meta/exclude-dot-member-single",
+   "expect_exit": 1,
+   "note": "the single-fault twin of exclude-dot-member: ./kernel in members, kernel in exclude, kernel clean and in the lock",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ]
+   ],
+   "files_sha256": "1ec56201141dd1e27f5f34f43a3432c892fba57a8e80b44650ee2ce300af4481"
+  },
+  {
+   "id": "exclude-glob-explicit-single",
+   "dir": "ci/spec/cargo_closure/meta/exclude-glob-explicit-single",
+   "expect_exit": 1,
+   "note": "the single-fault twin of exclude-glob-explicit: crates/* and crates/b in members, crates/b in exclude, both clean and in the lock",
+   "expect_offending": [
+    [
+     "Cargo.toml",
+     "workspace.exclude"
+    ]
+   ],
+   "files_sha256": "9b78ae8cf3aa2f1cacf10c5d2420383ac23f9030d73e654cf6e9a02f2a46c0bb"
+  },
+  {
+   "id": "r5-member-above",
+   "dir": "ci/spec/cargo_closure/meta/r5-member-above",
+   "expect_exit": 1,
+   "note": "R5: the member line {{up}}/outside/l/{{up}}/{{up}}/tree/a, outside the beside directory and outside/l a link to outside/r/s: by text it folds to TREE/a, but its prefix {{up}} folds above TREE, so it is outside; the file system reads outside/tree/a (package z)",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package a"
+    ],
+    [
+     "Cargo.toml",
+     "workspace.members"
+    ]
+   ],
+   "beside": "outside",
+   "links": [
+    [
+     "outside/l",
+     "r/s",
+     "outside"
+    ]
+   ],
+   "files_sha256": "664f300281580d867f8f3e8445e9c33b7d71e452814a21cd962b8ee08c70bd92"
+  },
+  {
+   "id": "r5-dep-above",
+   "dir": "ci/spec/cargo_closure/meta/r5-dep-above",
+   "expect_exit": 1,
+   "note": "R5: a's dependency path {{up}}/{{up}}/outside/l/{{up}}/{{up}}/tree/b, outside/l a link to outside/r/s: by text it folds to the member TREE/b, but its prefix {{up}}/{{up}} folds above TREE, so it leaves the tree; the file system reads outside/tree/b (package z)",
+   "expect_offending": [
+    [
+     "a/Cargo.toml",
+     "dependencies"
+    ]
+   ],
+   "beside": "outside",
+   "links": [
+    [
+     "outside/l",
+     "r/s",
+     "outside"
+    ]
+   ],
+   "files_sha256": "5bf5c68c6eac3c16fb0812dec8ad36f65999dfe051b9527245d5b62f4c21513b"
+  },
+  {
+   "id": "r5-member-absolute",
+   "dir": "ci/spec/cargo_closure/meta/r5-member-absolute",
+   "expect_exit": 1,
+   "note": "R5: the member line is the scratch tree's own absolute path plus /a ({{tree}}, read at case setup): an absolute path as written is outside, though it names TREE/a",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package a"
+    ],
+    [
+     "Cargo.toml",
+     "workspace.members"
+    ]
+   ],
+   "files_sha256": "301956992fd5a0f376bb3931a5adf8796d4968d4b5197163f95c255ff50818bd"
+  },
+  {
+   "id": "r5-member-up-back",
+   "dir": "ci/spec/cargo_closure/meta/r5-member-up-back",
+   "expect_exit": 1,
+   "note": "R5, the shortest form: the member line {{up}}/tree/a, one step above the tree (the scratch tree's own directory name is tree) and straight back: its prefix {{up}} folds above TREE, so it is outside",
+   "expect_offending": [
+    [
+     "Cargo.lock",
+     "package a"
+    ],
+    [
+     "Cargo.toml",
+     "workspace.members"
+    ]
+   ],
+   "files_sha256": "6598b21d31778b86e0f7d3b01d0cd4b8523e8adf3ac4d3f3623ead376186e6bb"
+  },
+  {
+   "id": "pattern-link-member",
+   "dir": "ci/spec/cargo_closure/meta/pattern-link-member",
+   "expect_exit": 2,
+   "note": "a control, not red first: members crates/*, a real member at crates/a and crates/x a link to a directory beside the tree that holds a package (outside/p): the expansion crates/x is a symlink",
+   "expect_error": "member crates/x: crates/x is a symlink, not read",
+   "beside": "outside",
+   "links": [
+    [
+     "crates/x",
+     "{{up}}/{{up}}/outside/p",
+     "outside"
+    ]
+   ],
+   "files_sha256": "0a7ae04d112c52be3f6137435c1705bd64c59c8e92ab70056f992c9d0f345eb6"
+  }
+ ]
+}
