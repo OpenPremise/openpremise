@@ -1,0 +1,382 @@
+{
+ "profile": {
+  "no_case": {
+   "word": "no_case",
+   "work": "Submit source in which at least one site falls within the claim."
+  },
+  "profile_id": "lh/path-jail",
+  "release": null,
+  "schema": "assure-core.claims.answer-table/v1",
+  "stack": "POSIX lexical path comparison on the supported Python source form",
+  "stated": [],
+  "under": [],
+  "word_readings": {
+   "holds": "holds",
+   "fails": "disproven",
+   "missing_method": "not_established",
+   "our_limit": "not_established",
+   "missing_premise": "not_established",
+   "vacuous": "not_established",
+   "not_observed": "not_established",
+   "representation": "not_established",
+   "not_evaluated": "not_established"
+  }
+ },
+ "line": {
+  "answer_kind": "l1912ba.obligation",
+  "answer_rule": "fold.sites",
+  "disproven_premise_ids": [
+   "1dbde6c29a5f93ac724ea575c339aca90d1851dd65c8f582677d410734b1569b"
+  ],
+  "disproven_rests_on_nothing": null,
+  "obligation_id": "HARVEST-PATH-JAIL",
+  "premise_ids": [
+   "1dbde6c29a5f93ac724ea575c339aca90d1851dd65c8f582677d410734b1569b"
+  ],
+  "release": null,
+  "theorem": null,
+  "unproved": [
+   {
+    "what": "The semantic proof companion in claims/Harvest/LhPathJailDecisionRules.lean composes the two generated ranked tables for one known site whose fact carries the corresponding model decision and has no qualified serving binding. Source extraction, runtime agreement and agreement of the Rust evaluator with the Lean model are separate obligations.",
+    "work": "Prove extraction and evaluator refinements and runtime agreement for the stated source domain."
+   },
+   {
+    "what": "The receipt covers CPython posixpath.normpath and the adapter's lexical rule. The model and collector do not establish filesystem confinement, resolve symbolic links or pin which file an open would reach.",
+    "work": "Verify resolved-directory and open-time containment separately with a filesystem-aware specification and evidence."
+   },
+   {
+    "what": "Agreement with the runtime was observed on the 12,000 generated cases described by the pinned differential premise, all drawn from the declared input domain, and not on every input in it: root and path are each a string of 0 to 48 characters, every character printable ASCII (0x20 to 0x7E); the answer is posixpath.normpath of each and the jail test applied to the two normalised strings: inside when the normalised path equals the normalised root, or continues it after a slash and the first component of what follows is not '..'.",
+    "work": "Cases beyond the domain: longer strings, control characters, non-ASCII text, bytes paths; or a proof that the model and the runtime agree on every input."
+   },
+   {
+    "what": "The runtime side of the jail answer is posixpath.normpath; the jail test itself is applied by the oracle's adapter to the two normalised strings, so the jail rule is compared with a Python statement of the same rule by the same author, not with any library's jail. An attack can therefore never show the rule itself to be wrong; report.json counts mutant kills in runtime-produced and adapter-computed columns apart.",
+    "work": "A differential against a library function that itself decides containment by this rule."
+   },
+   {
+    "what": "The jail rule is textual and has these stated oddities, which both sides share: a root that normalises to a single dot (the empty root, a lone dot, or a name followed by one parent step) holds only itself, because normpath never returns a path that starts with a dot and a slash; the root made of one slash holds paths that start with two slashes, while the root made of two slashes does not hold paths that start with one, because the two leading slashes are kept apart; a root made of parent steps holds the paths below it but not paths that climb above it (the root of one parent step holds that step followed by a name, and does not hold two parent steps).",
+    "work": "A jail rule stated over resolved directories rather than strings."
+   },
+   {
+    "what": "The generated cases are mostly built from path-like pieces; one piece in five is any printable character, so the whole printable alphabet occurs, but the sample is far denser on slashes, dots and short names than on other text.",
+    "work": "A larger or exhaustive enumeration of short strings over the whole alphabet."
+   },
+   {
+    "what": "The runtime is one CPython build on one machine, named by the report's runtime digest.",
+    "work": "Runs on other CPython versions and builds."
+   },
+   {
+    "what": "The Python AST collector accepts one closed source unit of the supported form. Recognizing that syntax does not prove import identity or runtime behavior in the submitting environment.",
+    "work": "Check the runtime imports and environment for the submitted unit, and verify the collector against a source semantics."
+   }
+  ],
+  "work": "Submit the bounded, straight-line posixpath.normpath comparison. Other forms read not observed."
+ },
+ "rules": [
+  {
+   "rule_id": "site_each",
+   "profile": "lh-path-jail",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 0,
+   "input_kind": [
+    "l1912b.site"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "l1912b.site",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "site"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "jail"
+         },
+         "value": "outside"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "jail"
+         },
+         "value": "inside"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 3,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HARVEST-PATH-JAIL"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4096,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "l1912ba.site",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "fold.sites",
+   "profile": "lh-path-jail",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 1,
+   "source_order": 1,
+   "input_kind": [
+    "l1912ba.site"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "l1912ba.site",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_evaluated"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_evaluated"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_method"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_method"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "our_limit"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "our_limit"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_premise"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_premise"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HARVEST-PATH-JAIL"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "site_each",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "obligation"
+         },
+         "from_field": null,
+         "literal": "HARVEST-PATH-JAIL"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 4096,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "l1912ba.obligation",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  }
+ ]
+}
