@@ -1,0 +1,386 @@
+{
+ "profile": {
+  "no_case": {
+   "word": "no_case",
+   "work": "Submit source in which at least one site falls within the claim."
+  },
+  "profile_id": "lh/sqlite-wal",
+  "release": null,
+  "schema": "assure-core.claims.answer-table/v1",
+  "stack": "Latest committed values in a bounded SQLite WAL schedule",
+  "stated": [],
+  "under": [],
+  "word_readings": {
+   "holds": "holds",
+   "fails": "disproven",
+   "missing_method": "not_established",
+   "our_limit": "not_established",
+   "missing_premise": "not_established",
+   "vacuous": "not_established",
+   "not_observed": "not_established",
+   "representation": "not_established",
+   "not_evaluated": "not_established"
+  }
+ },
+ "line": {
+  "answer_kind": "l6f9b9a.obligation",
+  "answer_rule": "fold.sites",
+  "disproven_premise_ids": [
+   "82de00f2b3b44177b612fd2f7f381d865ca6f62fd063ad35c2fcc5f6b0f008aa"
+  ],
+  "disproven_rests_on_nothing": null,
+  "obligation_id": "HARVEST-SQLITE-WAL",
+  "premise_ids": [
+   "82de00f2b3b44177b612fd2f7f381d865ca6f62fd063ad35c2fcc5f6b0f008aa"
+  ],
+  "release": null,
+  "theorem": null,
+  "unproved": [
+   {
+    "what": "The semantic proof companion in claims/Harvest/LhSqliteWalDecisionRules.lean composes the two generated ranked tables for one known site whose fact carries the corresponding model decision and has no qualified serving binding. Source extraction, runtime agreement and agreement of the Rust evaluator with the Lean model are separate obligations.",
+    "work": "Prove extraction and evaluator refinements and runtime agreement for the stated source domain."
+   },
+   {
+    "what": "The receipt and model concern the values read in one schedule. They establish neither SQLite busy_timeout behavior nor synchronous=NORMAL/FULL crash and power-loss durability.",
+    "work": "Exercise controlled lock contention and crash or power-loss recovery under each synchronous setting in a separate model and differential."
+   },
+   {
+    "what": "Agreement with the runtime was observed on the 12,000 generated cases described by the pinned differential premise, all drawn from the declared input domain, and not on every input in it: init gives keys 1 to 3 each a value 0 to 999 or none; ops is a schedule of 1 to 24 operations from RB, RRk, RE (reader BEGIN DEFERRED, read key k, COMMIT), WB, WWk=v, WDk, WRk, WC, WX (writer BEGIN IMMEDIATE, insert or replace, delete, read, COMMIT, ROLLBACK) and CP (passive checkpoint from a third connection), with k in 1 to 3 and v in 0 to 999, well formed: RB only while the reader is outside a transaction, RE only inside one, WB only while the writer is outside a transaction, WC and WX only inside one; the answer is every read's value in order (each reader read with the latest committed value read beside it) and whether every reader read was the latest.",
+    "work": "Longer schedules, more keys, more connections, BEGIN EXCLUSIVE, savepoints and busy timeouts; or a proof that the model and the runtime agree on every input."
+   },
+   {
+    "what": "One database file per schedule, three connections in one process and one thread; no second process, no crash, no power loss and no durability question is exercised.",
+    "work": "Schedules across processes, with crashes and recovery, and with fsync settings."
+   },
+   {
+    "what": "The model's database is three integer keys; SQL beyond insert or replace, delete and a point select, and every page, frame and checkpoint detail of the WAL file, are outside the model.",
+    "work": "A model of WAL frames, the wal-index and checkpoint progress, compared with the file bytes."
+   },
+   {
+    "what": "The latest flag compares values, not snapshots: a reader on a stale snapshot whose values happen to equal the latest ones (a same-value commit, a write to a key it never reads, a value that leaves and returns) is reported latest. The flag is computed by the oracle's adapter from the two values SQLite returned; report.json counts mutant kills in that column apart.",
+    "work": "A flag that compares snapshot identity, for example by a version column written on every commit."
+   },
+   {
+    "what": "The model is unguarded outside the domain (a second RB, RE outside a transaction, key 4, leading zeros all get an answer where SQLite raises or reads otherwise); agreement rests on the domain check in front of it.",
+    "work": "A model that refuses ill-formed schedules itself."
+   },
+   {
+    "what": "The runtime is one SQLite library and one sqlite3 module build, named by the report's runtime digest; another SQLite version may differ.",
+    "work": "Runs on other SQLite versions and builds."
+   },
+   {
+    "what": "The Python AST collector accepts one closed source unit of the supported form. Recognizing that syntax does not prove import identity or runtime behavior in the submitting environment.",
+    "work": "Check the runtime imports and environment for the submitted unit, and verify the collector against a source semantics."
+   }
+  ],
+  "work": "Submit a bounded, straight-line sqlite3 WAL schedule over a fresh temporary database. Other forms read not observed."
+ },
+ "rules": [
+  {
+   "rule_id": "site_each",
+   "profile": "lh-sqlite-wal",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 0,
+   "input_kind": [
+    "l6f9b9.site"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "l6f9b9.site",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "site"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "reader_view"
+         },
+         "value": "lagged"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "reader_view"
+         },
+         "value": "latest"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 3,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HARVEST-SQLITE-WAL"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4096,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "l6f9b9a.site",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "fold.sites",
+   "profile": "lh-sqlite-wal",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 1,
+   "source_order": 1,
+   "input_kind": [
+    "l6f9b9a.site"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "l6f9b9a.site",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_evaluated"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_evaluated"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_method"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_method"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "our_limit"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "our_limit"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_premise"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_premise"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HARVEST-SQLITE-WAL"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "site_each",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "obligation"
+         },
+         "from_field": null,
+         "literal": "HARVEST-SQLITE-WAL"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 4096,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "l6f9b9a.obligation",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  }
+ ]
+}
