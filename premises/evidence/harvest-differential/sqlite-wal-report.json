@@ -1,0 +1,110 @@
+{
+ "agreed": 12000,
+ "answer_columns": {
+  "adapter_computed": [
+   1
+  ],
+  "note": "columns counted from 0 in the TAB-separated answer; every other column is produced by the runtime"
+ },
+ "binds": {
+  "model_sha256": "98859a809ec60c50d7f8c74f4a96a4c4364314defe13fde374015973f87067dc"
+ },
+ "cases": {
+  "distinct": 12000,
+  "file": "cases.jsonl",
+  "requested": 12000,
+  "seed": 20261208,
+  "sha256": "99f40d7228f6374372997a0ba603b120e62ab5ad2a2ad2b44c4fca88e8b900c8"
+ },
+ "cases_run": 12000,
+ "discrepancies": 0,
+ "domain": "init gives keys 1 to 3 each a value 0 to 999 or none; ops is a schedule of 1 to 24 operations from RB, RRk, RE (reader BEGIN DEFERRED, read key k, COMMIT), WB, WWk=v, WDk, WRk, WC, WX (writer BEGIN IMMEDIATE, insert or replace, delete, read, COMMIT, ROLLBACK) and CP (passive checkpoint from a third connection), with k in 1 to 3 and v in 0 to 999, well formed: RB only while the reader is outside a transaction, RE only inside one, WB only while the writer is outside a transaction, WC and WX only inside one; the answer is every read's value in order (each reader read with the latest committed value read beside it) and whether every reader read was the latest.",
+ "errors": {
+  "cases": 0,
+  "model": 0,
+  "runtime": 0
+ },
+ "exit": 0,
+ "item_id": "bundle-sqlite-wal",
+ "mutants": {
+  "killed": 6,
+  "killed_in_runtime_columns": 5,
+  "planted": 6,
+  "rows": [
+   {
+    "adapter_column_discrepancies": 0,
+    "discrepancies": 1539,
+    "errors": 0,
+    "name": "snapshot_at_begin",
+    "runtime_column_discrepancies": 1539,
+    "state": "killed",
+    "why": ""
+   },
+   {
+    "adapter_column_discrepancies": 0,
+    "discrepancies": 708,
+    "errors": 0,
+    "name": "rollback_publishes",
+    "runtime_column_discrepancies": 708,
+    "state": "killed",
+    "why": ""
+   },
+   {
+    "adapter_column_discrepancies": 0,
+    "discrepancies": 565,
+    "errors": 0,
+    "name": "idle_reader_sees_pending",
+    "runtime_column_discrepancies": 565,
+    "state": "killed",
+    "why": ""
+   },
+   {
+    "adapter_column_discrepancies": 0,
+    "discrepancies": 4853,
+    "errors": 0,
+    "name": "autocommit_write_lost",
+    "runtime_column_discrepancies": 4853,
+    "state": "killed",
+    "why": ""
+   },
+   {
+    "adapter_column_discrepancies": 0,
+    "discrepancies": 645,
+    "errors": 0,
+    "name": "delete_ignored_in_transaction",
+    "runtime_column_discrepancies": 645,
+    "state": "killed",
+    "why": ""
+   },
+   {
+    "adapter_column_discrepancies": 924,
+    "discrepancies": 924,
+    "errors": 0,
+    "name": "decision_constant_true",
+    "runtime_column_discrepancies": 0,
+    "state": "killed",
+    "why": ""
+   }
+  ]
+ },
+ "original_receipt": {
+  "export": "openpremise-v021-harvest-integration/export-5",
+  "path": "real/differential/bundle-sqlite-wal/report.json",
+  "sha256": "f9a39b2b79f3b5effbaeb7bf98230013daedf84f977946c24421b8042865cdb4"
+ },
+ "runtime": {
+  "digest": "ad0bb3fac9e23a5d8357f80015baed50bbe4ed45c5aed63a6fd209c69831728f",
+  "digest_covers": [
+   "_sqlite3",
+   "interpreter",
+   "libpython",
+   "libsqlite3",
+   "sqlite3_dbapi2",
+   "sqlite3_package"
+  ],
+  "name": "SQLite in WAL mode through the CPython sqlite3 module",
+  "platform": "darwin arm64 24.6.0",
+  "version": "3.53.3"
+ },
+ "schema": "openpremise.harvest-differential-summary/v1"
+}
