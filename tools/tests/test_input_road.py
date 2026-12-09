@@ -112,10 +112,13 @@ def refuse_if_in_tree(stack: str, root: Path = ROOT) -> None:
 
 def mini_repo(dest: Path) -> Path:
     """The files tools/input_road.py check reads, copied out of the tree."""
-    for rel in MINI:
+    kit = run("kit-members", "--repo", ROOT)
+    if kit.returncode:
+        raise AssertionError(kit.stderr)
+    for rel in sorted(set(MINI) | set(json.loads(kit.stdout))):
         source = ROOT / rel
         if source.is_dir():
-            shutil.copytree(source, dest / rel)
+            shutil.copytree(source, dest / rel, dirs_exist_ok=True)
         else:
             (dest / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest / rel)
@@ -814,7 +817,9 @@ class ReleaseKit(unittest.TestCase):
             assert isinstance(listed, dict)
             members = json.loads(run("kit-members", "--repo", ROOT).stdout)
             roads = ["kernel/roads/" + n + ".json" for n in road_names(ROOT)]
-            self.assertEqual(members, sorted(roads + ["tools/input_road.py", "tools/pqc_ast_snapshot.py"]))
+            programs = {road["collector"]["program"] for rel in roads
+                        if (road := read_json(ROOT / rel))["collector"] and road["collector"]["program"]}
+            self.assertEqual(members, sorted(roads + ["tools/input_road.py", "tools/pqc_ast_snapshot.py", *programs]))
             for rel in members:
                 self.assertEqual(listed[rel]["sha256"], sha((ROOT / rel).read_bytes()), rel)
             tree = Path(td) / "tree"
@@ -865,7 +870,8 @@ class Bounds(unittest.TestCase):
         # any file name).
         self.assertEqual(sorted((u["kind"], u["path"]) for u in doc["undecided"]),
                          [("java-jvm", "bin.py"), ("java-jvm", "link.conf"), ("kms-python", "bin.py"),
-                          ("nginx", "link.conf"), ("pycrypto", "bin.py"), ("pyjwt", "bin.py"), ("python", "bin.py")])
+                          ("nginx", "link.conf"), ("path-jail", "bin.py"), ("pycrypto", "bin.py"),
+                          ("pyjwt", "bin.py"), ("python", "bin.py"), ("sqlite-wal", "bin.py")])
         self.assertEqual([(u["kind"], u["path"]) for u in doc["units"]], [("nginx", "a/b/nginx.conf")])
         self.assertEqual(run("resolve", "--repo", ROOT, "--tree", tree, "--max-depth", "1").returncode, 2)
         self.assertEqual(run("resolve", "--repo", ROOT, "--tree", tree, "--max-files", "1").returncode, 2)

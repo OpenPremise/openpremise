@@ -57,3 +57,50 @@ No released consumer reads the roads yet. A program that binds repositories to p
 - Inputs that are not repository files, and collectors not yet written. The roads of `http-observed` (responses observed from a running service) and `pg-declared` (the tree names no rule for which file fills which of the kernel's flags) are `not_derivable`.
 - Which files a consumer may read at all: secret files, size of the whole repository and private folders are the consumer's own policy.
 - `tools/pqc_check.py` keeps its own tables; `tools/tests/test_input_road.py` holds them equal to the roads.
+
+### Python harvest roads
+
+The `lh-path-jail` and `lh-sqlite-wal` roads select UTF-8 `.py` files
+mentioning `posixpath` and `sqlite3`, respectively. Each file is a raw source
+unit. The collector uses its byte digest as the site identity. It parses the
+whole unit as Python syntax without importing or running it. Unsupported
+syntax, unresolved values, and out-of-scope source shapes yield an
+`unknown` fact, which the decision pack reads as `not_established` unless
+another unit disproves the obligation.
+
+The path unit has a direct `posixpath` import, two consecutive assignments
+normalizing literal root and candidate strings, an assignment to the root
+prefix, then an assignment comparing the candidate to the root or testing for
+the prefix and rejecting a first remaining component of `..`. Each input
+string is bounded to 48 printable ASCII characters. The decision uses POSIX
+lexical normalization and assumes the standard-library import binds
+`posixpath`. Filesystem state, resolved paths, and file opens are outside the
+claim.
+
+The SQLite unit has direct `sqlite3` and `tempfile` imports, a
+`TemporaryDirectory` block containing two connections to its fresh
+`model.db` with `autocommit=True`, a checked `journal_mode=WAL` setup, and
+one initially empty `kv(k, v)` table with integer keys and values. The
+collector reads 1–24 literal SQL statements between setup and connection
+cleanup. It supports deferred reader transactions, immediate writer
+transactions, commits and writer rollbacks, point selects consumed with
+`fetchall()`, writer inserts or replacements, and writer deletes. A schedule
+must contain at least one reader read, use keys 1–3 and values 0–999, and close
+transactions before closing the connections. The decision assumes standard
+library imports and successful operations on the modeled SQLite build. It
+compares the reader's values against the latest committed values in that
+schedule. Durability, checkpoint behavior, concurrent processes, and
+dynamically constructed SQL are outside the claim.
+
+Both forms allow consistent names for imported modules and local bindings.
+The SQLite schedule also allows ASCII case and whitespace variation in the
+supported SQL. The tests in `tools/tests/test_harvest_collectors.py` show
+complete source units for the two readers.
+
+A release kit contains the harvest roads and their collector. Lay each
+external harvest profile with `tools/stage_oppacks.py --repo <disposable-checkout>`
+followed by `tools/profile_folder.py lay --repo <disposable-checkout> --profile
+<lh/profile> --served yes --out <pinned-directory>`. Combine the harvested
+JSON facts into one list, retaining one copy of identical rows with the same
+ID. Hand the list to `assure-kernel check --profile <lh/profile> --pinned <pinned-directory>
+--facts-file <facts.json> --out <claims.json>`.
