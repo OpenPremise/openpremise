@@ -1396,6 +1396,16 @@ def kit_build(repo: Path, out: Path) -> dict:
         for rel in refs:
             add_repo_file(rel)
 
+    # The input roads that exist (kernel/roads/<stack>.json), the tool that reads them and every program a road
+    # names, so a consumer verifies them like any member. A stack with no road is listed by the tool and refuses
+    # nothing; a road that exists and does not hold refuses the kit.
+    require(Path(__file__).resolve().with_name("input_road.py").is_file(),
+            "kit-build needs tools/input_road.py beside tools/oppack.py to list the input roads")
+    members = decode(native_tool("input_road", "kit-members", "--repo", repo))
+    require(type(members) is list and all(isinstance(m, str) for m in members), "invalid input road member list")
+    for rel in members:
+        add_repo_file(rel)
+
     seal_doc = {
         "schema": KIT_SCHEMA,
         "profile_count": len(BUILT_PROFILE_WORDS),

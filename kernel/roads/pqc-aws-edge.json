@@ -1,0 +1,86 @@
+{
+ "schema": "openpremise.input-road/v1",
+ "stack": "pqc-aws-edge",
+ "profile": "pqc/aws-edge",
+ "fact_kinds": [
+  "pqaws.bundle"
+ ],
+ "collector": {
+  "name": "pqc-native-reader",
+  "sha256": "e33a8c93049edf437fba9d9338a640300400fae3d32de8ef291587b161e0d4c5",
+  "facts": "kernel_subcommand",
+  "program": null,
+  "argv": [
+   "pqc-check",
+   "--kind",
+   "{kind}",
+   "--pinned",
+   "{pinned}",
+   "--out",
+   "{out}"
+  ],
+  "stdin": "raw",
+  "snapshot": null
+ },
+ "units": [
+  {
+   "kind": "aws-edge-cfn",
+   "role": null,
+   "select": [
+    {
+     "suffixes": [
+      ".json",
+      ".template",
+      ".yaml",
+      ".yml"
+     ],
+     "all_of": [
+      "AWS::(?:ElasticLoadBalancingV2|CloudFront|CertificateManager)::"
+     ]
+    }
+   ],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  },
+  {
+   "kind": "aws-edge-cfn-json",
+   "role": null,
+   "select": [],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  },
+  {
+   "kind": "aws-edge-cfn-yaml",
+   "role": null,
+   "select": [],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  },
+  {
+   "kind": "aws-edge-tf",
+   "role": null,
+   "select": [
+    {
+     "suffixes": [
+      ".tf",
+      ".tf.json"
+     ],
+     "all_of": [
+      "\\baws_acm_certificate\\b"
+     ]
+    }
+   ],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  }
+ ],
+ "groups": [],
+ "limits": {
+  "max_roles": 1
+ },
+ "not_derivable": null
+}

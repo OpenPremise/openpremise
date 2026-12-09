@@ -91,6 +91,7 @@ Both `cases/positive.json` and `cases/negative.json` contain exact keys `id`, `p
 3. Write `OPPACK.json` with a standalone `head`: empty `tree_vocabulary`, group vocabulary files `open` and `cut`, no declaration rows/listing/interpreter/tables/caps, and `takes_record: false`.
 4. Write `KINDS.json` (all `collected`), `CLAIMS.json`, `WORDS.json`, and generate `Proof.lean`. State in the claims line's `unproved` list that nothing in this repository validates the external collector's accuracy.
 5. Point both witnesses at `--facts-file`. The kernel bounds `--facts-file` to `1,048,576` bytes, validates every fact against declared `collected` kinds, runs `eval` and `claims`, and records each collector's name and SHA-256 in `names.json`.
+6. After the pack has landed, the stack's input road (`kernel/roads/<stack>.json`, described in [tools/INPUT-ROAD.md](/tools/INPUT-ROAD.md)) can follow as a change of its own; it does not belong in the pack's pull request, which may touch the pack's folder alone. Until it lands, `python3.14 -I -B tools/input_road.py check --repo "$PWD"` lists the stack as having no road.
 
 ## Validate locally
 

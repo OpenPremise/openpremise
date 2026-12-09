@@ -1,6 +1,6 @@
 {
   "schema": "assure-core.req.manifest/v1",
-  "source_sha256": "7382676e1baa0ced10fff593be1461a7ac5b6c7c905d61486b70e42ea3e116b2",
+  "source_sha256": "d8e17b3560a3b3aa2091c891153ebec08908b81209b95cb2c0967ec0b108ca63",
   "claims": [],
   "requirements": [
     {
@@ -34,6 +34,11 @@
     {
       "id": "tools/oppack-lean-check",
       "text": "tools/oppack.py lean-check validates a single .oppack directory against a prebuilt --lean-lib olean directory: it refuses symlinks, path overlaps, and non-positive bounds; regenerates the expected Lean rule term via tools/profile_rules_lean.py and requires exact byte equality with Proof.lean before ever spawning lean; runs lean -DwarningAsError=true in a minimal isolated environment with timeout and RLIMIT_AS memory bounds and process-group termination; enforces the closed standard axiom set {propext, Classical.choice, Quot.sound} across every declared def or theorem via #print axioms; and writes an atomic assure-core.oppack-lean-check/v1 report.",
+      "children": []
+    },
+    {
+      "id": "tools/input-road",
+      "text": "tools/input_road.py, handed a tree, holds with its verb check that every input road kernel/roads/STACK.json of schema openpremise.input-road/v1 names a folder under packs/ holding a pack and that no such folder has two; that each road carries the collector name and sha256 every pack of the stack pins for each of its inputs and lists as its fact kinds the union of its packs' inputs; that a road whose collector has the kernel's identity (the name and the sha256 computed from the sources kernel/src/pqc_collect.rs names in collector_sha256) runs as the kernel's pqc-check subcommand, and then its kinds are exactly the kernel's kinds for the profile in the binding table, its fact kinds exactly those the kernel makes for the profile, and each kind's byte form, syntax-tool use, role names and size cap, the role limit, the argument templates and the syntax tool's sha256 are the kernel's; that a collector program named by path has the pinned sha256; and that every selector pattern can match from one place in at most 64 counted ways and holds at most one repeat that scans a line, and that a pattern holding such a repeat runs over a file only while the squares of the lengths of its lines longer than 2048 characters add up to at most 2^28, so that the work of matching one pattern grows at most with the text's length times a factor fixed by the pattern and the line bound, plus that factor times the budget. A folder with no road is listed and is not a fault. With its verb catalog it writes, per pack stack and per pack, the obligations and fact kinds read from the packs and whether a consumer can bind them, with one reason word; with its verb resolve, the units the roads form from a tree's regular files in path order with the sha256 of the bytes each hands its collector, refusing past its entry, file, byte, depth and formed-byte bounds, following no symbolic link, and listing the files it left unread, the units that lack one of them, and the files whose selection it could not decide. tools/oppack.py kit-build lists the roads that exist, the tool and every program a road names in RELEASE-KIT.json once the check holds, and needs tools/input_road.py in the tree it builds from. Not established: that the files a road selects are the files a deployed system reads. Work that would establish it: a reading of each stack's runtime that names the files it loads, compared with the selection over the regression fixtures.",
       "children": []
     }
   ]

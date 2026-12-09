@@ -1,0 +1,143 @@
+{
+ "schema": "openpremise.input-road/v1",
+ "stack": "pqc-k8s",
+ "profile": "pqc/k8s",
+ "fact_kinds": [
+  "pqk8s.bundle"
+ ],
+ "collector": {
+  "name": "pqc-native-reader",
+  "sha256": "e33a8c93049edf437fba9d9338a640300400fae3d32de8ef291587b161e0d4c5",
+  "facts": "kernel_subcommand",
+  "program": null,
+  "argv": [
+   "pqc-check",
+   "--kind",
+   "{kind}",
+   "--pinned",
+   "{pinned}",
+   "--out",
+   "{out}"
+  ],
+  "stdin": "raw",
+  "snapshot": null
+ },
+ "units": [
+  {
+   "kind": "k8s",
+   "role": null,
+   "select": [],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  },
+  {
+   "kind": "k8s-envoy",
+   "role": null,
+   "select": [
+    {
+     "suffixes": [
+      ".json",
+      ".template",
+      ".yaml",
+      ".yml"
+     ],
+     "all_of": [
+      "envoy\\.extensions\\.transport_sockets\\.tls"
+     ]
+    }
+   ],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  },
+  {
+   "kind": "k8s-ingress-nginx-configmap",
+   "role": null,
+   "select": [
+    {
+     "suffixes": [
+      ".json",
+      ".template",
+      ".yaml",
+      ".yml"
+     ],
+     "all_of": [
+      "(?:\"?apiVersion\"?(?>\\s*):|envoy\\.extensions\\.transport_sockets\\.tls)",
+      "\\bConfigMap\\b",
+      "\\b(?:ssl-protocols|ssl-ecdh-curve)\\b"
+     ],
+     "none_of": [
+      [
+       "envoy\\.extensions\\.transport_sockets\\.tls"
+      ]
+     ]
+    }
+   ],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  },
+  {
+   "kind": "k8s-json",
+   "role": null,
+   "select": [
+    {
+     "suffixes": [
+      ".json"
+     ],
+     "all_of": [
+      "(?:\"?apiVersion\"?(?>\\s*):|envoy\\.extensions\\.transport_sockets\\.tls)",
+      "\\b(?:ClientTrafficPolicy|Ingress|Gateway|Certificate|DownstreamTlsContext)\\b"
+     ],
+     "none_of": [
+      [
+       "envoy\\.extensions\\.transport_sockets\\.tls"
+      ],
+      [
+       "\\bConfigMap\\b",
+       "\\b(?:ssl-protocols|ssl-ecdh-curve)\\b"
+      ]
+     ]
+    }
+   ],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  },
+  {
+   "kind": "k8s-yaml",
+   "role": null,
+   "select": [
+    {
+     "suffixes": [
+      ".template",
+      ".yaml",
+      ".yml"
+     ],
+     "all_of": [
+      "(?:\"?apiVersion\"?(?>\\s*):|envoy\\.extensions\\.transport_sockets\\.tls)",
+      "\\b(?:ClientTrafficPolicy|Ingress|Gateway|Certificate|DownstreamTlsContext)\\b"
+     ],
+     "none_of": [
+      [
+       "envoy\\.extensions\\.transport_sockets\\.tls"
+      ],
+      [
+       "\\bConfigMap\\b",
+       "\\b(?:ssl-protocols|ssl-ecdh-curve)\\b"
+      ]
+     ]
+    }
+   ],
+   "max_bytes": 131072,
+   "companions": [],
+   "snapshot": false
+  }
+ ],
+ "groups": [],
+ "limits": {
+  "max_roles": 1
+ },
+ "not_derivable": null
+}

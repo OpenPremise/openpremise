@@ -111,6 +111,8 @@ For the repository's own ledger and footings, `premise_footings.py` enforces eac
 
 A **pack** packages one obligation as self-contained data under `packs/<stack>/<name>.oppack/`: its fact types (`kinds`), rules, claims line, vocabulary (`words`), generated Lean rule term, and two witnesses. `tools/oppack.py` compiles the pack into its target profile, so a pull request adding one touches that folder alone. Packs can target any of the ten built-in profiles or a new external stack whose facts come from your own collector (`collected` makers, run via `assure-kernel check --profile <word> --facts-file F`).
 
+A pack stack may also have an input road, `kernel/roads/<stack>.json` ([tools/INPUT-ROAD.md](/tools/INPUT-ROAD.md)). It says which repository files the stack's collector reads or one word saying why the tree cannot state it: the inputs are observed from a running service, the tree names no rule for which file fills which input, or the collector is not written. A pack that reads the fact kinds its stack already reads needs no change to it. A road is a change of its own, made after the stack's first pack has landed, since the contribution check accepts edits inside the pack's folder only; until then `python3.14 -I -B tools/input_road.py check --repo "$PWD"` lists the stack as having no road.
+
 Follow [.github/skills/build-a-pack/SKILL.md](/.github/skills/build-a-pack/SKILL.md) for the folder layout, naming rules, witness contract, and step-by-step instructions. [.github/skills/build-a-pack/PROFILES.json](/.github/skills/build-a-pack/PROFILES.json) lists every supported profile, its rule word, maker lines and kinds, taken IDs, and allowed witness flags. Validate all packs and lay every touched profile with one command:
 
 ```sh
