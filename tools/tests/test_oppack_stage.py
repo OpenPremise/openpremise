@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -63,6 +64,41 @@ class PackStageTests(unittest.TestCase):
             stage_oppacks.stage(self.repo, products, "all")
         self.assertEqual((self.repo / "ci/spec/shards/site/demo/ROWS.json").read_bytes(), b"[]\n")
         self.assertFalse((self.root / "outside").exists())
+
+    def test_main_push_judges_each_adjacent_pack_contribution(self):
+        def git(*args):
+            return stage_oppacks.git(self.repo, "-c", "user.name=Local", "-c",
+                                    "user.email=local@localhost", *args)
+
+        def commit(path, content):
+            self.file(self.repo, path, content)
+            git("add", "--", path)
+            git("commit", "-qm", path)
+            return git("rev-parse", "HEAD")
+
+        git("init", "-q")
+        base = commit("README.md", b"fixture")
+        first = commit("packs/first/sample", b"first")
+        shared = commit("docs/input.md", b"shared")
+        second = commit("packs/second/sample", b"second")
+
+        log = self.root / "checks.jsonl"
+        compiler = [sys.executable, "-c", (
+            "import json, pathlib, subprocess, sys; "
+            "pathlib.Path(sys.argv[1]).open('a').write(json.dumps([sys.argv[-1], "
+            "subprocess.check_output(['git', '-C', sys.argv[4], 'rev-parse', 'HEAD'], "
+            "text=True).strip()]) + chr(10))"
+        ), str(log)]
+        self.assertEqual(stage_oppacks.main_push_contributions(self.repo, base, compiler), [])
+        self.assertEqual([json.loads(line) for line in log.read_text().splitlines()],
+                         [[base, first], [shared, second]])
+        self.assertEqual(stage_oppacks.main_push_contributions(self.repo, shared, compiler),
+                         ["--base", shared])
+        with self.assertRaisesRegex(ValueError, "linear fast-forward"):
+            tree = git("rev-parse", "HEAD^{tree}")
+            merge = git("commit-tree", tree, "-p", second, "-p", base, "-m", "Merge fixture")
+            git("update-ref", "HEAD", merge)
+            stage_oppacks.main_push_contributions(self.repo, base, compiler)
 
     def test_add_only_baseline_uses_immutable_committed_evidence(self):
         def git(*args):

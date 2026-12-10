@@ -958,3 +958,51 @@ jobs:
       - name: The gate copies at the job's end, still the bytes cut from the base (GATE-UNCHANGED-1)
         if: env.GATE_HELD != ''
         run: python3 -I -B -c "$GATE_HOLD" fence ""
+
+  public-release-contributions:
+    name: Verify the public v0.2.2 contribution train
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the four adjacent commits using the v0.2.1 compiler
+        shell: bash
+        env:
+          BASE: 7906bd6d8619c881c14362ff61a2536eb56ca6dc
+          ADVANCE: 6d95b491ce4740054ce6fb3fcb5b8be4c35f5f5f
+        run: |
+          set -euo pipefail
+          test "$(git rev-list --count "$BASE..$ADVANCE")" = 4
+          git merge-base --is-ancestor "$ADVANCE" HEAD
+          hold="$(mktemp -d "$RUNNER_TEMP/openpremise-release.XXXXXXXX")"
+          mkdir "$hold/gate"
+          git archive "$BASE" tools/stage_oppacks.py tools/oppack.py \
+            tools/profile_folder.py tools/profile_rules_lean.py ci/spec/TOOLS.json |
+            tar -x --no-same-owner -C "$hold/gate"
+          find "$hold/gate" -type f -exec chmod a-w {} +
+          git worktree add --quiet --detach "$hold/tree" "$ADVANCE"
+          python3 -I -B - "$PWD/tools" "$hold/gate/tools/oppack.py" "$hold/tree" "$BASE" <<'PY'
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, sys.argv[1])
+          from stage_oppacks import main_push_contributions
+
+          main_push_contributions(Path(sys.argv[3]), sys.argv[4],
+                                  [sys.executable, "-I", "-B", sys.argv[2]])
+          PY
+          parent="$BASE"
+          for revision in $(git rev-list --reverse "$BASE..$ADVANCE"); do
+            test "$(git rev-parse "$revision^")" = "$parent"
+            git -C "$hold/tree" checkout --quiet --detach "$revision"
+            python3 -I -B "$hold/gate/tools/stage_oppacks.py" --repo "$hold/tree" \
+              --scope all --check --contribution "$parent"
+            parent="$revision"
+          done
+          test "$parent" = "$ADVANCE"
+          git worktree remove "$hold/tree"
