@@ -96,6 +96,61 @@ def base_rows(repo, revision, spec):
         (shard / "REPLACED.json").write_bytes(b"[]\n")
 
 
+
+def git(repo, *args):
+    return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+
+def contribution_base(repo, base):
+    """Return the parent for an ordinary single-pack comparison, if packs changed."""
+    diff = subprocess.run(["git", "-C", str(repo), "diff", "--quiet", base, "HEAD", "--", "packs"])
+    if diff.returncode == 1:
+        if not (repo / "packs").exists():
+            raise ValueError("a contribution removed the entire pack collection")
+        return ["--base", base]
+    if diff.returncode:
+        raise ValueError("cannot identify changed packs")
+    return []
+
+
+def main_push_contributions(repo, base, compiler):
+    """Use the held compiler to judge every adjacent commit of a linear main push."""
+    head = git(repo, "rev-parse", "HEAD")
+    if head == base:
+        return contribution_base(repo, base)
+    ancestry = git(repo, "rev-list", "--reverse", "--parents", f"{base}..{head}")
+    parent = base
+    commits = []
+    for line in ancestry.splitlines():
+        commit, *parents = line.split()
+        if parents != [parent]:
+            raise ValueError("main push contributions must form a linear fast-forward")
+        commits.append(commit)
+        parent = commit
+    if parent != head:
+        raise ValueError("main push contribution history is incomplete")
+    if len(commits) == 1:
+        return contribution_base(repo, base)
+
+    parent = base
+    with tempfile.TemporaryDirectory(prefix="oppack-contributions-") as temp:
+        checkout = Path(temp).resolve() / "tree"
+        git(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--quiet", "--detach",
+            str(checkout), base)
+        try:
+            for commit in commits:
+                git(checkout, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", commit)
+                compare = contribution_base(checkout, parent)
+                if compare:
+                    print(f"oppack contribution: {parent}..{commit}", flush=True)
+                    subprocess.run(compiler + ["check", "--repo", str(checkout), "--no-lay"] + compare,
+                                   check=True)
+                parent = commit
+        finally:
+            git(repo, "worktree", "remove", "--force", str(checkout))
+    return []
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path, help="disposable checkout to receive linked files")
@@ -120,13 +175,10 @@ def main():
     if args.contribution:
         if not re.fullmatch(r"[0-9a-f]{40}", args.contribution):
             raise ValueError("contribution base must be a full Git commit ID")
-        diff = subprocess.run(["git", "-C", str(repo), "diff", "--quiet", args.contribution, "HEAD", "--", "packs"])
-        if diff.returncode == 1:
-            if not packs.exists():
-                raise ValueError("a contribution removed the entire pack collection")
-            validate.extend(["--base", args.contribution])
-        elif diff.returncode:
-            raise ValueError("cannot identify changed packs")
+        if os.environ.get("GITHUB_EVENT_NAME") == "push" and os.environ.get("GITHUB_REF") == "refs/heads/main":
+            validate.extend(main_push_contributions(repo, args.contribution, compiler))
+        else:
+            validate.extend(contribution_base(repo, args.contribution))
     if not packs.exists():
         return
     subprocess.run(validate, check=True)
