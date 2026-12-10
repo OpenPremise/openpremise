@@ -114,7 +114,7 @@ def contribution_base(repo, base):
 
 
 def main_push_contributions(repo, base, compiler):
-    """Use the held compiler to judge every adjacent commit of a linear main push."""
+    """Judge adjacent commits on linear main pushes; retain the aggregate merge gate."""
     head = git(repo, "rev-parse", "HEAD")
     if head == base:
         return contribution_base(repo, base)
@@ -124,7 +124,7 @@ def main_push_contributions(repo, base, compiler):
     for line in ancestry.splitlines():
         commit, *parents = line.split()
         if parents != [parent]:
-            raise ValueError("main push contributions must form a linear fast-forward")
+            return contribution_base(repo, base)
         commits.append(commit)
         parent = commit
     if parent != head:
