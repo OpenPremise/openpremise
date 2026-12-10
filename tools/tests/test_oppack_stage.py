@@ -94,11 +94,14 @@ class PackStageTests(unittest.TestCase):
                          [[base, first], [shared, second]])
         self.assertEqual(stage_oppacks.main_push_contributions(self.repo, shared, compiler),
                          ["--base", shared])
-        with self.assertRaisesRegex(ValueError, "linear fast-forward"):
-            tree = git("rev-parse", "HEAD^{tree}")
-            merge = git("commit-tree", tree, "-p", second, "-p", base, "-m", "Merge fixture")
-            git("update-ref", "HEAD", merge)
-            stage_oppacks.main_push_contributions(self.repo, base, compiler)
+        tree = git("rev-parse", "HEAD^{tree}")
+        merge = git("commit-tree", tree, "-p", second, "-p", base, "-m", "Merge fixture")
+        git("update-ref", "HEAD", merge)
+        self.assertEqual(stage_oppacks.main_push_contributions(self.repo, base, compiler),
+                         ["--base", base])
+        self.assertEqual(stage_oppacks.main_push_contributions(self.repo, second, compiler), [])
+        self.assertEqual([json.loads(line) for line in log.read_text().splitlines()],
+                         [[base, first], [shared, second]])
 
     def test_add_only_baseline_uses_immutable_committed_evidence(self):
         def git(*args):
