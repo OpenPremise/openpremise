@@ -1,0 +1,362 @@
+{
+ "profile": {
+  "no_case": {
+   "word": "no_case",
+   "work": "Submit source in which at least one site falls within the claim."
+  },
+  "profile_id": "lh/linux-posix-cred-drop",
+  "release": null,
+  "schema": "assure-core.claims.answer-table/v1",
+  "stack": "A checked UID transition from the modeled privileged start removes all root user IDs and CAP_SETUID on success and terminates on error.",
+  "stated": [],
+  "under": [],
+  "word_readings": {
+   "holds": "holds",
+   "fails": "disproven",
+   "missing_method": "not_established",
+   "our_limit": "not_established",
+   "missing_premise": "not_established",
+   "vacuous": "not_established",
+   "not_observed": "not_established",
+   "representation": "not_established",
+   "not_evaluated": "not_established"
+  }
+ },
+ "line": {
+  "answer_kind": "l40500a.obligation",
+  "answer_rule": "fold.sites",
+  "disproven_premise_ids": [
+   "2d5a0f820d2f54507c5d06bbe0529020ab2e873268e66a57254bac62d86e14fd"
+  ],
+  "disproven_rests_on_nothing": null,
+  "obligation_id": "HARVEST-LINUX-POSIX-CRED-DROP",
+  "premise_ids": [
+   "2d5a0f820d2f54507c5d06bbe0529020ab2e873268e66a57254bac62d86e14fd"
+  ],
+  "release": null,
+  "theorem": null,
+  "unproved": [
+   {
+    "what": "The proof in claims/Harvest/LhLinuxPosixCredDropDecisionRules.lean covers both Lean tables given the model word at one site.",
+    "work": "Prove the extraction and evaluator refinements and multi-site composition."
+   },
+   {
+    "what": "This is the LinuxCred UID and CAP_SETUID model with default securebits, a root start and ordinary exec. It does not establish call reachability, group or supplementary group removal, other capabilities, namespaces or file privileges.",
+    "work": "Verify the initial process state and call order. Check group membership, securebits and all remaining privileges separately."
+   },
+   {
+    "what": "The pinned comparison covers generated source units within this domain. One C translation unit with a fixed unistd header and drop_uid helper. It invokes setuid, seteuid or setresuid with literal decimal identifiers. An unchanged component in setresuid is read as minus one. The explicit nonzero result branch calls _exit(1).",
+    "work": "Check the imports, version, file selection and behavior of the deployed service."
+   }
+  ],
+  "work": "Supply one complete supported unit. One C translation unit with a fixed unistd header and drop_uid helper. It invokes setuid, seteuid or setresuid with literal decimal identifiers. An unchanged component in setresuid is read as minus one. The explicit nonzero result branch calls _exit(1)."
+ },
+ "rules": [
+  {
+   "rule_id": "site_each",
+   "profile": "lh-linux-posix-cred-drop",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 0,
+   "source_order": 0,
+   "input_kind": [
+    "l40500.site"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "l40500.site",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [
+     {
+      "field": {
+       "name": "site"
+      },
+      "key_type": "string"
+     }
+    ],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "decision"
+         },
+         "value": "violates"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "decision"
+         },
+         "value": "satisfies"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 3,
+       "when": [],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HARVEST-LINUX-POSIX-CRED-DROP"
+      }
+     ]
+    },
+    "expects": []
+   },
+   "domain": null,
+   "cap": 4096,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "l40500a.site",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  },
+  {
+   "rule_id": "fold.sites",
+   "profile": "lh-linux-posix-cred-drop",
+   "schema_version": 1,
+   "phase": "parse_binding",
+   "priority": 1,
+   "source_order": 1,
+   "input_kind": [
+    "l40500a.site"
+   ],
+   "bindings": [
+    {
+     "name": "over",
+     "fact_kind": "l40500a.site",
+     "key": "id"
+    }
+   ],
+   "selector": [],
+   "operation": "O14",
+   "parameters": {
+    "relation": {
+     "facts": "over",
+     "order": "source"
+    },
+    "keys": [],
+    "table": {
+     "rows": [
+      {
+       "rank": 1,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_evaluated"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_evaluated"
+      },
+      {
+       "rank": 2,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "representation"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "representation"
+      },
+      {
+       "rank": 3,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_method"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_method"
+      },
+      {
+       "rank": 4,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "our_limit"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "our_limit"
+      },
+      {
+       "rank": 5,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "missing_premise"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "missing_premise"
+      },
+      {
+       "rank": 6,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "fails"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "fails"
+      },
+      {
+       "rank": 7,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "not_observed"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "not_observed"
+      },
+      {
+       "rank": 8,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "vacuous"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "vacuous"
+      },
+      {
+       "rank": 9,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "holds"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "holds"
+      },
+      {
+       "rank": 10,
+       "when": [
+        {
+         "kind": "literal",
+         "field": {
+          "name": "word"
+         },
+         "value": "no_case"
+        }
+       ],
+       "outcome": "selection",
+       "reason_ref": "no_case"
+      }
+     ]
+    },
+    "stamp": {
+     "entries": [
+      {
+       "out": {
+        "name": "obligation"
+       },
+       "from_field": null,
+       "literal": "HARVEST-LINUX-POSIX-CRED-DROP"
+      }
+     ]
+    },
+    "expects": [
+     {
+      "rule_id": "site_each",
+      "stamp": {
+       "entries": [
+        {
+         "out": {
+          "name": "obligation"
+         },
+         "from_field": null,
+         "literal": "HARVEST-LINUX-POSIX-CRED-DROP"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "domain": null,
+   "cap": 4096,
+   "coverage_required": false,
+   "question": "other",
+   "unknown": "unread",
+   "refusal": null,
+   "scope": "scoped",
+   "emit": "l40500a.obligation",
+   "evidence": [],
+   "order": [],
+   "literal_refs": [],
+   "policy_refs": []
+  }
+ ]
+}
