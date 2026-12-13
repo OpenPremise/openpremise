@@ -1,0 +1,130 @@
+import profiles.RuleSetLookups
+import profiles.RuleSetGaps
+import grammar.OpsFold
+
+/-! A profile group's rule set of the fourteenth operator as a term in the operator model's own types: the
+print of tools/profile_rules_lean.py over the group's four files RULES.json, KINDS.maker.json,
+KINDS.answers.json and WORDS.json, whose sha256 `source` holds. No line of this file is written by hand, and
+it holds no theorem. What the term carries of the four files and what it leaves out is the program's own
+text. -/
+
+namespace Assure.LhTerraformKmsStateDecisionRules
+
+open Assure.Vocab Assure.Ops Assure.RuleSet
+
+/-- The four files this term is the print of, each with the sha256 of its bytes. -/
+def source : List (String × String) :=
+  [
+    ("RULES.json", "16f50e19c5ac745e3aeae61b4ccfe9e1e9c8b42c1cccab265d712f8cad6ba7ce"),
+    ("KINDS.maker.json", "a7cdc8625e52d0b36b29c3ebb7d4525bbe3b1e669616a96d131f2bec452ff616"),
+    ("KINDS.answers.json", "07acefdd56f65d97f079529347f0cbf60193e2113fcc0111e2e4c16da42ddd86"),
+    ("WORDS.json", "7d1f27c9847f37da88b1dc4788ff68880e042048849fa03bcee28e8400d8e038")]
+
+/-- RULES.json, row 0. -/
+def rule0 : EachRule where
+  row :=
+    { rule_id := "site_each", profile := "lh-terraform-kms-state", schema_version := 1, phase := .parseBinding,
+      priority := 0, source_order := 0, input_kind := ["l0fe38.site"], bindings := ["over"], selector := [],
+      operation := .decideEach,
+      parameters := [("relation", ""), ("keys", ""), ("table", ""), ("stamp", ""), ("expects", "")], domain := none,
+      cap := some 4096, coverage_required := false, question := .other, unknown := .unread, refusal := none,
+      scope := .scoped, emit := "l0fe38a.site", evidence := [], order := [], literal_refs := [], policy_refs := [] }
+  reads := ["l0fe38.site", "l0fe38.site"]
+  relation := "l0fe38.site"
+  order := .source
+  keys := [⟨⟨"site"⟩, .string⟩]
+  table := ⟨[
+    ⟨1, [⟨.literal, ⟨"decision"⟩, "violates", [], none⟩], .selection, some "fails"⟩,
+    ⟨2, [⟨.literal, ⟨"decision"⟩, "satisfies", [], none⟩], .selection, some "holds"⟩,
+    ⟨3, [], .selection, some "not_observed"⟩]⟩
+  stamp := ⟨[⟨⟨"obligation"⟩, none, some "HARVEST-TERRAFORM-KMS-STATE"⟩]⟩
+  expects := []
+  cap := 4096
+
+/-- RULES.json, row 1. -/
+def rule1 : EachRule where
+  row :=
+    { rule_id := "fold.sites", profile := "lh-terraform-kms-state", schema_version := 1, phase := .parseBinding,
+      priority := 1, source_order := 1, input_kind := ["l0fe38a.site"], bindings := ["over"], selector := [],
+      operation := .decideEach,
+      parameters := [("relation", ""), ("keys", ""), ("table", ""), ("stamp", ""), ("expects", "")], domain := none,
+      cap := some 4096, coverage_required := false, question := .other, unknown := .unread, refusal := none,
+      scope := .scoped, emit := "l0fe38a.obligation", evidence := [], order := [], literal_refs := [],
+      policy_refs := [] }
+  reads := ["l0fe38a.site", "l0fe38a.site"]
+  relation := "l0fe38a.site"
+  order := .source
+  keys := []
+  table := ⟨[
+    ⟨1, [⟨.literal, ⟨"word"⟩, "not_evaluated", [], none⟩], .selection, some "not_evaluated"⟩,
+    ⟨2, [⟨.literal, ⟨"word"⟩, "representation", [], none⟩], .selection, some "representation"⟩,
+    ⟨3, [⟨.literal, ⟨"word"⟩, "missing_method", [], none⟩], .selection, some "missing_method"⟩,
+    ⟨4, [⟨.literal, ⟨"word"⟩, "our_limit", [], none⟩], .selection, some "our_limit"⟩,
+    ⟨5, [⟨.literal, ⟨"word"⟩, "missing_premise", [], none⟩], .selection, some "missing_premise"⟩,
+    ⟨6, [⟨.literal, ⟨"word"⟩, "fails", [], none⟩], .selection, some "fails"⟩,
+    ⟨7, [⟨.literal, ⟨"word"⟩, "not_observed", [], none⟩], .selection, some "not_observed"⟩,
+    ⟨8, [⟨.literal, ⟨"word"⟩, "vacuous", [], none⟩], .selection, some "vacuous"⟩,
+    ⟨9, [⟨.literal, ⟨"word"⟩, "holds", [], none⟩], .selection, some "holds"⟩,
+    ⟨10, [⟨.literal, ⟨"word"⟩, "no_case", [], none⟩], .selection, some "no_case"⟩]⟩
+  stamp := ⟨[⟨⟨"obligation"⟩, none, some "HARVEST-TERRAFORM-KMS-STATE"⟩]⟩
+  expects := [⟨"site_each", [("obligation", "HARVEST-TERRAFORM-KMS-STATE")]⟩]
+  cap := 4096
+
+/-- RULES.json: the rows in the file's order. -/
+def rules : List EachRule :=
+  [rule0, rule1]
+
+/-- KINDS.maker.json's kinds. -/
+def makerKinds : List KindDecl :=
+  [
+    ⟨"l0fe38.site", [⟨"site", .string, false, none, .identity, none, none⟩, ⟨"decision", .string, false, some ["satisfies", "violates", "unknown"], .value, none, none⟩], none⟩]
+
+/-- KINDS.answers.json's kinds. -/
+def answerKinds : List KindDecl :=
+  [
+    ⟨"l0fe38a.site", [⟨"site", .string, true, none, .identity, none, none⟩, ⟨"obligation", .string, false, some ["HARVEST-TERRAFORM-KMS-STATE"], .identity, none, none⟩, ⟨"word", .string, true, some ["holds", "fails", "missing_method", "our_limit", "missing_premise", "vacuous", "not_observed", "no_case", "representation", "not_evaluated"], .value, none, none⟩, ⟨"missing", .string, true, none, .note, none, none⟩], none⟩,
+    ⟨"l0fe38a.obligation", [⟨"obligation", .string, false, some ["HARVEST-TERRAFORM-KMS-STATE"], .identity, none, none⟩, ⟨"word", .string, true, some ["holds", "fails", "missing_method", "our_limit", "missing_premise", "vacuous", "not_observed", "no_case", "representation", "not_evaluated"], .value, none, none⟩, ⟨"missing", .string, true, none, .note, none, none⟩], none⟩]
+
+/-- The member lookups the two kinds files declare. -/
+def members : List Member :=
+  []
+
+/-- Every lookup the two kinds files declare: a membership, a copy or a count. -/
+def lookups : List Lookup :=
+  []
+
+/-- The kinds that declare an `empty`. -/
+def emptyKinds : List String :=
+  []
+
+/-- The gap constructs the two kinds files declare. -/
+def gapConstructs : List GapConstruct :=
+  []
+
+/-- The operands that carry one of the four operand keys, each key as some text or none. -/
+def operandKeys : List OperandKeys :=
+  []
+
+/-- WORDS.json: the no-case word, each word with its reading, and the order. -/
+def words : Fold.WordsFile where
+  noCase := "no_case"
+  words := [
+    ⟨"holds", some .holds, none⟩,
+    ⟨"fails", some .disproven, none⟩,
+    ⟨"missing_method", some .notEstablished, none⟩,
+    ⟨"our_limit", some .notEstablished, none⟩,
+    ⟨"missing_premise", some .notEstablished, none⟩,
+    ⟨"vacuous", some .notEstablished, none⟩,
+    ⟨"not_observed", some .notEstablished, none⟩,
+    ⟨"no_case", none, none⟩,
+    ⟨"representation", some .notEstablished, none⟩,
+    ⟨"not_evaluated", some .notEstablished, none⟩]
+  order := ["not_evaluated", "representation", "missing_method", "our_limit", "missing_premise", "fails", "not_observed", "vacuous", "holds", "no_case"]
+
+/-- WORDS.json's answer kinds, each with its stamp fields and their literals. -/
+def answerStamps : List (String × List (String × List String)) :=
+  [
+    ("l0fe38a.site", [("obligation", ["HARVEST-TERRAFORM-KMS-STATE"])]),
+    ("l0fe38a.obligation", [("obligation", ["HARVEST-TERRAFORM-KMS-STATE"])])]
+
+end Assure.LhTerraformKmsStateDecisionRules
