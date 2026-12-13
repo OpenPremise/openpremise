@@ -1,0 +1,294 @@
+{
+ "filename": "etcd-authz.json",
+ "cases": [
+  {
+   "name": "first-key",
+   "family": "first",
+   "expected": "holds",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "last-key",
+   "family": "last",
+   "expected": "holds",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":19,\"tokenRef\":1,\"leaseRef\":null,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "many-roles",
+   "family": "many",
+   "expected": "holds",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\",\"billing\"],\"key\":31,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "disabled",
+   "family": "disabled",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":false,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "stale",
+   "family": "stale",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":6,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "ahead",
+   "family": "ahead",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":8,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "revoked-handle",
+   "family": "revoked",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[1],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "revoked-lease",
+   "family": "revoked",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":4,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "upper-bound",
+   "family": "upper",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":20,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "below",
+   "family": "below",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":9,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "other-role",
+   "family": "other",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":30,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "unassigned",
+   "family": "unassigned",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "no-ranges",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "no-roles",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{},\"userRoles\":[],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "wrong-role",
+   "family": "wrong",
+   "expected": "disproven",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"billing\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "invalid-range",
+   "family": "invalid",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,10]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "invalid-ref",
+   "family": "invalid",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":0,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "boolean-key",
+   "family": "boolean",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":true,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "unknown-role",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"other\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "ambiguous",
+   "family": "ambiguous",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\",\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "unbounded",
+   "family": "unbounded",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[0,null]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "extra-role-source",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4],\"groups\":[\"reader\"]}"
+   ]
+  },
+  {
+   "name": "negative-rev",
+   "family": "negative",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":-1,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "{\"auth_enabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "type-confusion",
+   "family": "type",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":1,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "duplicate",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":19,\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "null-revocations",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":null}"
+   ]
+  },
+  {
+   "name": "nested",
+   "family": "nested",
+   "expected": "not_established",
+   "lines": [
+    "{\"audit\":{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}}"
+   ]
+  },
+  {
+   "name": "text-ref",
+   "family": "text",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":\"surrogate\",\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "invalid-revocation",
+   "family": "invalid",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[false],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"r"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}\n",
+    "unexpected: {\"authEnabled\":true,\"appliedRevision\":7,\"checkedRevision\":7,\"roles\":{\"reader\":[[10,20]],\"billing\":[[30,50]]},\"userRoles\":[\"reader\"],\"key\":10,\"tokenRef\":1,\"leaseRef\":5,\"revokedTokenRefs\":[2],\"revokedLeaseRefs\":[4]}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,482 @@
+{
+ "filename": "drop_uid.c",
+ "cases": [
+  {
+   "name": "setuid",
+   "family": "setuid",
+   "expected": "holds",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "all-three",
+   "family": "all",
+   "expected": "holds",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(1000, 1000, 1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "distinct-ids",
+   "family": "distinct",
+   "expected": "holds",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(1100, 1200, 1300) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "root",
+   "family": "root",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(0) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "effective-only",
+   "family": "effective",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (seteuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "effective-root",
+   "family": "effective",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (seteuid(0) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "saved-root",
+   "family": "saved",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(1000, 1000, 0) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "real-root",
+   "family": "real",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(0, 1000, 1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "effective-retained",
+   "family": "effective",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(1000, -1, 1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "unchanged",
+   "family": "unchanged",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(-1, -1, -1) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "real-retained",
+   "family": "real",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(-1, 1000, 1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "saved-retained",
+   "family": "saved",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(1000, 1000, -1) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "unchecked",
+   "family": "unchecked",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    setuid(1000);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "reverse",
+   "family": "reverse",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) == 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-exit",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) return;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dead-call",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (0) if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "variable",
+   "family": "variable",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(uid) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "too-many",
+   "family": "too",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1, 1) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "too-few",
+   "family": "too",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setresuid(1000, 1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "leading-zero",
+   "family": "leading",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(01000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "unsupported",
+   "family": "unsupported",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(-1) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "overflow",
+   "family": "overflow",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(4294967296) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alternate",
+   "family": "alternate",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setreuid(1000,1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (set_uid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "macro",
+   "family": "macro",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "#define setuid(x) 0\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    // if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "extra-call",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "    next();\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "hidden-branch",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (debug) return;\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "post-body",
+   "family": "post",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n",
+    "void noop(void) {}\n"
+   ]
+  },
+  {
+   "name": "stub",
+   "family": "stub",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include \"unistd.h\"\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unis"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n",
+    "\n",
+    "unexpected: #define _GNU_SOURCE\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "void drop_uid(void) {\n",
+    "    if (setuid(1000) != 0) _exit(1);\n",
+    "}\n"
+   ]
+  }
+ ]
+}

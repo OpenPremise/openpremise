@@ -1,0 +1,294 @@
+{
+ "filename": "oci-process.json",
+ "cases": [
+  {
+   "name": "empty",
+   "family": "empty",
+   "expected": "holds",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "bind",
+   "family": "bind",
+   "expected": "holds",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[\"CAP_NET_BIND_SERVICE\"],\"permitted\":[\"CAP_NET_BIND_SERVICE\"],\"effective\":[\"CAP_NET_BIND_SERVICE\"],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "bounded-only",
+   "family": "bounded",
+   "expected": "holds",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[\"CAP_NET_BIND_SERVICE\"],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "nnp-off",
+   "family": "nnp",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":false,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "effective-only",
+   "family": "effective",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[\"CAP_NET_BIND_SERVICE\"],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "permitted-only",
+   "family": "permitted",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[\"CAP_NET_BIND_SERVICE\"],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "ambient",
+   "family": "ambient",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[\"CAP_NET_BIND_SERVICE\"],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "inherited",
+   "family": "inherited",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[\"CAP_NET_BIND_SERVICE\"]}}"
+   ]
+  },
+  {
+   "name": "admin",
+   "family": "admin",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[\"CAP_SYS_ADMIN\"],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "raw",
+   "family": "raw",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[\"CAP_NET_BIND_SERVICE\",\"CAP_NET_RAW\"],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "setuid",
+   "family": "setuid",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[\"CAP_SETUID\"],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "ptrace",
+   "family": "ptrace",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[\"CAP_SYS_PTRACE\"],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "filecap",
+   "family": "filecap",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[\"CAP_SETFCAP\"]}}"
+   ]
+  },
+  {
+   "name": "full-chain",
+   "family": "full",
+   "expected": "disproven",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[\"CAP_CHOWN\"],\"permitted\":[\"CAP_CHOWN\"],\"effective\":[\"CAP_CHOWN\"],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "missing-nnp",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "{\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "wrong-type",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":1,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "string",
+   "family": "string",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":\"true\",\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "nested-decoy",
+   "family": "nested",
+   "expected": "not_established",
+   "lines": [
+    "{\"process\":{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}}"
+   ]
+  },
+  {
+   "name": "unknown",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[\"CAP_OTHER\"],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[\"NET_BIND_SERVICE\"],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "wildcard",
+   "family": "wildcard",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[\"ALL\"],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "duplicate-item",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[\"CAP_NET_BIND_SERVICE\",\"CAP_NET_BIND_SERVICE\"],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "missing-set",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[]}}"
+   ]
+  },
+  {
+   "name": "null",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":null,\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "object",
+   "family": "object",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":{}}}"
+   ]
+  },
+  {
+   "name": "extra-set",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[],\"available\":[]}}"
+   ]
+  },
+  {
+   "name": "duplicate-set",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[\"CAP_SETUID\"],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "duplicate-nnp",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":false,\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "escaped-key",
+   "family": "escaped",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"\\u0061mbient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "extra-field",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]},\"privileged\":true}"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\""
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}\n",
+    "unexpected: {\"noNewPrivileges\":true,\"capabilities\":{\"bounding\":[],\"permitted\":[],\"effective\":[],\"ambient\":[],\"inheritable\":[]}}"
+   ]
+  }
+ ]
+}

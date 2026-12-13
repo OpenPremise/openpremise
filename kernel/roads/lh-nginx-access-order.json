@@ -1,0 +1,50 @@
+{
+ "schema": "openpremise.input-road/v1",
+ "stack": "lh-nginx-access-order",
+ "profile": "lh/nginx-access-order",
+ "fact_kinds": [
+  "lfd86f.site"
+ ],
+ "collector": {
+  "name": "nginx-access-order-sites",
+  "sha256": "0144192b421a52915d34628019ac60892d46d51613990944625e8795e72ff1bb",
+  "facts": "facts_file",
+  "program": "tools/collectors/lh_nginx_access_order.py",
+  "argv": [
+   "python3",
+   "-I",
+   "-B",
+   "{program}",
+   "--kind",
+   "{kind}",
+   "--out",
+   "{out}"
+  ],
+  "stdin": "raw",
+  "snapshot": null
+ },
+ "units": [
+  {
+   "kind": "nginx-access-order",
+   "role": null,
+   "select": [
+    {
+     "suffixes": [
+      ".conf"
+     ],
+     "all_of": [
+      "\\b(?:allow|deny)\\b"
+     ]
+    }
+   ],
+   "max_bytes": 32768,
+   "companions": [],
+   "snapshot": false
+  }
+ ],
+ "groups": [],
+ "limits": {
+  "max_roles": 1
+ },
+ "not_derivable": null
+}

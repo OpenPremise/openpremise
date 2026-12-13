@@ -1,0 +1,486 @@
+{
+ "filename": "verify.py",
+ "cases": [
+  {
+   "name": "boundary",
+   "family": "boundary",
+   "expected": "holds",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "one-second",
+   "family": "one",
+   "expected": "holds",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 1)\n"
+   ]
+  },
+  {
+   "name": "reversed",
+   "family": "reversed",
+   "expected": "holds",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(expected, provided)\n",
+    "            and issued <= now < issued + 60)\n"
+   ]
+  },
+  {
+   "name": "ordinary-equality",
+   "family": "ordinary",
+   "expected": "disproven",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and provided == expected\n",
+    "            and issued <= now < issued + 120)\n"
+   ]
+  },
+  {
+   "name": "reflexive",
+   "family": "reflexive",
+   "expected": "disproven",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, provided)\n",
+    "            and issued <= now < issued + 60)\n"
+   ]
+  },
+  {
+   "name": "prefix",
+   "family": "prefix",
+   "expected": "disproven",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided[:32], expected[:32])\n",
+    "            and issued <= now < issued + 90)\n"
+   ]
+  },
+  {
+   "name": "empty-window",
+   "family": "empty",
+   "expected": "disproven",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 0)\n"
+   ]
+  },
+  {
+   "name": "off-by-one",
+   "family": "off",
+   "expected": "disproven",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 301)\n"
+   ]
+  },
+  {
+   "name": "one-day",
+   "family": "one",
+   "expected": "disproven",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 86400)\n"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hm.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "import-alias",
+   "family": "import",
+   "expected": "not_established",
+   "lines": [
+    "import impostor as hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "dead-compare",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and True or hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "inverted",
+   "family": "inverted",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and not hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "shadow",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    hmac = other\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "shadow-len",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    len = f\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "no-length",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "wrong-length",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 32 and len(expected) == 32\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "mutable-clock",
+   "family": "mutable",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < now + 300)\n"
+   ]
+  },
+  {
+   "name": "dynamic-period",
+   "family": "dynamic",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + lifetime)\n"
+   ]
+  },
+  {
+   "name": "inclusive",
+   "family": "inclusive",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now <= issued + 300)\n"
+   ]
+  },
+  {
+   "name": "negative",
+   "family": "negative",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + -1)\n"
+   ]
+  },
+  {
+   "name": "unbounded",
+   "family": "unbounded",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 86401)\n"
+   ]
+  },
+  {
+   "name": "boolean-period",
+   "family": "boolean",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + True)\n"
+   ]
+  },
+  {
+   "name": "float-period",
+   "family": "float",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 0.3)\n"
+   ]
+  },
+  {
+   "name": "early-return",
+   "family": "early",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return True\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "extra-body",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n",
+    "def accept():\n",
+    "    return True\n"
+   ]
+  },
+  {
+   "name": "no-lower-bound",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "string-decoy",
+   "family": "string",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and 'hmac.compare_digest(provided, expected)'\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n",
+    "# verify only\n"
+   ]
+  },
+  {
+   "name": "identity",
+   "family": "identity",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and provided is expected\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffimport hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (le"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n",
+    "\n",
+    "unexpected: import hmac\n",
+    "\n",
+    "def verify(provided, expected, issued, now):\n",
+    "    return (len(provided) == 64 and len(expected) == 64\n",
+    "            and hmac.compare_digest(provided, expected)\n",
+    "            and issued <= now < issued + 300)\n"
+   ]
+  }
+ ]
+}

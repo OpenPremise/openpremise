@@ -1,0 +1,294 @@
+{
+ "filename": "nextjs-origin.json",
+ "cases": [
+  {
+   "name": "same-host",
+   "family": "same",
+   "expected": "holds",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "proxy",
+   "family": "proxy",
+   "expected": "holds",
+   "lines": [
+    "{\"originHost\":\"edge.example\",\"host\":\"app.example\",\"forwardedHosts\":[\"edge.example\"],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "listed",
+   "family": "listed",
+   "expected": "holds",
+   "lines": [
+    "{\"originHost\":\"billing.example\",\"host\":\"app.example\",\"forwardedHosts\":[\"edge.example\"],\"allowedOrigins\":[\"app.example\",\"billing.example\"]}"
+   ]
+  },
+  {
+   "name": "absent",
+   "family": "absent",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":null,\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "empty",
+   "family": "empty",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "other-host",
+   "family": "other",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"billing.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "other-allowed",
+   "family": "other",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"billing.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[\"edge.example\"]}"
+   ]
+  },
+  {
+   "name": "proxy-wins",
+   "family": "proxy",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[\"edge.example\"],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "longer-host",
+   "family": "longer",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"x.app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "subdomain",
+   "family": "subdomain",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"app.example.org\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "typo",
+   "family": "typo",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"app-example.org\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "mismatch",
+   "family": "mismatch",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"edge.example\",\"host\":\"billing.example\",\"forwardedHosts\":[\"app.example\"],\"allowedOrigins\":[\"billing.example\"]}"
+   ]
+  },
+  {
+   "name": "substring",
+   "family": "substring",
+   "expected": "disproven",
+   "lines": [
+    "{\"originHost\":\"myapp.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[\"app.example\"]}"
+   ]
+  },
+  {
+   "name": "wildcard",
+   "family": "wildcard",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"edge.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[\"*.example\"]}"
+   ]
+  },
+  {
+   "name": "glob",
+   "family": "glob",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"edge.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[\"**.example\"]}"
+   ]
+  },
+  {
+   "name": "star",
+   "family": "star",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"edge.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[\"*\"]}"
+   ]
+  },
+  {
+   "name": "extra-host",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[\"app.example\",\"edge.example\"],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "comma",
+   "family": "comma",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[\"app.example,edge.example\"],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "trailing-dot",
+   "family": "trailing",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example.\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "alias-case",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"APP.EXAMPLE\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "path",
+   "family": "path",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example/\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "port",
+   "family": "port",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example:443\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "user-info",
+   "family": "user",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"other@example.org\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "protocol",
+   "family": "protocol",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"https:app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "unbound-proxy",
+   "family": "unbound",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[\"\"],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "duplicate",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[\"edge.example\",\"edge.example\"]}"
+   ]
+  },
+  {
+   "name": "duplicate-key",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"other.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "empty-list-entry",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[\"\"]}"
+   ]
+  },
+  {
+   "name": "malformed",
+   "family": "malformed",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":null,\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "hidden",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"x..example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\""
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}\n",
+    "unexpected: {\"originHost\":\"app.example\",\"host\":\"app.example\",\"forwardedHosts\":[],\"allowedOrigins\":[]}"
+   ]
+  }
+ ]
+}

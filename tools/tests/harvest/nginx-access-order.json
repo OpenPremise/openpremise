@@ -1,0 +1,377 @@
+{
+ "filename": "nginx-access.conf",
+ "cases": [
+  {
+   "name": "deny-exception",
+   "family": "deny",
+   "expected": "holds",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "closed",
+   "family": "closed",
+   "expected": "holds",
+   "lines": [
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "only-grant",
+   "family": "only",
+   "expected": "holds",
+   "lines": [
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "disjoint",
+   "family": "disjoint",
+   "expected": "holds",
+   "lines": [
+    "allow 198.51.100.1;\n",
+    "deny 192.0.2.7;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "shadowed-host",
+   "family": "shadowed",
+   "expected": "disproven",
+   "lines": [
+    "allow 192.0.2.0/24;\n",
+    "deny 192.0.2.7;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "fallback",
+   "family": "fallback",
+   "expected": "disproven",
+   "lines": [
+    "allow 192.0.2.0/24;\n"
+   ]
+  },
+  {
+   "name": "open-default",
+   "family": "open",
+   "expected": "disproven",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "allow all;\n"
+   ]
+  },
+  {
+   "name": "open-only",
+   "family": "open",
+   "expected": "disproven",
+   "lines": [
+    "allow all;\n"
+   ]
+  },
+  {
+   "name": "missing-final",
+   "family": "missing",
+   "expected": "disproven",
+   "lines": [
+    "deny 192.0.2.7;\n"
+   ]
+  },
+  {
+   "name": "deny-after-allow",
+   "family": "deny",
+   "expected": "disproven",
+   "lines": [
+    "allow 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "late-exception",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "allow 192.0.2.0/24;\n",
+    "deny 192.0.2.128;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "short-mask",
+   "family": "short",
+   "expected": "disproven",
+   "lines": [
+    "allow 0.0.0.0/0;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "shadowed-narrow",
+   "family": "shadowed",
+   "expected": "disproven",
+   "lines": [
+    "allow 192.0.2.0/25;\n",
+    "deny 192.0.2.7;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "unknown-family",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "allow 2001:db8::1;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "earlier-all",
+   "family": "earlier",
+   "expected": "not_established",
+   "lines": [
+    "deny all;\n",
+    "allow 192.0.2.0/24;\n"
+   ]
+  },
+  {
+   "name": "wide-deny",
+   "family": "wide",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2.0/24;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "permit 192.0.2.3;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n",
+    "# allow all;\n"
+   ]
+  },
+  {
+   "name": "dynamic",
+   "family": "dynamic",
+   "expected": "not_established",
+   "lines": [
+    "allow $client;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "missing-end",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all"
+   ]
+  },
+  {
+   "name": "noncanonical",
+   "family": "noncanonical",
+   "expected": "not_established",
+   "lines": [
+    "allow 192.0.2.3/24;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "bad-mask",
+   "family": "bad",
+   "expected": "not_established",
+   "lines": [
+    "allow 192.0.2.3/33;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "alias-mask",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "allow 192.0.2.0/00;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "wildcard",
+   "family": "wildcard",
+   "expected": "not_established",
+   "lines": [
+    "allow *;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "include",
+   "family": "include",
+   "expected": "not_established",
+   "lines": [
+    "include more.conf;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "mixed-directive",
+   "family": "mixed",
+   "expected": "not_established",
+   "lines": [
+    "satisfy any;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "many",
+   "family": "many",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny 192.0.2.7;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "inline-duplicate",
+   "family": "inline",
+   "expected": "not_established",
+   "lines": [
+    "allow 192.0.2.0/24; deny all;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "dead-decision",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "# deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "overlap-policy",
+   "family": "overlap",
+   "expected": "not_established",
+   "lines": [
+    "allow all;\n",
+    "deny 192.0.2.7;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffdeny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n",
+    "\n",
+    "unexpected: deny 192.0.2.7;\n",
+    "allow 192.0.2.0/24;\n",
+    "deny all;\n"
+   ]
+  }
+ ]
+}

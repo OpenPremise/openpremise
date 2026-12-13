@@ -1,0 +1,539 @@
+{
+ "filename": "input.nft",
+ "cases": [
+  {
+   "name": "stateful",
+   "family": "stateful",
+   "expected": "holds",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "base-drop",
+   "family": "base",
+   "expected": "holds",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "early-drop",
+   "family": "early",
+   "expected": "holds",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    drop\n",
+    "    ct state new accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "scoped",
+   "family": "scoped",
+   "expected": "holds",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state new drop\n",
+    "    ct state invalid drop\n",
+    "    accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "open",
+   "family": "open",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy accept;\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "invalid",
+   "family": "invalid",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "new",
+   "family": "new",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state new accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "broad",
+   "family": "broad",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "late-drop",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    accept\n",
+    "    drop\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "early-new",
+   "family": "early",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state new accept\n",
+    "    ct state new drop\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "accept-default",
+   "family": "accept",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy accept;\n",
+    "    drop\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "fallthrough",
+   "family": "fallthrough",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy accept;\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "only-invalid",
+   "family": "only",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "mixed",
+   "family": "mixed",
+   "expected": "disproven",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state established accept\n",
+    "    ct state new accept\n",
+    "    ct state invalid drop\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "jump",
+   "family": "jump",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    jump other\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "mark",
+   "family": "mark",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    meta mark 0 accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "extra-hook",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n",
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "priority",
+   "family": "priority",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority -1; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "output",
+   "family": "output",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook output priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "unexpected",
+   "family": "unexpected",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state related accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "family",
+   "family": "family",
+   "expected": "not_established",
+   "lines": [
+    "table ip filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "missing-policy",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "chain-rename",
+   "family": "chain",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain alternate {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    # ct state new drop\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "multi-verb",
+   "family": "multi",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    drop; accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "conditional",
+   "family": "conditional",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state {new, invalid} drop\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dead-chain",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "improper-close",
+   "family": "improper",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }"
+   ]
+  },
+  {
+   "name": "extra-include",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n",
+    "include \"overlay.nft\"\n"
+   ]
+  },
+  {
+   "name": "many",
+   "family": "many",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "    drop\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufefftable inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filte"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n",
+    "\n",
+    "unexpected: table inet filter {\n",
+    "  chain input {\n",
+    "    type filter hook input priority 0; policy drop;\n",
+    "    ct state invalid drop\n",
+    "    ct state established accept\n",
+    "  }\n",
+    "}\n"
+   ]
+  }
+ ]
+}

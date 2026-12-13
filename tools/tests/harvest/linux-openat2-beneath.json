@@ -1,0 +1,740 @@
+{
+ "filename": "open_beneath.c",
+ "cases": [
+  {
+   "name": "explicit",
+   "family": "explicit",
+   "expected": "holds",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "strict",
+   "family": "strict",
+   "expected": "holds",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "order",
+   "family": "order",
+   "expected": "holds",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_DIRECTORY | O_CLOEXEC | O_RDONLY,\n",
+    "        .resolve = RESOLVE_NO_MAGICLINKS | RESOLVE_NO_SYMLINKS | RESOLVE_BENEATH\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-resolve",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = 0\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-beneath",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-symlinks-absent",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-magic-explicit",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "bare",
+   "family": "bare",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "other-only",
+   "family": "other",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_NO_XDEV\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "inherit-fd",
+   "family": "inherit",
+   "expected": "disproven",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = SAFE_FLAGS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "mixed-numeric",
+   "family": "mixed",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | 0\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "wrong-call",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "other-dir",
+   "family": "other",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, AT_FDCWD, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "bypass",
+   "family": "bypass",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return 0;\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "decoy",
+   "family": "decoy",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    // return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "extra-fallback",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n",
+    "int fallback(void) { return 0; }\n"
+   ]
+  },
+  {
+   "name": "macro",
+   "family": "macro",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "#define RESOLVE_BENEATH 0\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "size",
+   "family": "size",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(&how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "other-struct",
+   "family": "other",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &other, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "post-edit",
+   "family": "post",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    how.resolve = 0;\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "duplicate",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_BENEATH\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "unknown-bit",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_OTHER\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "write",
+   "family": "write",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDWR | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "preprocessor",
+   "family": "preprocessor",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    #if 0\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "broken-bit",
+   "family": "broken",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH || RESOLVE_NO_SYMLINKS || RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "missing-zero",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = \n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "variable",
+   "family": "variable",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = flags\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "include-replaced",
+   "family": "include",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include \"fcntl.h\"\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "comment-in-flag",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS /* x */\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_benea"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "#define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n",
+    "\n",
+    "unexpected: #define _GNU_SOURCE\n",
+    "#include <fcntl.h>\n",
+    "#include <linux/openat2.h>\n",
+    "#include <sys/syscall.h>\n",
+    "#include <unistd.h>\n",
+    "\n",
+    "long open_beneath(int dirfd, const char *path) {\n",
+    "    struct open_how how = {\n",
+    "        .flags = O_RDONLY | O_CLOEXEC,\n",
+    "        .resolve = RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS\n",
+    "    };\n",
+    "    return syscall(SYS_openat2, dirfd, path, &how, sizeof(how));\n",
+    "}\n"
+   ]
+  }
+ ]
+}

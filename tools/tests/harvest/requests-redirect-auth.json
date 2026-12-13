@@ -1,0 +1,294 @@
+{
+ "filename": "requests-redirect.json",
+ "cases": [
+  {
+   "name": "cross-host",
+   "family": "cross",
+   "expected": "holds",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "same-default",
+   "family": "same",
+   "expected": "holds",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":443},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "upgrade",
+   "family": "upgrade",
+   "expected": "holds",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"http\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "stripped-back",
+   "family": "stripped",
+   "expected": "holds",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "cross-retained",
+   "family": "cross",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "downgrade",
+   "family": "downgrade",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"http\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "port-change",
+   "family": "port",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":8443},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "other-port",
+   "family": "other",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":8443},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":443},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "resurrection",
+   "family": "resurrection",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "absent-prior",
+   "family": "absent",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":false,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "extra-removal",
+   "family": "extra",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "other-upgrade",
+   "family": "other",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"http\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "non-default-upgrade",
+   "family": "non",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"http\",\"host\":\"api.example\",\"port\":8080},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "late-drop",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "missing-origin",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "{\"url\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"url\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "boolean-port",
+   "family": "boolean",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":true},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "empty",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[]}"
+   ]
+  },
+  {
+   "name": "relative",
+   "family": "relative",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"/local\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "userinfo",
+   "family": "userinfo",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"x@example.org\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "uppercase",
+   "family": "uppercase",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"API.EXAMPLE\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "trailing-dot",
+   "family": "trailing",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example.\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "unsupported-status",
+   "family": "unsupported",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":200,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "string-flag",
+   "family": "string",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":\"false\"}]}"
+   ]
+  },
+  {
+   "name": "bad-port",
+   "family": "bad",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":65536},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "alias-scheme",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https:\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "duplicate-key",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":false,\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "noncanonical",
+   "family": "noncanonical",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"127.0.0.1\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "injected-proxy",
+   "family": "injected",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}],\"proxy\":true}"
+   ]
+  },
+  {
+   "name": "too-many",
+   "family": "too",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true},{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true}]}"
+   ]
+  },
+  {
+   "name": "missing-port",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\"},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\"},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\""
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}\n",
+    "unexpected: {\"origin\":{\"scheme\":\"https\",\"host\":\"api.example\",\"port\":null},\"authPresent\":true,\"hops\":[{\"status\":302,\"origin\":{\"scheme\":\"https\",\"host\":\"static.example\",\"port\":null},\"authPresent\":false}]}"
+   ]
+  }
+ ]
+}

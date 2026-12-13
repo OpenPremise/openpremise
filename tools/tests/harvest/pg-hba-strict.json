@@ -1,0 +1,325 @@
+{
+ "filename": "pg_hba.conf",
+ "cases": [
+  {
+   "expected": "holds",
+   "family": "scram",
+   "name": "scram",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "holds",
+   "family": "loopback",
+   "name": "loopback",
+   "lines": [
+    "local all all peer\n",
+    "host all all 127.0.0.1/32 trust\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "holds",
+   "family": "ssl",
+   "name": "ssl-cert",
+   "lines": [
+    "hostssl inventory app ::/0 cert\n"
+   ]
+  },
+  {
+   "expected": "holds",
+   "family": "reject",
+   "name": "reject",
+   "lines": [
+    "hostnossl all all all reject\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "ipv4",
+   "name": "ipv4-trust",
+   "lines": [
+    "host all all 0.0.0.0/0 trust\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "first",
+   "name": "first-match",
+   "lines": [
+    "host all all all password\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "trailing",
+   "name": "trailing-weak",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "host all all 198.51.100.0/24 password\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "ipv6",
+   "name": "ipv6-trust",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "host all all ::/0 trust\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "legacy",
+   "name": "legacy-md5",
+   "lines": [
+    "host all all 0.0.0.0/0 md5\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "hostssl",
+   "name": "hostssl-weak",
+   "lines": [
+    "hostssl all all all trust\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "decoy",
+   "name": "decoy-comment",
+   "lines": [
+    "# host all all all reject\n",
+    "host all all all trust\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "nossl",
+   "name": "nossl",
+   "lines": [
+    "hostnossl db user 192.0.2.0/24 password\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "outside",
+   "name": "outside-loopback",
+   "lines": [
+    "host all all 203.0.113.8/32 trust\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "include",
+   "name": "include",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "include more.conf\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "include",
+   "name": "include-directory",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "include_dir rules\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "dns",
+   "name": "dns",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "host all all host.example trust\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "file",
+   "name": "file-expansion",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "host @db all all trust\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "cert",
+   "name": "cert-without-tls",
+   "lines": [
+    "host all all all cert\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "quoted",
+   "name": "quoted-username",
+   "lines": [
+    "host all \"all\" all reject\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "comment",
+   "name": "comment-in-method",
+   "lines": [
+    "host all all all scram-#sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "keyword",
+   "name": "keyword-case",
+   "lines": [
+    "HOST all all all TRUST\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "ambiguous",
+   "name": "ambiguous-mask",
+   "lines": [
+    "host all all 127.0.0.1/0 trust\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "invalid",
+   "name": "invalid-address",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "host all all 127.0.0.999/32 trust\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "ipv6",
+   "name": "ipv6-zone",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "host all all 2001:db8::1%en0/128 trust\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "extra",
+   "name": "extra-option",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256 clientcert=verify-full\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "only",
+   "name": "only-local",
+   "lines": [
+    "local all all trust\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "loopback",
+   "name": "loopback-only",
+   "lines": [
+    "host all all ::1/128 trust\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "continuation",
+   "name": "continuation",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\\\n",
+    "trust\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "malformed",
+   "name": "malformed-before",
+   "lines": [
+    "host all all all\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "unsupported",
+   "name": "unsupported-method",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "host all all all gss\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "continuation",
+   "name": "continued-comment",
+   "lines": [
+    "# continuation \\\n",
+    "host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "null",
+   "name": "null-byte",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "\u0000"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "unicode",
+   "name": "unicode-space",
+   "lines": [
+    "\u00a0host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "hidden",
+   "name": "hidden-bom",
+   "lines": [
+    "\ufeffhost all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "control-character",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "\f"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "partial",
+   "name": "partial-input",
+   "lines": [
+    "host all all"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "extra",
+   "name": "extra-document",
+   "lines": [
+    "host all all 0.0.0.0/0 scram-sha-256\n",
+    "\n",
+    "unexpected: host all all 0.0.0.0/0 scram-sha-256\n"
+   ]
+  }
+ ]
+}

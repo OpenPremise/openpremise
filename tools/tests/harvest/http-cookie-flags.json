@@ -1,0 +1,299 @@
+{
+ "filename": "response.headers",
+ "cases": [
+  {
+   "name": "lax",
+   "family": "lax",
+   "expected": "holds",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "case-order",
+   "family": "case",
+   "expected": "holds",
+   "lines": [
+    "Set-Cookie: session=example; samesite=Strict; SECURE; httponly\n"
+   ]
+  },
+  {
+   "name": "scope",
+   "family": "scope",
+   "expected": "holds",
+   "lines": [
+    "Set-Cookie: session=example; Path=/; Secure; SameSite=Lax; HttpOnly; Max-Age=15\n"
+   ]
+  },
+  {
+   "name": "absent",
+   "family": "absent",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=example\n"
+   ]
+  },
+  {
+   "name": "missing-httponly",
+   "family": "missing",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=example; Secure; SameSite=Strict\n"
+   ]
+  },
+  {
+   "name": "missing-secure",
+   "family": "missing",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=example; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "missing-site",
+   "family": "missing",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly\n"
+   ]
+  },
+  {
+   "name": "none",
+   "family": "none",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=None\n"
+   ]
+  },
+  {
+   "name": "only-age",
+   "family": "only",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=example; Max-Age=5\n"
+   ]
+  },
+  {
+   "name": "only-secure",
+   "family": "only",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=example; Secure\n"
+   ]
+  },
+  {
+   "name": "value-decoy",
+   "family": "value",
+   "expected": "disproven",
+   "lines": [
+    "Set-Cookie: session=Secure.HttpOnly.SameSite-Lax\n"
+   ]
+  },
+  {
+   "name": "duplicate-site",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax; samesite=none\n"
+   ]
+  },
+  {
+   "name": "duplicate-flag",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; SECURE; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "valued-flag",
+   "family": "valued",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure=false; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "valued-only",
+   "family": "valued",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly=0; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "multiple-headers",
+   "family": "multiple",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n",
+    "Set-Cookie: session=example\n"
+   ]
+  },
+  {
+   "name": "header-fold",
+   "family": "header",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure;\n",
+    " HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "combined",
+   "family": "combined",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax, session=open\n"
+   ]
+  },
+  {
+   "name": "wrong-name",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: Session=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "other-cookie",
+   "family": "other",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: xsrf=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "empty",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "header-space",
+   "family": "header",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie : session=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "quoted",
+   "family": "quoted",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=\"Lax\"\n"
+   ]
+  },
+  {
+   "name": "subdomain",
+   "family": "subdomain",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax; Domain=example.org"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Sec-ure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "partial-site",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Laxity\n"
+   ]
+  },
+  {
+   "name": "blank-end",
+   "family": "blank",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax;"
+   ]
+  },
+  {
+   "name": "unknown-attr",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax; Priority=Low"
+   ]
+  },
+  {
+   "name": "duplicate-age",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax; Max-Age=1; Max-Age=2"
+   ]
+  },
+  {
+   "name": "leading-prefix",
+   "family": "leading",
+   "expected": "not_established",
+   "lines": [
+    "X-Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffSet-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session="
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n",
+    "\n",
+    "unexpected: Set-Cookie: session=example; Secure; HttpOnly; SameSite=Lax\n"
+   ]
+  }
+ ]
+}

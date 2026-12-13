@@ -1,0 +1,665 @@
+{
+ "filename": "tls-policy.cnf",
+ "cases": [
+  {
+   "name": "pinned",
+   "family": "pinned",
+   "expected": "holds",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "reverse",
+   "family": "reverse",
+   "expected": "holds",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MaxProtocol = TLSv1.3\n",
+    "MinProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "local-section",
+   "family": "local",
+   "expected": "holds",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = default_tls_1\n",
+    "\n",
+    "[default_tls_1]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "legacy",
+   "family": "legacy",
+   "expected": "disproven",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.2\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "legacy-both",
+   "family": "legacy",
+   "expected": "disproven",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.2\n",
+    "MaxProtocol = TLSv1.2\n"
+   ]
+  },
+  {
+   "name": "legacy-floor",
+   "family": "legacy",
+   "expected": "disproven",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "oldest",
+   "family": "oldest",
+   "expected": "disproven",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1\n",
+    "MaxProtocol = TLSv1\n"
+   ]
+  },
+  {
+   "name": "inverted",
+   "family": "inverted",
+   "expected": "disproven",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.2\n"
+   ]
+  },
+  {
+   "name": "v11",
+   "family": "v11",
+   "expected": "disproven",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.1\n",
+    "MaxProtocol = TLSv1.2\n"
+   ]
+  },
+  {
+   "name": "missing-top",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "include",
+   "family": "include",
+   "expected": "not_established",
+   "lines": [
+    ".include override.cnf\n",
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "#MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "client = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "dead-section",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[unused]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "nested",
+   "family": "nested",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n",
+    "[other]\n",
+    "MinProtocol=TLSv1\n"
+   ]
+  },
+  {
+   "name": "duplicate-low",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n",
+    "MinProtocol = TLSv1\n"
+   ]
+  },
+  {
+   "name": "duplicate-high",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MaxProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "no-upper",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "unknown",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.4\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "dynamic",
+   "family": "dynamic",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = $ENV::MIN\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "dtls",
+   "family": "dtls",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = DTLSv1.2\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "deprecated",
+   "family": "deprecated",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = SSLv3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "range",
+   "family": "range",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.2:TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "wrong-key",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinVersion = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "shadow-section",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "fallback",
+   "family": "fallback",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = default\n",
+    "\n",
+    "[default]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "implicit",
+   "family": "implicit",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = None\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "trailing",
+   "family": "trailing",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n",
+    "Options = UnsafeLegacyRenegotiation\n"
+   ]
+  },
+  {
+   "name": "extra-route",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "openadd = x\n",
+    "ssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "add = x\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "quoted",
+   "family": "quoted",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = \"TLSv1.3\"\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffopenssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_co"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n",
+    "\n",
+    "unexpected: openssl_conf = openssl_init\n",
+    "\n",
+    "[openssl_init]\n",
+    "ssl_conf = ssl_configuration\n",
+    "\n",
+    "[ssl_configuration]\n",
+    "system_default = tls_defaults\n",
+    "\n",
+    "[tls_defaults]\n",
+    "MinProtocol = TLSv1.3\n",
+    "MaxProtocol = TLSv1.3\n"
+   ]
+  }
+ ]
+}

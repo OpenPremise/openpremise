@@ -1,0 +1,372 @@
+{
+ "filename": "assets.conf",
+ "cases": [
+  {
+   "name": "assets",
+   "family": "assets",
+   "expected": "holds",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "single",
+   "family": "single",
+   "expected": "holds",
+   "lines": [
+    "location /a/ {\n",
+    "    alias /b/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "multilevel",
+   "family": "multilevel",
+   "expected": "holds",
+   "lines": [
+    "location /v1/static/ {\n",
+    "    alias /srv/static-v1/files/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "bare-prefix",
+   "family": "bare",
+   "expected": "disproven",
+   "lines": [
+    "location /static {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "bare-target",
+   "family": "bare",
+   "expected": "disproven",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "both-bare",
+   "family": "both",
+   "expected": "disproven",
+   "lines": [
+    "location /static {\n",
+    "    alias /data;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "root-location",
+   "family": "root",
+   "expected": "disproven",
+   "lines": [
+    "location / {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "root-alias",
+   "family": "root",
+   "expected": "disproven",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dot-location",
+   "family": "dot",
+   "expected": "disproven",
+   "lines": [
+    "location /static/./ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dot-target",
+   "family": "dot",
+   "expected": "disproven",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /data/./public/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "empty-component",
+   "family": "empty",
+   "expected": "disproven",
+   "lines": [
+    "location /static//src/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "duplicate-separator",
+   "family": "duplicate",
+   "expected": "disproven",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /data//public/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "parent-target",
+   "family": "parent",
+   "expected": "disproven",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /data/..;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "encoded",
+   "family": "encoded",
+   "expected": "not_established",
+   "lines": [
+    "location /a%2fb/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "variable",
+   "family": "variable",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /data/$name/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "regex",
+   "family": "regex",
+   "expected": "not_established",
+   "lines": [
+    "location ~ /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "exact",
+   "family": "exact",
+   "expected": "not_established",
+   "lines": [
+    "location = /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "double-leading",
+   "family": "double",
+   "expected": "not_established",
+   "lines": [
+    "location //static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "escaped",
+   "family": "escaped",
+   "expected": "not_established",
+   "lines": [
+    "location /static\\/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "comment-alias",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    # alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "unknown-directive",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    rewrite /a /b; alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "duplicate-alias",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /data; alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "extra-location",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n",
+    "location /other {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "missing-end",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;\n"
+   ]
+  },
+  {
+   "name": "relative-target",
+   "family": "relative",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "quoted-path",
+   "family": "quoted",
+   "expected": "not_established",
+   "lines": [
+    "location \"/static/\" {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alias-lookalike",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias_file /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "inline-include",
+   "family": "inline",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n",
+    "include other.conf;"
+   ]
+  },
+  {
+   "name": "non-directory",
+   "family": "non",
+   "expected": "not_established",
+   "lines": [
+    "location @static {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "extra-delimiter",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufefflocation /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "location /stati"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n",
+    "\n",
+    "unexpected: location /static/ {\n",
+    "    alias /srv/assets/;\n",
+    "}\n"
+   ]
+  }
+ ]
+}

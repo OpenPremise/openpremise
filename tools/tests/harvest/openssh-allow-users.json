@@ -1,0 +1,309 @@
+{
+ "filename": "sshd-access.conf",
+ "cases": [
+  {
+   "name": "allow",
+   "family": "allow",
+   "expected": "holds",
+   "lines": [
+    "AllowUsers ops deploy\n"
+   ]
+  },
+  {
+   "name": "deny-precedence",
+   "family": "deny",
+   "expected": "holds",
+   "lines": [
+    "DenyUsers root\n",
+    "AllowUsers ops root\n"
+   ]
+  },
+  {
+   "name": "case-key",
+   "family": "case",
+   "expected": "holds",
+   "lines": [
+    "denyusers guest\n",
+    "allowusers ops\n"
+   ]
+  },
+  {
+   "name": "order",
+   "family": "order",
+   "expected": "holds",
+   "lines": [
+    "AllowUsers ops deploy\n",
+    "DenyUsers deploy\n"
+   ]
+  },
+  {
+   "name": "root",
+   "family": "root",
+   "expected": "disproven",
+   "lines": [
+    "AllowUsers root\n"
+   ]
+  },
+  {
+   "name": "root-mixed",
+   "family": "root",
+   "expected": "disproven",
+   "lines": [
+    "AllowUsers ops root\n"
+   ]
+  },
+  {
+   "name": "root-other-denied",
+   "family": "root",
+   "expected": "disproven",
+   "lines": [
+    "DenyUsers ops\n",
+    "AllowUsers root ops\n"
+   ]
+  },
+  {
+   "name": "deny-only",
+   "family": "deny",
+   "expected": "disproven",
+   "lines": [
+    "DenyUsers root\n"
+   ]
+  },
+  {
+   "name": "shadowed-all",
+   "family": "shadowed",
+   "expected": "disproven",
+   "lines": [
+    "DenyUsers ops deploy\n",
+    "AllowUsers ops deploy\n"
+   ]
+  },
+  {
+   "name": "unused",
+   "family": "unused",
+   "expected": "disproven",
+   "lines": [
+    "DenyUsers ops\n"
+   ]
+  },
+  {
+   "name": "only-root-blocked",
+   "family": "only",
+   "expected": "disproven",
+   "lines": [
+    "DenyUsers root\n",
+    "AllowUsers root\n"
+   ]
+  },
+  {
+   "name": "wildcard",
+   "family": "wildcard",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers *\n"
+   ]
+  },
+  {
+   "name": "glob",
+   "family": "glob",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops*\n"
+   ]
+  },
+  {
+   "name": "negation",
+   "family": "negation",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers !root ops\n"
+   ]
+  },
+  {
+   "name": "host",
+   "family": "host",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops@example.org\n"
+   ]
+  },
+  {
+   "name": "duplicate-list",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops deploy\n",
+    "AllowUsers root\n"
+   ]
+  },
+  {
+   "name": "duplicate-name",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops ops\n"
+   ]
+  },
+  {
+   "name": "host-block",
+   "family": "host",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops deploy\n",
+    "Match Address 192.0.2.0/24\n",
+    "    AllowUsers root\n"
+   ]
+  },
+  {
+   "name": "groups",
+   "family": "groups",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops deploy\n",
+    "AllowGroups dev\n"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "# AllowUsers ops deploy\n"
+   ]
+  },
+  {
+   "name": "suffix-comment",
+   "family": "suffix",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops deploy # production\n"
+   ]
+  },
+  {
+   "name": "include",
+   "family": "include",
+   "expected": "not_established",
+   "lines": [
+    "Include conf.d/*.conf\n",
+    "AllowUsers ops deploy\n"
+   ]
+  },
+  {
+   "name": "equals",
+   "family": "equals",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers=ops deploy\n"
+   ]
+  },
+  {
+   "name": "broken-quote",
+   "family": "broken",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers \"ops\"\n"
+   ]
+  },
+  {
+   "name": "upper",
+   "family": "upper",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ROOT\n"
+   ]
+  },
+  {
+   "name": "empty-list",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers\n"
+   ]
+  },
+  {
+   "name": "tab-alias",
+   "family": "tab",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops,@all\n"
+   ]
+  },
+  {
+   "name": "numeric",
+   "family": "numeric",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers 0 ops\n"
+   ]
+  },
+  {
+   "name": "many",
+   "family": "many",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers u0 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10 u11 u12 u13 u14 u15 u16 u17 u18 u19 u20 u21 u22 u23 u24 u25 u26 u27 u28 u29 u30 u31 u32\n"
+   ]
+  },
+  {
+   "name": "mixed-pattern",
+   "family": "mixed",
+   "expected": "not_established",
+   "lines": [
+    "DenyUsers *\n",
+    "AllowUsers ops\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops deploy\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0AllowUsers ops deploy\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffAllowUsers ops deploy\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops deploy\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "AllowUs"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "AllowUsers ops deploy\n",
+    "\n",
+    "unexpected: AllowUsers ops deploy\n"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,558 @@
+{
+ "filename": "actions.ts",
+ "cases": [
+  {
+   "name": "session",
+   "family": "session",
+   "expected": "holds",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "field",
+   "family": "field",
+   "expected": "holds",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session?.user) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "two",
+   "family": "two",
+   "expected": "holds",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n",
+    "export async function publish(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-session",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "read-only",
+   "family": "read",
+   "expected": "disproven",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "late-check",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  await save(data);\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "late-read",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  await save(data);\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "late-field",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  await save(data);\n",
+    "  if (!session?.user) throw new Error(\"Unauthorized\");\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "mixed-actions",
+   "family": "mixed",
+   "expected": "disproven",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n",
+    "export async function update(data) {\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dead-branch",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (false) if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alias-session",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!other) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-await",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "shadow-binding",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data, auth) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "comment-check",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  // if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "swallowed",
+   "family": "swallowed",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  try { if (!session) throw new Error(\"Unauthorized\"); } catch (e) {}\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "wrong-module",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./mock\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "string-decoy",
+   "family": "string",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  'if (!session) throw new Error(\"Unauthorized\");';\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "loose-test",
+   "family": "loose",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (session == null) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "wrong-polarity",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "asi-async",
+   "family": "asi",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async\n",
+    "function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "asi-throw",
+   "family": "asi",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw\n",
+    "new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dynamic-import",
+   "family": "dynamic",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await getAuth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "extra-export",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n",
+    "export const raw = save;\n"
+   ]
+  },
+  {
+   "name": "guard-fallthrough",
+   "family": "guard",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "duplicate",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n",
+    "export async function submit(data) {\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "orphan-header",
+   "family": "orphan",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n"
+   ]
+  },
+  {
+   "name": "rebind",
+   "family": "rebind",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth(); session = data;\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "nested",
+   "family": "nested",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  if (data) await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "split-chain",
+   "family": "split",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session? .user) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "misplaced-directive",
+   "family": "misplaced",
+   "expected": "not_established",
+   "lines": [
+    "const x = 1;\n",
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./sto"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "\"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n",
+    "\n",
+    "unexpected: \"use server\";\n",
+    "import { auth } from \"./auth\";\n",
+    "import { save } from \"./store\";\n",
+    "export async function submit(data) {\n",
+    "  const session = await auth();\n",
+    "  if (!session) throw new Error(\"Unauthorized\");\n",
+    "  await save(data);\n",
+    "}\n"
+   ]
+  }
+ ]
+}

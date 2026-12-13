@@ -1,0 +1,449 @@
+{
+ "filename": "views.py",
+ "cases": [
+  {
+   "name": "authenticated",
+   "family": "authenticated",
+   "expected": "holds",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "admin-alias",
+   "family": "admin",
+   "expected": "holds",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as roles\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [roles.IsAdminUser]\n"
+   ]
+  },
+  {
+   "name": "both",
+   "family": "both",
+   "expected": "holds",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.AllowAny, p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "nested",
+   "family": "nested",
+   "expected": "holds",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAdminUser | (p.IsAuthenticated & p.AllowAny)]\n"
+   ]
+  },
+  {
+   "name": "allow-any",
+   "family": "allow",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.AllowAny]\n"
+   ]
+  },
+  {
+   "name": "base",
+   "family": "base",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.BasePermission]\n"
+   ]
+  },
+  {
+   "name": "read-only",
+   "family": "read",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticatedOrReadOnly]\n"
+   ]
+  },
+  {
+   "name": "empty",
+   "family": "empty",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = []\n"
+   ]
+  },
+  {
+   "name": "union",
+   "family": "union",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated | p.AllowAny]\n"
+   ]
+  },
+  {
+   "name": "negated",
+   "family": "negated",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [~p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "nested-negation",
+   "family": "nested",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticatedOrReadOnly & ~p.IsAdminUser]\n"
+   ]
+  },
+  {
+   "name": "alias-negation",
+   "family": "alias",
+   "expected": "disproven",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as q\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [~q.IsAdminUser]\n"
+   ]
+  },
+  {
+   "name": "dead-declaration",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    if False:\n",
+    "        permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "alias-rebound",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "p = fake\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "custom-class",
+   "family": "custom",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsOwner]\n"
+   ]
+  },
+  {
+   "name": "unknown-member",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [guard.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "override",
+   "family": "override",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n",
+    "    def get_permissions(self):\n",
+    "        return []\n"
+   ]
+  },
+  {
+   "name": "tuple-unpack",
+   "family": "tuple",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated, *more]\n"
+   ]
+  },
+  {
+   "name": "decorator",
+   "family": "decorator",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "@public\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "assignment-after",
+   "family": "assignment",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n",
+    "    permission_classes = []\n"
+   ]
+  },
+  {
+   "name": "shadow-base",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "APIView = replacement\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "attribute-call",
+   "family": "attribute",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated()]\n"
+   ]
+  },
+  {
+   "name": "soft-and",
+   "family": "soft",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated and p.AllowAny]\n"
+   ]
+  },
+  {
+   "name": "inherited-mixin",
+   "family": "inherited",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(Mixin, APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "relative-import",
+   "family": "relative",
+   "expected": "not_established",
+   "lines": [
+    "from .rest_framework.views import APIView\n",
+    "from .rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "dynamic-default",
+   "family": "dynamic",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [getattr(p, selected)]\n"
+   ]
+  },
+  {
+   "name": "computed-list",
+   "family": "computed",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated for _ in users]\n"
+   ]
+  },
+  {
+   "name": "star-import",
+   "family": "star",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import *\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "wrong-case",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.isAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "alias-collision",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as APIView\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [APIView.IsAdminUser]\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufefffrom rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n",
+    "\n",
+    "unexpected: from rest_framework.views import APIView\n",
+    "from rest_framework import permissions as p\n",
+    "\n",
+    "class Orders(APIView):\n",
+    "    permission_classes = [p.IsAuthenticated]\n"
+   ]
+  }
+ ]
+}

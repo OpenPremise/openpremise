@@ -1,0 +1,295 @@
+{
+ "filename": "seccomp.json",
+ "cases": [
+  {
+   "name": "errno",
+   "family": "errno",
+   "expected": "holds",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "kill",
+   "family": "kill",
+   "expected": "holds",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_KILL_PROCESS\",\"architectures\":[\"SCMP_ARCH_AARCH64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "deny-all",
+   "family": "deny",
+   "expected": "holds",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[]}"
+   ]
+  },
+  {
+   "name": "allow-default",
+   "family": "allow",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ALLOW\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "log-default",
+   "family": "log",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_LOG\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "socket",
+   "family": "socket",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"socket\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "access",
+   "family": "access",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"openat\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "process",
+   "family": "process",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"clone\",\"read\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "split-allow",
+   "family": "split",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\"],\"action\":\"SCMP_ACT_ALLOW\"},{\"names\":[\"connect\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "empty-allow",
+   "family": "empty",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ALLOW\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[]}"
+   ]
+  },
+  {
+   "name": "write-exception",
+   "family": "write",
+   "expected": "disproven",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_KILL_PROCESS\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"rename\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "condition",
+   "family": "condition",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"args\":[],\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "unknown-arch",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_NATIVE\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "wrong-architecture",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":\"SCMP_ARCH_X86_64\",\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "default-missing",
+   "family": "default",
+   "expected": "not_established",
+   "lines": [
+    "{\"default\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "aliased-action",
+   "family": "aliased",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "unknown-syscall",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"future_call\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "wildcard",
+   "family": "wildcard",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"*\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "wrong-case",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"READ\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "duplicate",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"read\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "overlap",
+   "family": "overlap",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\"],\"action\":\"SCMP_ACT_ALLOW\"},{\"names\":[\"read\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "empty-names",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "duplicate-default",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ALLOW\",\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "bad-args",
+   "family": "bad",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":null}"
+   ]
+  },
+  {
+   "name": "action-ambiguity",
+   "family": "action",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_LOG\"}]}"
+   ]
+  },
+  {
+   "name": "key-confusion",
+   "family": "key",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}],\"flags\":[]}"
+   ]
+  },
+  {
+   "name": "unbound-architecture",
+   "family": "unbound",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}\n",
+    "//extra"
+   ]
+  },
+  {
+   "name": "boolean-action",
+   "family": "boolean",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":true,\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "wrapped",
+   "family": "wrapped",
+   "expected": "not_established",
+   "lines": [
+    "{\"seccomp\":{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}}"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}\n",
+    "unexpected: {\"defaultAction\":\"SCMP_ACT_ERRNO\",\"architectures\":[\"SCMP_ARCH_X86_64\"],\"syscalls\":[{\"names\":[\"read\",\"write\",\"exit_group\"],\"action\":\"SCMP_ACT_ALLOW\"}]}"
+   ]
+  }
+ ]
+}

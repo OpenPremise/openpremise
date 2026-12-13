@@ -1,0 +1,428 @@
+{
+ "filename": "webhook.py",
+ "cases": [
+  {
+   "name": "python",
+   "family": "python",
+   "expected": "holds",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "default",
+   "family": "default",
+   "expected": "holds",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key)\n"
+   ]
+  },
+  {
+   "name": "library-alias",
+   "family": "library",
+   "expected": "holds",
+   "lines": [
+    "import stripe as sdk\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return sdk.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=600)\n"
+   ]
+  },
+  {
+   "name": "node",
+   "family": "node",
+   "expected": "holds",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return client.webhooks.constructEvent(raw, signature, signingKey, 300);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "disabled-time",
+   "family": "disabled",
+   "expected": "disproven",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=0)\n"
+   ]
+  },
+  {
+   "name": "parsed-body",
+   "family": "parsed",
+   "expected": "disproven",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_json(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "alias-zero",
+   "family": "alias",
+   "expected": "disproven",
+   "lines": [
+    "import stripe as sdk\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return sdk.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=0)\n"
+   ]
+  },
+  {
+   "name": "node-json",
+   "family": "node",
+   "expected": "disproven",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return client.webhooks.constructEvent(JSON.parse(raw), signature, signingKey, 300);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "node-zero",
+   "family": "node",
+   "expected": "disproven",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return client.webhooks.constructEvent(raw, signature, signingKey, 0);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alias-collision",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "import stripe as signing_key\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return signing_key.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "foreign-library",
+   "family": "foreign",
+   "expected": "not_established",
+   "lines": [
+    "import custom as stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "swallow-error",
+   "family": "swallow",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    try:\n",
+    "        return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n",
+    "    except Exception:\n",
+    "        return True\n"
+   ]
+  },
+  {
+   "name": "unchecked-body",
+   "family": "unchecked",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.data.decode(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "header-substitution",
+   "family": "header",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Other\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "key-substitution",
+   "family": "key",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], request.data, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "tolerance-dynamic",
+   "family": "tolerance",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=seconds)\n"
+   ]
+  },
+  {
+   "name": "tolerance-bool",
+   "family": "tolerance",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=True)\n"
+   ]
+  },
+  {
+   "name": "tolerance-negative",
+   "family": "tolerance",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=-300)\n"
+   ]
+  },
+  {
+   "name": "tolerance-huge",
+   "family": "tolerance",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=90000)\n"
+   ]
+  },
+  {
+   "name": "decoy-return",
+   "family": "decoy",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return True\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "body-side-effect",
+   "family": "body",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    store(request.get_json())\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "decorated",
+   "family": "decorated",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "@helper\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "wrapper-call",
+   "family": "wrapper",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return helper.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "node-early-return",
+   "family": "node",
+   "expected": "not_established",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return true;\n",
+    "  return client.webhooks.constructEvent(raw, signature, signingKey, 300);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "node-asi",
+   "family": "node",
+   "expected": "not_established",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return\n",
+    "client.webhooks.constructEvent(raw, signature, signingKey, 300);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "node-catch",
+   "family": "node",
+   "expected": "not_established",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  try { return client.webhooks.constructEvent(raw, signature, signingKey, 300); } catch (e) { return true; }\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "node-middleware",
+   "family": "node",
+   "expected": "not_established",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return client.webhooks.constructEvent(raw, signature, signingKey, 300);\n",
+    "}\n",
+    "app.use(parser);\n"
+   ]
+  },
+  {
+   "name": "node-rebound",
+   "family": "node",
+   "expected": "not_established",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Other(apiKey);\n",
+    "  return client.webhooks.constructEvent(raw, signature, signingKey, 300);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "node-decoy",
+   "family": "node",
+   "expected": "not_established",
+   "lines": [
+    "/*import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return client.webhooks.constructEvent(raw, signature, signingKey, 300);\n",
+    "}\n",
+    "*/"
+   ]
+  },
+  {
+   "name": "node-spread",
+   "family": "node",
+   "expected": "not_established",
+   "lines": [
+    "import Stripe from \"stripe\";\n",
+    "export function verify(apiKey, raw, signature, signingKey) {\n",
+    "  const client = new Stripe(apiKey);\n",
+    "  return client.webhooks.constructEvent(raw, ...params);\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffimport stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    retur"
+   ]
+  },
+  {
+   "name": "second-document",
+   "family": "second",
+   "expected": "not_established",
+   "lines": [
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n",
+    "\n",
+    "import stripe\n",
+    "\n",
+    "def verify(request, signing_key):\n",
+    "    return stripe.Webhook.construct_event(request.get_data(), request.headers[\"Stripe-Signature\"], signing_key, tolerance=300)\n"
+   ]
+  }
+ ]
+}

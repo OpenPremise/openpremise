@@ -1,0 +1,294 @@
+{
+ "filename": "werkzeug-join.json",
+ "cases": [
+  {
+   "name": "file",
+   "family": "file",
+   "expected": "holds",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"]}"
+   ]
+  },
+  {
+   "name": "inside",
+   "family": "inside",
+   "expected": "holds",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"a/b/..\",\"note.txt\"]}"
+   ]
+  },
+  {
+   "name": "empty",
+   "family": "empty",
+   "expected": "holds",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"\",\"./\",\"img//file\"]}"
+   ]
+  },
+  {
+   "name": "name-dots",
+   "family": "name",
+   "expected": "holds",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"...\",\"..valid\"]}"
+   ]
+  },
+  {
+   "name": "parent",
+   "family": "parent",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"..\"]}"
+   ]
+  },
+  {
+   "name": "absolute",
+   "family": "absolute",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"/external\"]}"
+   ]
+  },
+  {
+   "name": "absolute-later",
+   "family": "absolute",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"ok\",\"/other\"]}"
+   ]
+  },
+  {
+   "name": "root",
+   "family": "root",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"/\"]}"
+   ]
+  },
+  {
+   "name": "double-leading",
+   "family": "double",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"//host/share\"]}"
+   ]
+  },
+  {
+   "name": "relative-later",
+   "family": "relative",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"a\",\"..\"]}"
+   ]
+  },
+  {
+   "name": "independent",
+   "family": "independent",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"a/b\",\"c/..\",\"..\"]}"
+   ]
+  },
+  {
+   "name": "late-root",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"file\",\"/\"]}"
+   ]
+  },
+  {
+   "name": "bare-parents",
+   "family": "bare",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"..\",\"..\"]}"
+   ]
+  },
+  {
+   "name": "dot-parent",
+   "family": "dot",
+   "expected": "disproven",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"./..\"]}"
+   ]
+  },
+  {
+   "name": "escape",
+   "family": "escape",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"a\\\\b\"]}"
+   ]
+  },
+  {
+   "name": "percent",
+   "family": "percent",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"%2e%2e\"]}"
+   ]
+  },
+  {
+   "name": "windows",
+   "family": "windows",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"C:/file\"]}"
+   ]
+  },
+  {
+   "name": "query",
+   "family": "query",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"a?b\"]}"
+   ]
+  },
+  {
+   "name": "no-args",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[]}"
+   ]
+  },
+  {
+   "name": "null",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[null]}"
+   ]
+  },
+  {
+   "name": "many",
+   "family": "many",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\",\"x\"]}"
+   ]
+  },
+  {
+   "name": "wide",
+   "family": "wide",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}"
+   ]
+  },
+  {
+   "name": "wrong-schema",
+   "family": "wrong",
+   "expected": "not_established",
+   "lines": [
+    "{\"parts\":[\"file\"]}"
+   ]
+  },
+  {
+   "name": "relative-base",
+   "family": "relative",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"docs\",\"parts\":[\"ok\"]}"
+   ]
+  },
+  {
+   "name": "dot-base",
+   "family": "dot",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/./docs\",\"parts\":[\"ok\"]}"
+   ]
+  },
+  {
+   "name": "empty-base",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"\",\"parts\":[\"ok\"]}"
+   ]
+  },
+  {
+   "name": "root-base",
+   "family": "root",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/\",\"parts\":[\"ok\"]}"
+   ]
+  },
+  {
+   "name": "unc-base",
+   "family": "unc",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"//server/share\",\"parts\":[\"ok\"]}"
+   ]
+  },
+  {
+   "name": "hidden",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"..\"],\"parts\":[\"reports\",\"q1.pdf\"]}"
+   ]
+  },
+  {
+   "name": "extra-key",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"],\"normalized\":true}"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"]}\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0{\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"]}"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff{\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"]}"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"]}\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"]}\n",
+    "unexpected: {\"directory\":\"/srv/docs\",\"parts\":[\"reports\",\"q1.pdf\"]}"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,298 @@
+{
+ "filename": "redis-keys.acl",
+ "cases": [
+  {
+   "name": "read",
+   "family": "read",
+   "expected": "holds",
+   "lines": [
+    "resetkeys %R~reports:*\n"
+   ]
+  },
+  {
+   "name": "many",
+   "family": "many",
+   "expected": "holds",
+   "lines": [
+    "resetkeys %R~reports:* %R~cache:*\n"
+   ]
+  },
+  {
+   "name": "reset",
+   "family": "reset",
+   "expected": "holds",
+   "lines": [
+    "resetkeys allkeys resetkeys %R~orders:*\n"
+   ]
+  },
+  {
+   "name": "repeated",
+   "family": "repeated",
+   "expected": "holds",
+   "lines": [
+    "resetkeys %R~logs:* %R~logs:*\n"
+   ]
+  },
+  {
+   "name": "write",
+   "family": "write",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys %W~reports:*\n"
+   ]
+  },
+  {
+   "name": "both",
+   "family": "both",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys %RW~reports:*\n"
+   ]
+  },
+  {
+   "name": "implicit-write",
+   "family": "implicit",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys ~cache:*\n"
+   ]
+  },
+  {
+   "name": "merged",
+   "family": "merged",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys %W~cache:* %R~cache:*\n"
+   ]
+  },
+  {
+   "name": "merged-reverse",
+   "family": "merged",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys %R~cache:* %W~cache:*\n"
+   ]
+  },
+  {
+   "name": "other-write",
+   "family": "other",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys %R~reports:* %W~cache:*\n"
+   ]
+  },
+  {
+   "name": "late-reset",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys %R~reports:* resetkeys\n"
+   ]
+  },
+  {
+   "name": "no-grant",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys\n"
+   ]
+  },
+  {
+   "name": "all",
+   "family": "all",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys allkeys\n"
+   ]
+  },
+  {
+   "name": "star",
+   "family": "star",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys ~*\n"
+   ]
+  },
+  {
+   "name": "late-all",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "resetkeys %R~logs:* allkeys\n"
+   ]
+  },
+  {
+   "name": "missing-start",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "%R~reports:*\n"
+   ]
+  },
+  {
+   "name": "all-shadow",
+   "family": "all",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys allkeys %R~reports:*\n"
+   ]
+  },
+  {
+   "name": "commands",
+   "family": "commands",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~logs:* +get\n"
+   ]
+  },
+  {
+   "name": "selector",
+   "family": "selector",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys (%R~logs:*)\n"
+   ]
+  },
+  {
+   "name": "wildcard",
+   "family": "wildcard",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~*\n"
+   ]
+  },
+  {
+   "name": "prefix",
+   "family": "prefix",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~report*\n"
+   ]
+  },
+  {
+   "name": "pattern",
+   "family": "pattern",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~[ab]:*\n"
+   ]
+  },
+  {
+   "name": "space",
+   "family": "space",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~log file:*\n"
+   ]
+  },
+  {
+   "name": "bad-flag",
+   "family": "bad",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %X~cache:*\n"
+   ]
+  },
+  {
+   "name": "nested",
+   "family": "nested",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~logs:* %R~a:b:*\n"
+   ]
+  },
+  {
+   "name": "newline",
+   "family": "newline",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~reports:*\n",
+    "resetkeys allkeys\n"
+   ]
+  },
+  {
+   "name": "suffix-comment",
+   "family": "suffix",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~reports:* # logs\n"
+   ]
+  },
+  {
+   "name": "case",
+   "family": "case",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %r~cache:*\n"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %READ~logs:*\n"
+   ]
+  },
+  {
+   "name": "many-ops",
+   "family": "many",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:* %R~a:*\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~reports:*\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0resetkeys %R~reports:*\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffresetkeys %R~reports:*\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~reports:*\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "resetke"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "resetkeys %R~reports:*\n",
+    "\n",
+    "unexpected: resetkeys %R~reports:*\n"
+   ]
+  }
+ ]
+}

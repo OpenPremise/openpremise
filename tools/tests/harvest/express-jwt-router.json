@@ -1,0 +1,625 @@
+{
+ "filename": "routes.mjs",
+ "cases": [
+  {
+   "name": "route",
+   "family": "route",
+   "expected": "holds",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "mount",
+   "family": "mount",
+   "expected": "holds",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.post(\"/save\", handler);\n",
+    "  app.use(\"/api\", guard, router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "global",
+   "family": "global",
+   "expected": "holds",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.use(guard); router.get(\"/data\", handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "single-quote",
+   "family": "single",
+   "expected": "holds",
+   "lines": [
+    "import express from 'express';\n",
+    "import { expressjwt } from 'express-jwt';\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: ['RS256'] });\n",
+    "  router.get('/orders', guard, handler);\n",
+    "  app.use('/api', router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "missing",
+   "family": "missing",
+   "expected": "disproven",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/data\", handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "late-guard",
+   "family": "late",
+   "expected": "disproven",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/data\", handler); router.use(guard);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "mixed",
+   "family": "mixed",
+   "expected": "disproven",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.put(\"/one\", guard, handler); router.post(\"/two\", handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "side-route",
+   "family": "side",
+   "expected": "disproven",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.delete(\"/item\", handler); router.patch(\"/p\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alias-import",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"other-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dead-use",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  if (false) router.use(guard); router.get(\"/data\", handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "alias-shadow",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard2 = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "decoy-comment",
+   "family": "decoy",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", /*guard,*/ handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "optional",
+   "family": "optional",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, credentialsRequired: false, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "spread",
+   "family": "spread",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, ...opts, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "empty-algs",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "none-alg",
+   "family": "none",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"none\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "dynamic-path",
+   "family": "dynamic",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(path, guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "different-router",
+   "family": "different",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", other);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "stranded",
+   "family": "stranded",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  \n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "untrusted-handler",
+   "family": "untrusted",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", lookalike, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "guard-after-handler",
+   "family": "guard",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", handler, guard);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "trailing-mutation",
+   "family": "trailing",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  router.stack = []; return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "computed-member",
+   "family": "computed",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router[\"get\"](\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "conditional-return",
+   "family": "conditional",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return\n",
+    "app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "extra-mount",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  app.use(\"/other\", router); return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "multiple-routes",
+   "family": "multiple",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.route(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "escaped-name",
+   "family": "escaped",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", gu\\u0061rd, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "duplicate-route",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/r\", guard, handler); router.get(\"/r\", handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "no-route",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.use(guard);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "trailing-owner",
+   "family": "trailing",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n",
+    "export const open = express.Router();\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffimport express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler"
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n",
+    "\n",
+    "unexpected: import express from \"express\";\n",
+    "import { expressjwt } from \"express-jwt\";\n",
+    "export function create(key, handler) {\n",
+    "  const app = express();\n",
+    "  const router = express.Router();\n",
+    "  const guard = expressjwt({ secret: key, algorithms: [\"RS256\"] });\n",
+    "  router.get(\"/orders\", guard, handler);\n",
+    "  app.use(\"/api\", router);\n",
+    "  return app;\n",
+    "}\n"
+   ]
+  }
+ ]
+}

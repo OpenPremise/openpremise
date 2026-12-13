@@ -1,0 +1,677 @@
+{
+ "filename": "app.py",
+ "cases": [
+  {
+   "name": "get",
+   "family": "get",
+   "expected": "holds",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "post",
+   "family": "post",
+   "expected": "holds",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.post(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "mixed-guarded",
+   "family": "mixed",
+   "expected": "holds",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "@bp.get(\"/profile\")\n",
+    "@login_required\n",
+    "def profile():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "order",
+   "family": "order",
+   "expected": "disproven",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@login_required\n",
+    "@bp.get(\"/info\")\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "unguarded",
+   "family": "unguarded",
+   "expected": "disproven",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "disabled",
+   "family": "disabled",
+   "expected": "disproven",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = True\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "additional-view",
+   "family": "additional",
+   "expected": "disproven",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "@bp.get(\"/public\")\n",
+    "def public():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "mixed-order",
+   "family": "mixed",
+   "expected": "disproven",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@login_required\n",
+    "@bp.get(\"/profile\")\n",
+    "def profile():\n",
+    "    return \"private\"\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "fake-import",
+   "family": "fake",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from fake import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "alias",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@guard\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "comment",
+   "family": "comment",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "# @login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "decorator-call",
+   "family": "decorator",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required()\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "rebind",
+   "family": "rebind",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "login_required = lambda f: f\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "identity-shadow",
+   "family": "identity",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def login_required():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "other-blueprint",
+   "family": "other",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@alt.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "unregistered",
+   "family": "unregistered",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n"
+   ]
+  },
+  {
+   "name": "later-disable",
+   "family": "later",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n",
+    "app.config.update(LOGIN_DISABLED=True)\n"
+   ]
+  },
+  {
+   "name": "string-false",
+   "family": "string",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = \"False\"\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "env-flag",
+   "family": "env",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = debug\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "post-registration",
+   "family": "post",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n",
+    "app.add_url_rule(\"/x\", view_func=alt)\n"
+   ]
+  },
+  {
+   "name": "extra-hook",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "@bp.before_request\n",
+    "def hook():\n",
+    "    return \"bypass\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "alternate-binding",
+   "family": "alternate",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"public\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "shadow-config",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_ENABLE\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "dead-guard",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "if False:\n",
+    "    login_required\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "duplicate-path",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def second():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "method-list",
+   "family": "method",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.route(\"/info\", methods=[\"OPTIONS\"])\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "late-return",
+   "family": "late",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    yield \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "wildcard-import",
+   "family": "wildcard",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import *\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "no-route",
+   "family": "no",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "declared-global",
+   "family": "declared",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    global bp\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufefffrom flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask("
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n",
+    "\n",
+    "unexpected: from flask import Flask, Blueprint\n",
+    "from flask_login import LoginManager, login_required\n",
+    "app = Flask(__name__)\n",
+    "app.config[\"LOGIN_DISABLED\"] = False\n",
+    "login = LoginManager(app)\n",
+    "bp = Blueprint(\"account\", __name__)\n",
+    "@bp.get(\"/info\")\n",
+    "@login_required\n",
+    "def info():\n",
+    "    return \"private\"\n",
+    "app.register_blueprint(bp)\n"
+   ]
+  }
+ ]
+}

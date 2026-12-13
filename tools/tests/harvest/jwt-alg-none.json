@@ -1,0 +1,411 @@
+{
+ "filename": "decode.py",
+ "cases": [
+  {
+   "name": "rsa-enabled",
+   "family": "rsa",
+   "expected": "holds",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "default-on",
+   "family": "default",
+   "expected": "holds",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=(\"EdDSA\",))\n"
+   ]
+  },
+  {
+   "name": "library-alias",
+   "family": "library",
+   "expected": "holds",
+   "lines": [
+    "import jwt as authjwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return authjwt.decode(token, key, algorithms=[\"ES256\", \"ES384\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "unsigned",
+   "family": "unsigned",
+   "expected": "disproven",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"none\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "mixed-case",
+   "family": "mixed",
+   "expected": "disproven",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"nOnE\",\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "trailing-none",
+   "family": "trailing",
+   "expected": "disproven",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"ES256\",\"NONE\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "verification-off",
+   "family": "verification",
+   "expected": "disproven",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": False})\n"
+   ]
+  },
+  {
+   "name": "no-list",
+   "family": "no",
+   "expected": "disproven",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "alias-disabled",
+   "family": "alias",
+   "expected": "disproven",
+   "lines": [
+    "import jwt as j\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return j.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": False})\n"
+   ]
+  },
+  {
+   "name": "shadow-name",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "import jwt as token\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return token.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "shadow-key",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "import jwt as key\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return key.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "alias-rebound",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "jwt = shim\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "alias-foreign",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "import ext as jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "dynamic-list",
+   "family": "dynamic",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=algorithms, options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "header-choice",
+   "family": "header",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[token[\"alg\"]], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "empty-list",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "dict-unpack",
+   "family": "dict",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True, **opts})\n"
+   ]
+  },
+  {
+   "name": "duplicate-key",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": False, \"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "hidden-call",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n",
+    "other = jwt.decode(token, key)\n"
+   ]
+  },
+  {
+   "name": "dead-guard",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return token\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "decorator",
+   "family": "decorator",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "@wrapper\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "call-unpacked",
+   "family": "call",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, **kw)\n"
+   ]
+  },
+  {
+   "name": "comparison-decoy",
+   "family": "comparison",
+   "expected": "not_established",
+   "lines": [
+    "# import jwt  def decode(token, key):     return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True}) \n"
+   ]
+  },
+  {
+   "name": "unicode-alias",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "import \u0458wt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return \u0458wt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "unexpected-option",
+   "family": "unexpected",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_exp\": True})\n"
+   ]
+  },
+  {
+   "name": "duplicate-keyword",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[], algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "encoding",
+   "family": "encoding",
+   "expected": "not_established",
+   "lines": [
+    "# coding: latin1\n",
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "disabled-string",
+   "family": "disabled",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": \"True\"})\n"
+   ]
+  },
+  {
+   "name": "shadow-decode",
+   "family": "shadow",
+   "expected": "not_established",
+   "lines": [
+    "import jwt as decode\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return decode.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "nested-dead",
+   "family": "nested",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    if False:\n",
+    "        return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n",
+    "\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeffimport jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n",
+    "\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    re"
+   ]
+  },
+  {
+   "name": "second-document",
+   "family": "second",
+   "expected": "not_established",
+   "lines": [
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n",
+    "\n",
+    "import jwt\n",
+    "\n",
+    "def decode(token, key):\n",
+    "    return jwt.decode(token, key, algorithms=[\"RS256\"], options={\"verify_signature\": True})\n"
+   ]
+  }
+ ]
+}

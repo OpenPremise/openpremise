@@ -1,0 +1,294 @@
+{
+ "filename": "network-policy.json",
+ "cases": [
+  {
+   "name": "implicit-empty",
+   "family": "implicit",
+   "expected": "holds",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "explicit",
+   "family": "explicit",
+   "expected": "holds",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"ingress\":[],\"egress\":[]}}"
+   ]
+  },
+  {
+   "name": "both",
+   "family": "both",
+   "expected": "holds",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{\"matchLabels\":{}},\"policyTypes\":[\"Egress\",\"Ingress\"]}}"
+   ]
+  },
+  {
+   "name": "ingress-only",
+   "family": "ingress",
+   "expected": "disproven",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\"]}}"
+   ]
+  },
+  {
+   "name": "egress-only",
+   "family": "egress",
+   "expected": "disproven",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "allow-in",
+   "family": "allow",
+   "expected": "disproven",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"ingress\":[{}]}}"
+   ]
+  },
+  {
+   "name": "allow-out",
+   "family": "allow",
+   "expected": "disproven",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"egress\":[{}]}}"
+   ]
+  },
+  {
+   "name": "allow-both",
+   "family": "allow",
+   "expected": "disproven",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"ingress\":[{}],\"egress\":[{}]}}"
+   ]
+  },
+  {
+   "name": "label-scope",
+   "family": "label",
+   "expected": "disproven",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{\"matchLabels\":{\"env\":\"prod\"}},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "many-rules",
+   "family": "many",
+   "expected": "disproven",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"egress\":[{},{}]}}"
+   ]
+  },
+  {
+   "name": "fake-version",
+   "family": "fake",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1beta1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "alias-kind",
+   "family": "alias",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"GlobalNetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "missing-namespace",
+   "family": "missing",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "duplicate-selector",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{\"matchLabels\":{\"x\":\"y\"}},\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "escaped-key",
+   "family": "escaped",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policy\\u0054ypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "empty-types",
+   "family": "empty",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[]}}"
+   ]
+  },
+  {
+   "name": "duplicate-type",
+   "family": "duplicate",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Ingress\"]}}"
+   ]
+  },
+  {
+   "name": "unknown-type",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Both\"]}}"
+   ]
+  },
+  {
+   "name": "null-selector",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":null,\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "null-ingress",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"ingress\":null}}"
+   ]
+  },
+  {
+   "name": "object-rule",
+   "family": "object",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"ingress\":{}}}"
+   ]
+  },
+  {
+   "name": "port-exception",
+   "family": "port",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"ingress\":[{\"ports\":[{\"port\":443}]}]}}"
+   ]
+  },
+  {
+   "name": "expression",
+   "family": "expression",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{\"matchExpressions\":[]},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "defaulted",
+   "family": "defaulted",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{}}}"
+   ]
+  },
+  {
+   "name": "string-array",
+   "family": "string",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"egress\":\"[]\"}}"
+   ]
+  },
+  {
+   "name": "unknown-field",
+   "family": "unknown",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"egres\":[{}]}}"
+   ]
+  },
+  {
+   "name": "mixed-manifests",
+   "family": "mixed",
+   "expected": "not_established",
+   "lines": [
+    "[{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}},{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"],\"ingress\":[{}]}}]"
+   ]
+  },
+  {
+   "name": "metadata-annotation",
+   "family": "metadata",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"extra\":true,\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "dead-copy",
+   "family": "dead",
+   "expected": "not_established",
+   "lines": [
+    "{\"template\":{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}}"
+   ]
+  },
+  {
+   "name": "rule-in-other-direction",
+   "family": "rule",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\"],\"egress\":[{}]}}"
+   ]
+  },
+  {
+   "name": "null-byte",
+   "family": "null",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}\u0000"
+   ]
+  },
+  {
+   "name": "unicode-space",
+   "family": "unicode",
+   "expected": "not_established",
+   "lines": [
+    "\u00a0{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "hidden-bom",
+   "family": "hidden",
+   "expected": "not_established",
+   "lines": [
+    "\ufeff{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  },
+  {
+   "name": "control-character",
+   "family": "control",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}\f"
+   ]
+  },
+  {
+   "name": "partial-input",
+   "family": "partial",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\""
+   ]
+  },
+  {
+   "name": "extra-document",
+   "family": "extra",
+   "expected": "not_established",
+   "lines": [
+    "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}\n",
+    "unexpected: {\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"NetworkPolicy\",\"metadata\":{\"name\":\"default-deny\",\"namespace\":\"payments\"},\"spec\":{\"podSelector\":{},\"policyTypes\":[\"Ingress\",\"Egress\"]}}"
+   ]
+  }
+ ]
+}
