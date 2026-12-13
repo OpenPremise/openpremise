@@ -27,7 +27,8 @@ class ModuleCacheTests(unittest.TestCase):
         self.binary.write_bytes(b"fixture compilation")
         self.certificate = self.cache / (self.key + ".json")
         self.record = {"file": "Module.lean", "key": self.key, "olean_sha256": digest(self.binary.read_bytes()),
-                       "axioms": {"three": []}, "statements": {"three": "statement digest"}}
+                       "axioms": {"three": []}, "statements": {"three": "statement digest"},
+                       "statement_constants": {"three": []}}
         self.certificate.write_bytes(json.dumps(self.record).encode())
         self.index = {self.key: digest(self.certificate.read_bytes())}
 
@@ -41,6 +42,19 @@ class ModuleCacheTests(unittest.TestCase):
         self.assertIsNone(self.load(trusted=False))
         self.index.clear()
         self.assertIsNone(self.load())
+
+    def test_incomplete_statement_index_refused_even_when_the_digest_matches(self):
+        for constants in (None, {}, {"other": []}):
+            with self.subTest(constants=constants):
+                record = dict(self.record)
+                if constants is None:
+                    del record["statement_constants"]
+                else:
+                    record["statement_constants"] = constants
+                raw = json.dumps(record).encode()
+                self.certificate.write_bytes(raw)
+                self.index[self.key] = digest(raw)
+                self.assertIsNone(self.load())
 
     def test_single_byte_olean_edit_refused(self):
         raw = self.binary.read_bytes()

@@ -1,0 +1,42 @@
+import claims.OppackSources.LhPostgresTenantRlsV2DecisionRules
+
+namespace Assure.Harvest.PostgresTenantRlsV2
+
+open Assure.Vocab Assure.Ops Assure.LhPostgresTenantRlsV2DecisionRules
+
+/-- One digest-bound unit after the collector has produced its policy word. -/
+def collectedFact (word : String) : Fact :=
+  ⟨"site", "lea90e.site", .known, none, none, [], "collector",
+    [("site", .str "site"), ("decision", .str word)]⟩
+
+def collectedSite (word : String) : EachGroup :=
+  let fact := collectedFact word
+  ⟨[fact.capture ⟨"site"⟩], [], some fact, [fact]⟩
+
+/-- Conditional on extraction of the model decision, the ranked table agrees. -/
+theorem site_word_agrees (input : Bool) :
+    (eachCase rule0.table rule0.expects
+      (collectedSite (if input then "satisfies" else "violates"))).word =
+        (if input then Value.str "holds" else Value.str "fails") := by
+  cases input <;> rfl
+
+theorem unknown_site_word :
+    (eachCase rule0.table rule0.expects (collectedSite "unknown")).word =
+      Value.str "not_observed" := by
+  rfl
+
+def answers (word : String) :=
+  (Assure.RuleSet.compose rules [] [collectedFact word]).filterMap
+    (fun f => if f.kind == "lea90ea.obligation" then f.getV "word" else none)
+
+/-- Composition of both generated rules for a known singleton. This statement
+    does not certify source extraction, runtime semantics or the Rust evaluator. -/
+theorem obligation_word_agrees (input : Bool) :
+    answers (if input then "satisfies" else "violates") =
+      [if input then "holds" else "fails"] := by
+  cases input <;> rfl
+
+theorem unknown_obligation_word : answers "unknown" = ["not_observed"] := by
+  rfl
+
+end Assure.Harvest.PostgresTenantRlsV2

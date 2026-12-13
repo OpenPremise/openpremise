@@ -1,44 +1,24 @@
 #!/usr/bin/env python3
-"""Gate the requirements citation sidecars at HEAD, using only the standard library.
+"""Check requirement citations at a single Git commit. Run the base checker over the proposed tree.
 
-Run the base gate's copy: python3 -I -B GATE/ci/tools/citation_check.py
-    --repo TREE --out REPORT [--report-stale]
+The checker reads regular files at HEAD with replacement refs disabled. It
+ignores working copies, historical revisions and URLs. It checks every tracked
+requirements.citations.json outside ci/spec against the sibling manifest.
+Documentary requirements need at least one reference. Claim and requirement IDs must be distinct.
 
-Every tracked requirements.citations.json outside ci/spec/ (text fixtures) is
-checked, INCLUDING public roots and uppercase owners. All inputs come from one
-resolved HEAD commit, never the working tree or historical citation base. Symlinks
-and non-blob inputs are setup errors. No cited URL is fetched.
-Every git command runs with replace objects off (--no-replace-objects), so the
-bytes read for a path are those of the object id HEAD's tree holds for it.
+Version 1 requires a historical base for each file and range and a URL for
+each range. Version 2 omits those fields. Both versions pin complete file
+bytes. The report hashes each inclusive, one-based range separately. Premise
+symbols must resolve to a current ID or alias and belong to the citing claim
+when it lists its premises. Matching bytes do not prove a statement.
 
-The sha256/source_sha256 and git_blob pins bind the WHOLE cited file, not the
-slice. Preserve that wire format: verify both digests over HEAD's complete bytes,
-then validate the inclusive 1-based line range and report its SHA-256. A matching
-whole-file digest also binds every byte of that range. No range digest is invented
-as an expected input.
-
-A sidecar is of one of two schemas, and sidecars of one tree may differ in schema.
-A v1 sidecar (assure-core.requirements-citations/v1) holds `base` in each cited
-artefact and `base` and `url` in each reference; in a v1 sidecar the historical
-base and URL remain documentary provenance. A v2 sidecar (.../v2) is v1 with
-those members taken out and nothing put in: it names no commit and no address.
-A v2 sidecar that holds `base` or `url`, like a v1 sidecar that lacks one, is a
-shape fault (exit 2). The form of `base` (40 hex digits) and of `url` (a nonempty
-string) is checked where the member is, in v1; every other check is the same for
-both schemas.
-
-Exit 0: no refusals; 1: refusals; 2: malformed input/setup, no report. Stale hashes,
-blob pins, line counts and ranges past EOF are refusals by default. The lean job's
-single --report-stale flag instead counts/reports these as stale; missing files,
-unknown requirement IDs and orphan sidecars ALWAYS refuse. Schema/shape/path
-faults ALWAYS exit 2. Next release removes the flag from the lean job to refuse
-staleness; it does not re-pin evidence or change the checker default.
-
-The optional manifest requirements array is documentary, not claims. Its IDs
-share the sidecar namespace with claims. Every requirement needs a sidecar
-citation with at least one reference; omission always refuses in either mode.
+Exit 0 means no refusals. Exit 1 means a refusal. Exit 2 means malformed input
+or setup failure, with no new report. Missing files, orphaned citations and
+missing required references always refuse. Use --report-stale for diagnostics
+only. The pull request check rejects stale citations.
 """
 import argparse
+from functools import cache
 import hashlib
 import json
 import re
@@ -150,13 +130,13 @@ def check(repo, report_stale):
               if 'requirements' in manifest else ('schema', 'source_sha256', 'claims'), sibling)
         need(manifest['schema'] == 'assure-core.req.manifest/v1', sibling + ': wrong schema')
         digest(manifest['source_sha256'], HEX64, sibling + ': source_sha256')
-        ids, requirements = set(), set()
+        ids, requirements = {}, set()
         for kind in ('claims', 'requirements'):
             need(isinstance(manifest.get(kind, []), list), sibling + ':' + kind + ': expected array')
             for entry in manifest.get(kind, []):
                 need(isinstance(entry, dict) and isinstance(entry.get('id'), str), sibling + ': malformed id')
                 need(entry['id'] not in ids, sibling + ': duplicate id')
-                ids.add(entry['id'])
+                ids[entry['id']] = entry
                 if kind == 'requirements':
                     requirements.add(entry['id'])
         return ids, requirements
@@ -171,18 +151,36 @@ def check(repo, report_stale):
             if required and sp not in head.entries:
                 refusal('missing-sidecar', sp, 'requirements', mp)
 
-    def verify(file, sha, blob, sidecar, location, start=None, end=None, lines=None):
+    @cache
+    def index(data):
+        # Split on LF only. Preserve CRLF and an unterminated final line.
+        offsets = [0, *(lf.end() for lf in re.finditer(b'\n', data))]
+        if offsets[-1] != len(data):
+            offsets.append(len(data))
+        blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+        return hashlib.sha256(data).hexdigest(), blob, offsets
+
+    @cache
+    def premise_ids(data):
+        ledger = decode(data, 'premises/PREMISES.json')
+        need(isinstance(ledger, dict) and isinstance(ledger.get('premises'), list), 'expected premises array')
+        ids = {}
+        for row in ledger['premises']:
+            need(isinstance(row, dict), 'expected premise object')
+            digest(row.get('id'), HEX64, 'premise id')
+            string(row.get('alias'), 'premise alias')
+            for key in (row['id'], row['alias']):
+                need(key not in ids, 'duplicate premise id or alias')
+                ids[key] = row['id']
+        return ids
+
+    def verify(file, sha, blob, sidecar, location, *, lines=None, ref=None, claim=None):
         data = head.read(file)
         if data is None:
             refusal('missing-file', sidecar, location, file)
             return
-        actual_sha = hashlib.sha256(data).hexdigest()
-        actual_blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
-        # split on LF only, preserving exact bytes and CRLF; an empty file has zero lines.
-        parts = data.split(b'\n')
-        if parts[-1] == b'':
-            parts.pop()
-        count = len(parts)
+        actual_sha, actual_blob, offsets = index(data)
+        count = len(offsets) - 1
         reasons = []
         if sha != actual_sha:
             reasons.append('sha256')
@@ -190,16 +188,18 @@ def check(repo, report_stale):
             reasons.append('git_blob')
         if lines is not None and lines != count:
             reasons.append('lines')
-        if start is not None:
+        if ref is not None:
+            if file == 'premises/PREMISES.json' and ref['symbol']:
+                pid = premise_ids(data).get(ref['symbol'])
+                allowed = claim.get('premises') if claim else None
+                need(allowed is None or isinstance(allowed, list), 'expected premise IDs')
+                if pid is None or (allowed is not None and pid not in allowed):
+                    reasons.append('premise-id')
+            start, end = ref['line'], ref['end_line']
             if end > count:
                 reasons.append('range-past-end')
             else:
-                # keep each original line terminator, including the final one when present
-                # bytes.splitlines also recognizes CR; LF is the sole delimiter here.
-                raw_lines = [v + b'\n' for v in data.split(b'\n')[:-1]]
-                if not data.endswith(b'\n'):
-                    raw_lines.append(data.split(b'\n')[-1])
-                chunk = b''.join(raw_lines[start - 1:end])
+                chunk = data[offsets[start - 1]:offsets[end]]
                 ranges.append({'path': sidecar, 'location': location, 'file': file,
                                'line': start, 'end_line': end, 'head_range_sha256': hashlib.sha256(chunk).hexdigest()})
         if reasons:
@@ -222,7 +222,7 @@ def check(repo, report_stale):
         need(isinstance(doc['cited_artefacts'], list) and isinstance(doc['citations'], list), sp + ': expected arrays')
         sibling = sp[:-len(SIDECAR)] + 'requirements.json'
         raw = head.read(sibling)
-        ids, required = set(), set()
+        ids, required = {}, set()
         if raw is None:
             refusal('orphan-sidecar', sp, 'sibling', sibling)
         else:
@@ -270,7 +270,7 @@ def check(repo, report_stale):
                     digest(ref['git_blob'], HEX40, loc + ':git_blob')
                     if not v2:
                         digest(ref['base'], HEX40, loc + ':base')
-                    verify(file, ref['sha256'], ref['git_blob'], sp, loc, ref['line'], ref['end_line'])
+                    verify(file, ref['sha256'], ref['git_blob'], sp, loc, ref=ref, claim=ids.get(citation['id']))
         for rid in sorted(required - seen_ids):
             refusal('missing-citation', sp, 'requirements', rid)
     return {'schema': REPORT_SCHEMA, 'head': head.commit, 'report_stale': report_stale,
@@ -280,10 +280,11 @@ def check(repo, report_stale):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--repo', required=True)
     parser.add_argument('--out', required=True)
-    parser.add_argument('--report-stale', action='store_true')
+    parser.add_argument('--report-stale', action='store_true', help='list stale citations without refusing them')
     args = parser.parse_args(argv)
     try:
         result = check(Path(args.repo).resolve(strict=True), args.report_stale)

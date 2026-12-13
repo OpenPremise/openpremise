@@ -1,111 +1,24 @@
 #!/usr/bin/env python3
-"""Re-pin the requirements citations whose cited lines still stand at HEAD, using only the standard library.
+"""Repair source locations in requirements.citations.json. This edits files without committing them.
 
-Run by hand: python3 -I -B ci/tools/citation_repin.py --repo TREE --out REPORT [--sidecar PATH]...
-It makes no commit.
+Start with clean, canonical sidecars in the worktree root. Every tracked sidecar
+outside ci/spec is validated, even when you select only one. Use --sidecar more
+than once to select several. The JSON report must be outside the repository.
 
-Every sentence of this text is about a run made as the lines above give it: this file, under its own name, by `python3
--I -B`. Of a run made any other way this text says nothing. The first line that `--help` prints is the argument parser's
-own and shows `--sidecar` once; the option may be given more than once, as the lines above give it.
+The tool reads immutable Git objects without replacement refs. It updates a range
+only when the original blob matches its pins and the exact whole lines occur once
+at HEAD. Whitespace, line endings and a final newline all matter. File pins require
+at least one current range. Version 1 keeps its historical base and URL fields.
+Version 2 omits them. Links, missing sources and ambiguous matches need review.
 
-What it reads. Every tracked requirements.citations.json outside ci/spec/, as the citation gate walks them (a directory
-of that name is not one); each is read and tested as below even when --sidecar names only some, and only the sidecars
-named by --sidecar (each must be one of those) are looked at for entries. Every sidecar, every cited file and every old
-blob is read from git's objects: the sidecars and the cited files from the tree of HEAD's commit, an old blob by the id
-an entry pins. Every git command runs with replace objects off (--no-replace-objects), and with the caller's
-environment less every variable whose name begins GIT_, to which the tool adds GIT_CONFIG_NOSYSTEM=1,
-GIT_CONFIG_GLOBAL set to the null device and GIT_NO_REPLACE_OBJECTS=1: no caller's git setting, git directory, work
-tree, index or replace ref reaches it. The working tree is read only to compare each sidecar's bytes with its blob
-at HEAD. A range entry is a member of a citation's references or discharge_evidence list; a file entry is a member of
-cited_artefacts.
+Read the diff against the requirement. A matching passage can have a new meaning.
+Check premise IDs separately. Commit reviewed changes and run citation_check.py
+against that commit. The repair report alone cannot establish that a citation holds.
 
-The line model is the gate's: a file's bytes are split on the line feed only; each line keeps its line feed; a last
-line with no line feed is a line; an empty file has no lines.
-
-Which entries it looks at. A range entry whose sha256 or git_blob is not the head file's, or whose end_line is past
-the head file's last line; a file entry whose source_sha256, git_blob or lines is not the head file's: the gate's own
-stale test, stated here, not imported. Also every entry whose file is absent from HEAD's tree or is there as anything
-but a regular file (mode 100644 or 100755): the gate refuses an absent path or a directory as missing-file, and stops
-with exit 2 on a link or a submodule entry, so its stale figure holds none of these. HEAD's tree is listed with its
-directories as entries. Every other entry is fresh and is left as it is.
-
-When a range entry is rewritten. Its old lines are lines line to end_line of the object its git_blob names. They are
-searched for in the head file as a run of whole lines whose bytes equal the old lines' bytes, line for line; every
-start line counts, so runs that overlap count separately. Nothing is normalised: a changed indent, a changed line end,
-a last line that gained or lost its line feed do not match. Found exactly once, the entry's line becomes the run's
-first line, its end_line the first line plus the count of old lines less one, and its sha256 and git_blob the head
-file's. Its base, url and every other value are left as they are.
-When a file entry is rewritten. Its source_sha256, git_blob and lines become the head file's, its path and base are
-kept, when after the run at least one range entry of the same sidecar citing that path is fresh.
-
-Every other entry it looks at is listed with one reason and left as it is. The reasons, a closed list:
-  old-blob-absent        the pinned git_blob names no object of the repository
-  old-object-not-a-blob  it names an object that is not a blob
-  old-pins-disagree      the old blob's sha256 is not the entry's sha256
-  old-range-past-end     end_line is past the old blob's last line
-  file-gone              HEAD's tree holds no entry of the cited path's name
-  not-a-regular-file     it holds one of another mode than 100644 or 100755: a link, a directory or a submodule entry
-  not-found              the old lines are not found in the head file
-  found-more-than-once   they are found at two or more start lines
-  no-range-re-pinned     (a file entry) no range entry of its sidecar citing its path is fresh after the run
-The tests run in that order; the first that holds is the reason.
-
-How it writes. Before any write, and with nothing written, it stops as a setup error, with one line on stderr where
-stderr can be written, when: the options are not ones it takes (the parser's message, in the one form); --repo is empty,
-or does not resolve to a directory that git names as the top of its work tree; a --sidecar value is not a canonical
-repository path or not a sidecar the gate walks at HEAD; --out is empty, ends in a slash, has no existing directory as
-its parent, exists as anything but a regular file (a directory, a link of any kind, a device, a pipe, a socket), or lies
-in or under the repository, as given or as resolved; a sidecar the gate walks (every one, whatever --sidecar names) is
-not a regular file at HEAD, or its working copy is not a regular file, or is malformed by the gate's shape tests, a
-repeated key included; its bytes in the working tree differ from its blob at HEAD; its bytes are not json.dumps(value,
-indent=2, ensure_ascii=False) and a line feed of its own parsed value; an entry of a sidecar the gate walks (every one,
-the citing sidecar itself included) cites a sidecar whose bytes this run would change, whatever the entry pins (the gate
-would read such an entry stale unless it already pins the bytes the run will write, and the tool does not test which);
-or a range it is about to write does not hold the old lines' bytes in the head file. A sidecar with no change is not
-written. The writes, in order: the report is written whole to a new file beside --out (in its directory, made by
-exclusive creation) and closed; then each changed sidecar is written whole, in the same form, with only the values above
-changed: a new file is made beside it in the same directory under a name that cannot be an existing one (exclusive
-creation), written and closed, then renamed once onto the sidecar's path; last, the report's new file is renamed onto
---out. Neither the sidecar's own path nor --out is ever opened for writing. On an error before the first sidecar is
-renamed, every new file is removed and nothing has changed (exit 2). On an error after it, every new file is removed,
-each sidecar renamed before the error stays written, --out is as it was, and the run prints, where stdout can be
-written, for each sidecar written, in order, its REPINNED lines and a line WRITTEN with its path, then one write-fault
-line on stderr, and an output-fault line after it when stdout could not be written (exit 3).
-
-What it prints, on a run that ends with exit 0 or 1. One line per entry rewritten (REPINNED) and one per entry listed
-(LISTED, with its reason), each naming the sidecar, the entry's place in it, the cited file, the old lines (for a file
-entry, its line count) and, where rewritten, the new lines; then one last line with both counts, each split by kind.
-Every text taken from a file is printed through one function, on one line: printable ASCII as it is, a backslash
-doubled, every other character as a backslash, u or U and its hex digits. The report (--out) holds the same entries as
-the JSON lists repinned and listed, and the counts. This tool states no figure for what the gate counts as stale after
-its run: that count is the gate's own and is read from the gate's run. Where the gate stops as a setup error it gives no
-figure at all; two causes of such a stop, as examples: a cited path that is a link or a submodule entry, and a sibling
-requirements.json the gate cannot read or whose shape it refuses.
-
-Exit 0: it ran, wrote what it changed and listed nothing; 1: it ran, wrote what it changed and listed at least one
-entry; 2: it stopped before any sidecar's bytes changed (a setup error: options, --repo, --out, malformed input, a
-working copy that differs, a sidecar not in its written form, a sidecar that cites one this run rewrites, a fault of
-git, or a fault of a write before the first sidecar is renamed, or any other error of class Exception before then):
-every sidecar is as it was, no new file is left, --out is as it was and nothing is printed on stdout; 3: a fault after
-at least one sidecar was renamed, as above; 4: it did everything a run that ends 0 or 1 does (every changed sidecar
-renamed, the report renamed onto --out), or everything --help does, and then its stdout could not be written whole:
-stdout holds at most a leading part of its lines, and stderr one line citation_repin: output fault: and the fault. A
-stderr that cannot be written never changes an exit: its line is lost. A descriptor 1 or 2 closed at the start takes no
-line and is no fault; nothing meant for it is written to the other or anywhere else. The tool writes every line itself
-and leaves without a buffered stream, so the interpreter's own flush gives no exit. The exits of every call are exactly
-0, 1, 2, 3 and 4, but for one stopped by an exception not of class Exception (an interrupt, SystemExit), which is not
-caught: what such a stop between two writes leaves is not established here. --help prints a usage line, this text as the
-argument parser re-flows it, and the list of options, with the argument parser's own colour codes where it adds them,
-and leaves with 0 (exit 4 when stdout cannot be written), writing nothing.
-
-Not established: that an unchanged range still supports the requirement that cites it when the lines around it
-changed. Work that would establish it: a read of each citation whose file changed, by someone other than its author.
-
-Not established: how the gate's count of stale after a run relates to the number this tool lists. Work that would
-establish it: one definition of stale that both programs call. What two runs showed, and no more: after a run over every
-sidecar, with the rewritten sidecars committed and nothing else changed, the gate's count was the number listed where
-the gate refused nothing, and was that number less the entries whose cited path was gone where the gate refused those
-entries alone.
+Exit 0 means no entries were listed for review. Exit 1 means some were listed.
+Both may update files. Exit 2 leaves sidecars unchanged. After exit 3 or an
+interruption, inspect git diff for partial writes before retrying. Exit 4 means
+output failed after the operation completed. Check the report before retrying.
 """
 import argparse
 import hashlib
@@ -118,6 +31,7 @@ import tempfile
 from pathlib import Path
 
 SCHEMA = 'assure-core.requirements-citations/v1'
+SCHEMA_V2 = 'assure-core.requirements-citations/v2'
 REPORT_SCHEMA = 'assure-core.citation-repin/v1'
 SIDECAR = 'requirements.citations.json'
 HEX64 = re.compile(r'[0-9a-f]{64}')
@@ -198,16 +112,21 @@ def path(value):
 def shape(doc, sp):
     """The sidecar's shape, as the gate tests it (the sibling manifest is the gate's business, not read here)."""
     exact(doc, ('schema', 'cited_artefacts', 'citations'), sp)
-    need(doc['schema'] == SCHEMA, sp + ': wrong schema')
+    need(doc['schema'] in (SCHEMA, SCHEMA_V2), sp + ': wrong schema')
+    v1 = doc['schema'] == SCHEMA
+    artefact = ('path', 'source_sha256', 'git_blob', 'lines') + (('base',) if v1 else ())
+    reference = ('re_cite_id', 'file', 'line', 'end_line', 'symbol', 'sha256', 'git_blob') + (
+        ('base', 'url') if v1 else ())
     need(isinstance(doc['cited_artefacts'], list) and isinstance(doc['citations'], list), sp + ': expected arrays')
     seen_files = set()
     for i, a in enumerate(doc['cited_artefacts']):
         where = f'cited_artefacts[{i}]'
-        exact(a, ('path', 'base', 'source_sha256', 'git_blob', 'lines'), sp + ':' + where)
+        exact(a, artefact, sp + ':' + where)
         file = path(a['path'])
         need(file not in seen_files, sp + ': duplicate cited artefact ' + file)
         seen_files.add(file)
-        digest(a['base'], HEX40, where + ':base')
+        if v1:
+            digest(a['base'], HEX40, where + ':base')
         digest(a['source_sha256'], HEX64, where + ':source_sha256')
         digest(a['git_blob'], HEX40, where + ':git_blob')
         need(type(a['lines']) is int and a['lines'] >= 0, where + ': lines must be a nonnegative integer')
@@ -223,9 +142,8 @@ def shape(doc, sp):
             need(isinstance(citation[kind], list), sp + ':' + where + ':' + kind + ': expected array')
             for j, ref in enumerate(citation[kind]):
                 loc = where + f'.{kind}[{j}]'
-                exact(ref, ('re_cite_id', 'file', 'line', 'end_line', 'symbol', 'sha256', 'git_blob', 'base', 'url'),
-                      sp + ':' + loc)
-                for key in ('re_cite_id', 'symbol', 'url'):
+                exact(ref, reference, sp + ':' + loc)
+                for key in ('re_cite_id', 'symbol', 'url') if v1 else ('re_cite_id', 'symbol'):
                     string(ref[key], loc + ':' + key, nullable=key == 'symbol')
                 path(ref['file'])
                 positive(ref['line'], loc + ':line')
@@ -233,7 +151,8 @@ def shape(doc, sp):
                 need(ref['line'] <= ref['end_line'], loc + ': reversed range')
                 digest(ref['sha256'], HEX64, loc + ':sha256')
                 digest(ref['git_blob'], HEX40, loc + ':git_blob')
-                digest(ref['base'], HEX40, loc + ':base')
+                if v1:
+                    digest(ref['base'], HEX40, loc + ':base')
 
 
 def written_form(doc):
@@ -614,10 +533,10 @@ def file_mode(target):
 def main(argv=None):
     """The run; its exit. Every line it prints is written by finish, never through sys.stdout or sys.stderr."""
     present = streams_present()
-    parser = Parser(allow_abbrev=False, description=__doc__)
-    parser.add_argument('--repo', required=True)
-    parser.add_argument('--out', required=True)
-    parser.add_argument('--sidecar', action='append', default=[])
+    parser = Parser(allow_abbrev=False, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--repo', required=True, help='Git worktree root')
+    parser.add_argument('--out', required=True, help='JSON report outside the worktree')
+    parser.add_argument('--sidecar', action='append', default=[], help='repository-relative path (repeatable)')
     try:
         args = parser.parse_args(argv)
     except OptionError as exc:

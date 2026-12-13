@@ -25,7 +25,10 @@ An evaluation has written `claims.json`, `answer.json`, `facts.json`, and `names
 
 3. Report every claim using its exact outcome word. Never soften or strengthen a word, and never flatten an assumption-qualified word into plain `holds` or plain `disproven`:
 
-   - **`holds`**: State `basis`. When `basis` is `judgement`, read out the `unproved` list so the reader knows no Lean theorem is bound yet. Then name every premise it rests on, each footing's kind and covered releases, and the key limits of what the footing does not establish. Whenever a premise prints a `label:` line (for example a genesis-grade footing), state that label first and verbatim — a `holds` is only as strong as its weakest footing, so identify the weakest one explicitly.
+   - **`holds`**. State `basis`. For `judgement`, summarize `unproved` even if a theorem is named.
+     Explain what the theorem covers and what remains unverified for this input. Name the premises
+     and each footing's kind, covered releases and limits. Quote any `label:` first and exactly,
+     and identify the weakest footing.
    - **`holds_on_assumed_interpreter`** or **`holds_on_assumed_code`**: Read the `assumed:` and/or `Code assumptions:` sections first, before `basis` and premises. Under `Code assumptions:`, `subject` items (the code the claim is about) appear before `surroundings` items (other code that could change the answer); report each item's `What this answer assumes`, `Why this assumption is listed`, `Locations` (`File ..., Line ...`), and its `On Enterprise: ...` action. When both an interpreter assumption and a code assumption apply, the claim carries the interpreter-qualified word and displays `Code assumptions:` directly beneath `assumed:`. Then report `basis`, `unproved`, premises, and footings as for `holds`, noting that repository assumptions are not library premises.
    - **`disproven`**: Read the `decided by` lines directly beneath the claim and point to the corresponding input row — that is what to fix or declare. If the line reads `decided by: not named in these documents`, follow `rests on` down to the fact carrying `fails`.
    - **`disproven_on_assumed_interpreter`** or **`disproven_on_assumed_code`**: Read `assumed:` and/or `Code assumptions:` (assumption text, reason listed, locations, and `On Enterprise: ...` action) first, then report `decided by` as for `disproven`.
@@ -47,6 +50,8 @@ An evaluation has written `claims.json`, `answer.json`, `facts.json`, and `names
 
 A concise report containing: the active premise floor; separate counts per outcome word (plus the overlapping `assumed_code` count); for each decided claim, its exact word, any repository assumptions (`assumed:` / `Code assumptions:` with locations and `On Enterprise: ...` actions), premises, and footings; for each undecided claim, its `reason`, `work`, and any unadmitted assumptions; and the SHA-256 digests from `names.json` so anyone can reproduce the run.
 
-## Today's reach
+## Check coverage
 
-One sample-shipped profile (`pg-declared`) defines `40` obligations: `27` with a rule and `13` without. On its two collector-written samples, `3` obligations decide when `--premise-floor` is omitted or set to `general` (`SU-1` holds on `collected/administrators-only` and is disproven on `collected/extra-superuser`; `SU-2` and `SU-3` hold on both), `0` decide at `--premise-floor strict`, and `0` decide on the two hand-written samples. Of the `37` `not_established` claims on the collected samples, `13` return `unit_not_built` and `24` have rules that stay undecided on those samples' inputs.
+Use `python3.14 -I -B tools/coverage_counts.py --repo "$PWD" --claims OUT/claims.json` from the repository root.
+Read the active floor from the run. Keep built-in coverage, decided claims on this input and theorem-backed
+decisions separate.
