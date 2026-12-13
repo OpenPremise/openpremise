@@ -1,0 +1,1717 @@
+{
+ "filename": "lookup_sqlalchemy.py",
+ "cases": [
+  {
+   "name": "sqlalchemy-binds/literal-control",
+   "family": "literal control",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "sqlalchemy-binds/comment-and-space",
+   "family": "comment and space",
+   "lines": [
+    "# ordinary source file\n",
+    "\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "sqlalchemy-binds/multiple-placeholders",
+   "family": "multiple placeholders",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"ref\": code})\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "sqlalchemy-binds/c-static-helper",
+   "family": "Single declaration with a module literal",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "sqlalchemy-binds/commented-source",
+   "family": "commented source",
+   "lines": [
+    "# from sqlalchemy import text\n",
+    "# \n",
+    "# \n",
+    "# def lookup(conn, value):\n",
+    "#     return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/docstring-only",
+   "family": "docstring only",
+   "lines": [
+    "\"\"\"\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "\"\"\"\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/incomplete-annotation",
+   "family": "incomplete annotation",
+   "lines": [
+    "tag:\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/broken-branch",
+   "family": "broken branch",
+   "lines": [
+    "if:\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/unclosed-paren",
+   "family": "unclosed paren",
+   "lines": [
+    "other = (\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/indirect-import",
+   "family": "indirect import",
+   "lines": [
+    "from .helpers import options\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/star-import",
+   "family": "star import",
+   "lines": [
+    "from helper import *\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/unknown-import-as-target",
+   "family": "unknown import as target",
+   "lines": [
+    "from helper import alias as text\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/shadow-function",
+   "family": "shadow function",
+   "lines": [
+    "def text():\n",
+    "    pass\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-global",
+   "family": "dynamic global",
+   "lines": [
+    "dynamic = option\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/template-assignment",
+   "family": "template assignment",
+   "lines": [
+    "dynamic = \"${{ inputs.x }}\"\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/contains-f-string",
+   "family": "contains f string",
+   "lines": [
+    "message = f\"{name}\"\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/wildcard-argument",
+   "family": "wildcard argument",
+   "lines": [
+    "configure(*args)\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-keyword-map",
+   "family": "dynamic keyword map",
+   "lines": [
+    "configure(**kwargs)\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/unhandled-lambda",
+   "family": "unhandled lambda",
+   "lines": [
+    "x = lambda y: y\n",
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/malformed-trailer",
+   "family": "malformed trailer",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "x = \n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/closing-paren-trailer",
+   "family": "closing paren trailer",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    ")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/unterminated-string",
+   "family": "unterminated string",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "note = '\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/post-assignment",
+   "family": "post assignment",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "text = alternate\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/post-attribute",
+   "family": "post attribute",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "text.setting = setting\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-getattr",
+   "family": "dynamic getattr",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "operation = getattr(text, attr)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-eval",
+   "family": "dynamic eval",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "other = eval(\"None\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-namespace",
+   "family": "dynamic namespace",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "scope = globals()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-locator",
+   "family": "dynamic locator",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "options = config.values()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-index",
+   "family": "dynamic index",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "options = config[key]\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/post-function",
+   "family": "post function",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "def text():\n",
+    "    pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/post-import",
+   "family": "post import",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "from helper import alternate as text\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/post-dynamic-branch",
+   "family": "post dynamic branch",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "if condition:\n",
+    "    update()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/unhandled-annotation",
+   "family": "unhandled annotation",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "option: Type = unknown\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/unknown-loop",
+   "family": "unknown loop",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "for option in settings:\n",
+    "    apply(option)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-import",
+   "family": "dynamic import",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n",
+    "module = __import__('other')\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-identifier",
+   "family": "expression identifier",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(other), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-index",
+   "family": "expression index",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(other[0]), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-conditional",
+   "family": "expression conditional",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\" if enabled else other), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-attribute",
+   "family": "expression attribute",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(other.setting), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-indirect",
+   "family": "expression indirect",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(getattr(other, \"setting\")), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-function",
+   "family": "expression function",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(option()), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-string-interpolation",
+   "family": "expression string interpolation",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(f\"{setting}\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-computed",
+   "family": "expression computed",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(eval(\"None\")), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-template-string",
+   "family": "expression template string",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"${{ inputs.setting }}\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-lambda",
+   "family": "expression lambda",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text((lambda: other)()), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-generator",
+   "family": "expression generator",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text((x for x in other)), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-expanded-list",
+   "family": "expression expanded list",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text([*other]), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-nested-reference",
+   "family": "expression nested reference",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text({\"key\": other}), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-walrus",
+   "family": "expression walrus",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text((setting := other)), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-and",
+   "family": "expression and",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(other and \"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-concat",
+   "family": "expression concat",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"a\" + \"b\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/expression-starred-map",
+   "family": "expression starred map",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text({**other}), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/aliased-function",
+   "family": "aliased function",
+   "lines": [
+    "from sqlalchemy import text as txt\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/other-text",
+   "family": "other text",
+   "lines": [
+    "from helper import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/commented-import",
+   "family": "commented import",
+   "lines": [
+    "# from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/shadow-argument",
+   "family": "shadow argument",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value, text):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/shadow-local",
+   "family": "shadow local",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    text = adapter\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/indirect-text",
+   "family": "indirect text",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(getattr(api,\"text\")(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/indirect-call",
+   "family": "indirect call",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return getattr(conn,\"execute\")(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/f-string",
+   "family": "f string",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(f\"SELECT id FROM reports WHERE id = {value}\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/f-string-literal",
+   "family": "f string literal",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(f\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/percent-format",
+   "family": "percent format",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = %s\" % value), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/format-call",
+   "family": "format call",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = {}\".format(value)), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/concat-value",
+   "family": "concat value",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = \" + value), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/argument-spread",
+   "family": "argument spread",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(*params, \"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/mapping-spread",
+   "family": "mapping spread",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value, **params})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/duplicate-binding",
+   "family": "duplicate binding",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": other, \"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/computed-parameter",
+   "family": "computed parameter",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value\"), {\"value\": str(value)})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/template-in-name",
+   "family": "template in name",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM ${table} WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/second-statement",
+   "family": "second statement",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value; SELECT 1\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/commented-placeholder",
+   "family": "commented placeholder",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = 1 -- :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/commented-question",
+   "family": "commented question",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = 1 /* :value */\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/placeholder-in-literal",
+   "family": "placeholder in literal",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = ':value'\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/placeholder-interpolation",
+   "family": "placeholder interpolation",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(\"SELECT id FROM reports WHERE id = :value ${{ query.suffix }}\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/unsupported-text-kw",
+   "family": "unsupported text kw",
+   "lines": [
+    "from sqlalchemy import text\n",
+    "\n",
+    "\n",
+    "def lookup(conn, value):\n",
+    "    return conn.execute(text(extra=True, statement=\"SELECT id FROM reports WHERE id = :value\"), {\"value\": value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/missing-one-binding",
+   "family": "missing one binding",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"ref\": code})\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "sqlalchemy-binds/binding-mismatch",
+   "family": "binding mismatch",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"code\": code})\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "sqlalchemy-binds/unexpected-binding",
+   "family": "unexpected binding",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"ref\": code, \"item\": code})\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "sqlalchemy-binds/keyword-duplicate",
+   "family": "keyword duplicate",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(parameters={}, statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"ref\": code})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/dynamic-map-key",
+   "family": "dynamic map key",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, key: code})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/multiple-alias",
+   "family": "multiple alias",
+   "lines": [
+    "import sqlalchemy as sql\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"ref\": code})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/shadow-parameter",
+   "family": "shadow parameter",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status, sqlalchemy):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"ref\": code})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/duplicate-key-alternate-quotes",
+   "family": "duplicate key alternate quotes",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"ref\": status, 'ref': code})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/mixed-case-expression",
+   "family": "mixed case expression",
+   "lines": [
+    "import sqlalchemy\n",
+    "def list_items(engine, code, status):\n",
+    "    return engine.execute(statement=sqlalchemy.text(\n",
+    "        \"SELECT item, name FROM catalog WHERE id=:ref OR active AND status=:flag\"\n",
+    "    ), parameters={\"flag\": status, \"ref\": code})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-replace-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "QUERY = 'SELECT code FROM entries WHERE code=:other'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-delete-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "del QUERY\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-branch-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "if flag:\n",
+    "    QUERY = 'SELECT code FROM entries WHERE code=:other'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-tuple-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "other, QUERY = True, 'SELECT code FROM entries WHERE code=:other'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-loop-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "for QUERY in options:\n",
+    "    pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-callback-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def reload_config():\n",
+    "    global QUERY\n",
+    "    QUERY = 'SELECT code FROM entries WHERE code=:other'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-match-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "match options:\n",
+    "    case [QUERY]:\n",
+    "        pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-annotated-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "QUERY: object = 'SELECT code FROM entries WHERE code=:other'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-update-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "QUERY += delta\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-new-import",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "from settings import QUERY\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-replace-lib",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "sqlalchemy = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-replace-function",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "sqlalchemy.text = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-replace-through-alias",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "other = sqlalchemy\n",
+    "other.text = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-replace-inside-helper",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def configure(adapter):\n",
+    "    sqlalchemy.text = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-delete-function",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "del sqlalchemy.text\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-replace-from-import",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "import adapter as sqlalchemy\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-dynamic-member",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def select(name):\n",
+    "    return getattr(sqlalchemy, name)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-dynamic-exec",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def configure(source):\n",
+    "    exec(source)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-dynamic-eval",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def configure(source):\n",
+    "    return eval(source)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-dynamic-set",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def configure(name, value):\n",
+    "    setattr(sqlalchemy, name, value)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-wrapper",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "custom = sqlalchemy.text\n",
+    "def secondary(**config):\n",
+    "    return custom(**config)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-foreign-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = config.value\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = load_option()\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-indexed-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = settings[0]\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-branch-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = 'SELECT code FROM entries WHERE code=:other' if enabled else fallback\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-computed-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = base + step\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-parameter-shadow",
+   "family": "A caller can override the second function's module setting",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(QUERY, conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-default-shadow",
+   "family": "Function argument default can be overridden by caller",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref, QUERY='SELECT code FROM entries WHERE code=:other'):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-local-import",
+   "family": "Local import shadows module setting in a second function",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    from config import QUERY\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-local-module",
+   "family": "Local adapter shadows library in a second function",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    import adapter as sqlalchemy\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-f-string",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(f\"SELECT code FROM entries WHERE code={ref}\"), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-format",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(\"SELECT code FROM entries WHERE code={}\".format(ref)), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-percent",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(\"SELECT code FROM entries WHERE code=%s\" % ref), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-join",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(\" \".join([\"SELECT code FROM entries WHERE code=\", ref])), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-concat",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(\"SELECT code FROM entries WHERE code=\" + ref), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-call",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(build_query(ref)), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-external",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(settings.query), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-branch",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY if flag else other), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-second-format-map",
+   "family": "Second SELECT text is constructed or external",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(\"SELECT code FROM entries WHERE code={ref}\".format_map(options)), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-wrong-map-other",
+   "family": "Second SELECT named binding set differs",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"code\":ref})\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "sqlalchemy-binds/c-wrong-map-case",
+   "family": "Second SELECT named binding set differs",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"Ref\":ref})\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "sqlalchemy-binds/c-wrong-map-empty",
+   "family": "Second SELECT named binding set differs",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {})\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "sqlalchemy-binds/c-wrong-map-surplus",
+   "family": "Second SELECT named binding set differs",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref,\"n\":ref})\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-spread",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref, **values})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-replace",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    ref = read()\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-computed",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":fn(ref)})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-binding",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":options.value})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-alias",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    run = conn.execute\n",
+    "    return run(sqlalchemy.text(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-statement",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(custom(QUERY), {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-query-alias",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    stmt = sqlalchemy.text(QUERY)\n",
+    "    stmt = build()\n",
+    "    return conn.execute(stmt, {\"ref\":ref})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-mutable",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    bindings = {'ref': ref}\n",
+    "    bindings.update(options)\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), bindings)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "sqlalchemy-binds/c-helper-external-map",
+   "family": "Secondary statement, execution method or mapping unresolved",
+   "lines": [
+    "import sqlalchemy\n",
+    "QUERY = \"SELECT code FROM entries WHERE code=:ref\"\n",
+    "def primary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), {\"ref\":ref})\n",
+    "def secondary(conn, ref):\n",
+    "    return conn.execute(sqlalchemy.text(QUERY), config.params)\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

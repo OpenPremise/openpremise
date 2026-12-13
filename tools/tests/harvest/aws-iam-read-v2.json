@@ -1,0 +1,1013 @@
+{
+ "filename": "read-policy.json",
+ "cases": [
+  {
+   "name": "aws-iam-read/literal-control",
+   "family": "literal control",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "aws-iam-read/formatted-json",
+   "family": "formatted json",
+   "lines": [
+    "{\n",
+    "   \"Statement\": [\n",
+    "      {\n",
+    "         \"Action\": \"s3:GetObject\",\n",
+    "         \"Effect\": \"Allow\",\n",
+    "         \"Resource\": \"arn:aws:s3:::reports/summary.csv\",\n",
+    "         \"Sid\": \"ReadReports\"\n",
+    "      }\n",
+    "   ],\n",
+    "   \"Version\": \"2012-10-17\"\n",
+    "}"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "aws-iam-read/multi-statement",
+   "family": "multi statement",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "aws-iam-read/c-bounded",
+   "family": "Only the written Allow is material",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "aws-iam-read/more-managed",
+   "family": "Only the single literal read is allowed",
+   "lines": [
+    "AWSTemplateFormatVersion: '2010-09-09'\n",
+    "Resources:\n",
+    "  Primary:\n",
+    "    Type: AWS::IAM::ManagedPolicy\n",
+    "    Properties:\n",
+    "      ManagedPolicyName: primary\n",
+    "      PolicyDocument:\n",
+    "        Statement:\n",
+    "        - Effect: Allow\n",
+    "          Action: s3:GetObject\n",
+    "          Resource: arn:aws:s3:::cloud-east/item\n",
+    "        - Effect: Deny\n",
+    "          Action: s3:*\n",
+    "          Resource: '*'\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "aws-iam-read/more-condition",
+   "family": "Literal condition leaves the written action and resource unchanged",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/item\",\"Condition\":{\"StringEquals\":{\"s3:prefix\":\"data\"}}}]}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "aws-iam-read/identical-duplicate-Version",
+   "family": "identical duplicate Version",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/earlier-null-Version",
+   "family": "earlier null Version",
+   "lines": [
+    "{\"Version\":null,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/later-null-Version",
+   "family": "later null Version",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Version\":null,\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unicode-duplicate-Version",
+   "family": "unicode duplicate Version",
+   "lines": [
+    "{\"\\u0056ersion\":0,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/dynamic-Version",
+   "family": "dynamic Version",
+   "lines": [
+    "{\"Version\":\"${{ input.aws_iam_read }}\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/interpolated-Version",
+   "family": "interpolated Version",
+   "lines": [
+    "{\"Version\":\"${var.aws_iam_read}\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/identical-duplicate-Statement",
+   "family": "identical duplicate Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}],\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/earlier-null-Statement",
+   "family": "earlier null Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":null,\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/later-null-Statement",
+   "family": "later null Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}],\"Statement\":null}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unicode-duplicate-Statement",
+   "family": "unicode duplicate Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"\\u0053tatement\":0,\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/dynamic-Statement",
+   "family": "dynamic Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":\"${{ input.aws_iam_read }}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/interpolated-Statement",
+   "family": "interpolated Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":\"${var.aws_iam_read}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/identical-duplicate-Effect",
+   "family": "identical duplicate Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/earlier-null-Effect",
+   "family": "earlier null Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":null,\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/later-null-Effect",
+   "family": "later null Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Effect\":null,\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unicode-duplicate-Effect",
+   "family": "unicode duplicate Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"\\u0045ffect\":0,\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/dynamic-Effect",
+   "family": "dynamic Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"${{ input.aws_iam_read }}\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/interpolated-Effect",
+   "family": "interpolated Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"${var.aws_iam_read}\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/identical-duplicate-Action",
+   "family": "identical duplicate Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/earlier-null-Action",
+   "family": "earlier null Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":null,\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/later-null-Action",
+   "family": "later null Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Action\":null,\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unicode-duplicate-Action",
+   "family": "unicode duplicate Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"\\u0041ction\":0,\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/dynamic-Action",
+   "family": "dynamic Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"${{ input.aws_iam_read }}\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/interpolated-Action",
+   "family": "interpolated Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"${var.aws_iam_read}\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/identical-duplicate-Resource",
+   "family": "identical duplicate Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/earlier-null-Resource",
+   "family": "earlier null Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":null,\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/later-null-Resource",
+   "family": "later null Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Resource\":null,\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unicode-duplicate-Resource",
+   "family": "unicode duplicate Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"\\u0052esource\":0,\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/dynamic-Resource",
+   "family": "dynamic Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"${{ input.aws_iam_read }}\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/interpolated-Resource",
+   "family": "interpolated Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"${var.aws_iam_read}\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/identical-duplicate-Sid",
+   "family": "identical duplicate Sid",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/earlier-null-Sid",
+   "family": "earlier null Sid",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":null,\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/later-null-Sid",
+   "family": "later null Sid",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\",\"Sid\":null}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unicode-duplicate-Sid",
+   "family": "unicode duplicate Sid",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"\\u0053id\":0,\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/dynamic-Sid",
+   "family": "dynamic Sid",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"${{ input.aws_iam_read }}\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/interpolated-Sid",
+   "family": "interpolated Sid",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"${var.aws_iam_read}\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/two-root-objects",
+   "family": "two root objects",
+   "lines": [
+    "{}\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/comment-before-json",
+   "family": "comment before json",
+   "lines": [
+    "/* candidate */\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/array-prefix",
+   "family": "array prefix",
+   "lines": [
+    "[\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/yaml-doc-prefix",
+   "family": "yaml doc prefix",
+   "lines": [
+    "---\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unterminated-second-object",
+   "family": "unterminated second object",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n",
+    "{\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/trailing-null",
+   "family": "trailing null",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n",
+    "null\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/second-document",
+   "family": "second document",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/comment-after-json",
+   "family": "comment after json",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n",
+    "// candidate\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/trailing-comma",
+   "family": "trailing comma",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n",
+    ",\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/root-comma",
+   "family": "root comma",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}],}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/absent-double-quote",
+   "family": "absent double quote",
+   "lines": [
+    "{Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/root-not-finite",
+   "family": "root not finite",
+   "lines": [
+    "{\"extra\":NaN,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/positive-infinity",
+   "family": "positive infinity",
+   "lines": [
+    "{\"extra\":Infinity,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/negative-infinity",
+   "family": "negative infinity",
+   "lines": [
+    "{\"extra\":-Infinity,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unknown-field",
+   "family": "unknown field",
+   "lines": [
+    "{\"UnsupportedGuard\":1,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/reference-field",
+   "family": "reference field",
+   "lines": [
+    "{\"$ref\":\"other.json\",\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/bad-escape",
+   "family": "bad escape",
+   "lines": [
+    "{\"name\":\"\\q\",\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/null-byte",
+   "family": "null byte",
+   "lines": [
+    "{\u0000\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/missing-close",
+   "family": "missing close",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/not-action",
+   "family": "not action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"NotAction\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/not-resource",
+   "family": "not resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"NotResource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/both-actions",
+   "family": "both actions",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"NotAction\":\"s3:GetObject\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/both-resources",
+   "family": "both resources",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"NotResource\":\"*\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unrecognized-condition",
+   "family": "unrecognized condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Condition\":{\"unknown\":\"x\"},\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/indirect-resource",
+   "family": "indirect resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":{\"Ref\":\"bucket\"},\"Other\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unknown-action-object",
+   "family": "unknown action object",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":{\"Fn::ImportValue\":\"other\"},\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/unknown-statement",
+   "family": "unknown statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"},{\"Effect\":\"Mystery\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/second-unsupported",
+   "family": "second unsupported",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"},{\"Effect\":\"Deny\",\"NotAction\":\"*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/shadowed-member",
+   "family": "shadowed member",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"},{\"Effect\":\"Allow\",\"Action\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/nested-duplicate",
+   "family": "nested duplicate",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":{\"Ref\":\"a\",\"Ref\":\"b\"},\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/all-actions",
+   "family": "all actions",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/service-wildcard",
+   "family": "service wildcard",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:*\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/write-action",
+   "family": "write action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::reports/summary.csv\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/all-resources",
+   "family": "all resources",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"*\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/bucket-wildcard",
+   "family": "bucket wildcard",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::reports/*\",\"Sid\":\"ReadReports\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/extra-grant",
+   "family": "extra grant",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"},{\"Effect\":\"Allow\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/broad-grant-with-deny",
+   "family": "broad grant with deny",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/one-broad-resource",
+   "family": "one broad resource",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/*\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/unknown-read-service",
+   "family": "unknown read service",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"other:GetObject\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/later-allow",
+   "family": "later allow",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Allow\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/shadow-identifier",
+   "family": "shadow identifier",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"ReadObject\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/trailing-not-action",
+   "family": "trailing not action",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"NotAction\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/trailing-not-resource",
+   "family": "trailing not resource",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"NotResource\":\"*\",\"Action\":\"s3:PutObject\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/trailing-dynamic-action",
+   "family": "trailing dynamic action",
+   "lines": [
+    "{\"Statement\":[{\"Sid\":\"ReadObject\",\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:GetObjectVersion\"],\"Resource\":[\"arn:aws:s3:::invoice-copy/december.csv\",\"arn:aws:s3:::invoice-copy/november.csv\"]},{\"Sid\":\"Restrict\",\"Effect\":\"Deny\",\"Resource\":\"*\",\"Action\":\"${var.action}\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-write-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:DeleteObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-write-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:DeleteObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-all-objects-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-all-objects-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-other-service-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"sqs:SendMessage\"],\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-other-service-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"sqs:SendMessage\"],\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-character-pattern-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data?.csv\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-character-pattern-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data?.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-bucket-only-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":[\"arn:aws:s3:::audit-batch\",\"arn:aws:s3:::audit-batch/data.csv\"]}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-bucket-only-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":[\"arn:aws:s3:::audit-batch\",\"arn:aws:s3:::audit-batch/data.csv\"]},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-mixed-action-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObjectVersion\",\"s3:PutObject\"],\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-mixed-action-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObjectVersion\",\"s3:PutObject\"],\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-global-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-global-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-other-read-last",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObjectTagging\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-other-read-first",
+   "family": "A Deny cannot discharge a broad written Allow",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObjectTagging\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/c-missing-effect",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-null-effect",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":null},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-unknown-action",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":{\"Ref\":\"Operation\"},\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-unknown-resource",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":{\"Fn::Sub\":\"RESOURCE\"}},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-dynamic-list",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"${action}\"],\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-dynamic-condition",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\",\"Condition\":{\"StringEquals\":{\"s3:prefix\":\"${prefix}\"}}},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-dynamic-id",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\",\"Sid\":\"${policy}\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-dynamic-denial",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":{\"Ref\":\"DenyAction\"},\"Resource\":\"*\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-invalid-boolean",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":true,\"Resource\":\"*\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-second-effect",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-first-effect",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Effect\":\"Allow\",\"Action\":\"s3:*\",\"Resource\":\"*\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-second-action",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:PutObject\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-second-resource",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"*\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-double-condition",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\",\"Condition\":{},\"Condition\":{}},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/c-mixed-denial",
+   "family": "An extra statement is ambiguous, incomplete or externally resolved",
+   "lines": [
+    "{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::audit-batch/data.csv\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\",\"NotAction\":\"s3:ListBucket\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/more-cf-broad-action",
+   "family": "Second resource must establish a bounded literal action and resource even when a Deny follows",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"Primary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"primary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/item\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}},\"Secondary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"secondary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:DeleteObject\"],\"Resource\":\"arn:aws:s3:::cloud-east/item\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/more-cf-broad-resource",
+   "family": "Second resource must establish a bounded literal action and resource even when a Deny follows",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"Primary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"primary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/item\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}},\"Secondary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"secondary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/*.txt\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "aws-iam-read/more-cf-action-reference",
+   "family": "Second resource must establish a bounded literal action and resource even when a Deny follows",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"Primary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"primary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/item\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}},\"Secondary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"secondary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":{\"Ref\":\"Operation\"},\"Resource\":\"arn:aws:s3:::cloud-east/item\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/more-cf-resource-reference",
+   "family": "Second resource must establish a bounded literal action and resource even when a Deny follows",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"Primary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"primary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/item\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}},\"Secondary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"secondary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":{\"Fn::Sub\":\"ObjectArn\"}},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "aws-iam-read/more-cf-condition-reference",
+   "family": "Second resource must establish a bounded literal action and resource even when a Deny follows",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"Primary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"primary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/item\"},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}},\"Secondary\":{\"Type\":\"AWS::IAM::ManagedPolicy\",\"Properties\":{\"ManagedPolicyName\":\"secondary\",\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::cloud-east/item\",\"Condition\":{\"StringEquals\":{\"s3:prefix\":{\"Ref\":\"Name\"}}}},{\"Effect\":\"Deny\",\"Action\":\"s3:*\",\"Resource\":\"*\"}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

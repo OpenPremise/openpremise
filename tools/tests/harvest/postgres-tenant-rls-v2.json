@@ -1,0 +1,2181 @@
+{
+ "filename": "tenant-policy.sql",
+ "cases": [
+  {
+   "name": "postgres-tenant-rls/literal-control",
+   "family": "literal control",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "postgres-tenant-rls/non-semantic-comment",
+   "family": "non semantic comment",
+   "lines": [
+    "-- Begin\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "postgres-tenant-rls/sql-reordered",
+   "family": "sql reordered",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "postgres-tenant-rls/missing-ok-literal",
+   "family": "missing ok literal",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant', true)::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant', true)::uuid);\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "postgres-tenant-rls/second-table",
+   "family": "second table",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.invoices FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.invoices AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "postgres-tenant-rls/c-two-schemas",
+   "family": "Two schema-qualified ledgers independently declare all predicates",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "postgres-tenant-rls/more-transaction",
+   "family": "One completed transaction, qualified column and setting function",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "postgres-tenant-rls/using-template",
+   "family": "using template",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (${{ params.filter }})\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-variable",
+   "family": "using variable",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING ($1)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-psql",
+   "family": "using psql",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (:tenant)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-unsupported-call",
+   "family": "using unsupported call",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (lookup_tenant())\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-string-only",
+   "family": "using string only",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING ('tenant_id = current_setting(''app.tenant'')::uuid')\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-unclosed-comment",
+   "family": "using unclosed comment",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (/* tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-missing-rhs",
+   "family": "using missing rhs",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = )\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-unclosed-paren",
+   "family": "using unclosed paren",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING ((tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-wrong-delimiter",
+   "family": "using wrong delimiter",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING ([tenant_id = current_setting('app.tenant')::uuid])\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-extra-clause",
+   "family": "using extra clause",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid AS condition)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-nested-query",
+   "family": "using nested query",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (SELECT tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-other-cast",
+   "family": "using other cast",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid::text)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-unhandled-key",
+   "family": "using unhandled key",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting(current_user)::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-unsupported-operator",
+   "family": "using unsupported operator",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id @ current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-dollar-quoted",
+   "family": "using dollar quoted",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING ($q$tenant_id = current_setting('app.tenant')::uuid$q$)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-interpolated-setting",
+   "family": "using interpolated setting",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('${key}')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-missing-close-quote",
+   "family": "using missing close quote",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant)::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/using-nested-case",
+   "family": "using nested case",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (CASE WHEN active THEN tenant_id = current_setting('app.tenant')::uuid ELSE false END)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/duplicate-using",
+   "family": "duplicate using",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-template",
+   "family": "with check template",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (${{ params.filter }});\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-variable",
+   "family": "with check variable",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK ($1);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-psql",
+   "family": "with check psql",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (:tenant);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-unsupported-call",
+   "family": "with check unsupported call",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (lookup_tenant());\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-string-only",
+   "family": "with check string only",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK ('tenant_id = current_setting(''app.tenant'')::uuid');\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-unclosed-comment",
+   "family": "with check unclosed comment",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (/* tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-missing-rhs",
+   "family": "with check missing rhs",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = );\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-unclosed-paren",
+   "family": "with check unclosed paren",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK ((tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-wrong-delimiter",
+   "family": "with check wrong delimiter",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK ([tenant_id = current_setting('app.tenant')::uuid]);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-extra-clause",
+   "family": "with check extra clause",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid AS condition);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-nested-query",
+   "family": "with check nested query",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (SELECT tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-other-cast",
+   "family": "with check other cast",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid::text);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-unhandled-key",
+   "family": "with check unhandled key",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting(current_user)::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-unsupported-operator",
+   "family": "with check unsupported operator",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id @ current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-dollar-quoted",
+   "family": "with check dollar quoted",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK ($q$tenant_id = current_setting('app.tenant')::uuid$q$);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-interpolated-setting",
+   "family": "with check interpolated setting",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('${key}')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-missing-close-quote",
+   "family": "with check missing close quote",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant)::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/with-check-nested-case",
+   "family": "with check nested case",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (CASE WHEN active THEN tenant_id = current_setting('app.tenant')::uuid ELSE false END);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/duplicate-with-check",
+   "family": "duplicate with check",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/quoted-statement-0",
+   "family": "quoted statement 0",
+   "lines": [
+    "'ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY';\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unterminated-statement-0",
+   "family": "unterminated statement 0",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY trailing\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/commented-statement-with-reference-0",
+   "family": "commented statement with reference 0",
+   "lines": [
+    "/* ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY */\n",
+    "${statement};\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/dynamic-table-0",
+   "family": "dynamic table 0",
+   "lines": [
+    "ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/quoted-statement-1",
+   "family": "quoted statement 1",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "'ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY';\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unterminated-statement-1",
+   "family": "unterminated statement 1",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY trailing\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/commented-statement-with-reference-1",
+   "family": "commented statement with reference 1",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "/* ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY */\n",
+    "${statement};\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/dynamic-table-1",
+   "family": "dynamic table 1",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE ${table} FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/quoted-statement-2",
+   "family": "quoted statement 2",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "'CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting(''app.tenant'')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting(''app.tenant'')::uuid)';\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unterminated-statement-2",
+   "family": "unterminated statement 2",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid) trailing\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/commented-statement-with-reference-2",
+   "family": "commented statement with reference 2",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "/* CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid) */\n",
+    "${statement};\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/dynamic-table-2",
+   "family": "dynamic table 2",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON ${table} AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unhandled-command",
+   "family": "unhandled command",
+   "lines": [
+    "SET ROLE app_user;\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/include-command",
+   "family": "include command",
+   "lines": [
+    "\\i policy.sql\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unclosed-comment",
+   "family": "unclosed comment",
+   "lines": [
+    "/*\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/quoted-prefix",
+   "family": "quoted prefix",
+   "lines": [
+    "'\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unhandled-block",
+   "family": "unhandled block",
+   "lines": [
+    "DO $$ BEGIN NULL; END $$;\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/psql-variable",
+   "family": "psql variable",
+   "lines": [
+    "\\set tenant t\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unterminated-string",
+   "family": "unterminated string",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "SELECT '\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unclosed-trailing-comment",
+   "family": "unclosed trailing comment",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "/*\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unsupported-include",
+   "family": "unsupported include",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "\\ir more.sql\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/trailing-text",
+   "family": "trailing text",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "trailing\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/incomplete-alter",
+   "family": "incomplete alter",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/incomplete-policy",
+   "family": "incomplete policy",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "CREATE POLICY q ON\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unhandled-drop",
+   "family": "unhandled drop",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "DROP POLICY tenant_gate ON public.invoices;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/disabled-by-dynamic-table",
+   "family": "disabled by dynamic table",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE ${table} DISABLE ROW LEVEL SECURITY;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unhandled-owner",
+   "family": "unhandled owner",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE public.invoices OWNER TO app_user;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/duplicate-policy",
+   "family": "duplicate policy",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/policy-reference",
+   "family": "policy reference",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "CREATE POLICY more ON public.invoices USING (lookup());\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unhandled-alter-policy",
+   "family": "unhandled alter policy",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER POLICY tenant_gate ON public.invoices USING (true);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/policy-name-template",
+   "family": "policy name template",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY ${policy} ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/role-template",
+   "family": "role template",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO ${role}\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unhandled-role-list",
+   "family": "unhandled role list",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user, other\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unsupported-clause",
+   "family": "unsupported clause",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS UNHANDLED FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unknown-operation",
+   "family": "unknown operation",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR NOTHING TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/comment-joined-keyword",
+   "family": "comment joined keyword",
+   "lines": [
+    "ALTER TABLE public.invoices EN/*x*/ABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/comment-joined-force",
+   "family": "comment joined force",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FO/*x*/RCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unrecognized-alter",
+   "family": "unrecognized alter",
+   "lines": [
+    "ALTER TABLE public.invoices UNHANDLED ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/security-disabled",
+   "family": "security disabled",
+   "lines": [
+    "ALTER TABLE public.invoices DISABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/security-not-forced",
+   "family": "security not forced",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices NO FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/permissive",
+   "family": "permissive",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS PERMISSIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/using-literal",
+   "family": "using literal",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (true)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/check-literal",
+   "family": "check literal",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (true);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/different-tenant",
+   "family": "different tenant",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id <> current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/second-table-disabled",
+   "family": "second table disabled",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.invoices FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.invoices DISABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.invoices AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/second-table-permissive",
+   "family": "second table permissive",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.invoices FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.invoices AS PERMISSIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/second-table-dynamic",
+   "family": "second table dynamic",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.invoices FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.invoices AS RESTRICTIVE FOR ALL TO ${role}\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/second-table-alias",
+   "family": "second table alias",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.\"ledger\" FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.\"ledger\" ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.\"ledger\" AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/trailing-disable",
+   "family": "trailing disable",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE accounting.ledger DISABLE ROW LEVEL SECURITY;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/preceding-disable",
+   "family": "preceding disable",
+   "lines": [
+    "ALTER TABLE accounting.ledger DISABLE ROW LEVEL SECURITY;\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/trailing-no-force",
+   "family": "trailing no force",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE accounting.ledger NO FORCE ROW LEVEL SECURITY;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/preceding-no-force",
+   "family": "preceding no force",
+   "lines": [
+    "ALTER TABLE accounting.ledger NO FORCE ROW LEVEL SECURITY;\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/trailing-enable",
+   "family": "trailing enable",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/preceding-enable",
+   "family": "preceding enable",
+   "lines": [
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/trailing-force",
+   "family": "trailing force",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/preceding-force",
+   "family": "preceding force",
+   "lines": [
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/commented-enable",
+   "family": "commented enable",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "-- ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/commented-force",
+   "family": "commented force",
+   "lines": [
+    "-- Invoice view policy\n",
+    "-- ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/commented-check",
+   "family": "commented check",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  ; -- WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/different-settings",
+   "family": "different settings",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant_id')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/quoted-tenant-different-case",
+   "family": "quoted tenant different case",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (\"Tenant_ID\" = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unhandled-policy-query",
+   "family": "unhandled policy query",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR DELETE TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/suspicious-comment-delimiter",
+   "family": "suspicious comment delimiter",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply /* inner */ paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/trailing-variable",
+   "family": "trailing variable",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid); ${postlude}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/commented-policy",
+   "family": "commented policy",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "-- CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/role-variable",
+   "family": "role variable",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO :role\n",
+    "  USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/unrelated-setting-lieutenant",
+   "family": "both predicates refer to a non-tenant setting",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.lieutenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.lieutenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/unrelated-setting-tenantless",
+   "family": "both predicates refer to a non-tenant setting",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenantless')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenantless')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/unrelated-setting-tenant_count",
+   "family": "both predicates refer to a non-tenant setting",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.tenant_count')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.tenant_count')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/unrelated-setting-non_tenant",
+   "family": "both predicates refer to a non-tenant setting",
+   "lines": [
+    "-- Invoice view policy\n",
+    "ALTER TABLE accounting.ledger FORCE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE accounting.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "/* Apply to both paths. */\n",
+    "CREATE POLICY by_tenant ON accounting.ledger AS RESTRICTIVE FOR ALL TO bookkeeper\n",
+    "  USING (tenant_id = current_setting('app.non_tenant')::uuid)\n",
+    "  WITH CHECK (tenant_id = current_setting('app.non_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-only-select",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR SELECT USING (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-only-delete",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR DELETE USING (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-only-update",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR UPDATE USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-only-insert",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR INSERT WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-missing-using",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-missing-check",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-neither",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL;\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-permissive",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS PERMISSIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-default-permissive",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-different-setting",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('session.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-literal-using",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (true) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-literal-check",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (true);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-inverse",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id <> current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-different-cast",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::integer);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-different-id",
+   "family": "One schema lacks an explicit restrictive ALL pair or a matching predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.tenant_counter')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-disable",
+   "family": "The second schema lacks enabled and forced RLS",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger DISABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-no-force",
+   "family": "The second schema lacks enabled and forced RLS",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger NO FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-missing-enable",
+   "family": "The second schema lacks enabled and forced RLS",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-missing-force",
+   "family": "The second schema lacks enabled and forced RLS",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/c-computed-using",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting(setting_name)::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-computed-check",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting(setting_name)::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-foreign-using",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = tenant_lookup()) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-foreign-check",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = tenant_lookup());\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-variable-using",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = :tenant) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-variable-check",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = :tenant);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-template-using",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = {{tenant}}) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-template-check",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = {{tenant}});\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-incomplete-using",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id =) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-incomplete-check",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id =);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-nested-using",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = (SELECT id FROM settings)) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-nested-check",
+   "family": "Separate schema uses an unresolved or incomplete predicate",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = (SELECT id FROM settings));\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-drop",
+   "family": "Subsequent mutation invalidates a declaration",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "DROP POLICY isolation ON east.ledger;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-override",
+   "family": "Subsequent mutation invalidates a declaration",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER POLICY isolation ON east.ledger USING (true);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-late-disable",
+   "family": "Subsequent mutation invalidates a declaration",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger DISABLE ROW LEVEL SECURITY;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/c-late-no-force",
+   "family": "Subsequent mutation invalidates a declaration",
+   "lines": [
+    "ALTER TABLE west.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE west.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON west.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE east.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY isolation ON east.ledger AS RESTRICTIVE FOR ALL USING (tenant_id = current_setting('app.current_tenant')::uuid) WITH CHECK (tenant_id = current_setting('app.current_tenant')::uuid);\n",
+    "ALTER TABLE east.ledger NO FORCE ROW LEVEL SECURITY;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-unterminated",
+   "family": "Unsupported transaction control or mutation",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-rollback",
+   "family": "Unsupported transaction control or mutation",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "ROLLBACK;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-nested",
+   "family": "Unsupported transaction control or mutation",
+   "lines": [
+    "BEGIN; BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT; COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-commit-without-begin",
+   "family": "Unsupported transaction control or mutation",
+   "lines": [
+    "\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-savepoint",
+   "family": "Unsupported transaction control or mutation",
+   "lines": [
+    "BEGIN; SAVEPOINT initial;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "ROLLBACK TO initial; COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-second-transaction",
+   "family": "Unsupported transaction control or mutation",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT; BEGIN; ALTER TABLE office.ledger DISABLE ROW LEVEL SECURITY; COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-trailing-mutation",
+   "family": "Unsupported transaction control or mutation",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT; DROP POLICY gate ON office.ledger;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-all-permissive",
+   "family": "Exactly one policy is required on each named table",
+   "lines": [
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "CREATE POLICY other ON office.ledger AS PERMISSIVE FOR ALL USING (true);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/more-gate-select",
+   "family": "Exactly one policy is required on each named table",
+   "lines": [
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "CREATE POLICY other ON office.ledger AS RESTRICTIVE FOR SELECT USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/more-gate-update",
+   "family": "Exactly one policy is required on each named table",
+   "lines": [
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "CREATE POLICY other ON office.ledger AS RESTRICTIVE FOR UPDATE USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/more-gate-insert",
+   "family": "Exactly one policy is required on each named table",
+   "lines": [
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "CREATE POLICY other ON office.ledger AS RESTRICTIVE FOR INSERT WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/more-same-scope",
+   "family": "Exactly one policy is required on each named table",
+   "lines": [
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "CREATE POLICY other ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/more-tx-foreign-table",
+   "family": "Unsupported declaration or compound predicate inside an otherwise complete transaction",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (other.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (other.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-tx-overload",
+   "family": "Unsupported declaration or compound predicate inside an otherwise complete transaction",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = app.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = app.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-tx-wrong-side",
+   "family": "Unsupported declaration or compound predicate inside an otherwise complete transaction",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING ((ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) OR true) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "postgres-tenant-rls/more-tx-command-select",
+   "family": "Unsupported declaration or compound predicate inside an otherwise complete transaction",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR SELECT USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-tx-command-insert",
+   "family": "Unsupported declaration or compound predicate inside an otherwise complete transaction",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR INSERT USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "postgres-tenant-rls/more-tx-duplicate-policy",
+   "family": "Unsupported declaration or compound predicate inside an otherwise complete transaction",
+   "lines": [
+    "BEGIN;\n",
+    "ALTER TABLE office.ledger ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE office.ledger FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "CREATE POLICY gate ON office.ledger AS RESTRICTIVE FOR ALL USING (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid) WITH CHECK (ledger.tenant_id = pg_catalog.current_setting('app.tenant_id')::uuid);\n",
+    "COMMIT;\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

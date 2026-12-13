@@ -1,0 +1,464 @@
+{
+ "filename": "tenant-policy.sql",
+ "cases": [
+  {
+   "expected": "holds",
+   "family": "compliant",
+   "name": "compliant-0",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "holds",
+   "family": "compliant",
+   "name": "compliant-80",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant', true)::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant', true)::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-1",
+   "name": "policy-1",
+   "lines": [
+    "ALTER TABLE public.invoices DISABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-2",
+   "name": "policy-2",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices NO FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-3",
+   "name": "policy-4",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS PERMISSIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-4",
+   "name": "policy-8",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (true)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-1",
+   "name": "policy-17",
+   "lines": [
+    "ALTER TABLE public.invoices DISABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant', true)::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-2",
+   "name": "policy-18",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices NO FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant', true)::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-3",
+   "name": "policy-20",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS PERMISSIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant', true)::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-4",
+   "name": "policy-24",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id <> current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-5",
+   "name": "policy-32",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (true);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-5",
+   "name": "policy-48",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant', true)::uuid)\n",
+    "WITH CHECK (true);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-1",
+   "name": "policy-65",
+   "lines": [
+    "ALTER TABLE public.invoices DISABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant', true)::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-2",
+   "name": "policy-66",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices NO FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant', true)::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-3",
+   "name": "policy-68",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS PERMISSIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant', true)::uuid);\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-4",
+   "name": "policy-72",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (true)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant', true)::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "comment",
+   "name": "continuation",
+   "lines": [
+    "# ignored \\\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "comment",
+   "name": "comment-tail",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "# tail\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "framing-shadow",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE public.invoices DISABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "first-shadow",
+   "lines": [
+    "ALTER TABLE public.invoices DISABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "framing",
+   "name": "double-unit",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "framing",
+   "name": "document-marker",
+   "lines": [
+    "---\n",
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "nul-prefix",
+   "lines": [
+    "\u0000ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "nul-suffix",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "\u0000"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "nul-interior",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices\u0000 AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "encoding",
+   "name": "bom",
+   "lines": [
+    "\ufeffALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "encoding",
+   "name": "unicode-whitespace",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices\u00a0 AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "encoding",
+   "name": "unicode-direction",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "\u202e"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "lone-return",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "\r"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "end-marker",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "\u001a"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "truncation",
+   "name": "single-byte-short",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "truncation",
+   "name": "partial-half",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "truncation",
+   "name": "prefix-missing",
+   "lines": [
+    "LTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "indent",
+   "name": "tab-indent",
+   "lines": [
+    "\tALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "partial-suffix",
+   "lines": [
+    "ALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n",
+    "ALTER"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "partial-prefix",
+   "lines": [
+    "ALTERALTER TABLE public.invoices ENABLE ROW LEVEL SECURITY;\n",
+    "ALTER TABLE public.invoices FORCE ROW LEVEL SECURITY;\n",
+    "CREATE POLICY tenant_gate ON public.invoices AS RESTRICTIVE FOR ALL TO app_user\n",
+    "USING (tenant_id = current_setting('app.tenant')::uuid)\n",
+    "WITH CHECK (tenant_id = current_setting('app.tenant')::uuid);\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "framing",
+   "name": "empty",
+   "lines": []
+  }
+ ]
+}

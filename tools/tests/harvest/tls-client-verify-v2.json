@@ -1,0 +1,2142 @@
+{
+ "filename": "client_tls.py",
+ "cases": [
+  {
+   "name": "tls-client-verify/literal-control",
+   "family": "literal control",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "tls-client-verify/comment-and-space",
+   "family": "comment and space",
+   "lines": [
+    "# ordinary source file\n",
+    "\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "tls-client-verify/positional-socket",
+   "family": "positional socket",
+   "lines": [
+    "import ssl\n",
+    "def negotiate(stream):\n",
+    "    secure = ssl.create_default_context()\n",
+    "    secure.verify_mode = ssl.CERT_REQUIRED\n",
+    "    secure.check_hostname = True\n",
+    "    return secure.wrap_socket(stream, False, True, True, \"portal.example\")\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "tls-client-verify/c-static-helper",
+   "family": "Single declaration with a module literal",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "tls-client-verify/commented-source",
+   "family": "commented source",
+   "lines": [
+    "# import ssl\n",
+    "# \n",
+    "# \n",
+    "# def connect(sock):\n",
+    "#     ctx = ssl.create_default_context()\n",
+    "#     ctx.check_hostname = True\n",
+    "#     ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "#     return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/docstring-only",
+   "family": "docstring only",
+   "lines": [
+    "\"\"\"\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "\"\"\"\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/incomplete-annotation",
+   "family": "incomplete annotation",
+   "lines": [
+    "tag:\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/broken-branch",
+   "family": "broken branch",
+   "lines": [
+    "if:\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/unclosed-paren",
+   "family": "unclosed paren",
+   "lines": [
+    "other = (\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/indirect-import",
+   "family": "indirect import",
+   "lines": [
+    "from .helpers import options\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/star-import",
+   "family": "star import",
+   "lines": [
+    "from helper import *\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/unknown-import-as-target",
+   "family": "unknown import as target",
+   "lines": [
+    "from helper import alias as ssl\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/shadow-function",
+   "family": "shadow function",
+   "lines": [
+    "def ssl():\n",
+    "    pass\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-global",
+   "family": "dynamic global",
+   "lines": [
+    "dynamic = option\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/template-assignment",
+   "family": "template assignment",
+   "lines": [
+    "dynamic = \"${{ inputs.x }}\"\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/contains-f-string",
+   "family": "contains f string",
+   "lines": [
+    "message = f\"{name}\"\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/wildcard-argument",
+   "family": "wildcard argument",
+   "lines": [
+    "configure(*args)\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-keyword-map",
+   "family": "dynamic keyword map",
+   "lines": [
+    "configure(**kwargs)\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/unhandled-lambda",
+   "family": "unhandled lambda",
+   "lines": [
+    "x = lambda y: y\n",
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/malformed-trailer",
+   "family": "malformed trailer",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "x = \n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/closing-paren-trailer",
+   "family": "closing paren trailer",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    ")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/unterminated-string",
+   "family": "unterminated string",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "note = '\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/post-assignment",
+   "family": "post assignment",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "ssl = alternate\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/post-attribute",
+   "family": "post attribute",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "ssl.setting = setting\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-getattr",
+   "family": "dynamic getattr",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "operation = getattr(ssl, attr)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-eval",
+   "family": "dynamic eval",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "other = eval(\"None\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-namespace",
+   "family": "dynamic namespace",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "scope = globals()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-locator",
+   "family": "dynamic locator",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "options = config.values()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-index",
+   "family": "dynamic index",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "options = config[key]\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/post-function",
+   "family": "post function",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "def ssl():\n",
+    "    pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/post-import",
+   "family": "post import",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "from helper import alternate as ssl\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/post-dynamic-branch",
+   "family": "post dynamic branch",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "if condition:\n",
+    "    update()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/unhandled-annotation",
+   "family": "unhandled annotation",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "option: Type = unknown\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/unknown-loop",
+   "family": "unknown loop",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "for option in settings:\n",
+    "    apply(option)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-import",
+   "family": "dynamic import",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n",
+    "module = __import__('other')\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-identifier",
+   "family": "expression identifier",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=other)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-index",
+   "family": "expression index",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=other[0])\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-conditional",
+   "family": "expression conditional",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\" if enabled else other)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-attribute",
+   "family": "expression attribute",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=other.setting)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-indirect",
+   "family": "expression indirect",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=getattr(other, \"setting\"))\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-function",
+   "family": "expression function",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=option())\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-string-interpolation",
+   "family": "expression string interpolation",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=f\"{setting}\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-computed",
+   "family": "expression computed",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=eval(\"None\"))\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-template-string",
+   "family": "expression template string",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"${{ inputs.setting }}\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-lambda",
+   "family": "expression lambda",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=(lambda: other)())\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-generator",
+   "family": "expression generator",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=(x for x in other))\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-expanded-list",
+   "family": "expression expanded list",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=[*other])\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-nested-reference",
+   "family": "expression nested reference",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname={\"key\": other})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-walrus",
+   "family": "expression walrus",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=(setting := other))\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-and",
+   "family": "expression and",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=other and \"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-concat",
+   "family": "expression concat",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"a\" + \"b\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expression-starred-map",
+   "family": "expression starred map",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname={**other})\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/aliased-module",
+   "family": "aliased module",
+   "lines": [
+    "import ssl as api\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/other-module",
+   "family": "other module",
+   "lines": [
+    "import other as ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/shadow-parameter",
+   "family": "shadow parameter",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock, ssl):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/shadow-local",
+   "family": "shadow local",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ssl = other\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/commented-import",
+   "family": "commented import",
+   "lines": [
+    "# import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/commented-host-check",
+   "family": "Missing explicit declaration in static code",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    # ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/commented-mode",
+   "family": "Missing explicit declaration in static code",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    # ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/non-literal-verify",
+   "family": "non literal verify",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = verify\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/mode-getattr",
+   "family": "mode getattr",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = getattr(ssl, mode)\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/context-options",
+   "family": "context options",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context(**kwargs)\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/context-function",
+   "family": "context function",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = provider.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/wrong-object",
+   "family": "wrong object",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return proxy.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/different-mode-object",
+   "family": "different mode object",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    other.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/expanded-wrap",
+   "family": "expanded wrap",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(*sockets, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/extra-keywords",
+   "family": "extra keywords",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, **opts, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/overridden-host",
+   "family": "overridden host",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=None, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/replaced-context",
+   "family": "replaced context",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    ctx = provider()\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-reset",
+   "family": "dynamic reset",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    ctx.verify_mode = policy.mode\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/dynamic-check",
+   "family": "dynamic check",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = options.check\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/hostname-off",
+   "family": "hostname off",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = False\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/mode-none",
+   "family": "mode none",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_NONE\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/mode-optional",
+   "family": "mode optional",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_OPTIONAL\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"api.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/empty-hostname",
+   "family": "empty hostname",
+   "lines": [
+    "import ssl\n",
+    "\n",
+    "\n",
+    "def connect(sock):\n",
+    "    ctx = ssl.create_default_context()\n",
+    "    ctx.check_hostname = True\n",
+    "    ctx.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return ctx.wrap_socket(sock, server_hostname=\"\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/dynamic-positional",
+   "family": "dynamic positional",
+   "lines": [
+    "import ssl\n",
+    "def negotiate(stream):\n",
+    "    secure = ssl.create_default_context()\n",
+    "    secure.verify_mode = ssl.CERT_REQUIRED\n",
+    "    secure.check_hostname = True\n",
+    "    return secure.wrap_socket(stream, False, True, True, endpoint)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/hostname-positional-duplicate",
+   "family": "hostname positional duplicate",
+   "lines": [
+    "import ssl\n",
+    "def negotiate(stream):\n",
+    "    secure = ssl.create_default_context()\n",
+    "    secure.verify_mode = ssl.CERT_REQUIRED\n",
+    "    secure.check_hostname = True\n",
+    "    return secure.wrap_socket(stream, False, True, True, \"portal.example\",server_hostname=\"portal.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/socket-duplicate",
+   "family": "socket duplicate",
+   "lines": [
+    "import ssl\n",
+    "def negotiate(stream):\n",
+    "    secure = ssl.create_default_context()\n",
+    "    secure.verify_mode = ssl.CERT_REQUIRED\n",
+    "    secure.check_hostname = True\n",
+    "    return secure.wrap_socket(stream, False, True, True, \"portal.example\", sock=stream)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/unrecognized-mode",
+   "family": "unrecognized mode",
+   "lines": [
+    "import ssl\n",
+    "def negotiate(stream):\n",
+    "    secure = ssl.create_default_context()\n",
+    "    secure.verify_mode = ssl.CERT_OTHER\n",
+    "    secure.check_hostname = True\n",
+    "    return secure.wrap_socket(stream, False, True, True, \"portal.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/no-domain-label",
+   "family": "no domain label",
+   "lines": [
+    "import ssl\n",
+    "def negotiate(stream):\n",
+    "    secure = ssl.create_default_context()\n",
+    "    secure.verify_mode = ssl.CERT_REQUIRED\n",
+    "    secure.check_hostname = True\n",
+    "    return secure.wrap_socket(stream, False, True, True, \"localhost\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/c-replace-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "HOST = 'local'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-delete-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "del HOST\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-branch-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "if flag:\n",
+    "    HOST = 'local'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-tuple-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "other, HOST = True, 'local'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-loop-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "for HOST in options:\n",
+    "    pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-callback-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def reload_config():\n",
+    "    global HOST\n",
+    "    HOST = 'local'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-match-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "match options:\n",
+    "    case [HOST]:\n",
+    "        pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-annotated-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "HOST: object = 'local'\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-update-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "HOST += delta\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-new-import",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "from settings import HOST\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-replace-lib",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "ssl = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-replace-function",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "ssl.create_default_context = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-replace-through-alias",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "other = ssl\n",
+    "other.create_default_context = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-replace-inside-helper",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def configure(adapter):\n",
+    "    ssl.create_default_context = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-delete-function",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "del ssl.create_default_context\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-replace-from-import",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "import adapter as ssl\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-dynamic-member",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def select(name):\n",
+    "    return getattr(ssl, name)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-dynamic-exec",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def configure(source):\n",
+    "    exec(source)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-dynamic-eval",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def configure(source):\n",
+    "    return eval(source)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-dynamic-set",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def configure(name, value):\n",
+    "    setattr(ssl, name, value)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-wrapper",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "custom = ssl.create_default_context\n",
+    "def secondary(**config):\n",
+    "    return custom(**config)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-foreign-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import ssl\n",
+    "HOST = config.value\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-helper-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import ssl\n",
+    "HOST = load_option()\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-indexed-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import ssl\n",
+    "HOST = settings[0]\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-branch-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import ssl\n",
+    "HOST = 'local' if enabled else fallback\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-computed-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import ssl\n",
+    "HOST = base + step\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-parameter-shadow",
+   "family": "A caller can override the second function's module setting",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(HOST, sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-default-shadow",
+   "family": "Function argument default can be overridden by caller",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock, HOST='local'):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-local-import",
+   "family": "Local import shadows module setting in a second function",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    from config import HOST\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-local-module",
+   "family": "Local adapter shadows library in a second function",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    import adapter as ssl\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-no-hostname",
+   "family": "Second literal context misses a requirement",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = False\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/c-no-cert",
+   "family": "Second literal context misses a requirement",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_NONE\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/c-optional-cert",
+   "family": "Second literal context misses a requirement",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_OPTIONAL\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/c-single-label",
+   "family": "Second literal context misses a requirement",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"internal\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/c-empty-name",
+   "family": "Second literal context misses a requirement",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"\")\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "tls-client-verify/c-branch",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    if enabled:\n",
+    "        context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-guarded-mode",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    if enabled:\n",
+    "        context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-branch-reset",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    if skip:\n",
+    "        context.check_hostname = False\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-exception",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    try:\n",
+    "        context.check_hostname = True\n",
+    "    except Exception:\n",
+    "        pass\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-conditional",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True if verified else False\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-factory",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = factory()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-alias",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    alias = context\n",
+    "    alias.check_hostname = False\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-reset",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    context.check_hostname = False\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-mode-reset",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    context.verify_mode = ssl.CERT_NONE\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-replace-context",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    context = other()\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-callback",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    configure(context)\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-foreign-wrap",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return fallback.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-method",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    wrap = context.wrap_socket\n",
+    "    return wrap(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-external-host",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=settings.host)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-external-mode",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = settings.mode\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-external-flag",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = options.check\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "tls-client-verify/c-mode-shadow",
+   "family": "Secondary context setup or dispatch cannot be established",
+   "lines": [
+    "import ssl\n",
+    "HOST = \"payments.example\"\n",
+    "def primary(sock):\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=HOST)\n",
+    "def secondary(sock):\n",
+    "    ssl = adapter\n",
+    "    context = ssl.create_default_context()\n",
+    "    context.check_hostname = True\n",
+    "    context.verify_mode = ssl.CERT_REQUIRED\n",
+    "    return context.wrap_socket(sock, server_hostname=\"second.example\")\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

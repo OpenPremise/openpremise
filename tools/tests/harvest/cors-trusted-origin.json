@@ -1,0 +1,367 @@
+{
+ "filename": "cors-headers.conf",
+ "cases": [
+  {
+   "expected": "holds",
+   "family": "compliant",
+   "name": "compliant-0",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "holds",
+   "family": "compliant",
+   "name": "compliant-49",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://admin.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin, Accept-Encoding\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-1",
+   "name": "policy-1",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"*\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-1",
+   "name": "policy-2",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"$http_origin\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-1",
+   "name": "policy-3",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"null\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-2",
+   "name": "policy-5",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"false\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-2",
+   "name": "policy-9",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://admin.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"false\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-2",
+   "name": "policy-10",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"TRUE\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-2",
+   "name": "policy-14",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://admin.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"TRUE\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-3",
+   "name": "policy-15",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Accept\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-3",
+   "name": "policy-19",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://admin.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Accept\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-3",
+   "name": "policy-30",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"*\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-3",
+   "name": "policy-34",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://admin.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"*\" always;\n"
+   ]
+  },
+  {
+   "expected": "disproven",
+   "family": "fields-1",
+   "name": "policy-46",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"*\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin, Accept-Encoding\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "comment",
+   "name": "continuation",
+   "lines": [
+    "# ignored \\\n",
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "comment",
+   "name": "comment-tail",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "# tail\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "framing-shadow",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "add_header Access-Control-Allow-Origin \"*\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "first-shadow",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"*\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "framing",
+   "name": "double-unit",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "framing",
+   "name": "document-marker",
+   "lines": [
+    "---\n",
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "nul-prefix",
+   "lines": [
+    "\u0000add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "nul-suffix",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "\u0000"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "nul-interior",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header \u0000Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "encoding",
+   "name": "bom",
+   "lines": [
+    "\ufeffadd_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "encoding",
+   "name": "unicode-whitespace",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header \u00a0Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "encoding",
+   "name": "unicode-direction",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "\u202e"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "lone-return",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "\r"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "control",
+   "name": "end-marker",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "\u001a"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "truncation",
+   "name": "single-byte-short",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "truncation",
+   "name": "partial-half",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header "
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "truncation",
+   "name": "prefix-missing",
+   "lines": [
+    "dd_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "indent",
+   "name": "tab-indent",
+   "lines": [
+    "\tadd_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "partial-suffix",
+   "lines": [
+    "add_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n",
+    "add_h"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "shadow",
+   "name": "partial-prefix",
+   "lines": [
+    "add_hadd_header Access-Control-Allow-Origin \"https://app.example\" always;\n",
+    "add_header Access-Control-Allow-Credentials \"true\" always;\n",
+    "add_header Vary \"Origin\" always;\n"
+   ]
+  },
+  {
+   "expected": "not_established",
+   "family": "framing",
+   "name": "empty",
+   "lines": []
+  }
+ ]
+}

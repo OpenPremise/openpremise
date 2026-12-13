@@ -1,0 +1,1448 @@
+{
+ "filename": "transport-policy.json",
+ "cases": [
+  {
+   "name": "s3-tls-only/literal-control",
+   "family": "literal control",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-tls-only/formatted-json",
+   "family": "formatted json",
+   "lines": [
+    "{\n",
+    "   \"Statement\": [\n",
+    "      {\n",
+    "         \"Action\": \"s3:*\",\n",
+    "         \"Condition\": {\n",
+    "            \"Bool\": {\n",
+    "               \"aws:SecureTransport\": \"false\"\n",
+    "            }\n",
+    "         },\n",
+    "         \"Effect\": \"Deny\",\n",
+    "         \"Principal\": \"*\",\n",
+    "         \"Resource\": [\n",
+    "            \"arn:aws:s3:::reports\",\n",
+    "            \"arn:aws:s3:::reports/*\"\n",
+    "         ]\n",
+    "      }\n",
+    "   ],\n",
+    "   \"Version\": \"2012-10-17\"\n",
+    "}"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy",
+   "family": "terraform policy",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-tls-only/c-sibling",
+   "family": "Each bucket has an independent complete denial",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-tls-only/more-cf-local",
+   "family": "Single resource with locally resolved bucket reference and complete denial",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-local",
+   "family": "Bucket and policy forward references each resolve once",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-Statement",
+   "family": "identical duplicate Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}],\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-Statement",
+   "family": "earlier null Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":null,\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-Statement",
+   "family": "later null Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}],\"Statement\":null}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-Statement",
+   "family": "unicode duplicate Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"\\u0053tatement\":0,\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-Statement",
+   "family": "dynamic Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":\"${{ input.s3_tls_only }}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-Statement",
+   "family": "interpolated Statement",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":\"${var.s3_tls_only}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-Effect",
+   "family": "identical duplicate Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-Effect",
+   "family": "earlier null Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":null,\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-Effect",
+   "family": "later null Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Effect\":null,\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-Effect",
+   "family": "unicode duplicate Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"\\u0045ffect\":0,\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-Effect",
+   "family": "dynamic Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"${{ input.s3_tls_only }}\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-Effect",
+   "family": "interpolated Effect",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"${var.s3_tls_only}\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-Action",
+   "family": "identical duplicate Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-Action",
+   "family": "earlier null Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":null,\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-Action",
+   "family": "later null Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Action\":null,\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-Action",
+   "family": "unicode duplicate Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"\\u0041ction\":0,\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-Action",
+   "family": "dynamic Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"${{ input.s3_tls_only }}\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-Action",
+   "family": "interpolated Action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"${var.s3_tls_only}\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-Principal",
+   "family": "identical duplicate Principal",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-Principal",
+   "family": "earlier null Principal",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":null,\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-Principal",
+   "family": "later null Principal",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Principal\":null,\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-Principal",
+   "family": "unicode duplicate Principal",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"\\u0050rincipal\":0,\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-Principal",
+   "family": "dynamic Principal",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"${{ input.s3_tls_only }}\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-Principal",
+   "family": "interpolated Principal",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"${var.s3_tls_only}\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-Resource",
+   "family": "identical duplicate Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-Resource",
+   "family": "earlier null Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":null,\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-Resource",
+   "family": "later null Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Resource\":null,\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-Resource",
+   "family": "unicode duplicate Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"\\u0052esource\":0,\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-Resource",
+   "family": "dynamic Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"${{ input.s3_tls_only }}\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-Resource",
+   "family": "interpolated Resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"${var.s3_tls_only}\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-Condition",
+   "family": "identical duplicate Condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}},\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-Condition",
+   "family": "earlier null Condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":null,\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-Condition",
+   "family": "later null Condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}},\"Condition\":null}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-Condition",
+   "family": "unicode duplicate Condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"\\u0043ondition\":0,\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-Condition",
+   "family": "dynamic Condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":\"${{ input.s3_tls_only }}\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-Condition",
+   "family": "interpolated Condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":\"${var.s3_tls_only}\"}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-Bool",
+   "family": "identical duplicate Bool",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"},\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-Bool",
+   "family": "earlier null Bool",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":null,\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-Bool",
+   "family": "later null Bool",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"},\"Bool\":null}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-Bool",
+   "family": "unicode duplicate Bool",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"\\u0042ool\":0,\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-Bool",
+   "family": "dynamic Bool",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":\"${{ input.s3_tls_only }}\"}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-Bool",
+   "family": "interpolated Bool",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":\"${var.s3_tls_only}\"}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/identical-duplicate-aws:SecureTransport",
+   "family": "identical duplicate aws:SecureTransport",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\",\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/earlier-null-aws:SecureTransport",
+   "family": "earlier null aws:SecureTransport",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":null,\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/later-null-aws:SecureTransport",
+   "family": "later null aws:SecureTransport",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\",\"aws:SecureTransport\":null}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unicode-duplicate-aws:SecureTransport",
+   "family": "unicode duplicate aws:SecureTransport",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"\\u0061ws:SecureTransport\":0,\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/dynamic-aws:SecureTransport",
+   "family": "dynamic aws:SecureTransport",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"${{ input.s3_tls_only }}\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-aws:SecureTransport",
+   "family": "interpolated aws:SecureTransport",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"${var.s3_tls_only}\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/two-root-objects",
+   "family": "two root objects",
+   "lines": [
+    "{}\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/comment-before-json",
+   "family": "comment before json",
+   "lines": [
+    "/* candidate */\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/array-prefix",
+   "family": "array prefix",
+   "lines": [
+    "[\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/yaml-doc-prefix",
+   "family": "yaml doc prefix",
+   "lines": [
+    "---\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unterminated-second-object",
+   "family": "unterminated second object",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "{\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/trailing-null",
+   "family": "trailing null",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "null\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/second-document",
+   "family": "second document",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/comment-after-json",
+   "family": "comment after json",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "// candidate\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/trailing-comma",
+   "family": "trailing comma",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    ",\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/root-comma",
+   "family": "root comma",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}],}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/absent-double-quote",
+   "family": "absent double quote",
+   "lines": [
+    "{Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/root-not-finite",
+   "family": "root not finite",
+   "lines": [
+    "{\"extra\":NaN,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/positive-infinity",
+   "family": "positive infinity",
+   "lines": [
+    "{\"extra\":Infinity,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/negative-infinity",
+   "family": "negative infinity",
+   "lines": [
+    "{\"extra\":-Infinity,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unknown-field",
+   "family": "unknown field",
+   "lines": [
+    "{\"UnsupportedGuard\":1,\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/reference-field",
+   "family": "reference field",
+   "lines": [
+    "{\"$ref\":\"other.json\",\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/bad-escape",
+   "family": "bad escape",
+   "lines": [
+    "{\"name\":\"\\q\",\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/null-byte",
+   "family": "null byte",
+   "lines": [
+    "{\u0000\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/missing-close",
+   "family": "missing close",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/not-action",
+   "family": "not action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"NotAction\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/not-resource",
+   "family": "not resource",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"NotResource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/both-principals",
+   "family": "both principals",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"NotPrincipal\":\"*\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unsupported-boolean",
+   "family": "unsupported boolean",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"OtherOperator\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unsupported-condition",
+   "family": "unsupported condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"OtherOperator\":{},\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unknown-body",
+   "family": "unknown body",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Unknown\":null}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/duplicate-mixed-value",
+   "family": "duplicate mixed value",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"true\",\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unknown-transport-condition",
+   "family": "unknown transport condition",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":{\"Ref\":\"value\"}}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/interpolated-bucket",
+   "family": "interpolated bucket",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::${var.bucket}/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/transport-true",
+   "family": "transport true",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"true\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/effect-allow",
+   "family": "effect allow",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/narrow-action",
+   "family": "narrow action",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":[\"arn:aws:s3:::reports\",\"arn:aws:s3:::reports/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/bucket-alone",
+   "family": "bucket alone",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"arn:aws:s3:::reports\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/objects-alone",
+   "family": "objects alone",
+   "lines": [
+    "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"arn:aws:s3:::reports/*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-mismatch",
+   "family": "terraform policy mismatch",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"other-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-duplicate",
+   "family": "terraform policy duplicate",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Allow\",\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-duplicate-tls",
+   "family": "terraform policy duplicate tls",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"true\",\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-dynamic",
+   "family": "terraform policy dynamic",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::${bucket}/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-not-resource",
+   "family": "terraform policy not resource",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"NotResource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-unterminated",
+   "family": "terraform policy unterminated",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "UNKNOWN\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-enables",
+   "family": "terraform policy enables",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Allow\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/terraform-policy-conflicting-bucket",
+   "family": "conflicting reference outside the bucket of the HCL resource",
+   "lines": [
+    "resource \"aws_s3_bucket_policy\" \"internal\" {\n",
+    "  bucket = \"ingress-logs\"\n",
+    "  policy = <<POLICY\n",
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"arn:aws:s3:::other-logs\"}]}\n",
+    "POLICY\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/unbound-two-buckets",
+   "family": "without the HCL target both buckets are in scope and the second has no denial",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::ingress-logs/*\",\"arn:aws:s3:::ingress-logs\"],\"Effect\":\"Deny\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"arn:aws:s3:::other-logs\"}]}"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-objects-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-objects-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-bucket-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-bucket-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-prefix-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/archive/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-prefix-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/archive/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-allow-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-allow-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-single-action-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":[\"s3:ListBucket\",\"s3:GetObject\"],\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-single-action-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":[\"s3:ListBucket\",\"s3:GetObject\"],\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-single-principal-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":{\"AWS\":\"123456789012\"},\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-single-principal-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":{\"AWS\":\"123456789012\"},\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-tls-only-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"true\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-tls-only-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"true\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-tls-boolean-last",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":true}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-tls-boolean-first",
+   "family": "One complete denial is required per named bucket",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":true}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-split-denial",
+   "family": "Two partial denials cannot prove the single-statement condition",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":\"arn:aws:s3:::batch-east\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":\"arn:aws:s3:::batch-east/*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/c-dynamic-action",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"${operation}\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-dynamic-flag",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":{\"Ref\":\"Tls\"}}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-dynamic-resource",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::${bucket}/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-dynamic-principal",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":{\"AWS\":\"${id}\"},\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-resource-array",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-wrong-flag-type",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":0}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-malformed-condition",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":null}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-unknown-effect",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":[\"Deny\"],\"Resource\":[\"arn:aws:s3:::batch-east\",\"arn:aws:s3:::batch-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/c-indirect-resource",
+   "family": "Second policy statement needs unknown or ill-typed data",
+   "lines": [
+    "{\"Statement\":[{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":[\"arn:aws:s3:::batch-west\",\"arn:aws:s3:::batch-west/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Action\":\"s3:*\",\"Principal\":\"*\",\"Effect\":\"Deny\",\"Resource\":{\"Fn::Sub\":\"ARN\"},\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-cf-no-policy",
+   "family": "Second bucket has no policy in the given template",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-cf-duplicate",
+   "family": "Two policies claim the same named bucket",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}},\"Enforce2\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-cf-ref",
+   "family": "Reference targets an undefined bucket",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"West\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-cf-subset",
+   "family": "Policy is incomplete or its resource is unresolved",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/more-cf-no-denial",
+   "family": "Policy is incomplete or its resource is unresolved",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/more-cf-wrong-flag",
+   "family": "Policy is incomplete or its resource is unresolved",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":true}}}]}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/more-cf-extra-test",
+   "family": "Policy is incomplete or its resource is unresolved",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::cloud-east\",\"arn:aws:s3:::cloud-east/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":false,\"aws:ViaAWSService\":true}}}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-cf-foreign",
+   "family": "Policy is incomplete or its resource is unresolved",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":\"arn:aws:s3:::cloud-west/*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-cf-variable",
+   "family": "Policy is incomplete or its resource is unresolved",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"Enforce\":{\"Type\":\"AWS::S3::BucketPolicy\",\"Properties\":{\"Bucket\":{\"Ref\":\"East\"},\"PolicyDocument\":{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":{\"Ref\":\"ObjectArn\"},\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-indirect",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [var.flag]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-inverse",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"true\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-other-action",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:PutObject\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-unbound",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.other.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-unbound-bucket",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.foreign.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-wrong-bucket",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-west\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-template",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-${var.zone}\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-source-doc",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  source_policy_documents = [\"placeholder\"]\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-omit-principal",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement {\n",
+    "    effect = \"Deny\"\n",
+    "    actors {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-tls-only/more-hcl-extra-label",
+   "family": "Incorrect, ambiguous or unresolved declaration in a local policy graph",
+   "lines": [
+    "data \"aws_iam_policy_document\" \"main\" {\n",
+    "  statement \"primary\" {\n",
+    "    effect = \"Deny\"\n",
+    "    principals {\n",
+    "      type = \"*\"\n",
+    "      identifiers = [\"*\"]\n",
+    "    }\n",
+    "    actions = [\"s3:*\"]\n",
+    "    resources = [\"arn:aws:s3:::cloud-east\", \"arn:aws:s3:::cloud-east/*\"]\n",
+    "    condition {\n",
+    "      test = \"Bool\"\n",
+    "      variable = \"aws:SecureTransport\"\n",
+    "      values = [\"false\"]\n",
+    "    }\n",
+    "  }\n",
+    "}\n",
+    "resource \"aws_s3_bucket_policy\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.east.id\n",
+    "  policy = data.aws_iam_policy_document.main.json\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

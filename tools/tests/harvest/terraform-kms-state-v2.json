@@ -1,0 +1,1371 @@
+{
+ "filename": "backend.tf",
+ "cases": [
+  {
+   "name": "terraform-kms-state/literal-control",
+   "family": "literal control",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "terraform-kms-state/extra-spacing",
+   "family": "extra spacing",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    # Bucket name\n",
+    "    bucket = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "terraform-kms-state/terraform-json",
+   "family": "terraform json",
+   "lines": [
+    "{\"terraform\":{\"backend\":{\"s3\":{\"region\":\"eu-central-1\",\"bucket\":\"journal-state\",\"key\":\"path/a.tfstate\",\"encrypt\":true,\"kms_key_id\":\"arn:aws:kms:eu-central-1:123456789012:key/aaaa0000-bbbb-1111-cccc-222233334444\"}}}}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "terraform-kms-state/earlier-assignment-bucket",
+   "family": "earlier assignment bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = null\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/later-assignment-bucket",
+   "family": "later assignment bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    bucket     = null\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/duplicate-bucket",
+   "family": "duplicate bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/variable-bucket",
+   "family": "variable bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = var.bucket\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/interpolation-bucket",
+   "family": "interpolation bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"${var.bucket}\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/template-bucket",
+   "family": "template bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"%{ if cfg }data%{ endif }\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/local-bucket",
+   "family": "local bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = local.bucket\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/file-bucket",
+   "family": "file bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = file(\"value.txt\")\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/reference-bucket",
+   "family": "reference bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = module.config.bucket\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/commented-with-reference-bucket",
+   "family": "commented with reference bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = cfg.bucket\n",
+    "#     bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/heredoc-bucket",
+   "family": "heredoc bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = <<-DATA\n",
+    "\"reports-state\"\n",
+    "DATA\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/earlier-assignment-region",
+   "family": "earlier assignment region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = null\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/later-assignment-region",
+   "family": "later assignment region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    region     = null\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/duplicate-region",
+   "family": "duplicate region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/variable-region",
+   "family": "variable region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = var.region\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/interpolation-region",
+   "family": "interpolation region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"${var.region}\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/template-region",
+   "family": "template region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"%{ if cfg }data%{ endif }\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/local-region",
+   "family": "local region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = local.region\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/file-region",
+   "family": "file region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = file(\"value.txt\")\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/reference-region",
+   "family": "reference region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = module.config.region\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/commented-with-reference-region",
+   "family": "commented with reference region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = cfg.region\n",
+    "#     region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/heredoc-region",
+   "family": "heredoc region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = <<-DATA\n",
+    "\"us-east-1\"\n",
+    "DATA\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/earlier-assignment-key",
+   "family": "earlier assignment key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = null\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/later-assignment-key",
+   "family": "later assignment key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    key        = null\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/duplicate-key",
+   "family": "duplicate key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/variable-key",
+   "family": "variable key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = var.key\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/interpolation-key",
+   "family": "interpolation key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"${var.key}\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/template-key",
+   "family": "template key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"%{ if cfg }data%{ endif }\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/local-key",
+   "family": "local key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = local.key\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/file-key",
+   "family": "file key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = file(\"value.txt\")\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/reference-key",
+   "family": "reference key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = module.config.key\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/commented-with-reference-key",
+   "family": "commented with reference key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = cfg.key\n",
+    "#     key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/heredoc-key",
+   "family": "heredoc key",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = <<-DATA\n",
+    "\"prod/main.tfstate\"\n",
+    "DATA\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/earlier-assignment-encrypt",
+   "family": "earlier assignment encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = null\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/later-assignment-encrypt",
+   "family": "later assignment encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    encrypt    = null\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/duplicate-encrypt",
+   "family": "duplicate encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/variable-encrypt",
+   "family": "variable encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = var.encrypt\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/interpolation-encrypt",
+   "family": "interpolation encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = \"${var.encrypt}\"\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/template-encrypt",
+   "family": "template encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = \"%{ if cfg }data%{ endif }\"\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/local-encrypt",
+   "family": "local encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = local.encrypt\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/file-encrypt",
+   "family": "file encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = file(\"value.txt\")\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/reference-encrypt",
+   "family": "reference encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = module.config.encrypt\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/commented-with-reference-encrypt",
+   "family": "commented with reference encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = cfg.encrypt\n",
+    "#     encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/heredoc-encrypt",
+   "family": "heredoc encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = <<-DATA\n",
+    "true\n",
+    "DATA\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/earlier-assignment-kms_key_id",
+   "family": "earlier assignment kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = null\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/later-assignment-kms_key_id",
+   "family": "later assignment kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "    kms_key_id = null\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/duplicate-kms_key_id",
+   "family": "duplicate kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/variable-kms_key_id",
+   "family": "variable kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = var.kms_key_id\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/interpolation-kms_key_id",
+   "family": "interpolation kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"${var.kms_key_id}\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/template-kms_key_id",
+   "family": "template kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"%{ if cfg }data%{ endif }\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/local-kms_key_id",
+   "family": "local kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = local.kms_key_id\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/file-kms_key_id",
+   "family": "file kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = file(\"value.txt\")\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/reference-kms_key_id",
+   "family": "reference kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = module.config.kms_key_id\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/commented-with-reference-kms_key_id",
+   "family": "commented with reference kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = cfg.kms_key_id\n",
+    "#     kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/heredoc-kms_key_id",
+   "family": "heredoc kms_key_id",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = <<-DATA\n",
+    "\"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "DATA\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/commented-entire-file",
+   "family": "commented entire file",
+   "lines": [
+    "/*\n",
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/unsupported-module",
+   "family": "unsupported module",
+   "lines": [
+    "module \"other\" { source = \"./other\" }\n",
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/non-closed-block",
+   "family": "non closed block",
+   "lines": [
+    "terraform {\n",
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/duplicate-open",
+   "family": "duplicate open",
+   "lines": [
+    "terraform { backend \"s3\" {} }\n",
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/second-unclosed-block",
+   "family": "second unclosed block",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n",
+    "terraform {\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/second-backend-reference",
+   "family": "second backend reference",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n",
+    "terraform { backend \"s3\" { bucket = var.bucket } }\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/extra-brace",
+   "family": "extra brace",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/dangling-block-comment",
+   "family": "dangling block comment",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n",
+    "/*\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/trailing-assignment",
+   "family": "trailing assignment",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n",
+    "encrypt = false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/second-backend",
+   "family": "second backend",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n",
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/trailing-include",
+   "family": "trailing include",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n",
+    "include \"more\" { path = \"other.hcl\" }\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/non-literal-driver",
+   "family": "non literal driver",
+   "lines": [
+    "terraform {\n",
+    "  backend var.backend {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/duplicate-backend",
+   "family": "duplicate backend",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {}\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/unknown-field",
+   "family": "unknown field",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    guard = true\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/conditional-encrypt",
+   "family": "conditional encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = enabled ? true : false\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/quoted-boolean",
+   "family": "quoted boolean",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = \"true\"\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/trailing-encrypt",
+   "family": "trailing encrypt",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    encrypt = false\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/hidden-duplicate",
+   "family": "hidden duplicate",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = false # encrypt = true\n",
+    "    encrypt = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/mismatched-quote",
+   "family": "mismatched quote",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/mixed-bucket",
+   "family": "mixed bucket",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"archive-${var.bucket}\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/expression-region",
+   "family": "expression region",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = lookup(var.regions, \"us-east-1\")\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = true\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/explicitly-unencrypted",
+   "family": "explicitly unencrypted",
+   "lines": [
+    "terraform {\n",
+    "  backend \"s3\" {\n",
+    "    bucket     = \"reports-state\"\n",
+    "    region     = \"us-east-1\"\n",
+    "    key        = \"prod/main.tfstate\"\n",
+    "    encrypt    = false\n",
+    "    kms_key_id = \"arn:aws:kms:us-east-1:111122223333:key/11111111-1111-1111-1111-111111111111\"\n",
+    "  }\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "terraform-kms-state/kms-region-mismatch",
+   "family": "kms region mismatch",
+   "lines": [
+    "{\"terraform\":{\"backend\":{\"s3\":{\"region\":\"us-west-1\",\"bucket\":\"journal-state\",\"key\":\"path/a.tfstate\",\"encrypt\":true,\"kms_key_id\":\"arn:aws:kms:eu-central-1:123456789012:key/aaaa0000-bbbb-1111-cccc-222233334444\"}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "terraform-kms-state/kms-alias",
+   "family": "kms alias",
+   "lines": [
+    "{\"terraform\":{\"backend\":{\"s3\":{\"region\":\"eu-central-1\",\"bucket\":\"journal-state\",\"key\":\"path/a.tfstate\",\"encrypt\":true,\"kms_key_id\":\"alias/example\"}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "terraform-kms-state/terraform-json-interpolation",
+   "family": "terraform json interpolation",
+   "lines": [
+    "{\"terraform\":{\"backend\":{\"s3\":{\"region\":\"eu-central-1\",\"bucket\":\"${var.bucket}\",\"key\":\"path/a.tfstate\",\"encrypt\":true,\"kms_key_id\":\"arn:aws:kms:eu-central-1:123456789012:key/aaaa0000-bbbb-1111-cccc-222233334444\"}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/terraform-json-duplicate",
+   "family": "terraform json duplicate",
+   "lines": [
+    "{\"terraform\":{\"backend\":{\"s3\":{\"region\":\"eu-central-1\",\"bucket\":\"journal-state\",\"key\":\"path/a.tfstate\",\"encrypt\":false,\"encrypt\":true,\"kms_key_id\":\"arn:aws:kms:eu-central-1:123456789012:key/aaaa0000-bbbb-1111-cccc-222233334444\"}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "terraform-kms-state/terraform-json-duplicate-driver",
+   "family": "terraform json duplicate driver",
+   "lines": [
+    "{\"terraform\":{\"backend\":{\"s3\":{},\"s3\":{\"region\":\"eu-central-1\",\"bucket\":\"journal-state\",\"key\":\"path/a.tfstate\",\"encrypt\":true,\"kms_key_id\":\"arn:aws:kms:eu-central-1:123456789012:key/aaaa0000-bbbb-1111-cccc-222233334444\"}}}}\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

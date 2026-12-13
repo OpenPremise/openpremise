@@ -1,0 +1,1549 @@
+{
+ "filename": "pull-request.yml",
+ "cases": [
+  {
+   "name": "actions-pr-pins/literal-control",
+   "family": "literal control",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "actions-pr-pins/leading-comment",
+   "family": "leading comment",
+   "lines": [
+    "# Valid form with ordinary comments.\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "actions-pr-pins/multi-job",
+   "family": "multi job",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: false}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "actions-pr-pins/merge-root",
+   "family": "merge root",
+   "lines": [
+    "<<: {other: true}\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/merge-alias",
+   "family": "merge alias",
+   "lines": [
+    "<<: *other\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/yaml-directive",
+   "family": "yaml directive",
+   "lines": [
+    "%YAML 1.2\n",
+    "---\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/literal-anchor",
+   "family": "literal anchor",
+   "lines": [
+    "&defaults\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/literal-alias",
+   "family": "literal alias",
+   "lines": [
+    "*defaults\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/custom-tag",
+   "family": "custom tag",
+   "lines": [
+    "!literal\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/merge-document",
+   "family": "merge document",
+   "lines": [
+    "base: &base {name: config}\n",
+    "<<: *base\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/unbound-flow-alias",
+   "family": "unbound flow alias",
+   "lines": [
+    "[*base]\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/document-end",
+   "family": "document end",
+   "lines": [
+    "...\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/tab-indentation",
+   "family": "tab indentation",
+   "lines": [
+    "\trules: []\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/trailing-unhandled-doc",
+   "family": "trailing unhandled doc",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "---\n",
+    "kind: Other\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/trailing-duplicate-doc",
+   "family": "trailing duplicate doc",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "---\n",
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/trailing-alias",
+   "family": "trailing alias",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "<<: *override\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/trailing-include",
+   "family": "trailing include",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "include: !include other.yml\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/unknown-top-field",
+   "family": "unknown top field",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "unhandledGuard: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/unclosed-flow",
+   "family": "unclosed flow",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "other: {\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/invalid-indentation",
+   "family": "invalid indentation",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "\tother: 1\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/trailing-template",
+   "family": "trailing template",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "other: ${{ input.name }}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/anchor-on",
+   "family": "anchor on",
+   "lines": [
+    "name: Validate\n",
+    "on: &default pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/alias-on",
+   "family": "alias on",
+   "lines": [
+    "name: Validate\n",
+    "on: *default\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-on",
+   "family": "duplicate on",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-quoted-on",
+   "family": "duplicate quoted on",
+   "lines": [
+    "name: Validate\n",
+    "\"on\": null\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/earlier-null-on",
+   "family": "earlier null on",
+   "lines": [
+    "name: Validate\n",
+    "on: null\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/tag-on",
+   "family": "tag on",
+   "lines": [
+    "name: Validate\n",
+    "on: !override pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/merge-on",
+   "family": "merge on",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "<<: { on: null }\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/dynamic-on",
+   "family": "dynamic on",
+   "lines": [
+    "name: Validate\n",
+    "on: ${{ inputs.value }}\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/dynamic-quoted-on",
+   "family": "dynamic quoted on",
+   "lines": [
+    "name: Validate\n",
+    "on: \"${VALUE}\"\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/indirection-on",
+   "family": "indirection on",
+   "lines": [
+    "name: Validate\n",
+    "on: !include source.yml\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/missing-quote-on",
+   "family": "missing quote on",
+   "lines": [
+    "name: Validate\n",
+    "on: \"pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/anchor-contents",
+   "family": "anchor contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: &default read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/alias-contents",
+   "family": "alias contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: *default\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-contents",
+   "family": "duplicate contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-quoted-contents",
+   "family": "duplicate quoted contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  \"contents\": null\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/earlier-null-contents",
+   "family": "earlier null contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: null\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/tag-contents",
+   "family": "tag contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: !override read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/merge-contents",
+   "family": "merge contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "  <<: { contents: null }\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/dynamic-contents",
+   "family": "dynamic contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: ${{ inputs.value }}\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/dynamic-quoted-contents",
+   "family": "dynamic quoted contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: \"${VALUE}\"\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/indirection-contents",
+   "family": "indirection contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: !include source.yml\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/missing-quote-contents",
+   "family": "missing quote contents",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: \"read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/anchor-persist-credentials",
+   "family": "anchor persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: &default false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/alias-persist-credentials",
+   "family": "alias persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: *default\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-persist-credentials",
+   "family": "duplicate persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-quoted-persist-credentials",
+   "family": "duplicate quoted persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          \"persist-credentials\": null\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/earlier-null-persist-credentials",
+   "family": "earlier null persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: null\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/tag-persist-credentials",
+   "family": "tag persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: !override false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/merge-persist-credentials",
+   "family": "merge persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "          <<: { persist-credentials: null }\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/dynamic-persist-credentials",
+   "family": "dynamic persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: ${{ inputs.value }}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/dynamic-quoted-persist-credentials",
+   "family": "dynamic quoted persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: \"${VALUE}\"\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/indirection-persist-credentials",
+   "family": "indirection persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: !include source.yml\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/missing-quote-persist-credentials",
+   "family": "missing quote persist credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: \"false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/action-variable",
+   "family": "action variable",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@${{ inputs.checkout }}\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/checkout-via-ref",
+   "family": "checkout via ref",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: ./local-action\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/job-alias",
+   "family": "job alias",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check: &build\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/runner-expression",
+   "family": "runner expression",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ${{ matrix.os }}\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/step-anchor",
+   "family": "step anchor",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - &step\n",
+    "        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/job-merge",
+   "family": "job merge",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    <<: *other\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-with",
+   "family": "duplicate with",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with: {persist-credentials: true}\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/second-step-dynamic",
+   "family": "second step dynamic",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n",
+    "      - uses: actions/checkout@${REF}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/reusable-workflow",
+   "family": "reusable workflow",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  other:\n",
+    "    uses: ./build.yml\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/second-job-unknown",
+   "family": "second job unknown",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  other: *job\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/duplicate-on-case",
+   "family": "duplicate on case",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request_target\n",
+    "\"on\": pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/persist-template-trailing",
+   "family": "persist template trailing",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: ${{ env.value }} # false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/write-permission",
+   "family": "write permission",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: write\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/target-trigger",
+   "family": "target trigger",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request_target\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/unpinned-checkout",
+   "family": "unpinned checkout",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@v4\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/short-revision",
+   "family": "short revision",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd719\n",
+    "        with:\n",
+    "          persist-credentials: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/retained-credentials",
+   "family": "retained credentials",
+   "lines": [
+    "name: Validate\n",
+    "on: pull_request\n",
+    "permissions:\n",
+    "  contents: read\n",
+    "jobs:\n",
+    "  check:\n",
+    "    runs-on: ubuntu-24.04\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    "        with:\n",
+    "          persist-credentials: true\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/last-step-persist",
+   "family": "last step persist",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: true}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/second-job-writer",
+   "family": "second job writer",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    permissions: {contents: write}\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: false}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/other-action-unpinned",
+   "family": "other action unpinned",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@main\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: false}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/second-checkout-tag",
+   "family": "second checkout tag",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@v4\n",
+    "        with: {fetch-depth: 1, persist-credentials: false}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/both-events",
+   "family": "both events",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [pull_request, pull_request_target]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: false}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "actions-pr-pins/second-job-alias",
+   "family": "second job alias",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile: &job\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: false}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/second-job-with-expression",
+   "family": "second job with expression",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: ${{ depth }}, persist-credentials: false}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/last-step-anchor",
+   "family": "last step anchor",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  compile:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: &value false}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "actions-pr-pins/second-job-duplicate",
+   "family": "second job duplicate",
+   "lines": [
+    "# Pinned jobs\n",
+    "on: [push, pull_request]\n",
+    "permissions: {contents: read}\n",
+    "jobs:\n",
+    "  library:\n",
+    "    steps:\n",
+    "      - name: Retrieve\n",
+    "        uses: actions/checkout@1111222233334444555566667777888899990000\n",
+    "        with: {persist-credentials: false}\n",
+    "      - uses: vendor/report@0000111122223333444455556666777788889999\n",
+    "    runs-on: ubuntu-latest\n",
+    "  library:\n",
+    "    runs-on: ubuntu-latest\n",
+    "    steps:\n",
+    "      - uses: actions/checkout@aaaabbbbccccddddeeeeffff0000111122223333\n",
+    "        with: {fetch-depth: 1, persist-credentials: false}\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

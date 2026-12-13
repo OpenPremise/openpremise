@@ -1,0 +1,1818 @@
+{
+ "filename": "public-block.json",
+ "cases": [
+  {
+   "name": "s3-public-block/literal-control",
+   "family": "literal control",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-public-block/formatted-json",
+   "family": "formatted json",
+   "lines": [
+    "{\n",
+    "   \"Bucket\": \"reports-main\",\n",
+    "   \"PublicAccessBlockConfiguration\": {\n",
+    "      \"BlockPublicAcls\": true,\n",
+    "      \"BlockPublicPolicy\": true,\n",
+    "      \"IgnorePublicAcls\": true,\n",
+    "      \"RestrictPublicBuckets\": true\n",
+    "   }\n",
+    "}"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-public-block/terraform-resource",
+   "family": "terraform resource",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-public-block/terraform-multiple",
+   "family": "terraform multiple",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"orange-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-public-block/c-sibling",
+   "family": "Both named buckets explicitly enable every flag",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-public-block/more-yaml",
+   "family": "Every named bucket supplies all four flags",
+   "lines": [
+    "AWSTemplateFormatVersion: '2010-09-09'\n",
+    "Resources:\n",
+    "  East:\n",
+    "    Type: AWS::S3::Bucket\n",
+    "    Properties:\n",
+    "      BucketName: cloud-east\n",
+    "      PublicAccessBlockConfiguration:\n",
+    "        BlockPublicAcls: true\n",
+    "        IgnorePublicAcls: true\n",
+    "        BlockPublicPolicy: true\n",
+    "        RestrictPublicBuckets: true\n",
+    "  West:\n",
+    "    Type: AWS::S3::Bucket\n",
+    "    Properties:\n",
+    "      BucketName: cloud-west\n",
+    "      PublicAccessBlockConfiguration:\n",
+    "        BlockPublicAcls: true\n",
+    "        IgnorePublicAcls: true\n",
+    "        BlockPublicPolicy: true\n",
+    "        RestrictPublicBuckets: true\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-public-block/more-account-id",
+   "family": "Explicit account request is complete in its own scope",
+   "lines": [
+    "{\"AccountId\":\"123456789012\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "s3-public-block/identical-duplicate-Bucket",
+   "family": "identical duplicate Bucket",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/earlier-null-Bucket",
+   "family": "earlier null Bucket",
+   "lines": [
+    "{\"Bucket\":null,\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/later-null-Bucket",
+   "family": "later null Bucket",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"Bucket\":null,\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unicode-duplicate-Bucket",
+   "family": "unicode duplicate Bucket",
+   "lines": [
+    "{\"\\u0042ucket\":0,\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/dynamic-Bucket",
+   "family": "dynamic Bucket",
+   "lines": [
+    "{\"Bucket\":\"${{ input.s3_public_block }}\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/interpolated-Bucket",
+   "family": "interpolated Bucket",
+   "lines": [
+    "{\"Bucket\":\"${var.s3_public_block}\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/identical-duplicate-PublicAccessBlockConfiguration",
+   "family": "identical duplicate PublicAccessBlockConfiguration",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true},\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/earlier-null-PublicAccessBlockConfiguration",
+   "family": "earlier null PublicAccessBlockConfiguration",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":null,\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/later-null-PublicAccessBlockConfiguration",
+   "family": "later null PublicAccessBlockConfiguration",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true},\"PublicAccessBlockConfiguration\":null}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unicode-duplicate-PublicAccessBlockConfiguration",
+   "family": "unicode duplicate PublicAccessBlockConfiguration",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"\\u0050ublicAccessBlockConfiguration\":0,\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/dynamic-PublicAccessBlockConfiguration",
+   "family": "dynamic PublicAccessBlockConfiguration",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":\"${{ input.s3_public_block }}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/interpolated-PublicAccessBlockConfiguration",
+   "family": "interpolated PublicAccessBlockConfiguration",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":\"${var.s3_public_block}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/identical-duplicate-BlockPublicAcls",
+   "family": "identical duplicate BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/earlier-null-BlockPublicAcls",
+   "family": "earlier null BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":null,\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/later-null-BlockPublicAcls",
+   "family": "later null BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"BlockPublicAcls\":null,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unicode-duplicate-BlockPublicAcls",
+   "family": "unicode duplicate BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"\\u0042lockPublicAcls\":0,\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/dynamic-BlockPublicAcls",
+   "family": "dynamic BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":\"${{ input.s3_public_block }}\",\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/interpolated-BlockPublicAcls",
+   "family": "interpolated BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":\"${var.s3_public_block}\",\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/identical-duplicate-IgnorePublicAcls",
+   "family": "identical duplicate IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/earlier-null-IgnorePublicAcls",
+   "family": "earlier null IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":null,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/later-null-IgnorePublicAcls",
+   "family": "later null IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"IgnorePublicAcls\":null,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unicode-duplicate-IgnorePublicAcls",
+   "family": "unicode duplicate IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"\\u0049gnorePublicAcls\":0,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/dynamic-IgnorePublicAcls",
+   "family": "dynamic IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":\"${{ input.s3_public_block }}\",\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/interpolated-IgnorePublicAcls",
+   "family": "interpolated IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":\"${var.s3_public_block}\",\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/identical-duplicate-BlockPublicPolicy",
+   "family": "identical duplicate BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/earlier-null-BlockPublicPolicy",
+   "family": "earlier null BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":null,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/later-null-BlockPublicPolicy",
+   "family": "later null BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"BlockPublicPolicy\":null,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unicode-duplicate-BlockPublicPolicy",
+   "family": "unicode duplicate BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"\\u0042lockPublicPolicy\":0,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/dynamic-BlockPublicPolicy",
+   "family": "dynamic BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":\"${{ input.s3_public_block }}\",\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/interpolated-BlockPublicPolicy",
+   "family": "interpolated BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":\"${var.s3_public_block}\",\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/identical-duplicate-RestrictPublicBuckets",
+   "family": "identical duplicate RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/earlier-null-RestrictPublicBuckets",
+   "family": "earlier null RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":null,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/later-null-RestrictPublicBuckets",
+   "family": "later null RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true,\"RestrictPublicBuckets\":null}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unicode-duplicate-RestrictPublicBuckets",
+   "family": "unicode duplicate RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"\\u0052estrictPublicBuckets\":0,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/dynamic-RestrictPublicBuckets",
+   "family": "dynamic RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":\"${{ input.s3_public_block }}\"}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/interpolated-RestrictPublicBuckets",
+   "family": "interpolated RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":\"${var.s3_public_block}\"}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/two-root-objects",
+   "family": "two root objects",
+   "lines": [
+    "{}\n",
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/comment-before-json",
+   "family": "comment before json",
+   "lines": [
+    "/* candidate */\n",
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/array-prefix",
+   "family": "array prefix",
+   "lines": [
+    "[\n",
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/yaml-doc-prefix",
+   "family": "yaml doc prefix",
+   "lines": [
+    "---\n",
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unterminated-second-object",
+   "family": "unterminated second object",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n",
+    "{\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/trailing-null",
+   "family": "trailing null",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n",
+    "null\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/second-document",
+   "family": "second document",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n",
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/comment-after-json",
+   "family": "comment after json",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n",
+    "// candidate\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/trailing-comma",
+   "family": "trailing comma",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n",
+    ",\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/root-comma",
+   "family": "root comma",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true},}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/absent-double-quote",
+   "family": "absent double quote",
+   "lines": [
+    "{Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/root-not-finite",
+   "family": "root not finite",
+   "lines": [
+    "{\"extra\":NaN,\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/positive-infinity",
+   "family": "positive infinity",
+   "lines": [
+    "{\"extra\":Infinity,\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/negative-infinity",
+   "family": "negative infinity",
+   "lines": [
+    "{\"extra\":-Infinity,\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/unknown-field",
+   "family": "unknown field",
+   "lines": [
+    "{\"UnsupportedGuard\":1,\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/reference-field",
+   "family": "reference field",
+   "lines": [
+    "{\"$ref\":\"other.json\",\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/bad-escape",
+   "family": "bad escape",
+   "lines": [
+    "{\"name\":\"\\q\",\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/null-byte",
+   "family": "null byte",
+   "lines": [
+    "{\u0000\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/missing-close",
+   "family": "missing close",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/disabled-BlockPublicAcls",
+   "family": "disabled BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":false,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/integer-BlockPublicAcls",
+   "family": "integer BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":1,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/string-BlockPublicAcls",
+   "family": "string BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":\"true\",\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/list-BlockPublicAcls",
+   "family": "list BlockPublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":[true],\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/disabled-IgnorePublicAcls",
+   "family": "disabled IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":false,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/integer-IgnorePublicAcls",
+   "family": "integer IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":1,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/string-IgnorePublicAcls",
+   "family": "string IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":\"true\",\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/list-IgnorePublicAcls",
+   "family": "list IgnorePublicAcls",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":[true],\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/disabled-BlockPublicPolicy",
+   "family": "disabled BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":false,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/integer-BlockPublicPolicy",
+   "family": "integer BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":1,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/string-BlockPublicPolicy",
+   "family": "string BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":\"true\",\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/list-BlockPublicPolicy",
+   "family": "list BlockPublicPolicy",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":[true],\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/disabled-RestrictPublicBuckets",
+   "family": "disabled RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":false}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/integer-RestrictPublicBuckets",
+   "family": "integer RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":1}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/string-RestrictPublicBuckets",
+   "family": "string RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":\"true\"}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/list-RestrictPublicBuckets",
+   "family": "list RestrictPublicBuckets",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":[true]}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/alternate-case",
+   "family": "alternate case",
+   "lines": [
+    "{\"Bucket\":\"reports-main\",\"PublicAccessBlockConfiguration\":{\"blockpublicacls\":false,\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/interpolated-bucket",
+   "family": "interpolated bucket",
+   "lines": [
+    "{\"Bucket\":\"reports-${var.id}\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/substituted-bucket",
+   "family": "substituted bucket",
+   "lines": [
+    "{\"Bucket\":{\"Fn::Sub\":\"reports-main\"},\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-mixed",
+   "family": "terraform mixed",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"orange-example\"\n",
+    "  restrict_public_buckets = false\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/terraform-repeated-resource",
+   "family": "terraform repeated resource",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-repeated-bucket",
+   "family": "terraform repeated bucket",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-bucket-reference",
+   "family": "terraform bucket reference",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.data.id\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-expression",
+   "family": "terraform expression",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = var.guard\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-interpolation",
+   "family": "terraform interpolation",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"${var.name}\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-duplicate",
+   "family": "terraform duplicate",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"other\"\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-comment-and-expression",
+   "family": "terraform comment and expression",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = other # true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/terraform-commented-resource",
+   "family": "terraform commented resource",
+   "lines": [
+    "# resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"indigo-example\"\n",
+    "  restrict_public_buckets = true\n",
+    "  block_public_policy = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_acls = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-missing-block_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish block_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-off-block_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish block_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = false\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-indirect-block_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish block_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = var.public\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-text-block_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish block_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = \"true\"\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-function-block_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish block_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = lookup(local.flags, \"block_public_acls\")\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-conditional-block_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish block_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = var.allow ? true : false\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-duplicate-block_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish block_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = false\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-missing-ignore_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish ignore_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-off-ignore_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish ignore_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = false\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-indirect-ignore_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish ignore_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = var.public\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-text-ignore_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish ignore_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = \"true\"\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-function-ignore_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish ignore_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = lookup(local.flags, \"ignore_public_acls\")\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-conditional-ignore_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish ignore_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = var.allow ? true : false\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-duplicate-ignore_public_acls",
+   "family": "A second bucket block omits, disables or cannot establish ignore_public_acls",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = false\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-missing-block_public_policy",
+   "family": "A second bucket block omits, disables or cannot establish block_public_policy",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-off-block_public_policy",
+   "family": "A second bucket block omits, disables or cannot establish block_public_policy",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = false\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-indirect-block_public_policy",
+   "family": "A second bucket block omits, disables or cannot establish block_public_policy",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = var.public\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-text-block_public_policy",
+   "family": "A second bucket block omits, disables or cannot establish block_public_policy",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = \"true\"\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-function-block_public_policy",
+   "family": "A second bucket block omits, disables or cannot establish block_public_policy",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = lookup(local.flags, \"block_public_policy\")\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-conditional-block_public_policy",
+   "family": "A second bucket block omits, disables or cannot establish block_public_policy",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = var.allow ? true : false\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-duplicate-block_public_policy",
+   "family": "A second bucket block omits, disables or cannot establish block_public_policy",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = false\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-missing-restrict_public_buckets",
+   "family": "A second bucket block omits, disables or cannot establish restrict_public_buckets",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-off-restrict_public_buckets",
+   "family": "A second bucket block omits, disables or cannot establish restrict_public_buckets",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = false\n",
+    "}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/c-indirect-restrict_public_buckets",
+   "family": "A second bucket block omits, disables or cannot establish restrict_public_buckets",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = var.public\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-text-restrict_public_buckets",
+   "family": "A second bucket block omits, disables or cannot establish restrict_public_buckets",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = \"true\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-function-restrict_public_buckets",
+   "family": "A second bucket block omits, disables or cannot establish restrict_public_buckets",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = lookup(local.flags, \"restrict_public_buckets\")\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-conditional-restrict_public_buckets",
+   "family": "A second bucket block omits, disables or cannot establish restrict_public_buckets",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = var.allow ? true : false\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-duplicate-restrict_public_buckets",
+   "family": "A second bucket block omits, disables or cannot establish restrict_public_buckets",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = \"batch-east\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = false\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-module",
+   "family": "A separate bucket target is unresolved",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = module.storage.bucket\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-local",
+   "family": "A separate bucket target is unresolved",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = local.bucket\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-variable",
+   "family": "A separate bucket target is unresolved",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = var.name\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-computed",
+   "family": "A separate bucket target is unresolved",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = join(\"-\", names)\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-foreign-resource",
+   "family": "A separate bucket target is unresolved",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket_public_access_block\" \"east\" {\n",
+    "  bucket = aws_s3_bucket.elsewhere.id\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-account-block_public_acls",
+   "family": "Dynamic account-wide value cannot supply static per-resource evidence",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_account_public_access_block\" \"west\" {\n",
+    "  account_id = \"123456789012\"\n",
+    "  block_public_acls = var.required\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-account-ignore_public_acls",
+   "family": "Dynamic account-wide value cannot supply static per-resource evidence",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_account_public_access_block\" \"west\" {\n",
+    "  account_id = \"123456789012\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = var.required\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-account-block_public_policy",
+   "family": "Dynamic account-wide value cannot supply static per-resource evidence",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_account_public_access_block\" \"west\" {\n",
+    "  account_id = \"123456789012\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = var.required\n",
+    "  restrict_public_buckets = true\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/c-account-restrict_public_buckets",
+   "family": "Dynamic account-wide value cannot supply static per-resource evidence",
+   "lines": [
+    "resource \"aws_s3_bucket_public_access_block\" \"west\" {\n",
+    "  bucket = \"batch-west\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_account_public_access_block\" \"west\" {\n",
+    "  account_id = \"123456789012\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = var.required\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-BlockPublicAcls-disabled",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":false,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/more-cf-BlockPublicAcls-indirect",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":{\"Ref\":\"Feature\"},\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-BlockPublicAcls-string",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":\"true\",\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-IgnorePublicAcls-disabled",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":false,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/more-cf-IgnorePublicAcls-indirect",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":{\"Ref\":\"Feature\"},\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-IgnorePublicAcls-string",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":\"true\",\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-BlockPublicPolicy-disabled",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":false,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/more-cf-BlockPublicPolicy-indirect",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":{\"Ref\":\"Feature\"},\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-BlockPublicPolicy-string",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":\"true\",\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-RestrictPublicBuckets-disabled",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":false}}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/more-cf-RestrictPublicBuckets-indirect",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":{\"Ref\":\"Feature\"}}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-RestrictPublicBuckets-string",
+   "family": "Additional resource contains a disabled or unresolved flag",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":\"true\"}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-duplicate-id",
+   "family": "Two CloudFormation resources share a logical ID",
+   "lines": [
+    "AWSTemplateFormatVersion: '2010-09-09'\n",
+    "Resources:\n",
+    "  East:\n",
+    "    Type: AWS::S3::Bucket\n",
+    "    Properties:\n",
+    "      BucketName: cloud-east\n",
+    "      PublicAccessBlockConfiguration:\n",
+    "        BlockPublicAcls: true\n",
+    "        IgnorePublicAcls: true\n",
+    "        BlockPublicPolicy: true\n",
+    "        RestrictPublicBuckets: true\n",
+    "  East:\n",
+    "    Type: AWS::S3::Bucket\n",
+    "    Properties:\n",
+    "      BucketName: cloud-west\n",
+    "      PublicAccessBlockConfiguration:\n",
+    "        BlockPublicAcls: true\n",
+    "        IgnorePublicAcls: true\n",
+    "        BlockPublicPolicy: true\n",
+    "        RestrictPublicBuckets: true\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-same-bucket",
+   "family": "Distinct resources must not provide conflicting ownership of the same bucket",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-missing-target",
+   "family": "A second bucket name is not known",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":{\"Ref\":\"Name\"}}}}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-cf-no-flags",
+   "family": "No explicit block on the second named bucket",
+   "lines": [
+    "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Resources\":{\"East\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-east\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}},\"West\":{\"Type\":\"AWS::S3::Bucket\",\"Properties\":{\"BucketName\":\"cloud-west\"}}}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "s3-public-block/more-mixed-account",
+   "family": "Ambiguous combined request",
+   "lines": [
+    "{\"AccountId\":\"123456789012\",\"Bucket\":\"cloud-west\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":true,\"IgnorePublicAcls\":true,\"BlockPublicPolicy\":true,\"RestrictPublicBuckets\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "s3-public-block/more-unrelated-account",
+   "family": "Account evidence cannot witness a separate named bucket without a block",
+   "lines": [
+    "resource \"aws_s3_account_public_access_block\" \"main\" {\n",
+    "  account_id = \"123456789012\"\n",
+    "  block_public_acls = true\n",
+    "  ignore_public_acls = true\n",
+    "  block_public_policy = true\n",
+    "  restrict_public_buckets = true\n",
+    "}\n",
+    "resource \"aws_s3_bucket\" \"east\" {\n",
+    "  bucket = \"cloud-east\"\n",
+    "}\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

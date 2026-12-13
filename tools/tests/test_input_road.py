@@ -869,9 +869,14 @@ class Bounds(unittest.TestCase):
         # A file left unread whose name a text-reading selector takes is undecided for that kind (java-jvm reads
         # any file name).
         self.assertEqual(sorted((u["kind"], u["path"]) for u in doc["undecided"]),
-                         [("java-jvm", "bin.py"), ("java-jvm", "link.conf"), ("kms-python", "bin.py"),
-                          ("nginx", "link.conf"), ("path-jail", "bin.py"), ("pycrypto", "bin.py"),
-                          ("pyjwt", "bin.py"), ("python", "bin.py"), ("sqlite-wal", "bin.py")])
+                         [("argon2id-params-v2", "bin.py"), ("django-drf-perms", "bin.py"),
+                          ("flask-blueprint-auth", "bin.py"),
+                          ("hmac-timing-safe", "bin.py"), ("java-jvm", "bin.py"), ("java-jvm", "link.conf"),
+                          ("jwt-alg-none", "bin.py"), ("kms-python", "bin.py"), ("nginx", "link.conf"),
+                          ("nginx-access-order", "link.conf"), ("nginx-path-norm", "link.conf"),
+                          ("path-jail", "bin.py"), ("pycrypto", "bin.py"), ("pyjwt", "bin.py"),
+                          ("python", "bin.py"), ("sqlalchemy-binds-v2", "bin.py"), ("sqlite-wal", "bin.py"),
+                          ("stripe-webhook-hmac", "bin.py"), ("tls-client-verify-v2", "bin.py")])
         self.assertEqual([(u["kind"], u["path"]) for u in doc["units"]], [("nginx", "a/b/nginx.conf")])
         self.assertEqual(run("resolve", "--repo", ROOT, "--tree", tree, "--max-depth", "1").returncode, 2)
         self.assertEqual(run("resolve", "--repo", ROOT, "--tree", tree, "--max-files", "1").returncode, 2)

@@ -1,0 +1,1866 @@
+{
+ "filename": "password-hasher.py",
+ "cases": [
+  {
+   "name": "argon2id-params/literal-control",
+   "family": "literal control",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "argon2id-params/comment-and-space",
+   "family": "comment and space",
+   "lines": [
+    "# ordinary source file\n",
+    "\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "argon2id-params/multiple-positional",
+   "family": "multiple positional",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary():\n",
+    "    return argon2.PasswordHasher(3, 81920, 1, salt_len=16, hash_len=48, type=Type.ID)\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "argon2id-params/c-static-helper",
+   "family": "Single declaration with a module literal",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "argon2id-params/commented-source",
+   "family": "commented source",
+   "lines": [
+    "# from argon2 import PasswordHasher\n",
+    "# from argon2.low_level import Type\n",
+    "# \n",
+    "# hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/docstring-only",
+   "family": "docstring only",
+   "lines": [
+    "\"\"\"\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "\"\"\"\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/incomplete-annotation",
+   "family": "incomplete annotation",
+   "lines": [
+    "tag:\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/broken-branch",
+   "family": "broken branch",
+   "lines": [
+    "if:\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unclosed-paren",
+   "family": "unclosed paren",
+   "lines": [
+    "other = (\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/indirect-import",
+   "family": "indirect import",
+   "lines": [
+    "from .helpers import options\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/star-import",
+   "family": "star import",
+   "lines": [
+    "from helper import *\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unknown-import-as-target",
+   "family": "unknown import as target",
+   "lines": [
+    "from helper import alias as PasswordHasher\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/shadow-function",
+   "family": "shadow function",
+   "lines": [
+    "def PasswordHasher():\n",
+    "    pass\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-global",
+   "family": "dynamic global",
+   "lines": [
+    "dynamic = option\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/template-assignment",
+   "family": "template assignment",
+   "lines": [
+    "dynamic = \"${{ inputs.x }}\"\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/contains-f-string",
+   "family": "contains f string",
+   "lines": [
+    "message = f\"{name}\"\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/wildcard-argument",
+   "family": "wildcard argument",
+   "lines": [
+    "configure(*args)\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-keyword-map",
+   "family": "dynamic keyword map",
+   "lines": [
+    "configure(**kwargs)\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unhandled-lambda",
+   "family": "unhandled lambda",
+   "lines": [
+    "x = lambda y: y\n",
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/malformed-trailer",
+   "family": "malformed trailer",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "x = \n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/closing-paren-trailer",
+   "family": "closing paren trailer",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    ")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unterminated-string",
+   "family": "unterminated string",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "note = '\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/post-assignment",
+   "family": "post assignment",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "PasswordHasher = alternate\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/post-attribute",
+   "family": "post attribute",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "PasswordHasher.setting = setting\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-getattr",
+   "family": "dynamic getattr",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "operation = getattr(PasswordHasher, attr)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-eval",
+   "family": "dynamic eval",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "other = eval(\"None\")\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-namespace",
+   "family": "dynamic namespace",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "scope = globals()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-locator",
+   "family": "dynamic locator",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "options = config.values()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-index",
+   "family": "dynamic index",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "options = config[key]\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/post-function",
+   "family": "post function",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "def PasswordHasher():\n",
+    "    pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/post-import",
+   "family": "post import",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "from helper import alternate as PasswordHasher\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/post-dynamic-branch",
+   "family": "post dynamic branch",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "if condition:\n",
+    "    update()\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unhandled-annotation",
+   "family": "unhandled annotation",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "option: Type = unknown\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unknown-loop",
+   "family": "unknown loop",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "for option in settings:\n",
+    "    apply(option)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-import",
+   "family": "dynamic import",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "module = __import__('other')\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-identifier",
+   "family": "expression identifier",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=other, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-index",
+   "family": "expression index",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=other[0], parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-conditional",
+   "family": "expression conditional",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536 if enabled else other, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-attribute",
+   "family": "expression attribute",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=other.setting, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-indirect",
+   "family": "expression indirect",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=getattr(other, \"setting\"), parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-function",
+   "family": "expression function",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=option(), parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-string-interpolation",
+   "family": "expression string interpolation",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=f\"{setting}\", parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-computed",
+   "family": "expression computed",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=eval(\"None\"), parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-template-string",
+   "family": "expression template string",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=\"${{ inputs.setting }}\", parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-lambda",
+   "family": "expression lambda",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=(lambda: other)(), parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-generator",
+   "family": "expression generator",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=(x for x in other), parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-expanded-list",
+   "family": "expression expanded list",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=[*other], parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-nested-reference",
+   "family": "expression nested reference",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost={\"key\": other}, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-walrus",
+   "family": "expression walrus",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=(setting := other), parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-and",
+   "family": "expression and",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=other and 65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-concat",
+   "family": "expression concat",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=\"a\" + \"b\", parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expression-starred-map",
+   "family": "expression starred map",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost={**other}, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/aliased-type",
+   "family": "aliased type",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type as Algorithm\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/alias-only",
+   "family": "alias only",
+   "lines": [
+    "from argon2 import PasswordHasher as Hasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/alias-used",
+   "family": "alias used",
+   "lines": [
+    "from argon2 import PasswordHasher as PH\n",
+    "PasswordHasher = PH\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/commented-import",
+   "family": "commented import",
+   "lines": [
+    "# from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unknown-constructor",
+   "family": "unknown constructor",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = Other.PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/type-shadow",
+   "family": "type shadow",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "Type = Other\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/constructor-shadow",
+   "family": "constructor shadow",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "PasswordHasher = constructor\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/repeated-argument",
+   "family": "repeated argument",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=2, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unknown-argument",
+   "family": "unknown argument",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, timeout=4, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expanded-keywords",
+   "family": "expanded keywords",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16, **opts)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/expanded-args",
+   "family": "expanded args",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(*params, type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/missing-type-via-comment",
+   "family": "Missing explicit declaration in static code",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(# type=Type.ID,\n",
+    "time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/dynamic-type",
+   "family": "dynamic type",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=getattr(Type, variant), time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/dynamic-algorithm",
+   "family": "dynamic algorithm",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=algo, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/time-cost-as-bool",
+   "family": "time cost as bool",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=True, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/parallelism-as-bool",
+   "family": "parallelism as bool",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=True, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/float-memory",
+   "family": "float memory",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536.0, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/string-memory",
+   "family": "string memory",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=\"65536\", parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/second-dynamic-call",
+   "family": "second dynamic call",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "other = PasswordHasher(**options)\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/overwritten-config",
+   "family": "overwritten config",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n",
+    "hasher = other\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/variant-i",
+   "family": "variant i",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.I, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/variant-d",
+   "family": "variant d",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.D, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/time-below",
+   "family": "time below",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=2, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/time-above",
+   "family": "time above",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=7, memory_cost=65536, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/memory-below",
+   "family": "memory below",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65535, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/memory-above",
+   "family": "memory above",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=262145, parallelism=1, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/parallelism-above",
+   "family": "parallelism above",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=5, hash_len=32, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/hash-below",
+   "family": "hash below",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=31, salt_len=16)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/salt-below",
+   "family": "salt below",
+   "lines": [
+    "from argon2 import PasswordHasher\n",
+    "from argon2.low_level import Type\n",
+    "\n",
+    "hasher = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=1, hash_len=32, salt_len=15)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/second-low",
+   "family": "second low",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary():\n",
+    "    return argon2.PasswordHasher(3, 32768, 1, salt_len=16, hash_len=48, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/first-high",
+   "family": "first high",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 262145, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary():\n",
+    "    return argon2.PasswordHasher(3, 81920, 1, salt_len=16, hash_len=48, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/second-variant",
+   "family": "second variant",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary():\n",
+    "    return argon2.PasswordHasher(3, 81920, 1, salt_len=16, hash_len=48, type=Type.I)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/mixed-duplicate",
+   "family": "mixed duplicate",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary():\n",
+    "    return argon2.PasswordHasher(3, 81920, 1, memory_cost=81920, salt_len=16, hash_len=48, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unknown-second",
+   "family": "unknown second",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary():\n",
+    "    return argon2.PasswordHasher(3, options.memory, 1, salt_len=16, hash_len=48, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/second-shadow",
+   "family": "second shadow",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary(Type):\n",
+    "    return argon2.PasswordHasher(3, 81920, 1, salt_len=16, hash_len=48, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/unsupported-decorator",
+   "family": "unsupported decorator",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "@custom\n",
+    "def make_primary():\n",
+    "    # positional arguments first\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 40, 20, type=Type.ID)\n",
+    "def make_secondary():\n",
+    "    return argon2.PasswordHasher(3, 81920, 1, salt_len=16, hash_len=48, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-replace-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "COST = 2\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-delete-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "del COST\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-branch-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "if flag:\n",
+    "    COST = 2\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-tuple-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "other, COST = True, 2\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-loop-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "for COST in options:\n",
+    "    pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-callback-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def reload_config():\n",
+    "    global COST\n",
+    "    COST = 2\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-match-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "match options:\n",
+    "    case [COST]:\n",
+    "        pass\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-annotated-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "COST: object = 2\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-update-value",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "COST += delta\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-new-import",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "from settings import COST\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-replace-lib",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "argon2 = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-replace-function",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "argon2.PasswordHasher = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-replace-through-alias",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "other = argon2\n",
+    "other.PasswordHasher = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-replace-inside-helper",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def configure(adapter):\n",
+    "    argon2.PasswordHasher = adapter\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-delete-function",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "del argon2.PasswordHasher\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-replace-from-import",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "import adapter as argon2\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-member",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def select(name):\n",
+    "    return getattr(argon2, name)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-exec",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def configure(source):\n",
+    "    exec(source)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-eval",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def configure(source):\n",
+    "    return eval(source)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-set",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def configure(name, value):\n",
+    "    setattr(argon2, name, value)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-wrapper",
+   "family": "Unresolved binding, mutation or dynamic dispatch in same module",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "custom = argon2.PasswordHasher\n",
+    "def secondary(**config):\n",
+    "    return custom(**config)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-foreign-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = config.value\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-helper-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = load_option()\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-indexed-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = settings[0]\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-branch-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 2 if enabled else fallback\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-computed-source",
+   "family": "Module setting is not a direct literal",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = base + step\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-parameter-shadow",
+   "family": "A caller can override the second function's module setting",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary(COST, ):\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-default-shadow",
+   "family": "Function argument default can be overridden by caller",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary(COST=2):\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-local-import",
+   "family": "Local import shadows module setting in a second function",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    from config import COST\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-local-module",
+   "family": "Local adapter shadows library in a second function",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    import adapter as argon2\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-time-0",
+   "family": "A second fully literal constructor violates time",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(2, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-time-1",
+   "family": "A second fully literal constructor violates time",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(7, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-memory-0",
+   "family": "A second fully literal constructor violates memory",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 65535, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-memory-1",
+   "family": "A second fully literal constructor violates memory",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 262145, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-parallel-0",
+   "family": "A second fully literal constructor violates parallel",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 0, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-parallel-1",
+   "family": "A second fully literal constructor violates parallel",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 5, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-digest-0",
+   "family": "A second fully literal constructor violates digest",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 31, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-digest-1",
+   "family": "A second fully literal constructor violates digest",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 65, 24, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-salt-0",
+   "family": "A second fully literal constructor violates salt",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, 15, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-salt-1",
+   "family": "A second fully literal constructor violates salt",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, 33, type=Type.ID)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-variant-0",
+   "family": "A second fully literal constructor violates variant",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, 24, type=Type.I)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-variant-1",
+   "family": "A second fully literal constructor violates variant",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, 24, type=Type.D)\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-field-0",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(config.field, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-call-0",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(choose(), 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-field-1",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, config.field, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-call-1",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, choose(), 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-field-2",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, config.field, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-call-2",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, choose(), 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-field-3",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, config.field, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-call-3",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, choose(), 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-field-4",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, config.field, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-call-4",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, choose(), type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-field-5",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, 24, type=config.field)\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-dynamic-call-5",
+   "family": "A secondary constructor argument is external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "def secondary():\n",
+    "    return argon2.PasswordHasher(4, 131072, 2, 48, 24, type=choose())\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-late-variant",
+   "family": "Algorithm, result or secondary constructor is mutable or external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "Type.ID = Type.I\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-late-type-member",
+   "family": "Algorithm, result or secondary constructor is mutable or external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "variant = Type\n",
+    "variant.ID = Type.D\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-late-type-module",
+   "family": "Algorithm, result or secondary constructor is mutable or external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "Type = config.algorithm\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-late-function-result",
+   "family": "Algorithm, result or secondary constructor is mutable or external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "instance = primary()\n",
+    "instance.memory_cost = 1000\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-late-instance",
+   "family": "Algorithm, result or secondary constructor is mutable or external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "hasher = argon2.PasswordHasher(4, 131072, 2, 48, 24, type=Type.ID)\n",
+    "hasher.time_cost = 2\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "argon2id-params/c-late-recursive",
+   "family": "Algorithm, result or secondary constructor is mutable or external",
+   "lines": [
+    "import argon2\n",
+    "from argon2.low_level import Type\n",
+    "COST = 4\n",
+    "def primary():\n",
+    "    return argon2.PasswordHasher(COST, 131072, 2, 48, 24, type=Type.ID)\n",
+    "class Options:\n",
+    "    def make(self, value):\n",
+    "        return argon2.PasswordHasher(value, 131072, 2, 48, 24, type=Type.ID)\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}

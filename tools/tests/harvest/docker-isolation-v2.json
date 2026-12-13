@@ -1,0 +1,1010 @@
+{
+ "filename": "container-create.json",
+ "cases": [
+  {
+   "name": "docker-isolation/literal-control",
+   "family": "literal control",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "docker-isolation/formatted-json",
+   "family": "formatted json",
+   "lines": [
+    "{\n",
+    "   \"HostConfig\": {\n",
+    "      \"CapDrop\": [\n",
+    "         \"ALL\"\n",
+    "      ],\n",
+    "      \"PidMode\": \"\",\n",
+    "      \"Privileged\": false,\n",
+    "      \"ReadonlyRootfs\": true\n",
+    "   },\n",
+    "   \"Image\": \"reports:1\"\n",
+    "}"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "docker-isolation/compose-two-services",
+   "family": "compose two services",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "docker-isolation/oci-runtime",
+   "family": "oci runtime",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "holds"
+  },
+  {
+   "name": "docker-isolation/identical-duplicate-Image",
+   "family": "identical duplicate Image",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/earlier-null-Image",
+   "family": "earlier null Image",
+   "lines": [
+    "{\"Image\":null,\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/later-null-Image",
+   "family": "later null Image",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"Image\":null,\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unicode-duplicate-Image",
+   "family": "unicode duplicate Image",
+   "lines": [
+    "{\"\\u0049mage\":0,\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/dynamic-Image",
+   "family": "dynamic Image",
+   "lines": [
+    "{\"Image\":\"${{ input.docker_isolation }}\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/interpolated-Image",
+   "family": "interpolated Image",
+   "lines": [
+    "{\"Image\":\"${var.docker_isolation}\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/identical-duplicate-HostConfig",
+   "family": "identical duplicate HostConfig",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true},\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/earlier-null-HostConfig",
+   "family": "earlier null HostConfig",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":null,\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/later-null-HostConfig",
+   "family": "later null HostConfig",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true},\"HostConfig\":null}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unicode-duplicate-HostConfig",
+   "family": "unicode duplicate HostConfig",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"\\u0048ostConfig\":0,\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/dynamic-HostConfig",
+   "family": "dynamic HostConfig",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":\"${{ input.docker_isolation }}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/interpolated-HostConfig",
+   "family": "interpolated HostConfig",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":\"${var.docker_isolation}\"}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/identical-duplicate-Privileged",
+   "family": "identical duplicate Privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/earlier-null-Privileged",
+   "family": "earlier null Privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":null,\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/later-null-Privileged",
+   "family": "later null Privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"Privileged\":null,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unicode-duplicate-Privileged",
+   "family": "unicode duplicate Privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"\\u0050rivileged\":0,\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/dynamic-Privileged",
+   "family": "dynamic Privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":\"${{ input.docker_isolation }}\",\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/interpolated-Privileged",
+   "family": "interpolated Privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":\"${var.docker_isolation}\",\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/identical-duplicate-PidMode",
+   "family": "identical duplicate PidMode",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/earlier-null-PidMode",
+   "family": "earlier null PidMode",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":null,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/later-null-PidMode",
+   "family": "later null PidMode",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"PidMode\":null,\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unicode-duplicate-PidMode",
+   "family": "unicode duplicate PidMode",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"\\u0050idMode\":0,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/dynamic-PidMode",
+   "family": "dynamic PidMode",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"${{ input.docker_isolation }}\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/interpolated-PidMode",
+   "family": "interpolated PidMode",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"${var.docker_isolation}\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/identical-duplicate-CapDrop",
+   "family": "identical duplicate CapDrop",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/earlier-null-CapDrop",
+   "family": "earlier null CapDrop",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":null,\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/later-null-CapDrop",
+   "family": "later null CapDrop",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"CapDrop\":null,\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unicode-duplicate-CapDrop",
+   "family": "unicode duplicate CapDrop",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"\\u0043apDrop\":0,\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/dynamic-CapDrop",
+   "family": "dynamic CapDrop",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":\"${{ input.docker_isolation }}\",\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/interpolated-CapDrop",
+   "family": "interpolated CapDrop",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":\"${var.docker_isolation}\",\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/identical-duplicate-ReadonlyRootfs",
+   "family": "identical duplicate ReadonlyRootfs",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true,\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/earlier-null-ReadonlyRootfs",
+   "family": "earlier null ReadonlyRootfs",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":null,\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/later-null-ReadonlyRootfs",
+   "family": "later null ReadonlyRootfs",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true,\"ReadonlyRootfs\":null}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unicode-duplicate-ReadonlyRootfs",
+   "family": "unicode duplicate ReadonlyRootfs",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"\\u0052eadonlyRootfs\":0,\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/dynamic-ReadonlyRootfs",
+   "family": "dynamic ReadonlyRootfs",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":\"${{ input.docker_isolation }}\"}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/interpolated-ReadonlyRootfs",
+   "family": "interpolated ReadonlyRootfs",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":\"${var.docker_isolation}\"}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/two-root-objects",
+   "family": "two root objects",
+   "lines": [
+    "{}\n",
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/comment-before-json",
+   "family": "comment before json",
+   "lines": [
+    "/* candidate */\n",
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/array-prefix",
+   "family": "array prefix",
+   "lines": [
+    "[\n",
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/yaml-doc-prefix",
+   "family": "yaml doc prefix",
+   "lines": [
+    "---\n",
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unterminated-second-object",
+   "family": "unterminated second object",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n",
+    "{\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/trailing-null",
+   "family": "trailing null",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n",
+    "null\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/second-document",
+   "family": "second document",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n",
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/comment-after-json",
+   "family": "comment after json",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n",
+    "// candidate\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/trailing-comma",
+   "family": "trailing comma",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n",
+    ",\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/root-comma",
+   "family": "root comma",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true},}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/absent-double-quote",
+   "family": "absent double quote",
+   "lines": [
+    "{Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/root-not-finite",
+   "family": "root not finite",
+   "lines": [
+    "{\"extra\":NaN,\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/positive-infinity",
+   "family": "positive infinity",
+   "lines": [
+    "{\"extra\":Infinity,\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/negative-infinity",
+   "family": "negative infinity",
+   "lines": [
+    "{\"extra\":-Infinity,\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unknown-field",
+   "family": "unknown field",
+   "lines": [
+    "{\"UnsupportedGuard\":1,\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/reference-field",
+   "family": "reference field",
+   "lines": [
+    "{\"$ref\":\"other.json\",\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/bad-escape",
+   "family": "bad escape",
+   "lines": [
+    "{\"name\":\"\\q\",\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/null-byte",
+   "family": "null byte",
+   "lines": [
+    "{\u0000\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/missing-close",
+   "family": "missing close",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/privileged-string",
+   "family": "privileged string",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":\"false\",\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/privileged-zero",
+   "family": "privileged zero",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":0,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/readonly-string",
+   "family": "readonly string",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":\"true\"}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/readonly-one",
+   "family": "readonly one",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":1}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/image-expression",
+   "family": "image expression",
+   "lines": [
+    "{\"Image\":\"reports:${tag}\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/unsupported-privileged-case",
+   "family": "unsupported privileged case",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"privileged\":true,\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/outer-privileged",
+   "family": "outer privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"Privileged\":true,\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/privileged",
+   "family": "privileged",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":true,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/host-pid",
+   "family": "host pid",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"host\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/no-dropped-capabilities",
+   "family": "no dropped capabilities",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[],\"ReadonlyRootfs\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/read-write-root",
+   "family": "read write root",
+   "lines": [
+    "{\"Image\":\"reports:1\",\"HostConfig\":{\"Privileged\":false,\"PidMode\":\"\",\"CapDrop\":[\"ALL\"],\"ReadonlyRootfs\":false}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/compose-second-privileged",
+   "family": "compose second privileged",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: true\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/compose-second-host-pid",
+   "family": "compose second host pid",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    pid: host\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/compose-cap-add",
+   "family": "compose cap add",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    cap_add: [CHOWN]\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/compose-no-drop",
+   "family": "compose no drop",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: []\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/compose-no-read-only",
+   "family": "compose no read only",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: false\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/compose-alias",
+   "family": "compose alias",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux: &worker\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-merge",
+   "family": "compose merge",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    <<: *defaults\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-duplicate-service",
+   "family": "compose duplicate service",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  main:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-duplicate-privileged",
+   "family": "compose duplicate privileged",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: true\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-overlay",
+   "family": "compose overlay",
+   "lines": [
+    "include: [override.yml]\n",
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-extends",
+   "family": "compose extends",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    extends: {file: other.yml, service: source}\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-dotenv",
+   "family": "compose dotenv",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    env_file: other.env\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-dynamic-tag",
+   "family": "compose dynamic tag",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:${TAG}\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-string-bool",
+   "family": "compose string bool",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: false\n",
+    "    read_only: \"true\"\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-template",
+   "family": "compose template",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: ${{ cfg.privileged }}\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/compose-reset-tag",
+   "family": "compose reset tag",
+   "lines": [
+    "services:\n",
+    "  main:\n",
+    "    image: sample:v2\n",
+    "    privileged: !reset false\n",
+    "    read_only: true\n",
+    "    cap_drop: [ALL]\n",
+    "  aux:\n",
+    "    image: sample:v1\n",
+    "    cap_drop:\n",
+    "      - ALL\n",
+    "    read_only: true\n",
+    "    privileged: false\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/oci-no-pid",
+   "family": "oci no pid",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-root-readwrite",
+   "family": "oci root readwrite",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":false}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-no-privileges-off",
+   "family": "oci no privileges off",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":false},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-bounding",
+   "family": "oci bounding",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[\"CAP_CHOWN\"],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-effective",
+   "family": "oci effective",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[\"CAP_CHOWN\"],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-inheritable",
+   "family": "oci inheritable",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[\"CAP_CHOWN\"],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-permitted",
+   "family": "oci permitted",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[\"CAP_CHOWN\"],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-ambient",
+   "family": "oci ambient",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[\"CAP_CHOWN\"]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "disproven"
+  },
+  {
+   "name": "docker-isolation/oci-duplicate-root-readonly",
+   "family": "oci duplicate root readonly",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":false,\"readonly\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/oci-duplicate-namespace",
+   "family": "oci duplicate namespace",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"pid\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/oci-dynamic-args",
+   "family": "oci dynamic args",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"${app}\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/oci-dynamic-root",
+   "family": "oci dynamic root",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"${dir}\",\"readonly\":true}}\n"
+   ],
+   "expected": "not_established"
+  },
+  {
+   "name": "docker-isolation/oci-unsupported-path",
+   "family": "oci unsupported path",
+   "lines": [
+    "{\"ociVersion\":\"1.0.2\",\"process\":{\"args\":[\"app\"],\"cwd\":\"/\",\"user\":{\"uid\":1500,\"gid\":1500},\"capabilities\":{\"bounding\":[],\"effective\":[],\"inheritable\":[],\"permitted\":[],\"ambient\":[]},\"noNewPrivileges\":true},\"linux\":{\"namespaces\":[{\"type\":\"pid\",\"path\":\"/runtime/path\"},{\"type\":\"mount\"}]},\"root\":{\"path\":\"rootfs\",\"readonly\":true}}\n"
+   ],
+   "expected": "not_established"
+  }
+ ]
+}
