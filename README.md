@@ -1,59 +1,45 @@
 # OpenPremise
 
-[![Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE) [![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-green.svg)](https://github.com/OpenPremise/openpremise/releases/tag/v0.2.0) [![Hosted Assure](https://img.shields.io/badge/hosted-openpremise.com-black.svg)](https://openpremise.com)
+OpenPremise checks software requirements and shows the evidence behind each answer.
+The Rust kernel runs offline. Lean models describe parts of the reasoning.
+[Run a sample](#run-one-evaluation) or [read a verdict](.github/skills/read-a-verdict/SKILL.md).
+Assure uses this engine for hosted checks. In an agent with the v1 `assure` tool, use `/assure` to check a question or the repository requirements. Review the files and get permission before sharing them.
 
-OpenPremise is a small deterministic kernel that evaluates software requirements and shows, for each one, exactly what the answer rests on.
+## Read the result
 
-## Why OpenPremise
+| Result | What to inspect |
+| --- | --- |
+| **Holds** | The check supports the requirement in the stated scope. Read the basis, dependencies and limits. |
+| **Disproven** | Follow the deciding fact back to the input that contradicts the requirement. |
+| **Not established** | Read `reason` and `work`. The check may lack an input, evidence or a rule for this requirement. |
 
-Software assurance has long been stuck between whole-tree formal proofs that take months per repository, pattern heuristics that miss real bugs or drown engineers in false alarms, and manual review bottlenecks that cannot keep pace with shipping code. OpenPremise breaks that deadlock with three ideas:
+A claim can cite a theorem and still rest on judgement. The [kernel](kernel/src/claims.rs) assigns
+`basis: "theorem"` only when the claim names a theorem, has no outstanding `unproved` items and
+has a matching verification record. For `judgement`, inspect what remains to be shown.
 
-1. **A compiled Rust kernel, with Lean 4.35.0 models beside it.** `assure-kernel` builds offline with zero external crate dependencies and evaluates applications deterministically using linear-time indexed lookups (`100,000` route facts in `0.94 s`, `615x` faster than linear scans), rejecting inputs over `16 MiB` or `64 MiB` fail-closed. Every Lean proof compiles with warnings treated as errors.
-2. **Premised Formal Graphs.** Instead of stalling until every database, framework, and runtime is proved from first principles, OpenPremise records each external dependency as an explicit, content-addressed **premise** in [premises/PREMISES.json](premises/PREMISES.json) (`922` premises and `798` footing records at this commit). Discharging or proving one premise strengthens every evaluation and pack that rests on it.
-3. **Soundness as Data.** Rules, fact types (`kinds`), vocabulary (`words`), and claim tables are declared as pure data under [kernel/profiles/](kernel/profiles/) (`10` built-in profiles) and [packs/](packs/) (`15` `.oppack` packs, including `11` Lean-backed post-quantum cryptography packs; guide in [build-a-pack](.github/skills/build-a-pack/SKILL.md)). The same rule engine evaluates all built-in profiles as well as external stacks supplied via `assure-kernel check --facts-file`.
-
-## Hosted Assure (MCP & GitHub Action)
-
-Run the open-source kernel locally below, or use the hosted service ([openpremise.com](https://openpremise.com)) with keyless local MCP and GitHub OIDC pull-request checks (`$5` free starter credit, ~50M deterministic tokens):
-
-- **GitHub Action (coding agent one-liner):** tell your coding agent to follow [skills/assure/SKILL.md](https://github.com/Symbolia-Assurance/assure-action/blob/v0/skills/assure/SKILL.md) (for post-quantum checks, set `send-pqc-files: true`).
-- **Local MCP client:** download [assure-mcp.pyz](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz) and [assure-mcp.pyz.sha256](https://github.com/Symbolia-Assurance/assure-action/releases/download/v0.2.0/assure-mcp.pyz.sha256), then verify with `shasum -a 256 -c assure-mcp.pyz.sha256`.
-
-## Outcomes and honesty
-
-Every requirement evaluates to one of three plain outcomes: **holds**, **not established**, or **disproven**. Under the general floor, an answer resting on a named repository assumption carries a qualified word (such as `holds_on_assumed_interpreter` or `holds_on_assumed_code`) and stays out of plain totals. The same input always produces the same output.
-
-Our target design ([requirements.md](requirements.md)) is for every `holds` claim to cite a replayable Lean theorem (`basis: "theorem"`) alongside every premise it rests on. Today:
-
-- Every `holds` claim names every premise it rests on and each premise's footing, but cites no theorem yet (`0` theorems named). Its `basis` reads `judgement`, and its `unproved` list states what remains and the work that would prove it.
-- Every `not_established` claim names the reason and the exact work that would establish it.
-
-OpenPremise is the open-source engine and premise graph. OpenPremise Assure is the hosted service built on it. Everything needed to run an evaluation yourself is in this repository.
+For example, the Python route-guard proof in [profiles/PythonRouteGuardEvidence.lean](profiles/PythonRouteGuardEvidence.lean)
+establishes that every positive route word rests on declared fact evidence in the published rule
+tables. Connecting that fact document to a deployed application still requires the declared
+framework, inventory and code premises of the public claim. See [what the profile can establish](.github/LIMITS.md#what-an-answer-carries).
 
 ## What a premise is
 
-Software rests on library releases, programming languages, external servers, and tools. An evaluation of your repository cannot prove what PostgreSQL 16 does with a role flag. Instead, that statement about PostgreSQL is written down once as a **premise**, pinned to its release.
+A premise describes an external dependency at a specific release. Its [ledger entry](premises/PREMISES.json)
+identifies the statement. A [footing](premises/footings/) records the evidence, such as a source read
+or an isolated run. A missing or insufficient footing cannot support a claim.
 
-A premise carries no weight until it has a **footing**: a replayable record showing how the statement was tied to the pinned release — a run on an isolated host, a source read by two independent readers, or a model validated against the release itself. Single-hand `grade: "genesis"` footings are admitted only while [premises/FLOOR.json](premises/FLOOR.json) is `"open"`, state that up front, and carry the work needed to raise them (see [premises/](premises/README.md)).
-
-Every premise sits in [premises/PREMISES.json](premises/PREMISES.json) with its footing in [premises/footings/](premises/footings/). When a proof lands beneath a premise, its debt falls; when a counterexample is found, every requirement resting on it turns to `not_established`. What your own code does is a requirement to establish, not a library premise.
-
-### What an assumption is
-
-A **premise** describes something pinned outside your repository and lives in the ledger. A **repository assumption** describes the repository being evaluated: an unstated interpreter release (`assumed`) or a code shape the reader does not inspect directly (`assumed_code`). A repository assumption is not a library premise, adds no footing, lowers no premise debt, and never enters the ledger.
-
-Code assumptions come in two kinds, listed with `subject` before `surroundings`:
-
-- **`subject`**: the code the claim is about uses a form the reader does not inspect directly.
-- **`surroundings`**: other code (such as an indirect store) that could change the answer.
-
-Each code-assumption item carries its plain sentence, locations (`path` and `line`), why it applies (`bearing`), and its **closer** (`On Enterprise: ...`, the action on Enterprise that establishes it without assuming it).
+A repository assumption describes the code under review. Look for an inferred interpreter release
+(`assumed`) or a code pattern the reader could not inspect directly (`assumed_code`). Each code item
+identifies the location, whether it concerns the subject or surrounding code, why it matters and
+what would resolve it. These assumptions stay out of the library ledger.
 
 ### Configurations and premise floors
 
-OpenPremise uses the **general** floor (`--premise-floor general`) by default and for general Assure accounts. When the evidence otherwise supports a decision, this floor can report `holds` or `disproven` under a named repository assumption or an admitted genesis footing, keeping assumption-qualified results out of plain totals.
-
-On Enterprise configuration, the **strict** floor (`--premise-floor strict`) reports `not_established` whenever a decision depends on any repository assumption or any library footing below the floor. Read the `reason` and `work` fields for the exact actions needed to establish the claim without assuming it.
+- **General** is the default. It can admit single-reviewer genesis evidence while the
+  [floor](premises/FLOOR.json) permits it. Claims depending on repository assumptions have qualified
+  outcomes such as `holds_on_assumed_code`. Report them separately.
+- **Strict** (`--premise-floor strict`) leaves a claim unresolved if it depends on a repository
+  assumption or a footing below the floor. Read the stated reason and next step.
 
 ## Find your way
 
@@ -121,28 +107,18 @@ Exit `70` or `101` signals an internal kernel fault. The parent folder for `--ou
 
 Run the same command on `kernel/samples/pg-declared/collected/extra-superuser/` to see `SU-1` flip to `disproven` (`2` holds, `1` disproven, `37` not established). Run any command twice: output files are byte-for-byte identical.
 
-## What is served today
+## Check coverage on this revision
 
-Ten profiles live in [kernel/profiles/](kernel/profiles/) and are built into `assure-kernel check`. Only `pg-declared` ships with ready-to-run samples (where `SU-1`, `SU-2`, and `SU-3` decide on the collected PostgreSQL `16.15` samples at `general`, and `0/40` decide at `strict` or on hand-written samples; see [LIMITS.md](.github/LIMITS.md) for per-profile gaps and footing status).
-
-| Profile | Obligations | Ruled | Footed premises |
-|---|---:|---:|---:|
-| `pg-declared` | 40 | 27 | 107 / 107 |
-| `pg-observed` | 72 | 39 | 40 / 40 |
-| `mysql-declared` | 50 | 3 | 3 / 3 |
-| `http-observed` | 16 | 9 | 9 / 10 |
-| `python/django` | 11 | 11 | 355 / 355 |
-| `python/flask` | 8 | 8 | 25 / 27 |
-| `python/fastapi` | 11 | 1 | 7 / 7 |
-| `python/stdlib-http` | 11 | 1 | 18 / 19 |
-| `javascript/express` | 1 | 1 | 2 / 2 |
-| `javascript/nextjs` | 1 | 1 | 1 / 1 |
-
-Across all ten profiles: `443` claim lines (`0` naming a theorem), `922` ledger premises (`0` proved), `798` footing records (`643` reads, `155` runs; `599` at `grade: "genesis"`, `199` non-genesis), `15` `.oppack` directories, and `37` rule files. Print live counts at any commit:
+Run the [coverage counter](tools/coverage_counts.py) from the repository root.
 
 ```sh
 python3.14 -I -B tools/coverage_counts.py --repo "$PWD"
 ```
+
+The report lists [built profiles](kernel/lists/PROFILE-WORDS.json), obligations with a rule, theorem
+references, premises with evidence and available samples. A rule can still leave a specific input
+unresolved. Use `--claims PATH_TO_CLAIMS_JSON` to inspect an actual run.
+See the [limits](.github/LIMITS.md) before extrapolating from a sample.
 
 ## Extend it
 
